@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildMigration, buildMore, buildExtras, MIGRATION_FILE, MORE_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
-import { ALL_TYPES, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE } from "./seeds/index.mjs";
+import { buildMigration, buildMore, buildLocal, buildExtras, MIGRATION_FILE, MORE_FILE, LOCAL_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
+import { ALL_TYPES, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL } from "./seeds/index.mjs";
 import { COVERAGE_OPEN_VALUES } from "./seeds/openValues.mjs";
 import { COVERAGE_SIZE_CHARTS } from "./seeds/sizeCharts.mjs";
 import { validateOpenValue, cleanSizeChart, validateProductType } from "../shared/src/index.js";
 import { parse } from "../shared/src/scales/index.js";
 
-const coverage = [...COVERAGE_FOOD, ...COVERAGE_HEALTH, ...COVERAGE_HOME, ...COVERAGE_MORE];
+const coverage = [...COVERAGE_FOOD, ...COVERAGE_HEALTH, ...COVERAGE_HOME, ...COVERAGE_MORE, ...COVERAGE_LOCAL];
 
 test("0132_catalogue_coverage.sql is exactly what the generator writes (run: node scripts/gen-catalogue-migration.mjs)", () => {
   assert.equal(readFileSync(MIGRATION_FILE, "utf8"), buildMigration());
@@ -19,12 +19,16 @@ test("0134_catalogue_coverage_more.sql is exactly what the generator writes", ()
   assert.equal(readFileSync(MORE_FILE, "utf8"), buildMore());
 });
 
+test("0167_catalogue_local_shops.sql is exactly what the generator writes", () => {
+  assert.equal(readFileSync(LOCAL_FILE, "utf8"), buildLocal());
+});
+
 test("supabase/data/catalogue_coverage_extras.sql is exactly what the generator writes", () => {
   assert.equal(readFileSync(EXTRAS_FILE, "utf8"), buildExtras());
 });
 
 test("the migration holds only types and departments: no category, value or chart (the database tests start without them)", () => {
-  for (const file of [MIGRATION_FILE, MORE_FILE]) {
+  for (const file of [MIGRATION_FILE, MORE_FILE, LOCAL_FILE]) {
     const sql = readFileSync(file, "utf8");
     for (const table of ["categories", "plans", "option_values", "size_charts"]) assert.ok(!new RegExp(`(insert into|update) public\\.${table}\\b`).test(sql), `${file} ${table}`);
   }

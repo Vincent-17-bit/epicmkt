@@ -40,7 +40,7 @@ export default function Header({ ctx, slot }) {
   const line = ctx?.line;
   const many = Boolean(line?.order && line.priced && line.qty !== 1);
   const shown = many ? shownForQty(slot.shown, line) : slot.shown;
-  const header = many && slot.item.pricing?.unit ? { ...slot, shown, item: { ...slot.item, pricing: { ...slot.item.pricing, unit: null } } } : { ...slot, shown };
+  const header = many ? { ...slot, shown: shown ? { ...shown, unit: null } : shown, item: { ...slot.item, pricing: slot.item.pricing ? { ...slot.item.pricing, unit: null } : slot.item.pricing } } : { ...slot, shown };
   const forText = many ? t("qty.priceFor").replace("{amount}", line.info?.mode === "measure" ? amountText(line.qty, line.info.unit) : String(line.qty)) : "";
   return (
     <>

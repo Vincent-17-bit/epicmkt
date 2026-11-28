@@ -259,7 +259,7 @@ export const TYPE_GROUPS = {
   "wiper-blade": "car-accessory", "spare-part": "oil-filter", "used-spare-part": "oil-filter", "water-dispenser-filter": "water-filter", "lpg-accessories": "gas-accessory",
   "buns-doughnuts-snacks": "cupcakes-pastries", "custom-cake-order": "cake", "bakery-bulk-order": "cupcakes-pastries", "smoothie-fruit-salad": "juice", "bottled-juice-event": "juice",
   "restaurant-drink": "soft-drink", "processed-meat": "meat", "offal-bones": "meat", "dressed-chicken": "meat", "mama-mboga-produce": "produce-veg", "herbs-spices": "sauces-spices",
-  "cooking-oil-fat": "cooking-oil", "flour-cereals-rice": "flour", "tea-coffee-sugar": "tea-coffee", "dairy-eggs-chilled": "milk", "snacks-biscuits-sweets": "confectionery",
+  "cooking-oil-fat": "cooking-oil", "flour-cereals-rice": "flour", "loose-cereals-pulses": "flour", "water-by-litre": "drinking-water", "tea-coffee-sugar": "tea-coffee", "dairy-eggs-chilled": "milk", "snacks-biscuits-sweets": "confectionery",
   "soft-drinks-bottled-water": "soft-drink", "household-consumables": "household", "baby-food-formula": "baby-care",
   "beer-cider": "liquor", wine: "liquor", spirits: "liquor", "bar-menu-drink": "liquor",
   "seeds-seedlings": "seeds", "fertiliser-manure": "fertilizer", "farm-tools-equipment": "farm-tools", "day-old-chicks": "poultry", "live-birds": "poultry", "poultry-equipment": "poultry-supplies",

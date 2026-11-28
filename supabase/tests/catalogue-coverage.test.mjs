@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createDatabase, connect, sql } from "./db.mjs";
-import { COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE } from "../../scripts/seeds/index.mjs";
+import { COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL } from "../../scripts/seeds/index.mjs";
 import { COVERAGE_OPEN_VALUES } from "../../scripts/seeds/openValues.mjs";
 import { COVERAGE_SIZE_CHARTS } from "../../scripts/seeds/sizeCharts.mjs";
 import { categories } from "../../client/src/data/categories.js";
@@ -13,7 +13,7 @@ import { EXTRA_CATEGORY_LINKS } from "../../scripts/seeds/categoryLinks.mjs";
 import { validateProductType } from "../../shared/src/index.js";
 
 let c;
-const types = [...COVERAGE_FOOD, ...COVERAGE_HEALTH, ...COVERAGE_HOME, ...COVERAGE_MORE];
+const types = [...COVERAGE_FOOD, ...COVERAGE_HEALTH, ...COVERAGE_HOME, ...COVERAGE_MORE, ...COVERAGE_LOCAL];
 const fresh = NEW_CATEGORY_IDS.map((id) => categories.find((x) => x.id === id));
 const extras = readFileSync(new URL("../data/catalogue_coverage_extras.sql", import.meta.url), "utf8");
 // The migration adds the types; the extras file (run by hand, after it) adds the draft categories, values and charts.

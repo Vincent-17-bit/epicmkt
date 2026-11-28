@@ -9,7 +9,7 @@ export const COVERAGE_TYPE_KINDS = Object.freeze({
   meals: ["catering"],
   meat: ["processed-meat", "offal-bones", "dressed-chicken"],
   fish: ["fish"],
-  groceries: ["eggs", "cooking-oil-fat", "flour-cereals-rice", "tea-coffee-sugar", "dairy-eggs-chilled", "household-consumables"],
+  groceries: ["eggs", "cooking-oil-fat", "flour-cereals-rice", "loose-cereals-pulses", "tea-coffee-sugar", "dairy-eggs-chilled", "household-consumables"],
   produce: ["mama-mboga-produce", "herbs-spices"],
   sweets: ["snacks-biscuits-sweets"],
   liquor: ["beer-cider", "wine", "spirits", "bar-menu-drink"],

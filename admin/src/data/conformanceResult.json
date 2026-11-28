@@ -6,7 +6,8 @@
       "types": [
         "drinking-water",
         "drinking-water--seeded",
-        "water-dispenser-filter"
+        "water-dispenser-filter",
+        "water-by-litre"
       ],
       "failures": []
     },
@@ -126,7 +127,8 @@
         "grooming-products",
         "hair-care-products",
         "body-care-lotions",
-        "underwear-socks"
+        "underwear-socks",
+        "loose-cereals-pulses"
       ],
       "failures": []
     },
@@ -691,7 +693,8 @@
         "tea-coffee-sugar",
         "household-consumables",
         "milling-service",
-        "animal-feed"
+        "animal-feed",
+        "loose-cereals-pulses"
       ],
       "failures": []
     },
@@ -1111,7 +1114,9 @@
     "hotel-day-use-package": true,
     "hostel-bed": true,
     "school-staff-transport": true,
-    "freight-haulage": true
+    "freight-haulage": true,
+    "loose-cereals-pulses": true,
+    "water-by-litre": true
   },
   "hardCoded": []
 }

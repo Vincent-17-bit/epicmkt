@@ -145,6 +145,14 @@ describe("quantity on the item page: measured (kg)", () => {
     expect(document.body.textContent).not.toMatch(/per kg x|x 1\.25 kg =/);   // never the calculation
   });
 
+  it("a total never carries the per-kg suffix of the unit price", async () => {
+    mount(beef({ pricing: { ...pricing(800), unit: "kg" } }));
+    await screen.findByRole("heading", { name: "Fresh beef" });
+    await userEvent.click(screen.getByRole("button", { name: "One more" }));
+    expect(priceFor()).toBe("for 0.75 kg");
+    expect(screen.getByTestId("price-for").parentElement).not.toHaveTextContent("/ kg");
+  });
+
   it("rounds a typed amount to the nearest step: 1.6 kg becomes 1.5 kg, KES 1,200", async () => {
     mount(beef());
     await screen.findByRole("heading", { name: "Fresh beef" });

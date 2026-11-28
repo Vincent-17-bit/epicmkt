@@ -200,14 +200,19 @@ const tiersFor = async (itemId) => {
 };
 // The quantity mode of the item's product type (units, measure or none; migration 0091). No type, or any failure, means no mode: the page
 // then behaves exactly as it did before quantities, with no stepper.
-const quantityModeFor = async (typeId) => {
-  if (!typeId) return null;
+const typeQuantity = async (typeId) => {
+  if (!typeId) return { mode: null, rule: null };
   try {
-    const found = await supabase.from("product_types").select("quantity_mode").eq("id", typeId).maybeSingle();
-    const mode = found.error ? null : found.data?.quantity_mode;
-    return mode === "units" || mode === "measure" || mode === "none" ? mode : null;
-  } catch { return null; }
+    const found = await supabase.from("product_types").select("quantity_mode,extras").eq("id", typeId).maybeSingle();
+    const data = found.error ? null : found.data;
+    const mode = data?.quantity_mode;
+    const x = data?.extras ?? {};
+    const rule = Number(x.measureStep) > 0 ? { min: Number(x.measureMin) > 0 ? Number(x.measureMin) : Number(x.measureStep), step: Number(x.measureStep), unit: typeof x.measureUnit === "string" ? x.measureUnit : null } : null;
+    return { mode: mode === "units" || mode === "measure" || mode === "none" ? mode : null, rule };
+  } catch { return { mode: null, rule: null }; }
 };
+const quantityModeFor = async (typeId) => (await typeQuantity(typeId)).mode;
+const measuredBy = (item, quantity) => (quantity.mode === "measure" && quantity.rule ? { quantity: { min: quantity.rule.min, step: quantity.rule.step, unit: item.unit ?? quantity.rule.unit ?? "kg" } } : {});
 // The made-to-measure setting of a listed item (migration 0125). Anything unexpected is "not offered": the page is complete without it.
 const customSizeFor = async (itemId) => {
   if (!CUSTOM_SIZE_STORED) return null;
@@ -224,7 +229,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   const business = unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
   if (!business || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
   const item = itemRow(row, business);
-  const [{ now, entries }, options, tiers, quantityMode, customSize] = await Promise.all([liveEntries(), optionsFor(itemId), tiersFor(itemId), quantityModeFor(row.product_type_id), customSizeFor(itemId)]);
+  const [{ now, entries }, options, tiers, typeQty, customSize] = await Promise.all([liveEntries(), optionsFor(itemId), tiersFor(itemId), typeQuantity(row.product_type_id), customSizeFor(itemId)]);
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry
@@ -236,7 +241,8 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   return withTiers({
     ...item,
     ...options,
-    ...(quantityMode ? { quantityMode } : {}),
+    ...(typeQty.mode ? { quantityMode: typeQty.mode } : {}),
+    ...measuredBy(item, typeQty),
     ...(customSize ? { customSize } : {}),
     business: card,
     pricing,
@@ -683,4 +689,4 @@ export function subscribe(onEvent, onStatus) {
 
 
 // Read by api/saved.js (the Saved drawer), which loads items the way getItemDetail does but for many ids at once.
-export { itemRow, liveEntries, optionsFor, tiersFor, quantityModeFor, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };
+export { itemRow, liveEntries, optionsFor, tiersFor, quantityModeFor, typeQuantity, measuredBy, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };

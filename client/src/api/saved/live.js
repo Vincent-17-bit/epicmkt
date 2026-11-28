@@ -6,7 +6,7 @@ import { supabase } from "../applications/supabaseClient";
 import { cardOfBusiness, flashParts, pricingOf } from "../flash/shape.js";
 import { withTiers } from "../flash/tiers.js";
 import { chipsByItem } from "../offers/live.js";
-import { CARD_COLUMNS, MISSING_FUNCTION, failure, itemRow, liveEntries, optionsFor, quantityModeFor, tiersFor, unwrap } from "../flash/live.js";
+import { CARD_COLUMNS, MISSING_FUNCTION, failure, itemRow, liveEntries, measuredBy, optionsFor, tiersFor, typeQuantity, unwrap } from "../flash/live.js";
 import { emptyOptions } from "@epicmkt/shared";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -96,7 +96,7 @@ export async function getSavedLive(ids) {
   const sales = new Map(live.entries.map((e) => [e.item.id, e]));
 
   const modes = new Map();
-  await pool([...new Set(rows.map((r) => r.product_type_id).filter(Boolean))], async (typeId) => modes.set(typeId, await quantityModeFor(typeId)));
+  await pool([...new Set(rows.map((r) => r.product_type_id).filter(Boolean))], async (typeId) => modes.set(typeId, await typeQuantity(typeId)));
 
   const items = {};
   const cards = {};
@@ -113,11 +113,12 @@ export async function getSavedLive(ids) {
     cards[business.id] = { ...card, county: business.county ?? "" };
     const x = extras.get(row.id) ?? {};
     const options = x.options && Array.isArray(x.options.options) && Array.isArray(x.options.optionVariants) ? { ...emptyOptions(), ...x.options } : emptyOptions();
-    const mode = modes.get(row.product_type_id);
+    const typeQty = modes.get(row.product_type_id) ?? { mode: null, rule: null };
     items[row.id] = withTiers({
       ...item,
       ...options,
-      ...(mode ? { quantityMode: mode } : {}),
+      ...(typeQty.mode ? { quantityMode: typeQty.mode } : {}),
+      ...measuredBy(item, typeQty),
       business: card,
       pricing,
       flash: entry ? flashParts(entry, live.now) : null,
