@@ -13,7 +13,7 @@ import { isResponse, limitAdmin, requireRole, toCsv, type AdminRole, type Outbou
 export const MAX_ROWS = 10_000;
 const PAGE = 1000; // PostgREST returns at most one page per request
 
-// `timestamps` are exported as ISO 8601 with the offset of the caller's zone ("2026-10-02T00:00:00+03:00"). `money` names an amount column
+// `timestamps` are exported as ISO 8601 with the offset of the caller's zone. `money` names an amount column
 // whose currency code is written next to it: the column name says the currency (`amount_kes` is KES), and the code goes in the
 // computed column `currency`. Those computed columns are not in the table, so they are never selected.
 type Money = { amount: string; currency: string };
@@ -59,7 +59,7 @@ const inRange = (value: unknown, gte: string | null, lt: string | null) => {
   return (!gte || t >= Date.parse(gte)) && (!lt || t < Date.parse(lt));
 };
 
-/** An instant as ISO 8601 with the zone's offset: "2026-10-02T00:00:00+03:00". UTC is "+00:00". Anything that is not an instant is returned as is. */
+/** An instant as ISO 8601 with the zone's own offset (hours and minutes after the time; UTC writes zero offset). Anything that is not an instant is returned as is. */
 export function isoWithOffset(value: unknown, zone: string): unknown {
   if (value == null || value === "") return value;
   const t = Date.parse(String(value));

@@ -168,7 +168,7 @@ test("the expiry radar lists lapsing and lapsed listings, nearest first, for any
   await rejects(c, asA, `select admin_expiry_radar(30)`, [], /forbidden/);
 });
 
-// 0167: the flags list carries each flag's proofs (metadata only), and the table itself stays private.
+// 0168: the flags list carries each flag's proofs (metadata only), and the table itself stays private.
 test("admin_flags_query returns proof attachments without storage paths; a seller of another shop cannot read them", async () => {
   const att = "60000000-0000-0000-0000-0000000000a1";
   const pending = "60000000-0000-0000-0000-0000000000a2";

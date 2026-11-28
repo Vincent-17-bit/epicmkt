@@ -1,4 +1,4 @@
--- 0167: admin flags list returns each flag's proof attachments.
+-- 0168: admin flags list returns each flag's proof attachments.
 -- Sellers attach proofs to a flag (seller-proof-upload-url / seller-proof-finalize). The admin list now carries their metadata
 -- (id, original_name, mime, size_bytes, status) so the page can offer an "Open" button per file, which asks admin-proof-url for a
 -- fresh 60 second signed URL (audited, rate limited). Paths are never returned. Same role check as before. Re-runnable.

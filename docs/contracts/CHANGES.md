@@ -758,3 +758,12 @@ Entry format:
 - Why: the CSV button built files in the browser and skipped the role check, allow-list, row cap and audit row, and the function assumed Nairobi.
 - Who must act: deploy the `admin-export` function and the admin app together. Callers that relied on Nairobi day boundaries must now pass `timeZone: "Africa/Nairobi"`.
 - Request files: none
+
+## 2026-11-29 P3: corrects P1: the admin flag attachments migration is 0168, not 0167
+
+- Contract: v1 (no contract change; a number correction)
+- Lane / author: admin moderation
+- What changed: entry P1 above says migration `0167_admin_flag_attachments.sql`. Another lane took 0167 (`0167_catalogue_local_shops.sql`) at the same time, so the file is now `0168_admin_flag_attachments.sql`. Its content is unchanged.
+- Why: two files cannot share a migration number.
+- Who must act: apply 0168 (not 0167) for the admin proofs list. Anyone who already ran the old file under the 0167 name is fine: the function is re-runnable.
+- Request files: none
