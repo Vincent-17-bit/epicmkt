@@ -3,12 +3,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/index.js";
 import Button from "../../components/Button.jsx";
 import { useToast } from "../../components/Toast.jsx";
-import { downloadCsv, toCsv } from "../../components/DataTable/csv.js";
-import { todayEat } from "../../lib/time.js";
+import { exportThroughServer } from "../../lib/serverExport.js";
 import BulkDialog from "./BulkDialog.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
 import { ACTIVE_ACTIONS, BIN_ACTIONS, BULK, summarize } from "./bulk.js";
-import { columns } from "./columns.jsx";
 
 // Extending a subscription is a finance action in the database; every other bulk action is reviewer or support.
 const permissionFor = (name) => (name === "extend" ? "businesses.extend" : "businesses.bulk");
@@ -23,7 +21,7 @@ export default function BulkBar({ rows, ids, clear, tab, options }) {
 
   const submit = async ({ action: name, reason, params }) => {
     const result = await api.bulkBusinessAction({ action: name, ids, reason, params });
-    if (name === "export") downloadCsv(`businesses-selected-${todayEat()}.csv`, toCsv(columns, rows));
+    if (name === "export") await exportThroughServer({ dataset: "businesses", ids, toast });
 
     const undo = async () => {
       try {

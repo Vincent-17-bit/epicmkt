@@ -6,6 +6,8 @@ import { api } from "../api/index.js";
 import Button from "../components/Button.jsx";
 import DataTable from "../components/DataTable/index.js";
 import Tabs from "../components/Tabs.jsx";
+import { useToast } from "../components/Toast.jsx";
+import { exportThroughServer } from "../lib/serverExport.js";
 import EmptyState from "../components/EmptyState.jsx";
 import BulkBar from "./businesses/BulkBar.jsx";
 import Filters from "./businesses/Filters.jsx";
@@ -17,6 +19,7 @@ const DEFAULT_SORT = { key: "paidUntil", dir: "asc" };
 const ID_PREFIX = "businesses";
 
 export default function BusinessesPage() {
+  const toast = useToast();
   const [params] = useSearchParams();
   const initialSearch = params.get("q") ?? "";
   const [tab, setTab] = useState("all");
@@ -65,6 +68,7 @@ export default function BusinessesPage() {
           extra={extra}
           onExtraChange={applyExtra}
           exportName="businesses"
+          exportAction={(all) => exportThroughServer({ dataset: "businesses", ids: all.map((row) => row.id), toast })}
           searchPlaceholder="Search name, phone, seller ID, slug, owner"
           initialSearch={initialSearch}
           what="businesses"

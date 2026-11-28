@@ -358,6 +358,31 @@ export const dismissCallback = (id) => run(client().rpc("admin_mpesa_dismiss_cal
 export const resolveStkRequest = ({ id, action, receipt = null, amount = null, reason }) =>
   run(client().rpc("admin_stk_resolve", { p_id: id, p_action: action, p_receipt: receipt, p_amount: amount, p_reason: reason }));
 
+// A CSV export built by the admin-export function: role check, column allow-list, 10,000 row cap, audit row. The file comes back as
+// text plus the name the function chose (dated in `timeZone`). `ids` limits it to the rows the admin is looking at.
+export async function exportDataset({ dataset, ids, from, to, timeZone }) {
+  const { data } = await client().auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new ApiError("unauthorized", "Your session ended. Sign in again.");
+  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-export`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+    body: JSON.stringify({ dataset, format: "csv", ...(ids ? { ids } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}), ...(timeZone ? { timeZone } : {}) }),
+  });
+  if (!response.ok) {
+    let details;
+    try { details = await response.json(); } catch { /* not JSON: keep server_error */ }
+    throw new ApiError(response.status === 429 ? "rate_limited" : typeof details?.error === "string" ? details.error : "server_error", details?.error, details);
+  }
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  return {
+    text: await response.text(),
+    filename: /filename="([^"]+)"/.exec(disposition)?.[1] ?? `epicmkt-${dataset}.csv`,
+    rows: Number(response.headers.get("X-Export-Rows") ?? 0),
+    truncated: response.headers.get("X-Export-Truncated") === "true",
+  };
+}
+
 const CONFIRM_ERRORS = {
   duplicate_mpesa_code: "This M-Pesa code is already recorded on another payment.",
   invalid_status: "This application is no longer waiting for payment.",

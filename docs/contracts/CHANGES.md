@@ -746,3 +746,15 @@ Entry format:
 - Why: sellers upload proofs to admin-raised flags, but admins had no way to open them.
 - Who must act: apply migration 0167 and deploy the admin app. `admin-proof-url` is already deployed.
 - Request files: none
+
+## 2026-11-29 P2: admin exports run in admin-export, in the admin's time zone
+
+- Contract: v1 (additive request fields on the `admin-export` function; the default range zone changes from Nairobi to UTC)
+- Lane / author: admin tables and exports
+- What changed:
+  - `admin-export` accepts `timeZone` (IANA name, default `UTC`) and `ids` (up to 10,000 row ids, to export just the admin's filtered view). `from` / `to` are calendar days in that zone; the file name carries the date in that zone.
+  - Timestamp columns are ISO 8601 with the zone's offset (`2026-10-03T00:30:00+03:00`). Payments gain a `currency` column next to `amount_kes`, messages a `cost_currency` next to `cost_kes` (the code is read from the column name). The column allow-list is otherwise unchanged.
+  - Admin API `exportDataset({ dataset, ids, from, to, timeZone })` (live: `admin-export`; mock: businesses only) returns `{ text, filename, rows, truncated }`. The Businesses CSV button and the bulk "Export" action use it; tables whose dataset the function does not cover keep the browser export.
+- Why: the CSV button built files in the browser and skipped the role check, allow-list, row cap and audit row, and the function assumed Nairobi.
+- Who must act: deploy the `admin-export` function and the admin app together. Callers that relied on Nairobi day boundaries must now pass `timeZone: "Africa/Nairobi"`.
+- Request files: none

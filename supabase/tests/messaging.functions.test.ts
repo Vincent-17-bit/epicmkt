@@ -414,11 +414,66 @@ Deno.test("admin-export: Nairobi day range is inclusive and bad ranges are rejec
     { id: "d", created_at: "2026-10-02T21:00:00Z", amount_kes: 4 }, // 3 Oct
   ];
   w.role = "finance";
-  const out = await (await adminExport(makeDeps(w))(post({ dataset: "payments", format: "json", from: "2026-10-02", to: "2026-10-02" }, bearer))).json();
+  const out = await (await adminExport(makeDeps(w))(post({ dataset: "payments", format: "json", from: "2026-10-02", to: "2026-10-02", timeZone: "Africa/Nairobi" }, bearer))).json();
   assertEquals(out.rows.map((r: any) => r.id).sort(), ["b", "c"]);
   assertEquals((await adminExport(makeDeps(w))(post({ dataset: "payments", from: "2026-10-05", to: "2026-10-01" }, bearer))).status, 422);
   assertEquals((await adminExport(makeDeps(w))(post({ dataset: "payments", from: "10/01/2026" }, bearer))).status, 422);
   assertEquals((await adminExport(makeDeps(w))(post({ dataset: "secrets" }, bearer))).status, 422);
+});
+
+Deno.test("admin-export: date ranges use the caller's time zone (UTC when none is given) and the file name carries that zone's date", async () => {
+  const w = world();
+  w.role = "finance";
+  w.tables.payments = [
+    { id: "a", created_at: "2026-10-01T20:59:59Z", amount_kes: 1 },
+    { id: "b", created_at: "2026-10-01T21:00:00Z", amount_kes: 2 },
+    { id: "c", created_at: "2026-10-02T20:59:59Z", amount_kes: 3 },
+    { id: "d", created_at: "2026-10-02T21:00:00Z", amount_kes: 4 },
+  ];
+  const ids = async (body: Record<string, unknown>) => (await (await adminExport(makeDeps(w))(post({ dataset: "payments", format: "json", ...body }, bearer))).json()).rows.map((r: any) => r.id).sort();
+  assertEquals(await ids({ from: "2026-10-02", to: "2026-10-02" }), ["c", "d"], "no zone means UTC");
+  assertEquals(await ids({ from: "2026-10-02", to: "2026-10-02", timeZone: "Africa/Nairobi" }), ["b", "c"]);
+  assertEquals(await ids({ from: "2026-10-02", to: "2026-10-02", timeZone: "America/New_York" }), ["c", "d"]);
+  assertEquals((await adminExport(makeDeps(w))(post({ dataset: "payments", timeZone: "Mars/Olympus" }, bearer))).status, 422);
+
+  // NOW is 09:00 UTC on 14 Oct: still the 14th in UTC, Nairobi and Auckland, but 22:00 on the 13th in Pago Pago.
+  const name = async (timeZone?: string) => (await adminExport(makeDeps(w))(post({ dataset: "payments", ...(timeZone ? { timeZone } : {}) }, bearer))).headers.get("content-disposition");
+  assertEquals(await name(), 'attachment; filename="epicmkt-payments-20261014.csv"');
+  assertEquals(await name("Africa/Nairobi"), 'attachment; filename="epicmkt-payments-20261014.csv"');
+  assertEquals(await name("Pacific/Pago_Pago"), 'attachment; filename="epicmkt-payments-20261013.csv"');
+});
+
+Deno.test("admin-export: timestamps are ISO 8601 with the zone's offset and money carries its currency code", async () => {
+  const w = world();
+  w.role = "finance";
+  w.tables.payments = [{ id: "p1", created_at: "2026-10-02T21:30:00Z", confirmed_at: null, amount_kes: 1250.5 }];
+  const json = async (timeZone?: string) => (await (await adminExport(makeDeps(w))(post({ dataset: "payments", format: "json", ...(timeZone ? { timeZone } : {}) }, bearer))).json()).rows[0];
+  assertEquals((await json()).created_at, "2026-10-02T21:30:00+00:00");
+  assertEquals((await json("Africa/Nairobi")).created_at, "2026-10-03T00:30:00+03:00");
+  assertEquals((await json("America/New_York")).created_at, "2026-10-02T17:30:00-04:00");
+  assertEquals((await json("Asia/Kathmandu")).created_at, "2026-10-03T03:15:00+05:45");
+  const row = await json();
+  assertEquals([row.amount_kes, row.currency], [1250.5, "KES"]);
+  assertEquals(row.confirmed_at, null, "an empty timestamp stays empty");
+  const csv = await (await adminExport(makeDeps(w))(post({ dataset: "payments" }, bearer))).text();
+  assert(csv.split("\r\n")[0].includes("amount_kes,currency,method"), "the currency sits next to the amount");
+  assert(csv.includes("1250.5,KES"));
+});
+
+Deno.test("admin-export: an id list exports only those rows, in the allow-listed columns, and is audited as filtered", async () => {
+  const w = world();
+  w.tables.businesses = [
+    { id: "00000000-0000-0000-0000-000000000001", name: "A", pin: "x", created_at: "2026-10-01T00:00:00Z" },
+    { id: "00000000-0000-0000-0000-000000000002", name: "B", created_at: "2026-10-02T00:00:00Z" },
+    { id: "00000000-0000-0000-0000-000000000003", name: "C", created_at: "2026-10-03T00:00:00Z" },
+  ];
+  const res = await adminExport(makeDeps(w))(post({ dataset: "businesses", format: "json", ids: ["00000000-0000-0000-0000-000000000003", "00000000-0000-0000-0000-000000000001"] }, bearer));
+  const out = await res.json();
+  assertEquals(out.rows.map((r: any) => r.name), ["C", "A"]);
+  assertEquals("pin" in out.rows[0], false);
+  assertEquals((await adminExport(makeDeps(w))(post({ dataset: "businesses", ids: ["nope"] }, bearer))).status, 422);
+  const last = w.tables.audit_log.at(-1)!;
+  assertEquals([last.action, last.after.filtered, last.after.rows, last.after.timeZone], ["export.run", true, 2, "UTC"]);
 });
 
 // ---------------------------------------------------------------------------
