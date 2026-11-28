@@ -1,6 +1,7 @@
 // Prompt 11.1 / migration 0113: the hooks the groups left, joined. The phone, SanDisk, bread and printing fixtures are saved through
 // seller_save_item and read back with prices, tiers, media and spec issues.
 import { test, before, after, beforeEach } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { storedOptions } from "../../shared/src/seller/options.js";
 import { phone } from "../../shared/src/contracts/fixtures/phone.js";
@@ -128,4 +129,66 @@ test("a legacy item (no type, no options) saves and reads exactly as before", as
   await call("seller_save_item", id, fields);
   const row = await item(id);
   assert.equal(row.has_options, false); assert.equal(row.product_type_id, null);
+});
+
+// Task 7: the media kind rule holds for every non-photo kind, on a value's mediaId and on a combination's mediaIds,
+// and a photo or a video is still accepted in both places.
+const MEDIA_KINDS = [
+  ["poster", "poster", "image/jpeg"],
+  ["model", "model-glb", "model/gltf-binary"],
+  ["spin", "spin-frame", "image/jpeg"],
+  ["extra", "extra-image", "image/jpeg"],
+];
+const addMedia = async (id, kind, role, mime) => {
+  const [m] = await sql(c, `insert into item_media (item_id, business_id, kind, role, path, mime) values ($1, $2, $3, $4, $5, $6) returning id`,
+    [id, ids.bizA, kind, role, `${ids.bizA}/${id}/${kind}-${Math.random().toString(36).slice(2)}`, mime]);
+  return m.id;
+};
+const errorOf = (p) => p.then(() => null, (e) => String(e?.message ?? e));
+
+for (const [kind, role, mime] of MEDIA_KINDS) {
+  test(`option media: a ${kind} row is refused as a value's mediaId (invalid_options) and as a combination's mediaIds (invalid_variant)`, async () => {
+    const id = await call("seller_save_item", null, fromSpec(phone()));
+    const mediaId = await addMedia(id, kind, role, mime);
+
+    const asValue = fromSpec(phone());
+    asValue.options.axes[0].values[0].mediaId = mediaId;
+    assert.match(await errorOf(call("seller_save_item", id, asValue)) ?? "accepted", /invalid_options/);
+
+    const asVariant = fromSpec(phone());
+    asVariant.options.variants[0].mediaIds = [mediaId];
+    assert.match(await errorOf(call("seller_save_item", id, asVariant)) ?? "accepted", /invalid_variant/);
+  });
+}
+
+test("option media: a photo and a video are accepted as a value's mediaId and as a combination's mediaIds", async () => {
+  const id = await call("seller_save_item", null, fromSpec(phone()));
+  const photo = await addMedia(id, "image", "image", "image/jpeg");
+  const video = await addMedia(id, "video", "video", "video/mp4");
+  const f = fromSpec(phone());
+  f.options.axes[0].values[0].mediaId = photo;
+  f.options.variants[0].mediaIds = [video];
+  await call("seller_save_item", id, f);
+  const [row] = await sql(c, `select option_axes #>> '{0,values,0,mediaId}' as value_media from items where id = $1`, [id]);
+  assert.equal(row.value_media, photo);
+  assert.deepEqual((await sql(c, `select media_ids from item_variants where item_id = $1 order by sort limit 1`, [id]))[0].media_ids, [video]);
+});
+
+test("supabase/diagnose-option-media.sql lists option pictures that are not a photo or a video, and nothing else", async () => {
+  const diagnose = readFileSync(new URL("../diagnose-option-media.sql", import.meta.url), "utf8");
+  const id = await call("seller_save_item", null, fromSpec(phone()));
+  const photo = await addMedia(id, "image", "image", "image/jpeg");
+  const f = fromSpec(phone());
+  f.options.axes[0].values[0].mediaId = photo;
+  f.options.variants[0].mediaIds = [photo];
+  await call("seller_save_item", id, f);
+  assert.equal((await sql(c, diagnose)).length, 0, "a photo is fine");
+
+  // An old row, written straight to the tables the way data from before migration 0113 could look.
+  const poster = await addMedia(id, "poster", "poster", "image/jpeg");
+  await sql(c, `update items set option_axes = jsonb_set(option_axes, '{0,values,0,mediaId}', to_jsonb($2::text)) where id = $1`, [id, poster]);
+  await sql(c, `update item_variants set media_ids = array[$2::uuid] where id = (select id from item_variants where item_id = $1 order by sort limit 1)`, [id, poster]);
+  const rows = await sql(c, diagnose);
+  assert.deepEqual(rows.map((r) => [r.place, r.media_kind]).sort(), [["combination", "poster"], ["value", "poster"]]);
+  assert.ok(rows.every((r) => r.item_id === id && r.media_id === poster));
 });
