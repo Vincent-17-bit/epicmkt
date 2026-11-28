@@ -261,6 +261,11 @@ describe("listMessage", () => {
     expect(text).toBe(["Hi Cyber Hub, I'd like to book on EpicMKT:", "1. *Printing, black and white* x50 · KES 500", "2. *Computer use* 2.5 hour · KES 300", "Total: KES 800", "When are you free?"].join("\n"));
   });
 
+  it("a counted service in whole units uses the price unit as its word", () => {
+    const text = listMessage({ business: { name: "Cyber Hub" }, lines: [line({ name: "Printing", optionLabel: "", qty: 50, total: 500, service: true, counted: true, countWord: "per page" }), line({ name: "Scan", optionLabel: "", qty: 1, total: 20, service: true, counted: true, countWord: "page" }), line({ name: "Lamination", optionLabel: "", qty: 3, total: 150, service: true, counted: true })] });
+    expect(text.split("\n").slice(1, 4)).toEqual(["1. *Printing* 50 pages · KES 500", "2. *Scan* 1 page · KES 20", "3. *Lamination* x3 · KES 150"]);
+  });
+
   it("products and services together: products first, then To book:, one total", () => {
     const text = listMessage({ business: shop, lines: [line({ name: "Haircut", optionLabel: "", total: 500, service: true }), line()] });
     expect(text.split("\n")).toEqual(["Hi Nyumbani Home Store, I found these on EpicMKT:", "1. *Wooden coffee table* (Walnut) x1 · KES 8,500", "To book:", "2. *Haircut* · KES 500", "Total: KES 9,000", "Are they available? When are you free?"]);

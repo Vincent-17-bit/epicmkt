@@ -83,6 +83,12 @@ export function choiceLines(option, variant) {
   return variant?.label ? [{ label: "Option", value: String(variant.label) }] : [];
 }
 
+const countText = (qty, word) => {
+  const unit = plain(word).replace(/^per\s+/i, "").toLowerCase();
+  if (!unit) return `x${qty}`;
+  return `${qty} ${qty === 1 || unit.endsWith("s") ? unit : `${unit}s`}`;
+};
+
 const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 
 export function orderMessage({ item, shop = "", choices = [], order }) {
@@ -232,7 +238,7 @@ export function listMessage({ business, lines }) {
   const row = (l, n) => {
     let text = `${n}. *${plain(l.name)}*`;
     if (l.optionLabel) text += ` (${plain(l.optionLabel)})`;
-    if (!l.service || l.counted) text += ` ${l.measure ? amountText(l.qty, l.unitLabel) : `x${l.qty}`}`;
+    if (!l.service || l.counted) text += ` ${l.measure ? amountText(l.qty, l.unitLabel) : l.counted ? countText(l.qty, l.countWord) : `x${l.qty}`}`;
     if (Number.isFinite(l.total)) text += ` · ${formatKes(l.total)}`;
     else if (l.status === "choose_options" || l.status === "option_gone") text += " · which option?";
     else text += " · price?";
