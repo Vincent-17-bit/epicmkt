@@ -1157,18 +1157,34 @@ export const saveItem = async (id, f) => {
   return made.id;
 };
 // seller_check_item: the issues a save would raise, without saving. { ok: true, issues: [] } or { ok: false, issues: [{ code }] }.
+// Like the database, a call that carries `publish` (true or false) also gets the spec result, the 3D warnings of a saved item, and,
+// when publish is true, the spec blockers as `spec_*` issues that make `ok` false. Without `publish` the answer is the plain one.
 export const checkItem = async (id, f) => {
   signedIn();
   await wait();
   const name = String(f?.name ?? "").trim();
+  let base;
   try {
     if (name.length < 2 || name.length > 120) throw new ApiError("invalid_name");
     await prepareSave(id, f ?? {});
-    return { ok: true, issues: [] };
+    base = { ok: true, issues: [] };
   } catch (e) {
-    if (e instanceof ApiError && e.code !== "unauthorized") return { ok: false, issues: [{ code: e.code }] };
-    throw e;
+    if (e instanceof ApiError && e.code !== "unauthorized") base = { ok: false, issues: [{ code: e.code }] };
+    else throw e;
   }
+  if (!f || f.publish === undefined) return base;
+  const publish = f.publish === true || f.publish === "true";
+  const old = id ? bill.items.find((i) => i.id === id) : null;
+  const pick = (k) => (f[k] !== undefined ? f[k] : old?.[k]);
+  const axes = f.options?.axes ?? (id ? bill.options.get(id)?.axes : null) ?? [];
+  const type = productTypeById(pick("productTypeId"));
+  // Like items.spec_gate_exempt: an item that was live before the rules is not blocked until its gated fields change.
+  const grandfathered = Boolean(old) && !gated.has(old.id);
+  const spec = specIssues({ specs: pick("specs") ?? [], brand: pick("brand") ?? null, packSize: pick("packSize") ?? null, includes: pick("includes") ?? [], axes }, type?.specRows?.length ? type : undefined, { grandfathered });
+  const issues = [...base.issues];
+  if (publish) spec.blockers.forEach((b) => issues.push({ code: `spec_${b.code}`, key: b.key, label: b.label, level: b.level, message: b.message }));
+  if (old) view3dIssues(rows3d(old.id)).forEach((i) => issues.push({ code: `media3d_${i.code}`, scope: i.scope ?? null, level: "warning" }));
+  return { ok: base.ok && (!publish || spec.blockers.length === 0), issues, spec: { ...spec, canSave: true, canPublish: spec.blockers.length === 0, grandfathered } };
 };
 // The editor's read: like seller_item_options (raw stock counts, no internal keys).
 export const getItemOptions = async (id) => {

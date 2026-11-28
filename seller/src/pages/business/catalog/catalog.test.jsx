@@ -1113,3 +1113,22 @@ describe("item editor sections", () => {
     await waitFor(() => expect(made.hasVideo).toBe(false));
   });
 });
+
+describe("showing an item the database refuses", () => {
+  it("says why, in the database's words, instead of a bare code", async () => {
+    const user = userEvent.setup();
+    await open();
+    await ready();
+    await openMenu(user, "it-fade");
+    await go(user, () => within(card("it-fade")).getByRole("menuitem", { name: /^Hide/ }));
+    await waitFor(() => expect(M.state.items[0].visible).toBe(false));
+    const refused = Object.assign(new Error("publish_blocked"), { code: "publish_blocked", details: JSON.stringify([{ key: "treatment-method", label: "Treatment method", message: "Treatment method is required" }]) });
+    const bulk = vi.spyOn(api, "bulkItems").mockRejectedValueOnce(refused);
+    await openMenu(user, "it-fade");
+    await go(user, () => within(card("it-fade")).getByRole("menuitem", { name: /^Show/ }));
+    expect(await screen.findByText("Not published. Treatment method is required.")).toBeInTheDocument();
+    expect(screen.queryByText(/publish_blocked/)).toBeNull();
+    expect(M.state.items[0].visible).toBe(false);
+    bulk.mockRestore();
+  });
+});

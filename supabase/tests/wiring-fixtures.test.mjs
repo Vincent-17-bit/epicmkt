@@ -205,3 +205,25 @@ test("supabase/diagnose-option-media.sql lists option pictures that are not a ph
   assert.deepEqual(rows.map((r) => [r.place, r.media_kind]).sort(), [["combination", "poster"], ["value", "poster"]]);
   assert.ok(rows.every((r) => r.item_id === id && r.media_id === poster));
 });
+
+// Task 9: the exact answer shape of seller_check_item. seller/src/api/mock.js returns the same keys (seller/src/api/checkItem.parity.test.jsx
+// pins the other side), so the editor reads both the same way.
+test("seller_check_item: the answer shape when publish is asked, with a blocker, and the plain shape when it is not", async () => {
+  const bare = { ...fromSpec(phone()), specs: [], brand: null };
+  delete bare.options;
+  const asked = await call("seller_check_item", null, { ...bare, publish: true });
+  assert.deepEqual(Object.keys(asked).sort(), ["issues", "ok", "spec"]);
+  assert.deepEqual(Object.keys(asked.spec).sort(), ["blockers", "canPublish", "canSave", "grandfathered", "score", "warnings"].sort());
+  assert.equal(asked.ok, asked.spec.canPublish);
+  if (asked.spec.blockers.length) {
+    const i = asked.issues.find((x) => String(x.code).startsWith("spec_"));
+    assert.ok(i, JSON.stringify(asked.issues));
+    assert.deepEqual(Object.keys(i).sort(), ["code", "key", "label", "level", "message"]);
+    assert.equal(asked.ok, false);
+  }
+  const notBlocking = await call("seller_check_item", null, { ...bare, publish: false });
+  assert.equal(notBlocking.issues.some((x) => String(x.code).startsWith("spec_")), false, "publish:false never adds spec blockers to issues");
+  assert.ok(notBlocking.spec);
+  const plain = await call("seller_check_item", null, bare);
+  assert.deepEqual(Object.keys(plain).sort(), ["issues", "ok"]);
+});

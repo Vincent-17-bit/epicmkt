@@ -222,7 +222,18 @@ const SERVICE = {
   server_error: (fn) => `The server could not finish that${fn ? ` (${fn})` : ""}. Please try again; if it keeps happening, tell support.`,
   unavailable: () => "The server is busy right now. Please try again in a minute.",
 };
+// The database refuses a go-live (a save with publish, "show", a bulk show) with publish_blocked; its detail is a JSON list of
+// { key, label, message }. Every place an item can go live reads the reasons through here, so none of them shows a bare code.
+export const blockedMessage = (e) => {
+  if (e?.code !== "publish_blocked") return null;
+  let list = [];
+  try { list = JSON.parse(e.details ?? "[]"); } catch { list = []; }
+  const lines = (Array.isArray(list) ? list : []).map((i) => i?.message ?? i?.label).filter(Boolean);
+  return lines.length ? `Not published. ${lines.join(". ")}.` : "Not published. Some required details are missing.";
+};
 export const errorText = (e, fallback) => {
+  const blocked = blockedMessage(e);
+  if (blocked) return blocked;
   if (SERVICE[e?.code] && !(e.code === "service_unreachable" && typeof navigator !== "undefined" && navigator.onLine === false)) return SERVICE[e.code](e.fn);
   if (e?.code === "limit_reached") {
     const key = String(e.message ?? "").split(":")[1] ?? "items";
