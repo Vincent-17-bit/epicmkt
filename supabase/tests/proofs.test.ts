@@ -347,3 +347,15 @@ Deno.test("proofs-purge: needs the cron secret, removes objects then rows", asyn
   assertEquals(w.tables.flag_attachments.map((a) => a.id), ["a3"]);
   assertEquals(w.tables.audit_log[0].action, "proofs_purged");
 });
+
+Deno.test("admin-proof-url: rate limited after 120 openings an hour, and nothing is audited or signed for the refused call", async () => {
+  const w = world();
+  const { up } = await uploadAndFinalize(w, [{ name: "a.pdf", type: "application/pdf", bytes: PDF_OK }]);
+  const id = up.body.uploads[0].attachmentId;
+  const h = adminProofUrl(deps(w));
+  for (let i = 0; i < 120; i++) assertEquals((await read(await h(authed({ attachmentId: id }, ADMIN_TOKEN)))).status, 200);
+  const signed = w.signedReads.length, audits = w.tables.audit_log.length;
+  const r = await read(await h(authed({ attachmentId: id }, ADMIN_TOKEN)));
+  assertEquals([r.status, r.body.error], [429, "rate_limited"]);
+  assertEquals([w.signedReads.length, w.tables.audit_log.length], [signed, audits]);
+});

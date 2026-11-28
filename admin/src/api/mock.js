@@ -24,7 +24,7 @@ export {
   runJob, saveTemplate, sendBroadcast, setJobActive, setTemplateEnabled,
 } from "./mockMessaging.js";
 export {
-  bulkSetItemsHidden, decideChangeRequest, getExpiryRadar, getModerationCounts, listCatalog, listChangeRequests, listFlags, listReports,
+  bulkSetItemsHidden, decideChangeRequest, getExpiryRadar, getModerationCounts, listCatalog, listChangeRequests, listFlags, getFlagProofUrl, listReports,
   raiseFlag, setModerationFlag, setReportStatus,
 } from "./mockModeration.js";
 export {

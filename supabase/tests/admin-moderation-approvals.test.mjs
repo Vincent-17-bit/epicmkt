@@ -1,6 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asAdmin } from "./db.mjs";
+import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB, asAdmin } from "./db.mjs";
 
 // 0024_admin_moderation_approvals.sql: moderation, catalogue, approvals and the expiry radar.
 let c;
@@ -166,4 +166,23 @@ test("the expiry radar lists lapsing and lapsed listings, nearest first, for any
   const narrow = await call(asAdmin, `select admin_expiry_radar(1) as r`);
   assert.deepEqual(narrow.map((x) => x.name), ["Shop B"], "only listings due within the window are listed");
   await rejects(c, asA, `select admin_expiry_radar(30)`, [], /forbidden/);
+});
+
+// 0167: the flags list carries each flag's proofs (metadata only), and the table itself stays private.
+test("admin_flags_query returns proof attachments without storage paths; a seller of another shop cannot read them", async () => {
+  const att = "60000000-0000-0000-0000-0000000000a1";
+  const pending = "60000000-0000-0000-0000-0000000000a2";
+  await sql(c, `insert into flag_attachments (id, flag_id, business_id, path, original_name, mime, size_bytes, status) values
+    ('${att}', '${flag1}', '${ids.bizA}', 'a/${flag1}/proof.pdf', 'proof.pdf', 'application/pdf', 182000, 'ready'),
+    ('${pending}', '${flag1}', '${ids.bizA}', 'a/${flag1}/photo.jpg', 'photo.jpg', 'image/jpeg', 91000, 'pending')`);
+  const out = await call(asAdmin, `select admin_flags_query('all') as r`);
+  const flag = out.rows.find((r) => r.id === flag1);
+  assert.deepEqual(flag.attachments.map((a) => [a.id, a.original_name, a.mime, a.size_bytes, a.status]), [[att, "proof.pdf", "application/pdf", 182000, "ready"], [pending, "photo.jpg", "image/jpeg", 91000, "pending"]]);
+  assert.ok(!JSON.stringify(flag.attachments).includes("path"), "storage paths never leave the database");
+  assert.deepEqual(out.rows.filter((r) => r.id !== flag1).every((r) => Array.isArray(r.attachments)), true, "a flag without proofs has an empty list");
+
+  const rowsAs = (who) => tx(c, who, async (k) => sql(k, `select id from flag_attachments`), { commit: true });
+  assert.equal((await rowsAs(asB)).length, 0, "another shop's seller sees nothing");
+  await rejects(c, asB, `select path from flag_attachments`, [], /permission denied/);
+  await rejects(c, asFinance, `select admin_flags_query('all')`, [], /forbidden/);
 });

@@ -734,3 +734,15 @@ Entry format:
 - Why: a stored 210.99 must not become 211, and a changed size price left no trace.
 - Who must act: apply migrations 0161 and 0162. Nothing else changes for clients.
 - Request files: none
+
+## 2026-11-29 P1: admin flags list carries seller proofs (migration 0167)
+
+- Contract: v1 (additive field on an admin RPC; no shared contract types change)
+- Lane / author: admin moderation
+- What changed:
+  - `admin_flags_query` rows gain `attachments: [{ id, original_name, mime, size_bytes, status }]` (empty list when none; storage paths are never returned).
+  - Admin API `getFlagProofUrl({ attachmentId })` (live: `admin-proof-url`; mock: same shape) returns `{ url, expiresIn: 60, name, mime, size }`. Errors: `not_found`, `forbidden`, `rate_limited`, `server_error`.
+  - The Moderation > Flags tab shows each proof with an "Open" button that asks for a fresh URL on every click.
+- Why: sellers upload proofs to admin-raised flags, but admins had no way to open them.
+- Who must act: apply migration 0167 and deploy the admin app. `admin-proof-url` is already deployed.
+- Request files: none

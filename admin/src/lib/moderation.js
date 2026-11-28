@@ -105,3 +105,24 @@ export function whatsappLink(phone, text = "") {
   if (!intl) return null;
   return `https://wa.me/${intl}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
+
+// ---- Seller proofs on a flag -------------------------------------------------------------------------------------------
+// Messages for the "Open" button on a proof file. Keyed by the error code admin-proof-url (or the API layer) answers with.
+export const PROOF_ERROR_TEXT = {
+  not_found: "That file is not available. It may still be checked, or it was removed.",
+  forbidden: "Your role cannot open seller proofs.",
+  unauthorized: "Your session ended. Sign in again, then press Open.",
+  rate_limited: "You have opened a lot of proofs this hour. Wait a few minutes and try again.",
+  expired: "The link expired before it opened. Press Open again.",
+  server_error: "The file could not be opened right now. Try again in a moment.",
+};
+export const proofErrorText = (code) => PROOF_ERROR_TEXT[code] ?? PROOF_ERROR_TEXT.server_error;
+
+// "182 KB", "1.4 MB": decimal units, no locale assumption beyond the digits the browser already uses.
+export function fileSizeLabel(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  if (n < 1000) return `${n} B`;
+  if (n < 1_000_000) return `${Math.round(n / 1000)} KB`;
+  return `${(n / 1_000_000).toFixed(1)} MB`;
+}

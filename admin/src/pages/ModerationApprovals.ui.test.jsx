@@ -15,6 +15,7 @@ const change = (over = {}) => ({
 const api = {
   getModerationCounts: vi.fn(async () => ({ flags_open: 1, flags_replied: 0, flags_overdue: 1, reports_open: 2, items_hidden: 0 })),
   listFlags: vi.fn(),
+  getFlagProofUrl: vi.fn(),
   listReports: vi.fn(),
   listCatalog: vi.fn(),
   setModerationFlag: vi.fn(async () => true),
@@ -55,6 +56,37 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("Moderation", () => {
+  it("lists a flag's proofs and fetches a fresh URL on every Open click", async () => {
+    const rows = [{ id: "f1", business_id: "b1", business_name: "Lakeside Provisions", item_name: null, reason: "Photo does not match", status: "open", seller_message: null, seller_reply: null, due_at: null, created_at: "2026-09-25T00:00:00Z", overdue: false,
+      attachments: [{ id: "a1", original_name: "invoice.pdf", mime: "application/pdf", size_bytes: 182000, status: "ready" }, { id: "a2", original_name: "label.jpg", mime: "image/jpeg", size_bytes: 91000, status: "pending" }] }];
+    api.listFlags.mockResolvedValue({ total: 1, rows });
+    api.getFlagProofUrl.mockResolvedValue({ url: "https://files.example/signed", expiresIn: 60 });
+    const open = vi.spyOn(window, "open").mockReturnValue({});
+    renderPage(<ModerationPage />);
+    const button = await screen.findByRole("button", { name: "Open proof invoice.pdf" });
+    expect(screen.getByText("182 KB", { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /label\.jpg/ })).toBeNull();
+    expect(screen.getByText("Being checked")).toBeInTheDocument();
+    fireEvent.click(button);
+    await waitFor(() => expect(open).toHaveBeenCalledWith("https://files.example/signed", "_blank", "noopener,noreferrer"));
+    fireEvent.click(await screen.findByRole("button", { name: "Open proof invoice.pdf" }));
+    await waitFor(() => expect(api.getFlagProofUrl).toHaveBeenCalledTimes(2));
+    expect(api.getFlagProofUrl).toHaveBeenCalledWith({ attachmentId: "a1" });
+    expect(document.querySelector("a[href*='signed']")).toBeNull();
+    open.mockRestore();
+  });
+
+  it.each([["rate_limited", /lot of proofs/], ["forbidden", /cannot open seller proofs/], ["not_found", /not available/], ["expired", /link expired/]])("says what went wrong when opening fails with %s", async (code, text) => {
+    api.listFlags.mockResolvedValue({ total: 1, rows: [{ id: "f1", business_id: "b1", business_name: "Lakeside Provisions", item_name: null, reason: "Why", status: "open", due_at: null, created_at: "2026-09-25T00:00:00Z", overdue: false, attachments: [{ id: "a1", original_name: "x.pdf", mime: "application/pdf", size_bytes: 10, status: "ready" }] }] });
+    api.getFlagProofUrl.mockRejectedValue(Object.assign(new Error(code), { code }));
+    const open = vi.spyOn(window, "open").mockReturnValue({});
+    renderPage(<ModerationPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open proof x.pdf" }));
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
   it("shows flags with the overdue warning and resolves one", async () => {
     renderPage(<ModerationPage />);
     expect(await screen.findByText("Photo does not match")).toBeInTheDocument();

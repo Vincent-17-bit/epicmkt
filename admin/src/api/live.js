@@ -647,6 +647,9 @@ const pageArgs = ({ page = 0, pageSize = 50 } = {}) => ({ p_limit: pageSize, p_o
 export const getModerationCounts = () => detailRpc("admin_moderation_counts", {});
 export const listFlags = ({ status = "open", search = "", ...paging } = {}) =>
   detailRpc("admin_flags_query", { p_status: status, p_search: search.trim() || null, ...pageArgs(paging) });
+// A fresh 60 second signed URL for one proof file a seller attached to a flag (admin-proof-url; every opening is audited).
+// Never cache the answer: ask again on every click. Errors: not_found, forbidden, rate_limited, server_error.
+export const getFlagProofUrl = ({ attachmentId }) => callFunction("admin-proof-url", { attachmentId });
 export const listReports = ({ status = "open", search = "", ...paging } = {}) =>
   detailRpc("admin_reports_query", { p_status: status, p_search: search.trim() || null, ...pageArgs(paging) });
 export const setReportStatus = ({ id, status, note = null }) => detailRpc("admin_set_report_status", { p_id: id, p_status: status, p_note: note });

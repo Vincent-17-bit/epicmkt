@@ -12,7 +12,8 @@ const needReason = (reason) => {
 };
 
 let flags = [
-  { id: "f1", business_id: "b1", business_name: "Lakeside Provisions", item_id: "i1", item_name: "Dairy meal 70kg", reason: "Photo does not match", status: "open", seller_message: "The photo shows a different brand. Please upload the right one.", seller_reply: null, due_at: at(-DAY), created_at: at(-4 * DAY) },
+  { id: "f1", business_id: "b1", business_name: "Lakeside Provisions", item_id: "i1", item_name: "Dairy meal 70kg", reason: "Photo does not match", status: "open", seller_message: "The photo shows a different brand. Please upload the right one.", seller_reply: null, due_at: at(-DAY), created_at: at(-4 * DAY),
+    attachments: [{ id: "fa1", original_name: "invoice-brand-photo.pdf", mime: "application/pdf", size_bytes: 182000, status: "ready" }, { id: "fa2", original_name: "label.jpg", mime: "image/jpeg", size_bytes: 91000, status: "pending" }] },
   { id: "f2", business_id: "b2", business_name: "Fade Kings", item_id: null, item_name: null, reason: "Opening hours look wrong", status: "replied", seller_message: "Are you open on Sundays?", seller_reply: "Yes, 10am to 4pm.", due_at: at(2 * DAY), created_at: at(-DAY) },
   { id: "f3", business_id: "b3", business_name: "Bustani Foods", item_id: "i3", item_name: "1 kg vanilla cake", reason: "Price missing", status: "resolved", seller_message: "Please add a price.", seller_reply: "Added.", due_at: at(-6 * DAY), created_at: at(-9 * DAY) },
 ];
@@ -55,8 +56,16 @@ export async function listFlags({ status = "open", search = "", ...paging } = {}
   await latency();
   const rows = flags
     .filter((f) => (status === "all" || f.status === status) && (matches(f.business_name, search) || matches(f.reason, search)))
-    .map((f) => ({ ...f, overdue: f.status !== "resolved" && Boolean(f.due_at) && Date.parse(f.due_at) < Date.now() }));
+    .map((f) => ({ ...f, attachments: f.attachments ?? [], overdue: f.status !== "resolved" && Boolean(f.due_at) && Date.parse(f.due_at) < Date.now() }));
   return page(rows, paging);
+}
+
+// Mirrors admin-proof-url: only a checked ("ready") upload opens, and each call hands back a new short-lived URL.
+export async function getFlagProofUrl({ attachmentId }) {
+  await latency();
+  const file = flags.flatMap((f) => f.attachments ?? []).find((a) => a.id === attachmentId);
+  if (!file || file.status !== "ready") throw new ApiError("not_found");
+  return { url: `https://example.invalid/proof/${file.id}?t=${Date.now()}`, expiresIn: 60, name: file.original_name, mime: file.mime, size: file.size_bytes };
 }
 
 export async function listReports({ status = "open", search = "", ...paging } = {}) {

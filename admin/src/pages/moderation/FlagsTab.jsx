@@ -9,6 +9,7 @@ import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
 import { dueLabel } from "../../lib/moderation.js";
 import { stampDay } from "../../lib/time.js";
+import ProofFiles from "./ProofFiles.jsx";
 
 const PAGE_SIZE = 25;
 const STATUSES = [["open", "Open"], ["replied", "Seller replied"], ["resolved", "Resolved"], ["all", "All"]];
@@ -64,7 +65,7 @@ export default function FlagsTab() {
                     <td><Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link></td>
                     <td>{row.item_name ?? "Whole business"}</td>
                     <td><strong>{row.reason}</strong>{row.seller_message ? <div className="muted">{row.seller_message}</div> : null}<div className="muted">Raised {stamp(row.created_at)}</div></td>
-                    <td>{row.seller_reply ?? <span className="muted">No reply yet</span>}</td>
+                    <td>{row.seller_reply ?? <span className="muted">No reply yet</span>}<ProofFiles files={row.attachments} allowed={can("moderation.view")} why={why("moderation.view")} /></td>
                     <td className={row.overdue ? "text-danger" : ""}>{dueLabel(row) || "–"}</td>
                     <td><span className={`status-pill ${row.status === "resolved" ? "status-pill--neutral" : row.status === "replied" ? "status-pill--healthy" : "status-pill--degraded"}`}>{row.status}</span></td>
                     <td>
