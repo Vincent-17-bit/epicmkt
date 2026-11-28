@@ -4,7 +4,7 @@ import { qualityLabel, qualityScore } from "./model.js";
 import styles from "./editor.module.css";
 
 // The quality meter and what would raise it. Advisory: every suggestion is a link to the field, none of it blocks a save.
-export default function QualityPanel({ checks, onJump, showDone = true, headingLevel = "h3", issues = null }) {
+export default function QualityPanel({ checks, onJump, showDone = true, headingLevel = "h3", issues = null, serverIssues = [] }) {
   const score = qualityScore(checks);
   const todo = checks.filter((c) => !c.done);
   const done = checks.filter((c) => c.done);
@@ -66,6 +66,18 @@ export default function QualityPanel({ checks, onJump, showDone = true, headingL
             </ul>
           )}
         </div>
+      )}
+      {serverIssues.length > 0 && (
+        <ul className={styles.todoList} aria-label="Also check" data-testid="server-issues">
+          {serverIssues.map((w) => (
+            <li key={w.id}>
+              <button type="button" className={styles.jump} onClick={() => onJump(w.step, w.focus ?? undefined)}>
+                <span><FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" /> {w.message}</span>
+                <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       {showDone && done.length > 0 && (
         <ul className={styles.doneList} aria-label="Already done">

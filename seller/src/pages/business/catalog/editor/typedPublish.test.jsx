@@ -37,7 +37,7 @@ describe("a typed item, from the editor to the shop", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Publish" }));
 
-    await screen.findByText("Item added and visible to customers.");
+    await screen.findByText("Item added and visible to customers.", {}, { timeout: 4000 });
     const saved = (await api.getCatalog()).items.find((i) => i.name === "Tilisi Spring Water 5L");
     expect(saved.visible).toBe(true);
     expect(saved.specs).toEqual([expect.objectContaining({ label: "Water type", value: "Spring" })]);

@@ -5,7 +5,7 @@ import QualityPanel from "./Quality.jsx";
 import { publishIssues } from "./checks/index.js";
 import styles from "./editor.module.css";
 
-export default function ReviewSection({ form, checks, isNew, onJump, type, grandfathered = false, colourPhotos, sizeChart, onPublish, busy = false }) {
+export default function ReviewSection({ form, checks, isNew, onJump, type, grandfathered = false, colourPhotos, sizeChart, onPublish, busy = false, serverIssues = [] }) {
   const check = validateItemForm(form);
   const problems = check.ok ? [] : errorList(check.errors);
   const issues = publishIssues(form, { type, grandfathered, colourPhotos, sizeChart });
@@ -55,7 +55,7 @@ export default function ReviewSection({ form, checks, isNew, onJump, type, grand
         {isNew && <p className={styles.hint}>New items are saved as drafts. Use Show when you are ready for customers to see them.</p>}
       </div>
 
-      <QualityPanel checks={checks} onJump={onJump} issues={issues} />
+      <QualityPanel checks={checks} onJump={onJump} issues={issues} serverIssues={serverIssues} />
     </SectionCard>
   );
 }

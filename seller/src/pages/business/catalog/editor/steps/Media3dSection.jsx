@@ -4,12 +4,9 @@ import * as api from "../../../../../api/index.js";
 import ModelUpload from "../../../../../components/ModelUpload.jsx";
 import SpinBuilder from "../../../../../components/SpinBuilder.jsx";
 import styles from "../../../../../components/media3d.module.css";
+import { MEDIA3D_ISSUE_TEXT } from "../../../../../lib/issueText.js";
 
-const ISSUE_TEXT = {
-  view3d_missing_poster: "Add a poster picture, or this 3D view will not be shown.",
-  spin_too_few_frames: "The spin needs at least 12 pictures.",
-  spin_too_many_frames: "The spin has more than 72 pictures. Remove some."
-};
+const ISSUE_TEXT = MEDIA3D_ISSUE_TEXT;
 
 /** Where a saved item gets a 3D model and/or a photo spin, for the whole item or for one value such as a colour. */
 export default function Media3dSection({ itemId, options }) {

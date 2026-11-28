@@ -23,6 +23,8 @@ import { visibleSteps } from "./steps/index.js";
 import { useProductTypes } from "./steps/useProductTypes.js";
 import { settleBrand, settleSpecLinks, linkBrand } from "./brandValue.js";
 import { blockedText } from "./publishWire.js";
+import { readVerdict, verdictText } from "./serverCheck.js";
+import { useServerCheck } from "./useServerCheck.js";
 import { publishIssues } from "./checks/index.js";
 import { remember } from "../../../../lib/shopMemory.js";
 import { ownValue } from "./typedRows.js";
@@ -229,6 +231,8 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const grandfathered = live && detailsKey(form) === detailsKey(JSON.parse(baseRef.current));
 
   const checks = useMemo(() => qualityChecks(form, media.photoCount), [form, media.photoCount]);
+  const server = useServerCheck({ itemId: item?.id ?? null, form });
+  const serverIssues = server?.warnings ?? [];
   // The steps the seller sees (a step can hide itself with visibleWhen). Everything that numbers or steps through them reads this list.
   const typeName = productTypes.types.find((t) => t.id === form.productTypeId)?.name;
   const features = usePlanFeatures();
@@ -423,11 +427,23 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       let refusal = "";
       const auto = isNew && catalogDefaults.start_visible && media.photoCount > 0;
       if ((publish || auto) && problems.length === 0) {
-        try {
-          await api.bulkItems("show", [id]);
-          published = true;
-        } catch (err) {
-          if (publish) refusal = blockedText(err) ?? errorText(err);
+        // Ask the database first, in the words it will use, so the seller gets the whole list and a jump to the first thing to fix.
+        // The table trigger stays the safety net: if this question itself fails, "show" is still tried and still refused when blocked.
+        let verdict = null;
+        try { verdict = readVerdict(await api.checkItem(id, { ...fields, publish: true })); } catch { verdict = null; }
+        if (verdict && !verdict.ok) {
+          if (publish) {
+            refusal = verdictText(verdict) || "Not published. Some required details are missing.";
+            const first = verdict.blockers[0];
+            if (first) goTo(first.step, first.focus ?? undefined);
+          }
+        } else {
+          try {
+            await api.bulkItems("show", [id]);
+            published = true;
+          } catch (err) {
+            if (publish) refusal = blockedText(err) ?? errorText(err);
+          }
         }
       }
       if (form.productTypeId) {
@@ -542,7 +558,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const sizeChart = { needed: wantsGuide({ guide: null, options: form.options, typeName, itemName: form.name }), has: Boolean(form.sizeGuide) };
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
-  const stepProps = { itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos };
+  const stepProps = { itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, serverIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
   const stepButtons = (variant) => (
@@ -627,7 +643,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
         {split && <aside className={styles.previewCol}><LivePreview form={form} images={media.imageUrls} media={media.preview} area={area} tiles={media.tiles} item={item} business={business} shop={shop} extras={extras} /></aside>}
         {bp === "wide" && (
           <aside className={styles.checkCol} aria-label="Checklist">
-            <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} />
+            <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" serverIssues={serverIssues} issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} />
           </aside>
         )}
       </div>
