@@ -4,7 +4,7 @@ import { qualityLabel, qualityScore } from "./model.js";
 import styles from "./editor.module.css";
 
 // The quality meter and what would raise it. Advisory: every suggestion is a link to the field, none of it blocks a save.
-export default function QualityPanel({ checks, onJump, showDone = true, headingLevel = "h3", issues = null }) {
+export default function QualityPanel({ checks, onJump, showDone = true, headingLevel = "h3", issues = null, mediaIssues = [] }) {
   const score = qualityScore(checks);
   const todo = checks.filter((c) => !c.done);
   const done = checks.filter((c) => c.done);
@@ -65,6 +65,21 @@ export default function QualityPanel({ checks, onJump, showDone = true, headingL
               ))}
             </ul>
           )}
+        </div>
+      )}
+      {mediaIssues.length > 0 && (
+        <div data-testid="media3d-quality">
+          <Heading className={styles.subTitle}>3D view</Heading>
+          <ul className={styles.todoList} aria-label="3D view problems">
+            {mediaIssues.map((w) => (
+              <li key={w.id}>
+                <button type="button" className={styles.jump} onClick={() => onJump(w.step, w.focus)}>
+                  <span><FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" /> {w.message}</span>
+                  <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {showDone && done.length > 0 && (

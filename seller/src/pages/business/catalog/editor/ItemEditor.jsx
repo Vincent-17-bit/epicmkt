@@ -28,6 +28,7 @@ import { remember } from "../../../../lib/shopMemory.js";
 import { ownValue } from "./typedRows.js";
 import { emptyPage, pageErrors, pageOf, pagePayload, pendingKeys } from "./page.js";
 import { useExtras } from "./useExtras.js";
+import { useMedia3dWarnings } from "./useMedia3dWarnings.js";
 import styles from "./editor.module.css";
 
 const CATALOG = "/business/catalog";
@@ -540,9 +541,10 @@ function EditorForm({ item, sections, category, business, shop = null }) {
 
   const onPublish = isNew || !live ? () => save({ stay: true, publish: true }) : undefined;
   const sizeChart = { needed: wantsGuide({ guide: null, options: form.options, typeName, itemName: form.name }), has: Boolean(form.sizeGuide) };
+  const mediaIssues = useMedia3dWarnings(item?.id ?? null, form.options);
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
-  const stepProps = { itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos };
+  const stepProps = { itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
   const stepButtons = (variant) => (
@@ -627,7 +629,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
         {split && <aside className={styles.previewCol}><LivePreview form={form} images={media.imageUrls} media={media.preview} area={area} tiles={media.tiles} item={item} business={business} shop={shop} extras={extras} /></aside>}
         {bp === "wide" && (
           <aside className={styles.checkCol} aria-label="Checklist">
-            <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} />
+            <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} mediaIssues={mediaIssues} />
           </aside>
         )}
       </div>

@@ -102,6 +102,19 @@ test("an option value's media must be a photo or video, not a 3D row", async () 
   await assert.rejects(() => call("seller_save_item", id, f));
 });
 
+test("a variant's media must be a photo or video too: a poster, spin frame or model is refused, a photo is accepted", async () => {
+  const id = await call("seller_save_item", null, fromSpec(phone()));
+  const add = async (kind, role, mime) => (await sql(c, `insert into item_media (item_id, business_id, kind, role, path, mime) values ($1, $2, $3, $4, $5, $6) returning id`, [id, ids.bizA, kind, role, `${ids.bizA}/${id}/${kind}-${Math.random().toString(36).slice(2)}`, mime]))[0].id;
+  const withVariantMedia = (mediaId) => { const f = fromSpec(phone()); f.options.variants[0].mediaIds = [mediaId]; return f; };
+  for (const [kind, role, mime] of [["poster", "poster", "image/jpeg"], ["spin", "spin-frame", "image/jpeg"], ["model", "model-glb", "model/gltf-binary"]]) {
+    const mediaId = await add(kind, role, mime);
+    await assert.rejects(() => call("seller_save_item", id, withVariantMedia(mediaId)), undefined, `${kind} must be refused`);
+  }
+  await call("seller_save_item", id, withVariantMedia(await add("image", "image", "image/jpeg")));
+  const [row] = await sql(c, `select cardinality(media_ids) n from item_variants where item_id = $1 order by sort limit 1`, [id]);
+  assert.equal(row.n, 1);
+});
+
 test("media option ids follow the item: a removed value is dropped from its photos", async () => {
   const id = await call("seller_save_item", null, fromSpec(phone()));
   await sql(c, `insert into item_media (item_id, business_id, kind, role, path, mime, option_ids) values ($1, $2, 'image', 'image', $3, 'image/jpeg', '{grey,black}')`, [id, ids.bizA, `${ids.bizA}/${id}/a.jpg`]);
