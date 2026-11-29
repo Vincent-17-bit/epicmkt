@@ -1,7 +1,7 @@
 # Seller api: product types, type requests and productTypeId (answers lane B's 2026-11-05 request)
 
 - From: a08 (lane A)      - To: seller (lane B / C)      - Date: 2026-11-06
-- Status: open
+- Status: done
 - Contract: v1, "A08" in docs/contracts/CHANGES.md
 
 ## Answers to the open questions
@@ -20,3 +20,8 @@
 
 ## Meanwhile
 Keep the stand-ins behind `TODO(contract:A06)` until these wrappers exist.
+
+## Response
+
+The wrappers exist as `sellerProductTypes` and `sellerRequestType` in `seller/src/api/` (index.js, live.js with the RPCs `seller_product_types` and
+`seller_request_type`, and mock.js). No `TODO(contract:A06)` stand-ins are left in seller, client, admin or shared. Checked against the code on 2026-11-29.

@@ -1,7 +1,7 @@
 # Wire the 3D checks into seller_check_item and keep 3D rows out of option media ids (from A17 to G03)
 
 - From: G06 / A17      - To: G03 (A04, J01)      - Date: 2026-11-12
-- Status: open
+- Status: done
 - Contract: v1, 2026-11-12 G06 A17
 
 ## Need
@@ -17,3 +17,11 @@ In `seller_check_item`: `issues := issues || public.item_check_media3d(item)` (t
 
 ## Meanwhile
 Nothing is blocked. `item_check_media3d` and `seller_item_media3d` are usable directly.
+
+## Response
+
+Both changes are in migration 0113_wire_hooks.sql, which patches the live function bodies in place: `seller_check_item` appends `item_check_media3d` (issue codes
+come back as `media3d_*`, level `warning`), and `item_options_apply` accepts only `kind in ('image','video')` for a value's `mediaId` and a combination's `mediaIds`.
+Tests: supabase/tests/wiring-fixtures.test.mjs covers the 3D issue, and every non-photo kind (poster, model, spin, extra) on both places, with the error codes
+`invalid_options` and `invalid_variant`. The seller editor shows the 3D warnings in the quality panel (editor/useMedia3dWarnings.js, checks/media3d.js).
+supabase/diagnose-option-media.sql lists any old option pictures that point at a non-photo row (read-only). Checked on 2026-11-29.

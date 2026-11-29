@@ -1,7 +1,7 @@
 # Expose the seller_product_types mock on the seller API
 
 - From: w0      - To: seller (Lane C)      - Date: 2026-11-05
-- Status: open
+- Status: done (named `sellerProductTypes`)
 - Contract: v1, "W0" in docs/contracts/CHANGES.md
 
 ## Need
@@ -19,3 +19,8 @@ In the mock: `getProductTypes: () => backend.getSellerProductTypes()`. In the co
 
 ## Meanwhile
 Read `PRODUCT_TYPES` from `@epicmkt/shared` behind one helper and mark it `// TODO(contract:W0)`.
+
+## Response
+
+Superseded by A06: the seller API exposes `sellerProductTypes` (live: RPC `seller_product_types`; mock: mock.js) instead of `getProductTypes`. No
+`TODO(contract:W0)` stand-ins are left. Checked against the code on 2026-11-29.
