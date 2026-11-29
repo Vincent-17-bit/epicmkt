@@ -9,7 +9,11 @@ import { lineTotal, wholeAmount } from "./money.js";
 export const formatAmount = (amount) => String(Number(Number(amount).toFixed(3)));
 
 /** "1.5 kg" (the unit is optional). */
-export const amountText = (amount, unit) => `${formatAmount(amount)}${unit ? ` ${unit}` : ""}`;
+const PLURAL_UNITS = Object.freeze({ night: "nights", month: "months", week: "weeks", day: "days", hour: "hours", session: "sessions", tonne: "tonnes", trip: "trips" });
+
+const unitWord = (amount, unit) => (Number(amount) === 1 ? unit : PLURAL_UNITS[String(unit).toLowerCase()] ?? unit);
+
+export const amountText = (amount, unit) => `${formatAmount(amount)}${unit ? ` ${unitWord(amount, unit)}` : ""}`;
 
 /** "KES 800 per kg". */
 export const perUnitText = (unitPrice, unit) => `${formatKes(unitPrice)}${unit ? ` per ${unit}` : ""}`;

@@ -12,8 +12,9 @@ import { COVERAGE_HOME } from "./coverageHome.mjs";
 import { COVERAGE_MORE } from "./coverageMore.mjs";
 import { COVERAGE_LOCAL } from "./coverageLocal.mjs";
 import { EXTRA_CATEGORY_LINKS } from "./categoryLinks.mjs";
+import { MEASURED_OVERRIDES, MEASURED_STEPS } from "./measuredByTime.mjs";
 
-export { EXTRA_CATEGORY_LINKS, FASHION, ELECTRONICS, CYBER, FOOD_HEALTH, HOME_AUTO, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL };
+export { MEASURED_OVERRIDES, MEASURED_STEPS, EXTRA_CATEGORY_LINKS, FASHION, ELECTRONICS, CYBER, FOOD_HEALTH, HOME_AUTO, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL };
 
 // A later file wins when two files describe the same id (the home and auto table is the more specific one for furniture and phone repair).
 const merged = new Map();
@@ -23,7 +24,13 @@ const linked = (type) => {
   const more = (EXTRA_CATEGORY_LINKS[type.id] ?? []).filter((id) => !type.categoryIds.includes(id));
   return more.length ? { ...type, categoryIds: [...type.categoryIds, ...more] } : type;
 };
-export const ALL_TYPES = Object.freeze([...merged.values()].map(linked));
+const measured = (type) => {
+  const time = MEASURED_OVERRIDES[type.id];
+  if (time) return { ...type, quantityMode: "measure", extras: { ...type.extras, ...time.x } };
+  const steps = MEASURED_STEPS[type.id];
+  return steps ? { ...type, extras: { ...type.extras, ...steps } } : type;
+};
+export const ALL_TYPES = Object.freeze([...merged.values()].map(linked).map(measured));
 
 const json = (v) => JSON.stringify(v);
 

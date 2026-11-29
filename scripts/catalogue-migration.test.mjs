@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildMigration, buildMore, buildLocal, buildExtras, MIGRATION_FILE, MORE_FILE, LOCAL_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
+import { buildMigration, buildMore, buildLocal, buildMeasured, buildExtras, MIGRATION_FILE, MORE_FILE, LOCAL_FILE, MEASURED_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
 import { ALL_TYPES, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL } from "./seeds/index.mjs";
 import { COVERAGE_OPEN_VALUES } from "./seeds/openValues.mjs";
 import { COVERAGE_SIZE_CHARTS } from "./seeds/sizeCharts.mjs";
@@ -96,4 +96,25 @@ test("every type placed in a category points at a category that exists", async (
   const { categories } = await import("../client/src/data/categories.js");
   const known = new Set(categories.map((c) => c.id));
   for (const t of ALL_TYPES) for (const id of t.categoryIds) assert.ok(known.has(id), `${t.id} -> ${id}`);
+});
+
+test("the committed measured-types migration matches the seed data", () => {
+  assert.equal(readFileSync(MEASURED_FILE, "utf8"), buildMeasured());
+});
+
+test("every measured type states its unit, minimum and step, and the minimum is a multiple of the step", () => {
+  for (const t of ALL_TYPES.filter((x) => x.quantityMode === "measure")) {
+    const { measureUnit: unit, measureMin: min, measureStep: step } = t.extras;
+    assert.ok(unit && min > 0 && step > 0, t.id);
+    assert.equal(Math.round((min / step) * 1000) % 1000, 0, t.id);
+  }
+});
+
+test("stays, rentals, rides, hauling and lessons are counted by a unit", () => {
+  const units = { "hotel-room": "night", "hostel-bed": "night", "property-rental": "month", "commercial-space-rental": "month", "towing-recovery": "km", "passenger-ride": "km", "freight-haulage": "tonne", "tuition-lessons": "session", "computer-music-classes": "session", "sauna-steam": "session" };
+  for (const [id, unit] of Object.entries(units)) {
+    const t = ALL_TYPES.find((x) => x.id === id);
+    assert.equal(t.quantityMode, id && "measure", id);
+    assert.equal(t.extras.measureUnit, unit, id);
+  }
 });

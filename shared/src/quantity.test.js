@@ -130,6 +130,10 @@ test("amount text", () => {
   assert.deepEqual([formatAmount(1.5), formatAmount(0.25), formatAmount(2), formatAmount(1.2346)], ["1.5", "0.25", "2", "1.235"]);
   assert.equal(amountText(2, "m"), "2 m");
   assert.equal(amountText(2), "2");
+  assert.equal(amountText(1, "night"), "1 night");
+  assert.equal(amountText(3, "night"), "3 nights");
+  assert.equal(amountText(2, "km"), "2 km");
+  assert.equal(amountText(1.5, "tonne"), "1.5 tonnes");
 });
 
 test("legacy whole-unit items are unchanged", () => {
