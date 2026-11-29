@@ -34,6 +34,7 @@ export const replyFlag = (...a) => impl.replyFlag(...a);
 export const markRead = (...a) => impl.markRead(...a);
 export const pauseListing = (...a) => impl.pauseListing(...a);
 export const requestDeletion = (...a) => impl.requestDeletion(...a);
+export const cancelDeletion = (...a) => impl.cancelDeletion(...a);
 export const catalogStats = (...a) => impl.catalogStats(...a);
 export const itemSignals = (...a) => impl.itemSignals(...a);
 export const finalizeMedia = (...a) => impl.finalizeMedia(...a);

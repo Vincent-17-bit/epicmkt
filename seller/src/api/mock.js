@@ -335,8 +335,20 @@ export const pauseListing = async (pause) => {
 export const requestDeletion = async (name) => {
   writer();
   await wait();
+  if (state.business.status === "deletion_requested") throw new ApiError("already_requested");
   if (String(name).trim().toLowerCase() !== state.business.name.toLowerCase()) throw new ApiError("name_mismatch");
-  state.business.status = "deleted";
+  // A request, not a delete: the shop is hidden at once and admin decides (seller_request_deletion, migration 0169).
+  state.deletionPrevStatus = state.business.status;
+  state.business.status = "deletion_requested";
+  if (bill.business) bill.business.status = state.business.status;
+};
+export const cancelDeletion = async () => {
+  writer();
+  await wait();
+  if (state.business.status !== "deletion_requested") throw new ApiError("nothing_to_cancel");
+  state.business.status = state.deletionPrevStatus ?? "paused";
+  state.deletionPrevStatus = null;
+  if (bill.business) bill.business.status = state.business.status;
 };
 export const catalogStats = async () => {
   signedIn();

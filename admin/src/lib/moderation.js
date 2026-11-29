@@ -34,7 +34,7 @@ export function dueLabel(flag, now = Date.now()) {
   return `Due in ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-const FIELD_LABELS = { name: "Business name", category_id: "Category", phone: "Phone number", town: "Town", pin: "KRA PIN", licence: "Licence number" };
+const FIELD_LABELS = { name: "Business name", category_id: "Category", phone: "Phone number", town: "Town", pin: "KRA PIN", licence: "Licence number", deletion: "Delete account" };
 export const changeFieldLabel = (field) => FIELD_LABELS[field] ?? field;
 
 /** The value a reviewer should see: category names rather than slugs, and a dash when empty. */

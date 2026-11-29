@@ -26,6 +26,7 @@ test("due labels: overdue, today, future, resolved and missing", () => {
 
 test("change requests show names for categories, a dash for empty values, and the cost of a dearer category", () => {
   assert.equal(changeFieldLabel("pin"), "KRA PIN");
+  assert.equal(changeFieldLabel("deletion"), "Delete account");
   assert.equal(changeFieldLabel("mystery"), "mystery");
   assert.equal(changeValue({ old_value: "barber", old_label: "Barber" }, "old"), "Barber");
   assert.equal(changeValue({ new_value: "+254700000001" }, "new"), "+254700000001");

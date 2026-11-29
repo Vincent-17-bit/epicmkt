@@ -243,15 +243,21 @@ describe("settings page", () => {
     await waitFor(() => expect(M.state.business.status).toBe("live"));
   });
 
-  it("deleting the account needs the business name typed exactly", async () => {
+  it("asking to delete needs the business name typed exactly, hides the shop, and can be cancelled", async () => {
     const user = userEvent.setup();
     await open("/business/settings#data");
-    await user.click(await screen.findByRole("button", { name: "Delete account" }));
+    await user.click(await screen.findByRole("button", { name: "Request deletion" }));
     const dialog = await screen.findByRole("dialog");
-    const go = within(dialog).getByRole("button", { name: "Delete my account" });
+    const go = within(dialog).getByRole("button", { name: "Request deletion" });
     expect(go).toBeDisabled();
     await user.type(within(dialog).getByLabelText("Business name"), "demo shop");
     expect(go).toBeEnabled();
+    await user.click(go);
+    await waitFor(() => expect(M.state.business.status).toBe("deletion_requested"));
+    expect(M.state.business.status).not.toBe("deleted"); // a request, never an instant delete
+    await user.click(await screen.findByRole("button", { name: "Cancel deletion request" }));
+    await waitFor(() => expect(M.state.business.status).toBe("live"));
+    expect(await screen.findByRole("button", { name: "Request deletion" })).toBeInTheDocument();
   });
 });
 

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@epicmkt/ui";
 import * as api from "../api/index.js";
@@ -13,8 +12,6 @@ export default function DataAccount() {
   const qc = useQueryClient();
   const facts = useBusinessFacts().data;
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: FACTS_KEY }), qc.invalidateQueries({ queryKey: ["subscription"] })]);
-  const signOut = async () => { await api.logout(); qc.clear(); };
-  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [del, setDel] = useState(false);
   if (!facts) return null;
@@ -42,6 +39,19 @@ export default function DataAccount() {
     }
   };
 
+  const cancelRequest = async () => {
+    setBusy(true);
+    try {
+      await api.cancelDeletion();
+      await refresh();
+      showToast("Deletion request cancelled. Your listing is back.");
+    } catch {
+      showToast("We could not cancel the request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pause = async (on) => {
     setBusy(true);
     try {
@@ -63,10 +73,16 @@ export default function DataAccount() {
       <Row label="Pause listing" hint={status === "paused" ? "Hidden from customers." : undefined}>
         {status === "paused" ? <Button size="sm" onClick={() => pause(false)} disabled={busy}>Resume listing</Button> : <Button size="sm" variant="secondary" onClick={() => pause(true)} disabled={busy || status !== "live"}>Pause listing</Button>}
       </Row>
-      <Row label="Delete account">
-        <Button size="sm" variant="secondary" className={styles.dangerBtn} onClick={() => setDel(true)}>Delete account</Button>
-      </Row>
-      <DeleteDialog open={del} onClose={() => setDel(false)} name={b.name} onDone={async () => { setDel(false); await signOut(); navigate("/login", { replace: true }); }} />
+      {status === "deletion_requested" ? (
+        <Row label="Delete account" hint="Requested. Your listing is hidden while the team reviews it. You will get a message with the answer. If nobody answers within 14 days, the account is deleted.">
+          <Button size="sm" onClick={cancelRequest} disabled={busy}>Cancel deletion request</Button>
+        </Row>
+      ) : (
+        <Row label="Delete account" hint="You send a request. Your listing is hidden right away and you can cancel until the team answers.">
+          <Button size="sm" variant="secondary" className={styles.dangerBtn} onClick={() => setDel(true)}>Request deletion</Button>
+        </Row>
+      )}
+      <DeleteDialog open={del} onClose={() => setDel(false)} name={b.name} onDone={async () => { setDel(false); await refresh(); showToast("Deletion requested. Your listing is hidden."); }} />
     </Section>
   );
 }
@@ -85,22 +101,22 @@ function DeleteDialog({ open, onClose, name, onDone }) {
       await api.requestDeletion(typed.trim());
       onDone();
     } catch (err) {
-      setError(err.code === "name_mismatch" ? "That does not match your business name." : "We could not delete your account. Please try again.");
+      setError(err.code === "name_mismatch" ? "That does not match your business name." : err.code === "already_requested" ? "You already asked to delete this account." : "We could not send your request. Please try again.");
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Dialog open={open} onClose={onClose} title="Delete your account?">
+    <Dialog open={open} onClose={onClose} title="Request account deletion?">
       <form onSubmit={go} className={styles.stack} noValidate>
-        <p className={styles.muted}>Your listing will be hidden right away and the team will delete your account. To confirm, type your business name: <strong>{name}</strong></p>
+        <p className={styles.muted}>Your listing is hidden right away. The team reviews the request and tells you the answer. You can cancel until then. To confirm, type your business name: <strong>{name}</strong></p>
         <div className={styles.field}>
           <label className={styles.fieldLabel} htmlFor="delete-name">Business name</label>
           <input id="delete-name" className={styles.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" aria-invalid={error ? "true" : undefined} aria-describedby={error ? "delete-name-e" : undefined} />
           {error && <p id="delete-name-e" className={styles.error} role="alert">{error}</p>}
         </div>
         <div className={styles.actions}>
-          <Button type="submit" disabled={!match || busy}>{busy ? "Deleting…" : "Delete my account"}</Button>
+          <Button type="submit" disabled={!match || busy}>{busy ? "Sending…" : "Request deletion"}</Button>
           <Button variant="secondary" onClick={onClose}>Keep my account</Button>
         </div>
       </form>

@@ -88,6 +88,13 @@ select cron.schedule(
   $$
 );
 
+-- deletion-expiry: a seller's account deletion request nobody answered within 14 days is approved (migration 0169). 04:15 UTC, after daily-lifecycle.
+select cron.schedule(
+  'deletion-expiry',
+  '15 4 * * *',
+  $$ select public.deletion_requests_expire(14); $$
+);
+
 -- proofs-purge: 01:00 UTC = 04:00 Nairobi, off peak. Deletes proof uploads 90 days after their flag was resolved and
 -- uploads that were never finalized (pending for over an hour), from storage and from flag_attachments.
 select cron.schedule(

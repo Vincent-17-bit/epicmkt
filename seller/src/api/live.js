@@ -102,6 +102,7 @@ export const replyFlag = async (id, reply) => {
 export const markRead = (ids = null) => rpc("seller_mark_read", { p_ids: ids });
 export const pauseListing = (pause) => rpc("seller_pause_listing", { p_pause: pause });
 export const requestDeletion = (name) => rpc("seller_request_deletion", { p_name: name });
+export const cancelDeletion = () => rpc("seller_cancel_deletion");
 export const catalogStats = (staleDays = 90) => rpc("seller_catalog_stats", { p_stale_days: staleDays });
 export const itemSignals = async () => (await rpc("seller_item_signals")).map(shape.signal);
 // Pictures live in Cloudinary, not Supabase. An upload is three steps, and the browser never holds the Cloudinary secret:

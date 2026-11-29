@@ -767,3 +767,17 @@ Entry format:
 - Why: two files cannot share a migration number.
 - Who must act: apply 0168 (not 0167) for the admin proofs list. Anyone who already ran the old file under the 0167 name is fine: the function is re-runnable.
 - Request files: none
+
+## 2026-11-29 P4: seller account deletion is a request (migration 0169)
+
+- Contract: v1 (new seller API method; new business status; one new change-request field)
+- Lane / author: seller account and admin approvals
+- What changed:
+  - `seller_request_deletion(name)` no longer deletes. It hides the shop (status `deletion_requested`, previous status kept in `deletion_prev_status`) and files a `change_requests` row with field `deletion`. Public views, search, trending, flash and sitemap list only `live` shops, and the billing and lifecycle jobs list the statuses they work on, so the shop is hidden everywhere without touching them.
+  - New seller API `cancelDeletion()` (live: `seller_cancel_deletion`, mock: same), allowed while the request is pending.
+  - Admin decides in the existing Approvals queue (`admin_decide_change_request`, owner or reviewer): approve moves the shop to the recycle bin (`deleted`, `deleted_at` set); decline needs a reason of at least 5 characters and restores the previous status. The seller gets a message either way. Audit actions: `deletion_requested`, `deletion_cancelled`, `deletion_approved`, `deletion_declined` (system actor when it expired).
+  - `deletion_requests_expire(14)`, run daily by pg_cron job `deletion-expiry`, approves requests nobody answered.
+  - Seller settings: "Request deletion" / "Cancel deletion request"; the seller is no longer signed out.
+- Why: instant deletion could not be undone and gave the team no chance to check for unpaid plans, open flags or a hijacked account.
+- Who must act: apply 0169, re-run `supabase/cron/schedule.sql` (adds `deletion-expiry`), deploy seller and admin apps. Retention by country is not automated yet: approved shops sit in the existing recycle bin and follow its purge rules.
+- Request files: none

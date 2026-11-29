@@ -106,6 +106,7 @@ export const JOB_INFO = {
   "search-rollups": { label: "Search suggestions", every: "Every hour", what: "Rebuilds the type-ahead suggestions shown as a shopper types.", staleAfter: 180, firstRun: "within an hour of being scheduled" },
   "trending": { label: "Top searches", every: "Every hour", what: "Rebuilds Popular this week and Rising now, shown in the menu and the search panel (Catalogue, Trending).", staleAfter: 180, firstRun: "within an hour of being scheduled" },
   "media-gc": { label: "Clean up unused pictures", every: "Every 10 minutes", what: "Deletes pictures nothing uses any more from the image store and settles uploads that were never attached.", staleAfter: 60, firstRun: "within 10 minutes of being scheduled" },
+  "deletion-expiry": { label: "Answer old deletion requests", every: "07:15 Nairobi time", what: "Approves account deletion requests nobody answered within 14 days.", staleAfter: 26 * 60, firstRun: "07:15 Nairobi time" },
   "pay-reconcile": { label: "Check M-Pesa phone payments", every: "Every 2 minutes", what: "Finishes Pay now (STK) payments whose Safaricom answer was late or lost, and expires prompts nobody answered.", staleAfter: 15, firstRun: "within 2 minutes of being scheduled" },
 };
 

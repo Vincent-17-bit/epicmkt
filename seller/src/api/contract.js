@@ -26,6 +26,7 @@ export const SELLER_API = [
   "markRead",
   "pauseListing",
   "requestDeletion",
+  "cancelDeletion",
   "catalogStats",
   "itemSignals",
   "finalizeMedia",
