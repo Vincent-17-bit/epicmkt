@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/index.js";
@@ -59,7 +60,9 @@ export default function CatalogTab() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [state, setState] = useState("all");
-  const [search, setSearch] = useState("");
+  // A report about one item links here with ?q=<item name>, so the item is already searched for.
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") ?? "");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState([]);
   const [hideTarget, setHideTarget] = useState(null); // array of ids to hide

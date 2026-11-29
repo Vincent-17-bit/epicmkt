@@ -316,11 +316,16 @@ export async function resolveShortcode(code) {
   return { slug: business.slug };
 }
 
-export async function reportBusiness({ businessId, reason, message = "", contact = "" } = {}) {
+export async function reportBusiness({ businessId, itemId = null, reason, message = "", contact = "" } = {}) {
   await delay();
   const fields = {};
   const business = store.businesses.find((b) => b.id === businessId || b.slug === businessId);
   if (!business) throw new NotFoundError("Business not found");
+  // An item report must name an item this business lists and a visitor can see, like the live function; anything else is "not found".
+  if (itemId != null) {
+    const { getItemDetail } = await import("./items.js");
+    try { await getItemDetail(itemId, { businessId: business.id }); } catch { throw new NotFoundError("Item not found"); }
+  }
   if (!REPORT_REASONS.some((r) => r.value === reason)) fields.reason = "Choose a reason";
   const text = String(message).trim();
   if (text.length > 500) fields.message = "Keep it under 500 characters";
@@ -331,6 +336,7 @@ export async function reportBusiness({ businessId, reason, message = "", contact
   const report = {
     id: `r_${String(store.reports.length + 1).padStart(4, "0")}`,
     businessId: business.id,
+    itemId: itemId ?? null,
     reason,
     message: text,
     contact: reach,

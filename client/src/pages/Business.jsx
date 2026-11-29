@@ -31,6 +31,7 @@ export default function Business() {
   const [searchParams, setSearchParams] = useSearchParams();
   const itemId = searchParams.get("item");
   const [reporting, setReporting] = useState(false);
+  const [reportItem, setReportItem] = useState(null);
   const [sharing, setSharing] = useState(false);
   const geo = useGeoStore();
   const [live, setLive] = useState(null);
@@ -157,7 +158,7 @@ export default function Business() {
       onShare={() => setSharing(true)}
       onOpenItem={openItem}
       renderSave={(svc) => <SaveForService svc={svc} business={data} />}
-      onReport={() => setReporting(true)}
+      onReport={() => { setReportItem(null); setReporting(true); }}
     >
       {itemId && (
         <ItemDetail
@@ -166,10 +167,10 @@ export default function Business() {
           distanceKm={distance}
           onClose={closeItem}
           onSelect={swapItem}
-          onReport={() => setReporting(true)}
+          onReport={() => { setReportItem(itemId); setReporting(true); }}
         />
       )}
-      <ReportDialog business={data} open={reporting} onClose={() => setReporting(false)} />
+      <ReportDialog business={data} item={reportItem ? { id: reportItem } : null} open={reporting} onClose={() => setReporting(false)} />
       <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} />
     </BusinessPage>
   );

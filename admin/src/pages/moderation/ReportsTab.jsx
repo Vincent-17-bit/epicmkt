@@ -66,7 +66,14 @@ export default function ReportsTab() {
                       <Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link>
                       {row.open_for_business > 1 ? <div className="muted">{row.open_for_business} open reports</div> : null}
                     </td>
-                    <td>{row.item_name ?? "Whole business"}</td>
+                    <td>
+                      {row.item_id && row.item_name ? (
+                        <>
+                          <Link to={`/admin/moderation?tab=catalogue&q=${encodeURIComponent(row.item_name)}`}>{row.item_name}</Link>
+                          <div className="muted">Open in the catalogue to hide it or ask the seller</div>
+                        </>
+                      ) : (row.item_name ?? "Whole business")}
+                    </td>
                     <td><strong>{reportReasonLabel(row.reason)}</strong>{row.details ? <div className="muted">{row.details}</div> : null}</td>
                     <td>{stamp(row.created_at)}</td>
                     <td><span className={`status-pill ${row.status === "open" ? "status-pill--degraded" : "status-pill--neutral"}`}>{row.status}</span></td>

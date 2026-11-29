@@ -5,7 +5,8 @@ import { reportBusiness } from "../api/index.js";
 import { Modal, Button, Field, Select } from "@epicmkt/ui";
 import styles from "./ReportDialog.module.css";
 
-export default function ReportDialog({ business, open, onClose }) {
+// `item` is optional ({ id, name? }): with it the report is about that one item of the business, without it about the whole business.
+export default function ReportDialog({ business, item = null, open, onClose }) {
   const [form, setForm] = useState({ reason: "", message: "", contact: "" });
   const mutation = useMutation({ mutationFn: reportBusiness });
 
@@ -20,7 +21,7 @@ export default function ReportDialog({ business, open, onClose }) {
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const submit = (event) => {
     event.preventDefault();
-    mutation.mutate({ businessId: business.id, ...form });
+    mutation.mutate({ businessId: business.id, ...(item?.id ? { itemId: item.id } : {}), ...form });
   };
 
   return (
@@ -30,7 +31,7 @@ export default function ReportDialog({ business, open, onClose }) {
           <h2 id="report-title" className={styles.title}>
             Thanks for the report
           </h2>
-          <p>We will review {business.name} and fix anything that is wrong.</p>
+          <p>{item ? `We will review this item at ${business.name} and fix anything that is wrong.` : `We will review ${business.name} and fix anything that is wrong.`}</p>
           <Button onClick={onClose}>Done</Button>
         </div>
       ) : (
@@ -38,7 +39,7 @@ export default function ReportDialog({ business, open, onClose }) {
           <h2 id="report-title" className={styles.title}>
             Report a problem
           </h2>
-          <p className={styles.sub}>{business.name}</p>
+          <p className={styles.sub}>{item ? `${item.name ?? "One item"} · ${business.name}` : business.name}</p>
 
           <Field label="What is wrong?">
             <Select value={form.reason} onChange={set("reason")} aria-invalid={Boolean(fields.reason)}>
