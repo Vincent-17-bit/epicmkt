@@ -12,3 +12,13 @@
 
 ## 5.8: spec overrides per combination
 The Specifications tab merges `option.variant.specOverrides` (a `{ label: value }` map or a `[{ label, value, group? }]` list; a blank value hides the row) over the item's specs, and the Top highlights follow it. The client does not map `variants[].specOverrides` from `items.getDetail` into the selected option yet (`TODO(contract:3.2)` in `Details.jsx`), so today the table shows the item's own specs.
+
+## Response (2026-11-29)
+
+Item 2 is done in the seller editor. Before Publish it calls `seller_check_item` with `publish: true` and shows the server's reasons with a jump to the field
+(editor/serverCheck.js). A quality-panel check with `publish: false` shows what only the database knows, such as a 3D view with no poster (useServerCheck.js).
+`publish_blocked` is now worded by `errorText`, so the catalogue's Show, Hide-toggle and bulk-show paths say why too. The mock `checkItem` returns the same
+shape as the database (supabase/tests/wiring-fixtures.test.mjs and seller/src/api/checkItem.parity.test.jsx pin both sides).
+
+Still open: item 3 (decision pending on skipping blocked items in `seller_bulk_items('show')`), item 4 (A06 `spec_rows` shape), and 5.8 (the client does not read
+`variants[].specOverrides` yet).

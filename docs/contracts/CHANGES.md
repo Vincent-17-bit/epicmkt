@@ -734,3 +734,33 @@ Entry format:
 - Why: a stored 210.99 must not become 211, and a changed size price left no trace.
 - Who must act: apply migrations 0161 and 0162. Nothing else changes for clients.
 - Request files: none
+
+## 2026-11-29 G05: the mock `checkItem` answers like `seller_check_item`; the editor asks before publishing
+
+- Contract: v1 (no version change; the live function already answered this way)
+- Lane / author: seller (publish gate, task 9)
+- What changed:
+  - `seller/src/api/mock.js` `checkItem(id, fields)` now matches the database. Without `publish` in the fields the answer is `{ ok, issues }`. With `publish`
+    (true or false) it also carries `spec: { blockers, warnings, score, canSave, canPublish, grandfathered }` and, for a saved item, the 3D warnings as
+    `media3d_*` issues. With `publish: true` the spec blockers are added to `issues` as `spec_*` (`{ code, key, label, level, message }`) and make `ok` false.
+  - The editor calls `checkItem(id, { ...fields, publish: true })` before it shows an item, and `publish: false` for the quality panel. `errorText` words
+    `publish_blocked` from its `details` list, so every place an item goes live shows the reasons.
+- Why: the editor never asked the database before publishing, and the mock could not answer the publish form of the call.
+- Who must act: nobody.
+- Request files: docs/requests/2026-11-12-g05-to-j01-publish-gate-wiring.md
+
+## 2026-11-29 R01: `submit_report` takes an optional item (migration 0167)
+
+- Contract: v1 (additive)
+- Lane / author: client and database (task 10)
+- What changed:
+  - `public.submit_report(p_business, p_reason, p_message, p_contact, p_item uuid default null)` replaces the four-argument function. A call with four named
+    arguments still works and reports the whole business. With `p_item`, the item must belong to `p_business` and be one a visitor can see
+    (`item_is_public`); otherwise the answer is `{ ok: false, error: 'not_found' }`. The same-day duplicate rule is per target (shop, or one item).
+  - Client: `submitReport({ businessId, itemId?, reason, message, contact })` in `client/src/api/reports.js`; the mock `reportBusiness` takes `itemId` and
+    stores it. `ReportDialog` takes an optional `item` (`{ id, name? }`).
+  - Admin: no API change (`admin_reports_query` already returned `item_id` and `item_name`); the Reports tab links an item report to the catalogue tab,
+    which opens searching for that item (`?tab=catalogue&q=<name>`).
+- Why: buyers could only report a whole business, while admin moderation works per item.
+- Who must act: nobody. Anything else that calls `submit_report` by position needs to keep passing four arguments or add the fifth.
+- Request files: none

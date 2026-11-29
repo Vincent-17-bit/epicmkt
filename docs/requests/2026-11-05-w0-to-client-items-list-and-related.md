@@ -24,3 +24,8 @@ Fixtures show up only in mock mode (no `VITE_SUPABASE_URL`), like the rest of th
 
 ## Meanwhile
 Code against `@epicmkt/shared` (`isItemDetail`, `isItemListCard`, `getFixtures()` in tests) and mark the stand-in `// TODO(contract:W0)`.
+
+## Response
+
+`items.getRelated` is done: `items.getRelated(itemId, { page })` in client/src/api/index.js (live via `related_item_candidates`, demo via `getRelatedPage`).
+`items.getList` is **not** exposed on the client API; no client code lists typed items through it today. Status stays open until a screen needs it. Checked on 2026-11-29.
