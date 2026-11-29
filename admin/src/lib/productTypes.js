@@ -1,4 +1,7 @@
+import { MEASURE_UNITS, PRICE_RULES, checkMeasureSettings, measureMeaning } from "@epicmkt/shared";
 import { formatDate } from "./time.js";
+
+export { MEASURE_UNITS, PRICE_RULES, measureMeaning };
 export const DISPLAYS = [
   ["button", "Buttons"],
   ["swatch", "Colour swatches"],
@@ -22,6 +25,16 @@ export const AFFECTS_PRICE = [
   ["yes", "Yes, each value can have its own price"],
   ["no", "No, it never changes the price"],
 ];
+export const PRICE_RULE_LABELS = {
+  "per-duration": "Per time (hours, days, nights)",
+  "per-distance": "Per distance or load",
+  "per-visit": "Per visit or session",
+  "per-job": "Per job",
+  "quantity-packs": "By pack or bulk size",
+  "tiers-by-pages": "By number of pages",
+  "per-model": "Per model",
+  "per-guest": "Per guest",
+};
 const PRICE_FLAG = { auto: "auto", yes: true, no: false };
 const priceChoice = (v) => (v === true ? "yes" : v === false ? "no" : "auto");
 
@@ -45,6 +58,10 @@ export const toDraft = (given) => {
     name: type?.name ?? "",
     kind: type?.kind ?? "good",
     quantityMode: type?.quantityMode ?? "units",
+    measureUnit: type?.extras?.measureUnit ?? "",
+    measureMin: type?.extras?.measureMin ?? "",
+    measureStep: type?.extras?.measureStep ?? "",
+    priceRule: type?.extras?.priceRule ?? "",
     sizeChartId: type?.sizeChartId ?? "",
     departmentId: type?.departmentId ?? "",
     categoryIds: [...(type?.categoryIds ?? [])],
@@ -74,10 +91,23 @@ const labels = (text) => [...new Set(String(text).split(",").map((s) => s.trim()
 
 // The type as it is saved. AxisDef fields left at their defaults (no scale, not open, not optional, price "auto") are left out,
 // so a type that never used them saves exactly as before.
+const numberOrNull = (v) => (v === "" || v == null ? null : Number(v));
+
+const extrasOf = (d) => {
+  const measured = (d.quantityMode ?? "units") === "measure";
+  return {
+    ...(measured && d.measureUnit ? { measureUnit: d.measureUnit } : {}),
+    ...(measured && numberOrNull(d.measureMin) !== null ? { measureMin: numberOrNull(d.measureMin) } : {}),
+    ...(measured && numberOrNull(d.measureStep) !== null ? { measureStep: numberOrNull(d.measureStep) } : {}),
+    ...(d.priceRule ? { priceRule: d.priceRule } : {}),
+  };
+};
+
 export const toType = (d) => ({
   name: d.name.trim(),
   kind: d.kind ?? "good",
   quantityMode: d.quantityMode ?? "units",
+  extras: extrasOf(d),
   sizeChartId: d.sizeChartId || null,
   departmentId: d.departmentId || null,
   categoryIds: d.categoryIds,
@@ -115,6 +145,7 @@ export function validate(d) {
   if (d.axes.length > MAX_AXES) errors.push(`A type can have at most ${MAX_AXES} options.`);
   if (d.kind && !KINDS.some(([id]) => id === d.kind)) errors.push("Pick what kind of thing this type is.");
   if (d.quantityMode && !QUANTITY_MODES.some(([id]) => id === d.quantityMode)) errors.push("Pick how buyers choose a quantity.");
+  errors.push(...checkMeasureSettings({ quantityMode: d.quantityMode ?? "units", unit: d.measureUnit, min: numberOrNull(d.measureMin) ?? NaN, step: numberOrNull(d.measureStep) ?? NaN, priceRule: d.priceRule }));
   return { ok: errors.length === 0, errors, type: toType(d) };
 }
 
@@ -144,6 +175,10 @@ export const SAVE_ERRORS = {
   invalid_axes: "The server rejected these options. Check names and suggested values.",
   invalid_kind: "Pick goods, service or package.",
   invalid_quantity_mode: "Pick how buyers choose a quantity.",
+  invalid_extras: "The quantity settings are not valid.",
+  invalid_measure_unit: "Pick the unit buyers count in.",
+  invalid_measure_step: "The smallest amount and step must be more than 0, and the amount a whole number of steps.",
+  invalid_price_rule: "Pick a price rule from the list.",
   invalid_size_chart: "That size chart no longer exists. Pick another or none.",
   invalid_restricted_to: "One of the shop categories it is restricted to no longer exists.",
   no_draft: "There is no draft to publish. Save a draft first.",

@@ -143,6 +143,31 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
             {M.QUANTITY_MODES.map(([k, text]) => <option key={k} value={k}>{text}</option>)}
           </select>
         </label>
+        <label className="field">Price rule
+          <select value={draft.priceRule} disabled={!canEdit} onChange={(e) => set({ priceRule: e.target.value })}>
+            <option value="">None</option>
+            {M.PRICE_RULES.map((k) => <option key={k} value={k}>{M.PRICE_RULE_LABELS[k]}</option>)}
+          </select>
+        </label>
+      </div>
+      {draft.quantityMode === "measure" ? (
+        <div className="sc-row">
+          <label className="field">Unit
+            <select value={draft.measureUnit} disabled={!canEdit} onChange={(e) => set({ measureUnit: e.target.value })}>
+              <option value="">Pick a unit</option>
+              {M.MEASURE_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+            </select>
+          </label>
+          <label className="field">Smallest amount
+            <input type="number" inputMode="decimal" min="0" step="any" value={draft.measureMin} disabled={!canEdit} onChange={(e) => set({ measureMin: e.target.value })} />
+          </label>
+          <label className="field">Step
+            <input type="number" inputMode="decimal" min="0" step="any" value={draft.measureStep} disabled={!canEdit} onChange={(e) => set({ measureStep: e.target.value })} />
+          </label>
+          <p className="muted" aria-live="polite">{M.measureMeaning({ unit: draft.measureUnit, min: Number(draft.measureMin), step: Number(draft.measureStep) })}</p>
+        </div>
+      ) : null}
+      <div className="sc-row">
         <label className="field">Size chart
           <select value={draft.sizeChartId} disabled={!canEdit} onChange={(e) => set({ sizeChartId: e.target.value })}>
             <option value="">No size chart</option>

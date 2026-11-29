@@ -1,4 +1,4 @@
-import { PRODUCT_TYPES, TYPE_DEPARTMENTS, TYPE_PLACEMENT, listScales } from "@epicmkt/shared";
+import { PRODUCT_TYPES, TYPE_DEPARTMENTS, TYPE_PLACEMENT, listScales, checkMeasureSettings } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
 
 // Mirrors migrations 0108 and 0126: admin_product_types_list, admin_save_product_type, admin_save_type_draft,
@@ -23,7 +23,7 @@ let types = [];
 let drafts = new Map();     // type id -> { body, updatedAt }
 let history = new Map();    // type id -> [{ version, publishedAt, note }]
 
-const bodyOf = (t) => ({ name: t.name, kind: t.kind, departmentId: t.departmentId, categoryIds: [...t.categoryIds], restrictedTo: [...t.restrictedTo], quantityMode: t.quantityMode, sizeChartId: t.sizeChartId, axes: structuredClone(t.axes), active: t.active });
+const bodyOf = (t) => ({ name: t.name, kind: t.kind, departmentId: t.departmentId, categoryIds: [...t.categoryIds], restrictedTo: [...t.restrictedTo], quantityMode: t.quantityMode, extras: { ...t.extras }, sizeChartId: t.sizeChartId, axes: structuredClone(t.axes), active: t.active });
 
 export function resetMockProductTypes() {
   const at = new Date("2026-10-01T09:00:00Z").toISOString();
@@ -35,6 +35,7 @@ export function resetMockProductTypes() {
     categoryIds: [...(TYPE_PLACEMENT[t.id]?.categoryIds ?? [])],
     restrictedTo: [],
     quantityMode: t.unit ? "measure" : "units",
+    extras: t.unit ? { measureUnit: t.unit, measureMin: 0.25, measureStep: 0.25 } : {},
     sizeChartId: null,
     axes: structuredClone(t.axes ?? []),
     active: true,
@@ -91,8 +92,17 @@ function check(id, input) {
   if (sizeChartId && !SIZE_CHARTS.some((s) => s.id === sizeChartId)) throw new ApiError("invalid_size_chart");
   const restrictedTo = "restrictedTo" in input ? [...new Set(input.restrictedTo ?? [])].sort() : [...(cur?.restrictedTo ?? [])];
   if (!Array.isArray(input.restrictedTo ?? []) || restrictedTo.some((c) => !knownCategory(c))) throw new ApiError("invalid_restricted_to");
+  const given = "extras" in input ? input.extras : cur?.extras ?? {};
+  if (!given || typeof given !== "object" || Array.isArray(given)) throw new ApiError("invalid_extras");
+  const measured = quantityMode === "measure" && ["measureUnit", "measureMin", "measureStep"].some((k) => k in given);
+  const problems = checkMeasureSettings({ quantityMode: measured ? "measure" : "units", unit: given.measureUnit, min: given.measureMin, step: given.measureStep, priceRule: given.priceRule });
+  if (problems.length) throw new ApiError(given.priceRule && problems[0].includes("price rule") ? "invalid_price_rule" : given.measureUnit && !problems[0].includes("unit") ? "invalid_measure_step" : "invalid_measure_unit");
+  const extras = {
+    ...(given.priceRule ? { priceRule: given.priceRule } : {}),
+    ...(measured ? { measureUnit: given.measureUnit, measureMin: given.measureMin, measureStep: given.measureStep } : {}),
+  };
   return {
-    name, kind, departmentId: input.departmentId ?? null, categoryIds: [...new Set(input.categoryIds ?? [])].sort(), restrictedTo, quantityMode, sizeChartId,
+    name, kind, departmentId: input.departmentId ?? null, categoryIds: [...new Set(input.categoryIds ?? [])].sort(), restrictedTo, quantityMode, sizeChartId, extras,
     axes: structuredClone(input.axes ?? []), active: input.active ?? cur?.active ?? true,
   };
 }

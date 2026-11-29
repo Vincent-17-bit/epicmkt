@@ -6,7 +6,7 @@ const phone = { id: "phone", name: "Phone", departmentId: "phones", categoryIds:
 
 test("round trips a type unchanged", () => {
   const d = toDraft(phone);
-  assert.deepEqual(toType(d), { name: "Phone", kind: "good", quantityMode: "units", sizeChartId: null, departmentId: "phones", categoryIds: ["a"], restrictedTo: [], active: true, axes: phone.axes });
+  assert.deepEqual(toType(d), { name: "Phone", kind: "good", quantityMode: "units", extras: {}, sizeChartId: null, departmentId: "phones", categoryIds: ["a"], restrictedTo: [], active: true, axes: phone.axes });
   assert.equal(isDirty(d, phone), false);
 });
 
@@ -81,4 +81,36 @@ test("keeps the seeds' typed-value kind and the axis fields the form does not ed
   assert.deepEqual(toType(d).axes[0], { key: "colour", label: "Colour", display: "swatch", open: "colour", sizeChart: "apparel" });
   d.axes[0].open = false;
   assert.equal(toType(d).axes[0].open, undefined);
+});
+
+const beans = { id: "beans", name: "Beans", quantityMode: "measure", extras: { measureUnit: "kg", measureMin: 0.5, measureStep: 0.5, priceRule: "per-job", tiers: { mode: "whole" } }, axes: [] };
+
+test("unit, minimum, step and price rule round trip and other extras are not carried", () => {
+  const d = toDraft(beans);
+  assert.deepEqual(toType(d).extras, { measureUnit: "kg", measureMin: 0.5, measureStep: 0.5, priceRule: "per-job" });
+  assert.equal(isDirty(d, beans), false);
+  d.measureStep = "0.25";
+  assert.equal(isDirty(d, beans), true);
+  assert.equal(toType(d).extras.measureStep, 0.25);
+});
+
+test("a measured type needs a unit and a step; other modes ignore them", () => {
+  const d = toDraft(beans);
+  d.measureUnit = "";
+  assert.equal(validate(d).ok, false);
+  d.measureUnit = "kg";
+  d.measureStep = "0.3";
+  assert.equal(validate(d).ok, false);
+  d.measureStep = "0.5";
+  assert.equal(validate(d).ok, true);
+  d.quantityMode = "units";
+  d.measureUnit = "";
+  assert.equal(validate(d).ok, true);
+  assert.deepEqual(toType(d).extras, { priceRule: "per-job" });
+});
+
+test("a price rule must come from the list", () => {
+  const d = toDraft(beans);
+  d.priceRule = "per-moon";
+  assert.equal(validate(d).ok, false);
 });
