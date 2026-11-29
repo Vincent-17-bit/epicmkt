@@ -5,7 +5,7 @@ import { createDatabase, connect, sql } from "./db.mjs";
 import { ALL_TYPES, MEASURED_OVERRIDES, MEASURED_STEPS } from "../../scripts/seeds/index.mjs";
 
 let c;
-const file = readFileSync(new URL("../migrations/0168_measured_by_time_and_distance.sql", import.meta.url), "utf8");
+const file = readFileSync(new URL("../migrations/0170_measured_by_time_and_distance.sql", import.meta.url), "utf8");
 const ids = [...Object.keys(MEASURED_OVERRIDES), ...Object.keys(MEASURED_STEPS)];
 
 before(async () => {

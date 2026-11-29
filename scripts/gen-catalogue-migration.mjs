@@ -25,7 +25,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const MIGRATION_FILE = join(here, "..", "supabase", "migrations", "0132_catalogue_coverage.sql");
 export const MORE_FILE = join(here, "..", "supabase", "migrations", "0134_catalogue_coverage_more.sql");
 export const LOCAL_FILE = join(here, "..", "supabase", "migrations", "0167_catalogue_local_shops.sql");
-export const MEASURED_FILE = join(here, "..", "supabase", "migrations", "0168_measured_by_time_and_distance.sql");
+export const MEASURED_FILE = join(here, "..", "supabase", "migrations", "0170_measured_by_time_and_distance.sql");
 export const EXTRAS_FILE = join(here, "..", "supabase", "data", "catalogue_coverage_extras.sql");
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -122,7 +122,7 @@ export function buildLocal() {
 
 export function buildMeasured() {
   const out = [
-    "-- 0168_measured_by_time_and_distance.sql",
+    "-- 0170_measured_by_time_and_distance.sql",
     "-- Stays, rentals, rides, hauling and lessons are counted in nights, months, km, tonnes or sessions, and every measured type states its own minimum and step.",
     "--",
     `-- ${Object.keys(MEASURED_OVERRIDES).length} types change from a fixed or no quantity to a measured one; ${Object.keys(MEASURED_STEPS).length} measured types gain an explicit minimum and step.`,

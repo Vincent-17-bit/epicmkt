@@ -1,4 +1,4 @@
--- 0168_measured_by_time_and_distance.sql
+-- 0170_measured_by_time_and_distance.sql
 -- Stays, rentals, rides, hauling and lessons are counted in nights, months, km, tonnes or sessions, and every measured type states its own minimum and step.
 --
 -- 10 types change from a fixed or no quantity to a measured one; 10 measured types gain an explicit minimum and step.
