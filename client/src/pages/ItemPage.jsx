@@ -51,7 +51,7 @@ export default function ItemPage() {
         onSelect={(next) => navigate(`/b/${data.slug}/i/${encodeURIComponent(next)}`)}
         onReport={() => setReporting(true)}
       />
-      <ReportDialog business={data} open={reporting} onClose={() => setReporting(false)} />
+      <ReportDialog business={data} item={{ id: itemId }} open={reporting} onClose={() => setReporting(false)} />
     </>
   );
 }
