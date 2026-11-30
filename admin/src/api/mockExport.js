@@ -1,5 +1,5 @@
 import { ApiError } from "./errors.js";
-import { listAllBusinesses } from "./mockBusinesses.js";
+import { listAllBusinesses } from "./mock.js";
 import { toCsv } from "../components/DataTable/csv.js";
 import { zonedDay } from "@epicmkt/shared";
 
