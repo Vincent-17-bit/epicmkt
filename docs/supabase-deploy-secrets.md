@@ -31,9 +31,12 @@ Actions, "Deploy Supabase", Run workflow. Open the run and read the Secrets job 
 - On a manual run the Database and Edge functions jobs fail with a red "Add the SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF repository secrets first" message. Nothing is skipped quietly.
 - A migration the database rejects shows as SKIPPED in the summary table and fails the run.
 
-## Deploying a function
+## When it runs
 
-The "Edge functions" box lists the names to deploy, separated by spaces. Its default is `seller-media-ticket seller-media3d-finalize`; type `seller-set-phone` (or any folder name under `supabase/functions/`) to deploy it.
+- Automatically on every push to `main` that touches `supabase/` or the workflow: the database catch-up, then the edge functions whose folder changed in that push (every function when `supabase/functions/_shared` or `supabase/config.toml` changed).
+- By hand: Actions, "Deploy Supabase", Run workflow. The "Edge functions" box defaults to `seller-media-ticket seller-media3d-finalize seller-set-phone`; type any folder names under `supabase/functions/`.
+
+Until the two secrets exist, every such push shows a red Database job that says so.
 
 ## Rotating
 
