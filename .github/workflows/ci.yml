@@ -46,6 +46,25 @@ jobs:
       - name: Admin UI tests
         run: npm run test:ui -w admin
 
+  build:
+    name: Production build (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [client, seller, admin]
+    env:
+      VITE_SUPABASE_URL: https://x.supabase.co
+      VITE_SUPABASE_ANON_KEY: x
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w ${{ matrix.app }}
+
   database:
     name: Database and edge function tests
     runs-on: ubuntu-latest
