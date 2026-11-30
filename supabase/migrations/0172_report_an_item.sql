@@ -1,4 +1,4 @@
--- 0167: a shopper can report one item, not only the whole business.
+-- 0172: a shopper can report one item, not only the whole business.
 --
 -- public.reports already has item_id (0004) and admin_reports_query already returns item_id and item_name (0024), so the admin side was
 -- ready. What was missing is the way in: submit_report took only a business. It now takes an optional item.
