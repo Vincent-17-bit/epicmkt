@@ -183,12 +183,6 @@
     box-shadow: var(--shadow-md);
   }
 
-  a.card:hover .name {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 2px;
-  }
-
   a.card:hover .arrow {
     color: var(--text);
     transform: translateX(3px);
