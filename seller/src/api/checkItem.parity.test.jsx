@@ -49,3 +49,35 @@ describe("mock checkItem answers like seller_check_item", () => {
     expect(r.issues.some((i) => i.code.startsWith("spec_"))).toBe(false);
   });
 });
+
+describe("mock bulkItems('show') skipBlocked", () => {
+  const draftTyped = (name, specs) => mock.saveItem(null, { ...base, name, productTypeId: "drinking-water", specs });
+  const idOf = async (name) => (await mock.getCatalog()).items.find((i) => i.name === name).id;
+
+  it("is all-or-nothing and throws publish_blocked without it, so the editor and single Show keep working", async () => {
+    await draftTyped("Blocked water", []);
+    const id = await idOf("Blocked water");
+    await expect(mock.bulkItems("show", [id], {})).rejects.toMatchObject({ code: "publish_blocked" });
+    expect((await mock.getCatalog()).items.find((i) => i.id === id).visible).toBe(false);
+  });
+
+  it("publishes what passes and reports what the gate refuses, counted in skipped, with skipBlocked", async () => {
+    await draftTyped("Blocked water 2", []);
+    const blockedId = await idOf("Blocked water 2");
+    const plain = (await mock.getCatalog()).items.find((i) => !i.productTypeId);
+    await mock.bulkItems("hide", [plain.id]);
+    const r = await mock.bulkItems("show", [plain.id, blockedId], { skipBlocked: true });
+    expect(r.affected).toBe(1);
+    expect(r.skipped).toBe(1);
+    expect(r.blocked).toEqual([expect.objectContaining({ id: blockedId })]);
+    expect(r.blocked[0].blockers.length).toBeGreaterThan(0);
+    const after = (await mock.getCatalog()).items;
+    expect(after.find((i) => i.id === plain.id).visible).toBe(true);
+    expect(after.find((i) => i.id === blockedId).visible).toBe(false);
+  });
+
+  it("adds no `blocked` key for other actions", async () => {
+    const plain = (await mock.getCatalog()).items[0];
+    expect(await mock.bulkItems("hide", [plain.id], { skipBlocked: true })).not.toHaveProperty("blocked");
+  });
+});
