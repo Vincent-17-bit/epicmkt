@@ -30,7 +30,7 @@ before(async () => {
 });
 after(async () => { await c.end(); });
 
-const OPEN_WHEN_SUSPENDED = ["seller_mark_read", "seller_reply_flag", "seller_send_message", "seller_payment_instructions", "seller_quote_category_change", "seller_submit_payment", "seller_apply_credit", "seller_set_payment_intent"];
+const OPEN_WHEN_SUSPENDED = ["seller_mark_read", "seller_cancel_deletion", "seller_reply_flag", "seller_send_message", "seller_payment_instructions", "seller_quote_category_change", "seller_submit_payment", "seller_apply_credit", "seller_set_payment_intent"];
 
 test("every plpgsql seller function refuses a suspended seller, except notices, replies, payments and login codes", async () => {
   const rows = await sql(c, `

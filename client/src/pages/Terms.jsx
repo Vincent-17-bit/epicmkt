@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import LegalPage from "../components/LegalPage.jsx";
+import MarkdownBlocks from "../components/MarkdownBlocks.jsx";
+import { useLegalDoc } from "../hooks/useContent.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
+import { keyPointOf, splitSections } from "../lib/markdownLite.js";
 
 const highlights = [
   { title: "A directory, not a shop", text: "EpicMKT helps you find and contact businesses. Your dealings are with the business." },
@@ -296,16 +299,27 @@ const sections = [
   }
 ];
 
+// The text lives in the database (Admin > Content) and is read in the visitor's language. The sections above are the built-in text:
+// they show at once, and stay if the database cannot be reached or has nothing.
+function fromDocument(doc) {
+  return {
+    highlights: (doc.key_points ?? []).map(keyPointOf),
+    sections: splitSections(doc.body).map((s) => ({ id: s.id, title: s.title || doc.title, body: <MarkdownBlocks blocks={s.blocks} /> })),
+  };
+}
+
 export default function Terms() {
   usePageTitle("Terms of Service");
+  const doc = useLegalDoc("terms");
+  const shown = doc ? fromDocument(doc) : { highlights, sections };
   return (
     <LegalPage
       current="Terms of Service"
       eyebrow="Legal"
       title="Terms of Service"
       intro="The terms that apply when you use EpicMKT to find, compare and contact local businesses across Kenya."
-      highlights={highlights}
-      sections={sections}
+      highlights={shown.highlights}
+      sections={shown.sections}
     />
   );
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import MarkdownBlocks from "../../components/MarkdownBlocks.jsx";
+import { parseBlocks } from "../../lib/markdownLite.js";
 import styles from "./legal.module.css";
 
 export default function LegalDialog({ doc, open, onClose, onRead }) {
@@ -41,11 +43,7 @@ export default function LegalDialog({ doc, open, onClose, onRead }) {
                 ))}
               </ul>
             </section>
-            {doc.body.split(/\n\n+/).map((para, i) => (
-              <p key={i} className={styles.para}>
-                {para}
-              </p>
-            ))}
+            <MarkdownBlocks blocks={parseBlocks(doc.body)} paragraphClass={styles.para} />
             <p className={styles.end}>End of document. Version {doc.version}.</p>
           </div>
           <footer className={styles.foot}>

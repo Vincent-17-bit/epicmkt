@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import LegalPage from "../components/LegalPage.jsx";
+import MarkdownBlocks from "../components/MarkdownBlocks.jsx";
+import { useLegalDoc } from "../hooks/useContent.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
+import { keyPointOf, splitSections } from "../lib/markdownLite.js";
 
 const highlights = [
   { title: "We never sell your data", text: "Your personal data is not sold, rented or traded." },
@@ -228,16 +231,27 @@ const sections = [
   }
 ];
 
+// The text lives in the database (Admin > Content) and is read in the visitor's language. The sections above are the built-in text:
+// they show at once, and stay if the database cannot be reached or has nothing.
+function fromDocument(doc) {
+  return {
+    highlights: (doc.key_points ?? []).map(keyPointOf),
+    sections: splitSections(doc.body).map((s) => ({ id: s.id, title: s.title || doc.title, body: <MarkdownBlocks blocks={s.blocks} /> })),
+  };
+}
+
 export default function Privacy() {
   usePageTitle("Privacy Policy");
+  const doc = useLegalDoc("privacy");
+  const shown = doc ? fromDocument(doc) : { highlights, sections };
   return (
     <LegalPage
       current="Privacy Policy"
       eyebrow="Legal"
       title="Privacy Policy"
       intro="How EpicMKT collects, uses and protects your personal data, and the rights you hold under the Kenya Data Protection Act, 2019."
-      highlights={highlights}
-      sections={sections}
+      highlights={shown.highlights}
+      sections={shown.sections}
     />
   );
 }

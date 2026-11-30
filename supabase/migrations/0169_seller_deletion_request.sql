@@ -39,6 +39,7 @@ declare
   v_status text;
 begin
   if v_id is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  perform public.assert_seller_active();
   select b.name, b.status into v_name, v_status from public.businesses b where b.id = v_id for update;
   if v_status = 'deleted' then raise exception 'not_a_seller' using errcode = '42501'; end if;
   if v_status = 'deletion_requested' then raise exception 'already_requested'; end if;

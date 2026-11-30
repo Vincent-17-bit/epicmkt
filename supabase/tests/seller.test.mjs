@@ -272,8 +272,8 @@ test("change requests, replies, messages, pause and deletion", async () => {
   await rejects(c, asA, `select seller_request_deletion('Wrong name')`, [], /name_mismatch/);
   await tx(c, asA, async (k) => {
     await k.query(`select seller_request_deletion('  shop a ')`);
-    assert.equal((await sql(k, `select public.my_business_id() as id`))[0].id, null);
-    assert.equal((await sql(k, `select id from businesses`)).length, 0);
+    // A request hides the shop publicly but the seller keeps access, so they can cancel it.
+    assert.equal((await sql(k, `select status from businesses`))[0].status, "deletion_requested");
   }, { commit: false });
   assert.equal((await sql(c, `select status from businesses where id = '${ids.bizA}'`))[0].status, "live");
 });

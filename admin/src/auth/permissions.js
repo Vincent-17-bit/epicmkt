@@ -52,6 +52,9 @@ export const ACTIONS = {
   "activity.manage": { label: "delete or clear items in the live activity feed", roles: ["reviewer"] },
   "audit.view": { label: "read the audit log", roles: ANY },
   "catalogue.edit": { label: "edit categories, plans and content", roles: [] },
+  // Content editor (migration 0170). Mirrors has_role(array['owner']) in the admin_legal_*, admin_faq* and admin_support_* functions: the owner only.
+  "content.view": { label: "see the legal documents, FAQs and support contacts", roles: [] },
+  "content.edit": { label: "edit the legal documents, FAQs and support contacts", roles: [] },
   "settings.view": { label: "open settings", roles: [] },
   "settings.edit": { label: "change settings", roles: [] },
   "admins.manage": { label: "manage admin accounts", roles: [] },

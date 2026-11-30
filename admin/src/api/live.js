@@ -841,3 +841,18 @@ export const publishTypeVersion = (id, note = null) => detailRpc("admin_publish_
 export const listRelations = () => detailRpc("admin_product_relations_list");
 export const saveRelation = (r) => detailRpc("admin_save_product_relation", { p_from_kind: r.fromKind, p_from_id: r.fromId, p_to_kind: r.toKind, p_to_id: r.toId, p_weight: r.weight ?? 0, p_active: r.active ?? true });
 export const deleteRelation = (id) => detailRpc("admin_delete_product_relation", { p_id: id });
+
+// ---- Content: legal documents, site FAQs, support contacts (migration 0170). Owner only; every write needs a reason of 5+ characters. ----
+export const getContentConfig = () => detailRpc("admin_content_config", {});
+export const listLegalVersions = ({ key = null } = {}) => detailRpc("admin_legal_list", { p_key: key });
+export const getLegalVersion = (id) => detailRpc("admin_legal_get", { p_id: id });
+// Saves a NEW version; nothing published is overwritten. Returns { id, version }.
+export const saveLegalVersion = ({ key, locale, region = "", title, body, keyPoints = [], reason }) =>
+  detailRpc("admin_legal_save", { p_key: key, p_locale: locale, p_region: region, p_title: title, p_body: body, p_key_points: keyPoints, p_reason: reason });
+export const listSiteFaqs = ({ locale = null, region = null } = {}) => detailRpc("admin_faqs_list", { p_locale: locale, p_region: region });
+export const saveSiteFaq = ({ id = null, locale, region = "", groupKey, groupTitle, question, answer, linkTo = null, linkLabel = null, published = true, reason }) =>
+  detailRpc("admin_faq_save", { p_id: id, p_locale: locale, p_region: region, p_group_key: groupKey, p_group_title: groupTitle, p_question: question, p_answer: answer, p_link_to: linkTo, p_link_label: linkLabel, p_published: published, p_reason: reason });
+export const reorderSiteFaqs = ({ ids, reason }) => detailRpc("admin_faq_reorder", { p_ids: ids, p_reason: reason });
+export const deleteSiteFaq = ({ id, reason }) => detailRpc("admin_faq_delete", { p_id: id, p_reason: reason });
+export const getSupportConfig = () => detailRpc("admin_support_get", {});
+export const saveSupportConfig = ({ value, reason }) => detailRpc("admin_support_save", { p_value: value, p_reason: reason });

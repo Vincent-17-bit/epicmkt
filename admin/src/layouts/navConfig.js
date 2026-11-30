@@ -3,7 +3,7 @@ import {
   faGear, faGears, faHourglassHalf, faLayerGroup, faShieldHalved, faSitemap, faStore, faUserCheck,
 } from "@fortawesome/free-solid-svg-icons";
 
-import { faArrowTrendUp, faInbox, faBoxArchive, faMagnifyingGlassChart, faBoxesStacked, faClipboardCheck, faListCheck, faRulerCombined, faTags } from "@fortawesome/free-solid-svg-icons";
+import { faArrowTrendUp, faInbox, faBoxArchive, faMagnifyingGlassChart, faBoxesStacked, faClipboardCheck, faListCheck, faRulerCombined, faTags, faFileLines } from "@fortawesome/free-solid-svg-icons";
 
 // The sidebar, as data. A group's `label` is its section heading; the first group has none.
 export const navGroups = [
@@ -60,6 +60,7 @@ export const navGroups = [
     items: [
       { label: "Analytics", to: "/admin/analytics", icon: faChartLine, permission: "analytics.view" },
       { label: "Audit log", to: "/admin/audit", icon: faClockRotateLeft, permission: "audit.view" },
+      { label: "Content", to: "/admin/content", icon: faFileLines, permission: "content.view" },
       { label: "Settings", to: "/admin/settings", icon: faGear, permission: "settings.view" },
     ],
   },

@@ -781,3 +781,17 @@ Entry format:
 - Why: instant deletion could not be undone and gave the team no chance to check for unpaid plans, open flags or a hijacked account.
 - Who must act: apply 0169, re-run `supabase/cron/schedule.sql` (adds `deletion-expiry`), deploy seller and admin apps. Retention by country is not automated yet: approved shops sit in the existing recycle bin and follow its purge rules.
 - Request files: none
+
+## 2026-11-29 P5: content editor for legal documents, FAQs and support contacts (migration 0172)
+
+- Contract: v1 (new public read RPCs; new admin RPCs; new tables)
+- Lane / author: admin content and client public pages
+- What changed:
+  - `legal_doc_versions`: immutable, versioned per key, locale and region (labels like `2026-11-29.1`). `legal_docs` is kept in step with the newest default-locale, region-less version, so existing readers (seller accept flow, `legal_accept`) keep working and old accepted versions stay readable.
+  - `legal_doc_current(key, locale, region)` (public) returns the best match: exact, then language, then default language (`match` says which). `site_faqs` + `site_faqs_current(locale, region)` return one whole set from one tier, never mixed.
+  - `site_config 'content'` holds the launch locales (English, Swahili) and the default; support contacts live in `site_config 'support'` (E.164 phones validated generically).
+  - Admin RPCs `admin_content_config`, `admin_legal_list/get/save`, `admin_faqs_list`, `admin_faq_save/reorder/delete`, `admin_support_get/save`: owner only, reason of at least 5 characters, audited. Permissions `content.view` / `content.edit`; Admin page "Content".
+  - Client: Terms, Privacy and FAQ read the database in the visitor's language and region, keeping the built-in text as the offline fallback; the seller legal dialog renders the same markdown subset.
+- Why: legal text and FAQs were fixed in code, so any wording change needed a deploy and nothing was versioned or localised.
+- Who must act: apply 0172, deploy client and admin. Seeds carry today's Terms, Privacy and 21 FAQs.
+- Request files: none

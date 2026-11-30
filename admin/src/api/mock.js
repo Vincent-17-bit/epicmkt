@@ -24,6 +24,7 @@ export {
   runJob, saveTemplate, sendBroadcast, setJobActive, setTemplateEnabled,
 } from "./mockMessaging.js";
 export { exportDataset } from "./mockExport.js";
+export { getContentConfig, listLegalVersions, getLegalVersion, saveLegalVersion, listSiteFaqs, saveSiteFaq, reorderSiteFaqs, deleteSiteFaq, getSupportConfig, saveSupportConfig } from "./mockContent.js";
 export {
   bulkSetItemsHidden, decideChangeRequest, getExpiryRadar, getModerationCounts, listCatalog, listChangeRequests, listFlags, getFlagProofUrl, listReports,
   raiseFlag, setModerationFlag, setReportStatus,

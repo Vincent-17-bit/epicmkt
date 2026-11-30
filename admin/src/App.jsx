@@ -8,6 +8,7 @@ import BusinessesPage from "./pages/BusinessesPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
 import MessagesPage from "./pages/MessagesPage.jsx";
 import FlashSalesPage from "./pages/FlashSalesPage.jsx";
+import ContentPage from "./pages/ContentPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="automation" element={<RoleGuard permission="automation.view"><AutomationPage /></RoleGuard>} />
           <Route path="messages" element={<RoleGuard permission="messages.view"><MessagesPage /></RoleGuard>} />
           <Route path="flash-sales" element={<RoleGuard permission="flash.view"><FlashSalesPage /></RoleGuard>} />
+          <Route path="content" element={<RoleGuard permission="content.view"><ContentPage /></RoleGuard>} />
           <Route path="settings" element={<RoleGuard permission="settings.view"><SettingsPage /></RoleGuard>} />
           <Route path="account" element={<AccountPage />} />
           {DataTableTestPage ? <Route path="table-test" element={<Suspense fallback={null}><DataTableTestPage /></Suspense>} /> : null}
