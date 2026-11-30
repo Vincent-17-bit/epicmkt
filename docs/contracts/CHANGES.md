@@ -764,3 +764,18 @@ Entry format:
 - Why: buyers could only report a whole business, while admin moderation works per item.
 - Who must act: nobody. Anything else that calls `submit_report` by position needs to keep passing four arguments or add the fifth.
 - Request files: none
+
+## 2026-11-29 G05: `seller_bulk_items('show')` can skip publish-blocked items (migration 0168)
+
+- Contract: v1 (additive, opt-in)
+- Lane / author: seller and database (task 8)
+- What changed:
+  - `seller_bulk_items('show', ids, { skipBlocked: true })` tries each item on its own: the ones that pass go live, the ones `items_spec_gate` refuses
+    (`publish_blocked`) stay as they are. Answer: `{ affected, skipped, blocked: [{ id, blockers: [{ key, label, message, ... }] }] }`; `skipped` counts the
+    blocked items too. Only `publish_blocked` is caught; any other error still aborts the call. The audit entry lists the blocked ids.
+  - Without `skipBlocked` nothing changes: all-or-nothing, raises `publish_blocked`. The item editor and the single-item Show/Hide keep that behaviour on purpose.
+  - Seller mock `bulkItems` does the same. The catalogue's multi-select Show passes `skipBlocked: true`, shows "N now showing. M not published" with each
+    item's reasons and a link to its editor, and leaves only the blocked items selected.
+- Why: one item missing a required spec undid a bulk publish of dozens.
+- Who must act: apply migration 0168 (and use the regenerated catch-up files if the database is behind).
+- Request files: docs/requests/2026-11-12-g05-to-j01-publish-gate-wiring.md

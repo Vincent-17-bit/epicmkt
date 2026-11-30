@@ -1132,3 +1132,45 @@ describe("showing an item the database refuses", () => {
     bulk.mockRestore();
   });
 });
+
+describe("bulk Show with items the database refuses", () => {
+  const pick = async (user, ...list) => {
+    for (const id of list) await user.click(within(card(id)).getByRole("checkbox"));
+  };
+
+  it("asks to skip the blocked ones, says how many went live, lists the rest with why and a link, and keeps only those selected", async () => {
+    const user = userEvent.setup();
+    await open();
+    await ready();
+    await pick(user, "it-fade", "it-beard");
+    await go(user, () => within(screen.getByTestId("bulk-bar")).getByRole("button", { name: "Hide" }));
+    await waitFor(() => expect(M.state.items.slice(0, 2).every((i) => !i.visible)).toBe(true));
+    const bulk = vi.spyOn(api, "bulkItems").mockResolvedValueOnce({
+      affected: 1,
+      skipped: 1,
+      blocked: [{ id: "it-beard", blockers: [{ key: "treatment-method", label: "Treatment method", message: "Treatment method is required" }] }],
+    });
+    await go(user, () => within(screen.getByTestId("bulk-bar")).getByRole("button", { name: "Show" }));
+    expect(bulk).toHaveBeenCalledWith("show", expect.arrayContaining(["it-fade", "it-beard"]), { skipBlocked: true });
+    expect(await screen.findByText("1 now showing. 1 not published, they are still hidden:")).toBeInTheDocument();
+    const list = screen.getByTestId("not-published");
+    expect(list).toHaveTextContent("Treatment method is required");
+    expect(within(list).getByRole("link")).toHaveAttribute("href", "/business/catalog/it-beard/edit");
+    expect(screen.getByTestId("bulk-bar")).toHaveTextContent("1 selected");
+    bulk.mockRestore();
+  });
+
+  it("says plainly when nothing was blocked, and when everything was", async () => {
+    const user = userEvent.setup();
+    await open();
+    await ready();
+    await pick(user, "it-fade");
+    await go(user, () => within(screen.getByTestId("bulk-bar")).getByRole("button", { name: "Hide" }));
+    const bulk = vi.spyOn(api, "bulkItems").mockResolvedValueOnce({ affected: 0, skipped: 1, blocked: [{ id: "it-fade", blockers: [{ key: "k", label: "L", message: "Brand is required" }] }] });
+    await go(user, () => within(screen.getByTestId("bulk-bar")).getByRole("button", { name: "Show" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("0 now showing. 1 not published, they are still hidden:");
+    expect(screen.getByTestId("not-published")).toHaveTextContent("Brand is required");
+    bulk.mockRestore();
+  });
+});

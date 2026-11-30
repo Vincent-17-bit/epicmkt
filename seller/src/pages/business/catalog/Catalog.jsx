@@ -166,7 +166,10 @@ export default function Catalog() {
     try {
       const out = await work();
       await refresh();
-      if (okText) setNotice({ tone: "ok", text: typeof okText === "function" ? okText(out) : okText });
+      if (okText) {
+        const told = typeof okText === "function" ? okText(out) : okText;
+        setNotice(typeof told === "string" ? { tone: "ok", text: told } : told);
+      }
       return out;
     } catch (e) {
       setNotice({ tone: "error", text: errorText(e) });
@@ -308,7 +311,28 @@ export default function Catalog() {
 
   const onBulk = async (action) => {
     if (action === "hide") run(() => api.bulkItems("hide", selectedIds), (r) => `${r.affected} hidden.`);
-    else if (action === "show") run(() => api.bulkItems("show", selectedIds), (r) => `${r.affected} now showing.`);
+    else if (action === "show") {
+      // Publish what can be published; the ones the database refuses stay as they are, stay selected, and are listed with why and a way in.
+      const names = new Map(enriched.map((i) => [i.id, i.name]));
+      run(async () => {
+        const r = await api.bulkItems("show", selectedIds, { skipBlocked: true });
+        const held = Array.isArray(r.blocked) ? r.blocked : [];
+        if (held.length) setSelected(new Set(held.map((b) => b.id)));
+        return r;
+      }, (r) => {
+        const held = Array.isArray(r.blocked) ? r.blocked : [];
+        if (!held.length) return `${r.affected} now showing.`;
+        return {
+          tone: r.affected > 0 ? "ok" : "error",
+          text: `${r.affected} now showing. ${held.length} not published, they are still hidden:`,
+          links: held.map((b) => ({
+            id: b.id,
+            name: names.get(b.id) ?? "Item",
+            why: (b.blockers ?? []).map((k) => k.message ?? k.label).filter(Boolean).slice(0, 2).join(". "),
+          })),
+        };
+      });
+    }
     else if (action === "confirm") run(() => api.bulkItems("confirm_prices", selectedIds), (r) => `${r.affected} prices confirmed.`);
     else if (action === "delete") startDelete(selectedIds);
     else setDialog(action);
@@ -458,6 +482,16 @@ export default function Catalog() {
               </p>
             )}
             {notice && <p className={notice.tone === "error" ? ui.error : styles.ok} role={notice.tone === "error" ? "alert" : "status"}>{notice.text}</p>}
+            {notice?.links?.length > 0 && (
+              <ul data-testid="not-published" aria-label="Items not published">
+                {notice.links.map((l) => (
+                  <li key={l.id}>
+                    <Link to={`/business/catalog/${l.id}/edit`} state={{ from: location.search, step: "basics" }}>{l.name}</Link>
+                    {l.why ? `: ${l.why}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
             {undo && (
               <p className={styles.undo} role="status" data-testid="undo-bar">
                 {undo.count} {undo.count === 1 ? "item" : "items"} deleted.

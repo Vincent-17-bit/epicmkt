@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 1 OF 9 (migrations 0038 to 0052). Run the parts in order in the Supabase SQL editor: 1, 2, ... 9.
+-- EpicMKT catch-up, PART 1 OF 10 (migrations 0038 to 0052). Run the parts in order in the Supabase SQL editor: 1, 2, ... 10.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. If this part says 'Nothing to do', you are finished: skip the other parts.
@@ -15,7 +15,7 @@ declare
 begin
   -- A run left half-way more than a day ago is forgotten. One from today is carried on: part 1 run again keeps the migration it
   -- found first and its log, and skips what it already applied.
-  delete from catch_up.state where started < now() - interval '1 day' or total <> 9;
+  delete from catch_up.state where started < now() - interval '1 day' or total <> 10;
   select first into v_first from catch_up.state;
   if not found then
     select x.f into v_first from (values
@@ -74,7 +74,7 @@ begin
     ('0139_renew_plan_choice', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'plan_switch_quote') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'mpesa_plan_switch')),
     ('0157_trending_adaptive_window', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_target') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_mid_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_max_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_half_life') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'search_trending' and column_name = 'window_days'))
     ) as x(f, ok) where not x.ok order by x.f limit 1;
-    insert into catch_up.state (first, done, total) values (v_first, 0, 9);
+    insert into catch_up.state (first, done, total) values (v_first, 0, 10);
     truncate catch_up.log;
     if v_first is null then
       insert into catch_up.log values (0, '-', 'Nothing to do: the database is already up to date. You can skip the other parts.');
@@ -2509,7 +2509,7 @@ begin
   insert into catch_up_result select * from catch_up.log;
   select first is null into v_nothing from catch_up.state;
   insert into catch_up_result
-    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Next: run part 2 of 9.' end from catch_up.log;
+    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Next: run part 2 of 10.' end from catch_up.log;
   if v_nothing or false then
     drop schema catch_up cascade;
   end if;

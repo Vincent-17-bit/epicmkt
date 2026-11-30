@@ -20,5 +20,7 @@ Item 2 is done in the seller editor. Before Publish it calls `seller_check_item`
 `publish_blocked` is now worded by `errorText`, so the catalogue's Show, Hide-toggle and bulk-show paths say why too. The mock `checkItem` returns the same
 shape as the database (supabase/tests/wiring-fixtures.test.mjs and seller/src/api/checkItem.parity.test.jsx pin both sides).
 
-Still open: item 3 (decision pending on skipping blocked items in `seller_bulk_items('show')`), item 4 (A06 `spec_rows` shape), and 5.8 (the client does not read
+Item 3 is done (migration 0168, opt-in `skipBlocked`; the decision was to publish what passes and report the rest; all-or-nothing stays the default for the editor and single Show).
+
+Still open: item 4 (A06 `spec_rows` shape), and 5.8 (the client does not read
 `variants[].specOverrides` yet).

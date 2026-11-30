@@ -214,3 +214,45 @@ test("seller_check_item: the answer shape when publish is asked, with a blocker,
   const plain = await call("seller_check_item", null, bare);
   assert.deepEqual(Object.keys(plain).sort(), ["issues", "ok"]);
 });
+
+// Task 8 (migration 0168): the multi-select Show can skip what the publish gate refuses.
+const bulk = (action, ids, args) => as(`select seller_bulk_items($1::text, $2::uuid[], $3::jsonb) as r`, [action, ids, JSON.stringify(args)]).then((r) => r[0].r);
+const bulkPair = async () => {
+  // An item the gate lets through: no type, so no required rows (the old no-type state, as in the legacy test above).
+  const good = await call("seller_save_item", null, fromSpec(phone()));
+  await sql(c, `update items set product_type_id = null where id = $1`, [good]);
+  const bare = { ...fromSpec(phone()), name: "Phone with no details", specs: [], brand: null };
+  delete bare.options;
+  const blocked = await call("seller_save_item", null, bare);
+  return { good, blocked };
+};
+const state = (id) => sql(c, `select visible, draft from items where id = $1`, [id]).then((r) => r[0]);
+
+test("seller_bulk_items('show') with skipBlocked publishes the items that pass and reports the one the gate refuses", async () => {
+  const { good, blocked } = await bulkPair();
+  assert.equal((await state(blocked)).draft, true, "the typed item with no details is a draft");
+  const r = await bulk("show", [good, blocked], { skipBlocked: true });
+  assert.equal(r.affected, 1);
+  assert.equal(r.skipped, 1, "skipped counts the blocked item");
+  assert.equal(r.blocked.length, 1);
+  assert.equal(r.blocked[0].id, blocked);
+  assert.ok(r.blocked[0].blockers.length > 0);
+  assert.deepEqual(Object.keys(r.blocked[0].blockers[0]).filter((k) => ["key", "label", "message"].includes(k)).sort(), ["key", "label", "message"]);
+  assert.deepEqual(await state(good), { visible: true, draft: false });
+  assert.deepEqual(await state(blocked), { visible: false, draft: true });
+});
+
+test("seller_bulk_items('show') without skipBlocked stays all-or-nothing and raises publish_blocked (the editor and single Show rely on it)", async () => {
+  const { good, blocked } = await bulkPair();
+  await assert.rejects(bulk("show", [good, blocked], {}), /publish_blocked/);
+  assert.deepEqual(await state(good), { visible: false, draft: true }, "nothing was published");
+  assert.deepEqual(await state(blocked), { visible: false, draft: true });
+});
+
+test("seller_bulk_items('show') with skipBlocked and nothing blocked answers { affected, skipped, blocked: [] }, and other actions never add `blocked`", async () => {
+  const { good } = await bulkPair();
+  const shown = await bulk("show", [good], { skipBlocked: true });
+  assert.deepEqual(shown, { affected: 1, skipped: 0, blocked: [] });
+  const hidden = await bulk("hide", [good], { skipBlocked: true });
+  assert.deepEqual(hidden, { affected: 1, skipped: 0 });
+});

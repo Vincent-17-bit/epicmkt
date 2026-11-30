@@ -1349,15 +1349,22 @@ export const bulkItems = async (action, ids, args = {}) => {
   let skipped = ids.length - targets.length;
   let affected = 0;
   const now = clockNow().toISOString();
+  // Like the database (0168): with args.skipBlocked the items the publish gate refuses stay as they are and are reported, the rest go live.
+  // Without it the call is all-or-nothing and throws publish_blocked, which the item editor and the single-item Show rely on.
+  const skipBlocked = action === "show" && args?.skipBlocked === true;
+  const blocked = [];
   if (action === "show") {
     for (const i of targets.filter((t) => !t.visible || t.draft)) {
       if (!gated.has(i.id)) continue;
       const blockers = gateBlockers(i, bill.options.get(i.id)?.axes);
-      if (blockers.length) refusePublish(blockers);
+      if (!blockers.length) continue;
+      if (!skipBlocked) refusePublish(blockers);
+      blocked.push({ id: i.id, blockers });
     }
   }
+  const held = new Set(blocked.map((b) => b.id));
   if (action === "hide") targets.forEach((i) => { if (i.visible) { i.visible = false; affected += 1; } });
-  else if (action === "show") targets.forEach((i) => { if (!i.visible || i.draft) { i.visible = true; i.draft = false; affected += 1; } });
+  else if (action === "show") targets.forEach((i) => { if (!held.has(i.id) && (!i.visible || i.draft)) { i.visible = true; i.draft = false; affected += 1; } });
   else if (action === "delete") {
     const gone = new Set(targets.map((i) => i.id));
     bill.items = bill.items.filter((i) => !gone.has(i.id));
@@ -1399,6 +1406,7 @@ export const bulkItems = async (action, ids, args = {}) => {
     });
   } else targets.forEach((i) => { i.priceConfirmedAt = now; affected += 1; });
   targets.forEach((i) => { i.updatedAt = now; });
+  if (skipBlocked) return { affected, skipped: skipped + blocked.length, blocked };
   return { affected, skipped };
 };
 export const itemStock = async (id, action, count = null) => {
