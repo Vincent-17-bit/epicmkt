@@ -1,5 +1,5 @@
 import { withTiers } from "./tiers.js";
-import { CUSTOM_SIZE_STORED, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
+import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
 import { takeEarlyFlashRows } from "./early.js";
@@ -147,6 +147,8 @@ const itemRow = (row, business) =>
     priceRange: rangeOfRow(row),
     priceType: row.price_type,
     unit: row.unit,
+    measureMin: row.measure_min,
+    measureStep: row.measure_step,
     section: row.section,
     availability: row.availability,
     stockLeft: row.stock_left ?? null,
@@ -212,7 +214,11 @@ const typeQuantity = async (typeId) => {
   } catch { return { mode: null, rule: null }; }
 };
 const quantityModeFor = async (typeId) => (await typeQuantity(typeId)).mode;
-const measuredBy = (item, quantity) => (quantity.mode === "measure" && quantity.rule ? { quantity: { min: quantity.rule.min, step: quantity.rule.step, unit: item.unit ?? quantity.rule.unit ?? "kg" } } : {});
+const measuredBy = (item, quantity) => {
+  if (quantity.mode !== "measure" || !quantity.rule) return {};
+  const { min, step, unit } = resolveMeasure({ item, type: quantity.rule });
+  return { quantity: { min, step, unit } };
+};
 // The made-to-measure setting of a listed item (migration 0125). Anything unexpected is "not offered": the page is complete without it.
 const customSizeFor = async (itemId) => {
   if (!CUSTOM_SIZE_STORED) return null;

@@ -20,7 +20,9 @@ const COUNTED_TEXT = { available: "Available", limited_stock: "Low stock, custom
 const newOptionId = () => `v${Math.random().toString(36).slice(2, 10)}`;
 const OPTION_TYPES = ["fixed", "from"];
 
-export default function PriceSection({ form, patch, errors, focusOn, goTo = null }) {
+export default function PriceSection({ form, patch, errors, focusOn, goTo = null, type = null }) {
+  const measure = type?.measure ?? null;
+  const legacyUnit = measure && form.unit.trim() && form.unit.trim() !== measure.unit ? form.unit.trim() : null;
   const priced = PRICED.includes(form.priceType);
   const range = form.priceType === "range";
   const hasSale = form.salePrice !== "" || Boolean(errors.salePrice);
@@ -80,13 +82,25 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
         </div>
       )}
       {form.priceType === "from" && (
-        <TiersEditor state={form.tiers ?? null} onChange={(next) => patch("tiers", next)} unit={form.unit || "item"} serverError={typeof errors.tiers === "string" ? errors.tiers : ""} />
+        <TiersEditor state={form.tiers ?? null} onChange={(next) => patch("tiers", next)} unit={measure?.unit || form.unit || "item"} serverError={typeof errors.tiers === "string" ? errors.tiers : ""} />
       )}
       {priced && !showSale && (
         <button type="button" className={styles.btnGhost} aria-expanded="false" onClick={() => setSaleOpen(true)}>Add a sale price</button>
       )}
 
-      {form.priceType !== "contact" && (
+      {form.priceType !== "contact" && measure && (
+        <>
+          <Field name="unit" label="Unit" area="price" readOnly value={`per ${measure.unit}`} onChange={() => {}} autoComplete="off"
+            hint={legacyUnit ? `Customers see “${legacyUnit}” until you save this item, then it becomes per ${measure.unit}. The unit comes from the product type.` : "The unit comes from the product type, so every item is sold the same way."} />
+          <div className={styles.pair}>
+            <Field name="measureMin" label={`Smallest amount (${measure.unit}, optional)`} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder={String(measure.min)} value={form.measureMin} error={errors.measureMin} onChange={on("measureMin")}
+              hint={`Customers can buy from ${measure.min} ${measure.unit} in steps of ${measure.step} ${measure.unit}. Set a higher smallest amount for this item only.`} />
+            <Field name="measureStep" label={`Step (${measure.unit}, optional)`} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder={String(measure.step)} value={form.measureStep} error={errors.measureStep} onChange={on("measureStep")}
+              hint={`A whole number of ${measure.step} ${measure.unit}, such as ${measure.step * 2}.`} />
+          </div>
+        </>
+      )}
+      {form.priceType !== "contact" && !measure && (
         <Field name="unit" label="Unit (optional, such as per cut)" area="price" max={30} value={form.unit} error={errors.unit} onChange={on("unit")} autoComplete="off"
           hint="Shown after the price, like KES 500 per cut." />
       )}

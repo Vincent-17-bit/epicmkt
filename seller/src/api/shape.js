@@ -95,7 +95,7 @@ export const mediaUrl = (path) =>
 
 export const catalogItem = (i) => ({
   id: i.id, name: i.name, description: i.description ?? "", section: i.section ?? null,
-  price: num(i.price), priceMax: num(i.price_max), priceType: i.price_type, unit: i.unit ?? null, salePrice: num(i.sale_price),
+  price: num(i.price), priceMax: num(i.price_max), priceType: i.price_type, unit: i.unit ?? null, measureMin: num(i.measure_min), measureStep: num(i.measure_step), salePrice: num(i.sale_price),
   availability: i.availability, stockCount: i.stock_count ?? null, trackStock: !!i.track_stock, lowStockThreshold: i.low_stock_threshold ?? 3,
   showStockCount: !!i.show_stock_count, availableFrom: i.available_from ?? null, season: i.season ?? null,
   visible: !!i.visible, draft: !!i.draft, sort: i.sort ?? 0, hiddenByAdmin: !!i.hidden_by_admin, removedByAdmin: !!i.removed_by_admin,

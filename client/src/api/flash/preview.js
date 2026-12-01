@@ -87,6 +87,7 @@ export function previewDetail(payload) {
   return withTiers({
     ...item,
     ...options,
+    ...(payload?.quantity?.mode === "measure" ? { quantityMode: "measure", quantity: { min: payload.quantity.min, step: payload.quantity.step, unit: payload.quantity.unit } } : {}),
     ...(view && (view.view3d || Object.keys(view.view3dByOption).length) ? { view3dPreview: view } : {}),
     business: card,
     pricing,

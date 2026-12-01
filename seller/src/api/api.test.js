@@ -456,3 +456,34 @@ test("shape: the catalog item carries product_type_id as productTypeId", async (
   assert.equal(catalogItem({ id: "a", name: "x", price_type: "fixed", product_type_id: "shoes" }).productTypeId, "shoes");
   assert.equal(catalogItem({ id: "a", name: "x", price_type: "fixed" }).productTypeId, null);
 });
+
+test("an item of a measured type keeps its own minimum and step, checked against the type", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  const form = { productTypeId: "meat-by-weight", name: "Goat meat", priceType: "fixed", price: 800, availability: "available", unit: "kg" };
+  const id = await mock.saveItem(null, { ...form, measureMin: 1, measureStep: 0.25 });
+  const kept = (await mock.getCatalog()).items.find((i) => i.id === id);
+  assert.deepEqual([kept.measureMin, kept.measureStep], [1, 0.25]);
+  await mock.saveItem(id, { ...form, measureMin: null, measureStep: null });
+  assert.equal((await mock.getCatalog()).items.find((i) => i.id === id).measureMin, null);
+  await assert.rejects(() => mock.saveItem(null, { ...form, measureMin: 0.1, measureStep: 0.1 }), { code: "invalid_item_measure" });
+  await assert.rejects(() => mock.saveItem(null, { ...form, measureMin: 1, measureStep: 0.3 }), { code: "invalid_item_measure" });
+  await assert.rejects(() => mock.saveItem(null, { ...form, productTypeId: "other", unit: null, measureMin: 1, measureStep: 1 }), { code: "invalid_item_measure" });
+});
+
+test("a measured type's unit cannot be typed, and an old free-text unit is kept until it changes", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  const form = { productTypeId: "meat-by-weight", name: "Goat meat", priceType: "fixed", price: 800, availability: "available" };
+  await assert.rejects(() => mock.saveItem(null, { ...form, unit: "Kilo" }), { code: "unit_from_type" });
+  const id = await mock.saveItem(null, { ...form, unit: "kg" });
+  assert.equal((await mock.getCatalog()).items.find((i) => i.id === id).unit, "kg");
+});
+
+test("the seller's type list carries the measure of a measured type", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  const { types } = await mock.sellerProductTypes();
+  assert.deepEqual(types.find((t) => t.id === "meat-by-weight").measure, { unit: "kg", min: 0.25, step: 0.25 });
+  assert.equal(types.find((t) => t.id === "other").measure, undefined);
+});

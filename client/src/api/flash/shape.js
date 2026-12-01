@@ -142,7 +142,7 @@ const brandPageOf = (b, toUrl) => {
 };
 const pathUrl = (p) => mediaUrl(p?.path);
 
-export const itemOf = ({ id, businessId, businessSlug, name, description, shortDescription, brand, highlights, specs, includes, includeMedia, terms, packSize, price, priceType, unit, section, availability, stockLeft, variants, imagePaths, videoPaths, mediaPaths, createdAt, hasOptions, optionCount, priceRange, delivery, notices, gallery, brandPage, pictureUrl = pathUrl }) => {
+export const itemOf = ({ id, businessId, businessSlug, name, description, shortDescription, brand, highlights, specs, includes, includeMedia, terms, packSize, price, priceType, unit, measureMin, measureStep, section, availability, stockLeft, variants, imagePaths, videoPaths, mediaPaths, createdAt, hasOptions, optionCount, priceRange, delivery, notices, gallery, brandPage, pictureUrl = pathUrl }) => {
   // A photo's id is its database id when the card carries one (`media` entries have it). An option value points at a photo by that id
   // (`mediaId`), so it has to survive here; the counting names i1, i2 are only for older data that has no ids.
   const realIds = (kind) => (Array.isArray(mediaPaths) ? mediaPaths.filter((m) => m?.path && m.kind === kind).map((m) => (typeof m.id === "string" && m.id ? m.id : null)) : []);
@@ -189,6 +189,7 @@ export const itemOf = ({ id, businessId, businessSlug, name, description, shortD
     regularPrice: Number.isFinite(price) ? price : null,
     priceType: priceType ?? "fixed",
     unit: unit ?? null,
+    ...(measureMin != null && measureStep != null ? { measureMin: Number(measureMin), measureStep: Number(measureStep) } : {}),
     status: "listed",
     unlistReason: null,
     kind: "product",

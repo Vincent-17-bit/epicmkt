@@ -6,7 +6,7 @@ import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
 import { checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, isMediaId } from "@epicmkt/shared";
-import { OTHER_TYPE_ID, buildAvailability, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
+import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
 import { BULK_ACTIONS, EXCEPTION_LIMIT, lastDayOf, FLASH_MAX_MS, checkProofBatch, checkReply, flashQuota, inspectProof, validateException, validateFlashSale, validateOffer, offerPhase, offerQuota } from "@epicmkt/shared";
 import { addCalendarMonth, buildPaymentInstructions, categoryChangeQuote, dayOf, isMpesaCode, listingState, normalizeMpesaCode, renewalPlan } from "@epicmkt/shared/billing";
@@ -1077,6 +1077,16 @@ const prepareSave = async (id, f) => {
   if (!details.ok) throw new ApiError("invalid_details");
   Object.assign(fields, details.value);
   if (f.productTypeId !== undefined) fields.productTypeId = f.productTypeId;
+  const stored = id ? bill.items.find((i) => i.id === id && !i.removedByAdmin) : null;
+  const typeMeasure = sellerProductTypesPayload().types.find((t) => t.id === (f.productTypeId !== undefined ? f.productTypeId : stored?.productTypeId))?.measure ?? null;
+  if (f.measureMin !== undefined || f.measureStep !== undefined) {
+    const min = f.measureMin ?? null;
+    const step = f.measureStep ?? null;
+    if (checkItemMeasure({ type: typeMeasure, min, step }).length) throw new ApiError("invalid_item_measure");
+    fields.measureMin = min;
+    fields.measureStep = step;
+  }
+  if (typeMeasure && fields.unit && fields.unit !== typeMeasure.unit && fields.unit !== (stored?.unit ?? null)) throw new ApiError("unit_from_type");
   if (f.variants !== undefined) {
     const options = storedVariants(f.variants);
     if (!options.ok) throw new ApiError("invalid_variants");

@@ -571,6 +571,8 @@ const itemRow = (f) => ({
   ...(f.productTypeId !== undefined && { productTypeId: f.productTypeId }),
   // Quantity prices (migration 0094): priceTiers null clears them; absent keeps what is stored.
   ...(f.priceTiers !== undefined && { priceTiers: f.priceTiers }), ...(f.priceTierMode !== undefined && { priceTierMode: f.priceTierMode }),
+  // The item's own minimum and step (migration 0175): both numbers or both null; absent keeps what is stored.
+  ...(f.measureMin !== undefined && { measureMin: f.measureMin, measureStep: f.measureStep ?? null }),
 });
 export const getShopPreview = async () => {
   const [b, catalog, flashSales, offers, server] = await Promise.all([

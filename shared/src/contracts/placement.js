@@ -1,4 +1,5 @@
 import { PRODUCT_TYPES } from "./productTypes.js";
+import { DEFAULT_MEASURE_STEP } from "../quantity.js";
 
 export const TYPE_DEPARTMENTS = [
   { id: "phones", name: "Phones" },
@@ -37,7 +38,8 @@ export const sellerTypeRows = () =>
   PRODUCT_TYPES.map((t) => ({
     id: t.id, slug: t.id, name: t.name, kind: kindOf(t),
     departmentId: TYPE_PLACEMENT[t.id].departmentId, categoryIds: [...TYPE_PLACEMENT[t.id].categoryIds],
-    quantityMode: quantityModeOf(t), axes: t.axes ?? [], specRows: t.specRows ?? []
+    quantityMode: quantityModeOf(t), axes: t.axes ?? [], specRows: t.specRows ?? [],
+    ...(quantityModeOf(t) === "measure" && { measure: { unit: t.unit ?? "kg", min: t.measureMin ?? t.measureStep ?? DEFAULT_MEASURE_STEP, step: t.measureStep ?? DEFAULT_MEASURE_STEP } })
   }));
 
 export const sellerProductTypesPayload = () => {

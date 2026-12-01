@@ -1,5 +1,6 @@
 import { isInfoGroup, specLimitsFor } from "../productInfo/index.js";
 import { STATUS_CHOICES, statusForForm } from "../availability.js";
+import { checkItemMeasure } from "../productType/measureSettings.js";
 
 export const ITEM_PRICE_TYPES = ["fixed", "from", "range", "free", "contact"];
 
@@ -194,15 +195,16 @@ export const storedItemDetails = (f) => {
   return { ok: true, value };
 };
 
-export const validateItemForm = (f) => {
+export const validateItemForm = (f, ctx = {}) => {
   const errors = {};
+  const measure = ctx?.measure ?? null;
   const name = String(f.name ?? "").trim();
   if (name.length < 2 || name.length > 120) errors.name = "Use 2 to 120 characters.";
   const description = String(f.description ?? "").trim();
   if (description.length > 2000) errors.description = "Use 2000 characters or fewer.";
   const section = String(f.section ?? "").trim();
   if (section.length > 60) errors.section = "Use 60 characters or fewer.";
-  const unit = String(f.unit ?? "").trim();
+  const unit = measure?.unit ? measure.unit : String(f.unit ?? "").trim();
   if (unit.length > 30) errors.unit = "Use 30 characters or fewer.";
   if (!ITEM_PRICE_TYPES.includes(f.priceType)) errors.priceType = "Choose a price type.";
   if (!STATUS_CHOICES.some((c) => c.key === f.availability)) errors.availability = "Choose availability.";
@@ -273,14 +275,32 @@ export const validateItemForm = (f) => {
     if (Object.keys(vr.errors).length) errors.variants = vr.errors;
     details.variants = vr.variants;
   }
+  const minText = String(f.measureMin ?? "").trim();
+  const stepText = String(f.measureStep ?? "").trim();
+  const ownMeasure = minText !== "" || stepText !== "";
+  if (ownMeasure || (measure && f.measureHad)) {
+    const bad = (t) => t !== "" && !/^\d{1,6}(\.\d{1,3})?$/.test(t);
+    if (bad(minText)) errors.measureMin = "Use a number, like 1 or 1.5.";
+    if (bad(stepText)) errors.measureStep = "Use a number, like 0.5 or 1.";
+    if (!errors.measureMin && !errors.measureStep && ownMeasure) {
+      const found = checkItemMeasure({ type: measure, min: minText === "" ? null : Number(minText), step: stepText === "" ? null : Number(stepText) });
+      if (found.length) {
+        const onStep = found[0].startsWith("The step") || (minText !== "" && stepText === "");
+        errors[onStep ? "measureStep" : "measureMin"] = found[0];
+      }
+    }
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { name, description, section, unit, priceType: f.priceType, price: priceValue, priceMax: maxValue, salePrice: saleValue, availability: f.availability, trackStock, stockCount, lowStockThreshold, showStockCount: trackStock && Boolean(f.showStockCount), ...(Array.isArray(f.specs) && { specs: cleaned.specs }), ...details } };
+  const measureOut = ownMeasure ? { measureMin: Number(minText), measureStep: Number(stepText) } : f.measureHad ? { measureMin: null, measureStep: null } : {};
+  return { ok: true, value: { name, description, section, unit, ...measureOut, priceType: f.priceType, price: priceValue, priceMax: maxValue, salePrice: saleValue, availability: f.availability, trackStock, stockCount, lowStockThreshold, showStockCount: trackStock && Boolean(f.showStockCount), ...(Array.isArray(f.specs) && { specs: cleaned.specs }), ...details } };
 };
 
-export const emptyItemForm = () => ({ name: "", description: "", section: "", unit: "", priceType: "fixed", price: "", priceMax: "", salePrice: "", availability: "available", trackStock: false, stockCount: "", lowStockThreshold: "3", showStockCount: false, specs: [], brand: "", shortDescription: "", packSize: "", terms: "", includes: [], highlights: [], variants: [] });
+export const emptyItemForm = () => ({ name: "", description: "", section: "", unit: "", priceType: "fixed", price: "", priceMax: "", salePrice: "", availability: "available", trackStock: false, stockCount: "", lowStockThreshold: "3", showStockCount: false, measureMin: "", measureStep: "", specs: [], brand: "", shortDescription: "", packSize: "", terms: "", includes: [], highlights: [], variants: [] });
+
+const numText = (n) => (n === null || n === undefined ? "" : String(n));
 
 export const formFromItem = (i) => ({
-  name: i.name, description: i.description ?? "", section: i.section ?? "", unit: i.unit ?? "", priceType: i.priceType,
+  name: i.name, description: i.description ?? "", section: i.section ?? "", unit: i.unit ?? "", measureMin: numText(i.measureMin), measureStep: numText(i.measureStep), measureHad: i.measureMin != null && i.measureStep != null, priceType: i.priceType,
   price: i.price === null || i.price === undefined ? "" : String(i.price), priceMax: i.priceMax === null || i.priceMax === undefined ? "" : String(i.priceMax),
   salePrice: i.salePrice === null || i.salePrice === undefined ? "" : String(i.salePrice),
   availability: STATUS_CHOICES.some((c) => c.key === statusForForm(i.availability)) ? statusForForm(i.availability) : "available",

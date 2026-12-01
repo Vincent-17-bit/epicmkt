@@ -1,4 +1,4 @@
-import { checkItemDelivery, cleanNotices, comboKey, guidePayload, liveRows, publicOptions } from "@epicmkt/shared";
+import { checkItemDelivery, cleanNotices, comboKey, guidePayload, liveRows, publicOptions, resolveMeasure } from "@epicmkt/shared";
 import { emptyPage } from "./page.js";
 import { parseKes, stockLeftOf, stockStatusOf } from "./model.js";
 import { tiersPayload } from "./model/tiers.js";
@@ -40,7 +40,7 @@ const extraOf = (extras, ref) => {
   return pic.path ? { path: pic.path, ...size } : pic.file ? { blob: pic.file, ...size } : null;
 };
 
-export function previewPayload({ form, item = null, business = null, shop = null, tiles = [], media3d = [], extras = null }) {
+export function previewPayload({ form, item = null, business = null, shop = null, tiles = [], media3d = [], extras = null, measure = null }) {
   const price = num(form.price);
   const salePrice = num(form.salePrice);
   const status = stockStatusOf(form);
@@ -83,7 +83,7 @@ export function previewPayload({ form, item = null, business = null, shop = null
       pack_size: text(form.packSize),
       price: ["fixed", "from", "range"].includes(form.priceType) ? price : null,
       price_type: form.priceType,
-      unit: text(form.unit),
+      unit: measure ? measure.unit : text(form.unit),
       availability: status,
       stock_left: status === "limited_stock" ? stockLeftOf(form) : null,
       variants: [],
@@ -102,5 +102,6 @@ export function previewPayload({ form, item = null, business = null, shop = null
     tiers,
     media,
     media3d,
+    ...(measure && { quantity: { mode: "measure", ...resolveMeasure({ item: { measureMin: text(form.measureMin) && Number(form.measureMin), measureStep: text(form.measureStep) && Number(form.measureStep) }, type: measure }) } }),
   };
 }

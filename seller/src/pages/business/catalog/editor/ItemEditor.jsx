@@ -311,7 +311,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   useEffect(() => {
     const flagged = Object.keys(errors);
     if (!flagged.length) return;
-    const check = validateItemForm(form);
+    const check = validateItemForm(form, { measure: type?.measure ?? null });
     const left = check.ok ? {} : Object.fromEntries(flagged.filter((k) => check.errors[k]).map((k) => [k, check.errors[k]]));
     if (!same(left, errors)) setErrors(left);
   }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -330,7 +330,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   // ---- Save ----
   const save = useCallback(async ({ stay, publish = false }) => {
     if (busyRef.current) return;
-    const check = validateItemForm(form);
+    const check = validateItemForm(form, { measure: type?.measure ?? null });
     const optionsCheck = checkOptions(form.options);
     // Made to measure is checked only where the data layer can keep it (docs/requests/2026-11-07-b07-to-data-custom-size-storage.md).
     const customCheck = CUSTOM_SIZE_STORED ? validateCustomSize(form.customSize) : { ok: true, errors: {} };
@@ -557,7 +557,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const mediaIssues = useMedia3dWarnings(item?.id ?? null, form.options);
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
-  const stepProps = { itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
+  const stepProps = { type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
   const stepButtons = (variant) => (
@@ -639,7 +639,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
           </form>
         </div>
 
-        {split && <aside className={styles.previewCol}><LivePreview form={form} images={media.imageUrls} media={media.preview} area={area} tiles={media.tiles} item={item} business={business} shop={shop} extras={extras} /></aside>}
+        {split && <aside className={styles.previewCol}><LivePreview form={form} measure={type?.measure ?? null} images={media.imageUrls} media={media.preview} area={area} tiles={media.tiles} item={item} business={business} shop={shop} extras={extras} /></aside>}
         {bp === "wide" && (
           <aside className={styles.checkCol} aria-label="Checklist">
             <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} mediaIssues={mediaIssues} />

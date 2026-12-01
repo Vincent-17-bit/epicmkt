@@ -73,6 +73,8 @@ const MESSAGES = {
   merge_edited: "The combined item's options were changed since, so it cannot be undone. Edit it instead.",
   invalid_price_tiers: "Check the quantity prices: the first starts at 1, each starts after the one before, and every price is a whole number of KES 1 or more.",
   tiers_need_from_price: "Quantity prices need the price type “Starting from”.",
+  invalid_item_measure: "Check the smallest amount and the step. They must fit the product type: whole steps of it, never smaller.",
+  unit_from_type: "The unit comes from the product type and cannot be changed here.",
   item_not_found: "Choose one of your items.",
   item_has_sale: "This item already has a flash sale in that time.",
   invalid_window: "Choose an end time after the start.",
