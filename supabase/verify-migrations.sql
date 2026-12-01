@@ -951,7 +951,11 @@ values
   ('0157', 'column', 'popular_max_days', 'trending_settings'),
   ('0157', 'column', 'popular_mid_days', 'trending_settings'),
   ('0157', 'column', 'popular_target', 'trending_settings'),
-  ('0157', 'column', 'window_days', 'search_trending')
+  ('0157', 'column', 'window_days', 'search_trending'),
+  ('0175', 'column', 'measure_min', 'items'),
+  ('0175', 'column', 'measure_step', 'items'),
+  ('0175', 'function', 'items_measure_guard', ''),
+  ('0175', 'trigger', 'items_measure_guard', '')
 ), present as (
   select 'table' as kind, c.relname::text as name, '' as extra from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
   union all select 'view', c.relname, '' from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v','m')
