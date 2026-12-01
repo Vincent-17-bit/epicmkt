@@ -57,7 +57,7 @@ export function priceFor(item, selection, qty, now) {
   let total = lineTotal(current.unit, q);
   let source = current.source === "regular" && tier ? "tier" : current.source;
   let bands = null;
-  if (set?.mode === "graduated" && Number.isInteger(q)) {
+  if (set?.mode === "graduated") {
     const listedBands = priceTiered({ tiers: set.tiers, mode: set.mode, qty: q });
     const paid = priceTiered({ tiers: set.tiers, mode: set.mode, qty: q, adjust: (n) => unitPrice(item, variant, n, nowMs).unit });
     regular = listedBands.total;

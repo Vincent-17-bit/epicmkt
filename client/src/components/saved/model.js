@@ -1,7 +1,7 @@
 // What the Saved drawer shows, worked out from three things: the lines on this device (savedList), today's data (items.getSaved) and the
 // clock. Pure: no React, no storage. Prices come from lineFor (via savedLine); nothing here multiplies a price by a quantity. Totals are
 // sums of whole-KES line totals, and a line with no total is shown but left out (Part E).
-import { formatKes, lineTotal, quantityRules } from "@epicmkt/shared";
+import { formatKes, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
 import { coverUrl } from "@epicmkt/ui";
 import { savedLine } from "../../lib/lineFor.js";
 import { t } from "../../i18n/index.js";
@@ -117,9 +117,9 @@ export function buildView(entries, data, { stale = false } = {}) {
     const shopGone = Boolean(data) && !shop && list.every((e) => known(e, data));
     const lines = list.map((e) => lineView(e, data, { shopGone }));
     const first = list[0];
-    let subtotal = 0;
     let priced = 0;
-    for (const l of lines) if (finite(l.total)) { subtotal += l.total; priced += 1; }
+    for (const l of lines) if (finite(l.total)) priced += 1;
+    const subtotal = sumTotals(lines.filter((l) => finite(l.total)).map((l) => l.total));
     groups.push({
       businessId,
       slug: shop?.slug || first.businessSlug || "",
@@ -138,7 +138,7 @@ export function buildView(entries, data, { stale = false } = {}) {
     groups,
     count: entries.length,
     shops: groups.length,
-    total: groups.reduce((s, g) => s + g.subtotal, 0),
+    total: sumTotals(groups.map((g) => g.subtotal)),
     unpriced: groups.reduce((s, g) => s + g.unpriced, 0),
     mayChange: stale || !data
   };

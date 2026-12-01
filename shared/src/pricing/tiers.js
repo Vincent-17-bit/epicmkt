@@ -1,4 +1,5 @@
 import { checkPriceTiers } from "../contracts/validators.js";
+import { cents, lineTotal } from "./money.js";
 
 export const TIER_MODES = ["whole", "graduated"];
 export const TIER_LIMITS = { tiers: 10, qty: 1_000_000, price: 9_999_999_999 };
@@ -29,40 +30,54 @@ export function validateTiers(tiers, mode = "whole") {
   return unique.length ? { ok: false, errors: unique } : { ok: true, errors: [] };
 }
 
+export function lowestTier(...sets) {
+  let best = null;
+  for (const tiers of sets) {
+    if (!validateTiers(tiers).ok) continue;
+    const last = tiers[tiers.length - 1];
+    if (!best || last.unitPrice < best.price) best = { price: last.unitPrice, minQty: last.minQty };
+  }
+  return best;
+}
+
 export const tierIndex = (tiers, qty) => {
-  const i = tiers.findIndex((t) => qty >= t.minQty && (t.maxQty === null || t.maxQty === undefined || qty <= t.maxQty));
-  return i < 0 ? tiers.length - 1 : i;
+  let at = 0;
+  tiers.forEach((t, i) => { if (qty >= t.minQty) at = i; });
+  return at;
 };
 
 export function nextTierHint(tiers, qty, adjust = (n) => n) {
   const next = tiers[tierIndex(tiers, qty) + 1];
   if (!next) return null;
-  const more = Math.ceil(next.minQty - qty);
+  const more = thousandths(next.minQty - qty);
   const unit = adjust(next.unitPrice);
   return { from: next.minQty, more, unit, text: `Add ${more} more for ${kesText(unit)} each` };
 }
 
+const thousandths = (n) => Math.round(n * 1000) / 1000;
+const isQty = (n) => typeof n === "number" && Number.isFinite(n) && n > 0 && Math.abs(n * 1000 - Math.round(n * 1000)) < 1e-6;
+
 export function priceTiered({ tiers, mode = "whole", qty, adjust = (n) => n }) {
   const check = validateTiers(tiers, mode);
   if (!check.ok) throw new RangeError(check.errors[0]);
-  if (!isWhole(qty) || qty < 1) throw new RangeError("qty must be a whole number of 1 or more");
-  const last = tierIndex(tiers, qty);
+  if (!isQty(qty)) throw new RangeError("qty must be above 0, with at most three decimals");
+  const last = mode === "whole" ? tierIndex(tiers, qty) : tiers.reduce((at, t, i) => (qty > t.minQty - 1 ? i : at), 0);
   const bands = [];
   if (mode === "whole") {
     const unit = adjust(tiers[last].unitPrice);
-    bands.push({ from: tiers[last].minQty, qty, unit, subtotal: Math.round(unit * qty * 100) / 100 });
+    bands.push({ from: tiers[last].minQty, qty, unit, subtotal: lineTotal(unit, qty) });
   } else {
     for (let i = 0; i <= last; i += 1) {
       const t = tiers[i];
-      const upTo = t.maxQty === null ? qty : Math.min(qty, t.maxQty);
-      const count = upTo - t.minQty + 1;
+      const upper = i < tiers.length - 1 ? tiers[i + 1].minQty - 1 : qty;
+      const count = thousandths(Math.min(qty, upper) - (t.minQty - 1));
       const unit = adjust(t.unitPrice);
-      bands.push({ from: t.minQty, qty: count, unit, subtotal: Math.round(unit * count * 100) / 100 });
+      bands.push({ from: t.minQty, qty: count, unit, subtotal: lineTotal(unit, count) });
     }
   }
-  const total = Math.round(bands.reduce((sum, b) => sum + b.subtotal, 0) * 100) / 100;
+  const total = cents(bands.reduce((sum, b) => sum + b.subtotal, 0));
   return {
-    unit: mode === "whole" ? bands[0].unit : Math.round((total / qty) * 100) / 100,
+    unit: mode === "whole" ? bands[0].unit : cents(total / qty),
     marginal: bands[bands.length - 1].unit,
     total,
     bands,

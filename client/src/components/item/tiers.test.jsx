@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -69,6 +70,37 @@ describe("tier price table", () => {
 
   it("has no serious accessibility violations", async () => {
     const { container } = render(<Tiers item={item("graduated")} />);
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+});
+
+describe("tier price table for a measured item", () => {
+  const kg = { id: "m", unit: "kg", priceTiers: [{ minQty: 1, maxQty: 9, unitPrice: 150 }, { minQty: 10, maxQty: null, unitPrice: 130 }] };
+  const info = { mode: "measure", unit: "kg", rules: { min: 0.25, step: 0.25, max: null, unit: "kg" } };
+  const Page = ({ mode, start }) => {
+    const [qty, setQty] = useState(start);
+    return <Tiers item={{ ...kg, priceTierMode: mode }} info={info} qty={qty} onQty={setQty} />;
+  };
+
+  it("prices a fractional amount and says per kg", () => {
+    render(<Page mode="whole" start={2.5} />);
+    expect(total()).toHaveTextContent("2.5 kg = KES 375");
+    expect(within(screen.getByRole("table")).getAllByRole("row")[1]).toHaveTextContent("KES 150 per kg");
+    expect(screen.getByTestId("tiers-next")).toHaveTextContent("Add 7.5 kg more for KES 130 per kg");
+  });
+
+  it("steps by a quarter kilo and follows the tier at ten", async () => {
+    const user = userEvent.setup();
+    render(<Page mode="graduated" start={9.75} />);
+    expect(total()).toHaveTextContent("9.75 kg = KES 1,447.50");
+    expect(total()).toHaveTextContent("9 × KES 150 + 0.75 × KES 130");
+    expect(currentRow()).toHaveTextContent("10 or more");
+    await user.click(screen.getByRole("button", { name: "One more" }));
+    expect(total()).toHaveTextContent("10 kg = KES 1,480");
+  });
+
+  it("has no serious accessibility violations", async () => {
+    const { container } = render(<Page mode="whole" start={1} />);
     expect(await seriousViolations(container)).toEqual([]);
   });
 });

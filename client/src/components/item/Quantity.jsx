@@ -17,8 +17,8 @@ const fill = (key, v) => Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k
 export default function Quantity({ ctx, slot }) {
   const item = slot?.item;
   const variant = ctx?.option?.variant ?? null;
-  if (tiersFor(item, variant)) return <Tiers item={item} variant={variant} qty={ctx?.qty ?? null} onQty={ctx?.setQty ?? null} />;
   const info = quantityInfo(item, variant);
+  if (tiersFor(item, variant)) return <Tiers item={item} variant={variant} info={info} qty={ctx?.qty ?? null} onQty={ctx?.setQty ?? null} />;
   // A combination that cannot be bought (not sold, sold out, switched off) has no total to show: the no-match box above says
   // so and offers the closest ones instead.
   if (!info || !ctx?.order || ctx?.option?.unmatched) return null;

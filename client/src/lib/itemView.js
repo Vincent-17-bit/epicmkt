@@ -1,4 +1,4 @@
-import { LABEL_SETS, amountText, formatKes, greetingProblems, labelFor, lineTotal, perUnitText, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify } from "@epicmkt/shared";
+import { LABEL_SETS, amountText, formatKes, greetingProblems, labelFor, lineTotal, perUnitText, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify, sumTotals } from "@epicmkt/shared";
 import { isServiceItem } from "./listing.js";
 import { HIGHLIGHT_LIMIT, SPEC_GROUPS, buildSpecGroups, countRows, normalizeHighlights } from "@epicmkt/ui";
 
@@ -233,7 +233,7 @@ export function listMessage({ business, lines }) {
   const services = lines.filter((l) => l.service);
   const open = products.length ? `Hi${name ? ` ${name}` : ""}, I found these on EpicMKT:` : `Hi${name ? ` ${name}` : ""}, I'd like to book on EpicMKT:`;
   const priced = lines.filter((l) => Number.isFinite(l.total));
-  const total = priced.reduce((sum, l) => sum + l.total, 0);
+  const total = sumTotals(priced.map((l) => l.total));
 
   const row = (l, n) => {
     let text = `${n}. *${plain(l.name)}*`;

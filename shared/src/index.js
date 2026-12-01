@@ -60,7 +60,7 @@ export { canToggleUnit, chartInUnit, convertCell, convertLength, matchRow, measu
 // The one-item range helper is exported as itemPriceBounds: `priceBounds(items)` already exists in seller/filters.js (the catalog's list-wide
 // price slider), and an explicit export here would silently shadow it.
 export { priceFor, priceBounds as itemPriceBounds, priceMin, priceMax } from "./pricing.js";
-export { lineTotal } from "./pricing/money.js";
+export { lineTotal, sumTotals } from "./pricing/money.js";
 
 // Measured quantity (units | measure | none): normalizeQuantity, checkQuantity, quantityRules, measuredLine, measureTotal.
 export { QUANTITY_MODES, quantityModeOf, quantityRules, checkQuantity, normalizeQuantity, parseAmount } from "./quantity.js";

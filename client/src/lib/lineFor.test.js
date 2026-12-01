@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { phone } from "@epicmkt/shared/options/fixtures";
 import { lineFor, resolveOption, savedLine, shownForQty } from "./lineFor.js";
-import { orderLine, quantityInfo } from "./itemView.js";
+import { listMessage, orderLine, quantityInfo } from "./itemView.js";
 
 const shop = { id: "b1", slug: "shop", name: "Shop", categoryId: "general" };
 const pricing = (n, sale = n) => ({ regularPrice: n, salePrice: sale, savings: n - sale, discountPercent: n > 0 ? Math.round(((n - sale) / n) * 100) : 0, unit: null, variants: [] });
@@ -60,6 +60,42 @@ describe("lineFor parity: page, drawer and message agree", () => {
     expect(both(item, "", 1.5).page.total).toBe(1200);
     expect(both(item, "", 1.5).drawer.total).toBe(1200);
     expect(both(item, "", null).page.qty).toBe(0.5);
+  });
+
+  const sack = [{ minQty: 1, maxQty: 4, unitPrice: 3000 }, { minQty: 5, maxQty: 9, unitPrice: 2800 }, { minQty: 10, maxQty: null, unitPrice: 2600 }];
+  const kilo = (mode) => base({ unit: "kg", quantityMode: "measure", quantity: { min: 0.25, step: 0.25, unit: "kg" }, pricing: pricing(150), priceTiers: [{ minQty: 1, maxQty: 9, unitPrice: 150 }, { minQty: 10, maxQty: null, unitPrice: 130 }], priceTierMode: mode });
+
+  it("measured with whole tiers: the amount reaches its tier, the page and the drawer agree", () => {
+    for (const [qty, total] of [[0.25, 37.5], [2.5, 375], [9.75, 1462.5], [10, 1300], [12.5, 1625]]) {
+      const { page, drawer } = both(kilo("whole"), "", qty);
+      expect([page.total, drawer.total, drawer.status]).toEqual([total, total, "ok"]);
+    }
+  });
+
+  it("measured with graduated tiers: each band is charged for the part of the amount inside it", () => {
+    for (const [qty, total] of [[0.25, 37.5], [9, 1350], [9.75, 1447.5], [10, 1480], [12.5, 1805]]) {
+      const { page, drawer } = both(kilo("graduated"), "", qty);
+      expect([page.total, drawer.total]).toEqual([total, total]);
+    }
+  });
+
+  it("the message to the shop writes the same line total and the sum of line totals", () => {
+    const bags = base({ unit: "bag", pricing: pricing(3000), priceTiers: sack, priceTierMode: "whole" });
+    const flour = kilo("graduated");
+    const rows = [[bags, 5], [flour, 9.75]].map(([item, qty]) => {
+      const l = savedLine({ entry: entry({ qty }), item });
+      return { name: item.unit, optionLabel: "", qty: l.qty, measure: l.info?.mode === "measure", unitLabel: l.info?.unit ?? null, total: l.total, service: false, status: l.status };
+    });
+    expect(rows.map((r) => r.total)).toEqual([14000, 1447.5]);
+    const text = listMessage({ business: shop, lines: rows });
+    expect(text).toContain("x5 · KES 14,000");
+    expect(text).toContain("9.75 kg · KES 1,447.50");
+    expect(text).toContain("Total: KES 15,447.50");
+  });
+
+  it("totals add up whole cents without drift", () => {
+    const rows = [0.1, 0.2, 0.3].map((total, i) => ({ name: `n${i}`, optionLabel: "", qty: 1, total, status: "ok" }));
+    expect(listMessage({ business: shop, lines: rows })).toContain("Total: KES 0.60");
   });
 
   it("options with different prices: each option is priced by its own", () => {

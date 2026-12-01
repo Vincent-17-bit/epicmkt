@@ -24,6 +24,9 @@ export const lineTotal = (unit, qty) => {
   return Math.floor((Math.round(Number(unit) * 100) * thousandths + 500) / 1000) / 100;
 };
 
+/** The sum of line totals, exact to the cent: added as whole cents so 0.1 + 0.2 is 0.3. */
+export const sumTotals = (totals) => Math.round(totals.reduce((sum, n) => sum + Math.round(Number(n) * 100), 0)) / 100;
+
 /** Milliseconds from a Date, an ISO string or a number; the current time when none is given. */
 export const toMs = (now) => {
   if (now === undefined || now === null) return Date.now();

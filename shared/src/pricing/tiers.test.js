@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateTiers, priceTiered, nextTierHint, tierIndex } from "./tiers.js";
+import { validateTiers, priceTiered, nextTierHint, tierIndex, lowestTier } from "./tiers.js";
 import { priceFor } from "../pricing.js";
+import { cents } from "./money.js";
 import { getFixture } from "../contracts/index.js";
 
 const printing = [
@@ -78,7 +79,54 @@ test("invalid tiers are refused", () => {
 test("priceTiered refuses bad tiers and bad quantities", () => {
   assert.throws(() => priceTiered({ tiers: [], qty: 1 }), RangeError);
   assert.throws(() => priceTiered({ tiers: printing, qty: 0 }), RangeError);
-  assert.throws(() => priceTiered({ tiers: printing, qty: 2.5 }), RangeError);
+  assert.throws(() => priceTiered({ tiers: printing, qty: 1.0005 }), RangeError);
+  assert.throws(() => priceTiered({ tiers: printing, qty: Number.NaN }), RangeError);
+});
+
+const sack = [
+  { minQty: 1, maxQty: 4, unitPrice: 3000 },
+  { minQty: 5, maxQty: 9, unitPrice: 2800 },
+  { minQty: 10, maxQty: null, unitPrice: 2600 }
+];
+
+test("measured quantities: whole mode prices every kilo at the tier the amount reaches", () => {
+  const total = (qty) => priceTiered({ tiers: printing, mode: "whole", qty }).total;
+  assert.deepEqual([0.25, 0.5, 2.5, 10.5, 10.999, 11, 100.5].map(total), [2.5, 5, 25, 105, 109.99, 77, 703.5]);
+  assert.equal(priceTiered({ tiers: printing, mode: "whole", qty: 0.25 }).tier, 0);
+  assert.equal(priceTiered({ tiers: printing, mode: "whole", qty: 10.5 }).tier, 0);
+  assert.equal(priceTiered({ tiers: printing, mode: "graduated", qty: 10.5 }).tier, 1);
+});
+
+test("measured quantities: graduated mode charges each band for the part of the amount inside it", () => {
+  const r = priceTiered({ tiers: printing, mode: "graduated", qty: 10.5 });
+  assert.deepEqual(r.bands.map((b) => [b.from, b.qty, b.unit, b.subtotal]), [[1, 10, 10, 100], [11, 0.5, 7, 3.5]]);
+  assert.equal(r.total, 103.5);
+  const small = priceTiered({ tiers: printing, mode: "graduated", qty: 0.25 });
+  assert.deepEqual([small.bands.length, small.total], [1, 2.5]);
+  assert.equal(priceTiered({ tiers: sack, mode: "graduated", qty: 9.5 }).total, 4 * 3000 + 5 * 2800 + 0.5 * 2600);
+});
+
+test("a fractional amount at a boundary equals the whole-number result", () => {
+  for (const mode of ["whole", "graduated"]) {
+    for (const qty of [1, 4, 5, 9, 10, 25]) {
+      assert.equal(priceTiered({ tiers: sack, mode, qty: qty + 0 }).total, priceTiered({ tiers: sack, mode, qty: Number(qty.toFixed(3)) }).total);
+    }
+  }
+  assert.equal(priceTiered({ tiers: sack, mode: "graduated", qty: 5 }).total, 4 * 3000 + 2800);
+  assert.equal(priceTiered({ tiers: sack, mode: "whole", qty: 5 }).total, 5 * 2800);
+});
+
+test("rounding is half up to the cent, and a total is the sum of rounded bands", () => {
+  const flat = [{ minQty: 1, maxQty: 1, unitPrice: 7 }, { minQty: 2, maxQty: null, unitPrice: 7 }];
+  assert.equal(priceTiered({ tiers: flat, mode: "whole", qty: 0.333 }).total, 2.33);
+  assert.equal(priceTiered({ tiers: flat, mode: "whole", qty: 0.335 }).total, 2.35);
+  const g = priceTiered({ tiers: flat, mode: "graduated", qty: 1.335 });
+  assert.equal(g.total, cents(g.bands.reduce((s, b) => s + b.subtotal, 0)));
+});
+
+test("the next tier hint counts the fraction still to add", () => {
+  assert.equal(nextTierHint(printing, 8.5).more, 2.5);
+  assert.equal(nextTierHint(printing, 0.25).more, 10.75);
 });
 
 const flash = (extra = {}) => ({ discount: { type: "percent", value: 20 }, startsAt: "2026-11-06T00:00:00Z", endsAt: "2026-11-07T00:00:00Z", ...extra });
@@ -152,4 +200,11 @@ test("a variant's own tiers use the item's mode unless it sets one", () => {
   const it = { regularPrice: 10, priceTierMode: "graduated", options: [{ key: "p", values: [{ id: "a" }] }], optionVariants: [{ id: "v1", choice: { p: "a" }, price: 40, priceTiers: t2 }] };
   assert.equal(priceFor(it, "v1", 10, NOW).total, 9 * 40 + 30);
   assert.equal(priceFor({ ...it, optionVariants: [{ ...it.optionVariants[0], priceTierMode: "whole" }] }, "v1", 10, NOW).total, 300);
+});
+
+test("the lowest tier is the last band of the cheapest set, and invalid sets are ignored", () => {
+  assert.deepEqual(lowestTier(printing), { price: 5, minQty: 101 });
+  assert.deepEqual(lowestTier(printing, [{ minQty: 1, maxQty: 49, unitPrice: 40 }, { minQty: 50, maxQty: null, unitPrice: 3 }]), { price: 3, minQty: 50 });
+  assert.equal(lowestTier(null, [{ minQty: 2, maxQty: null, unitPrice: 5 }]), null);
+  assert.equal(lowestTier(), null);
 });
