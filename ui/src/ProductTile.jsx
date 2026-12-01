@@ -100,7 +100,10 @@ export default function ProductTile({
   const blurb = showBlurb ? cardBlurb(item) || String(item.section ?? "").trim() : "";
   const dots = Array.isArray(swatches) ? swatches.filter((s) => s?.label) : [];
   const hasVideo = (item.videos?.length ?? 0) > 0 || (item.media ?? []).some((m) => m?.kind === "video");
-  const amount = pricing ? (ranged ? pricing.priceMin : pricing.salePrice) : null;
+  const headline = pricing ? (ranged ? pricing.priceMin : pricing.salePrice) : null;
+  const tierLow = headline !== null && Number.isFinite(item.tierFrom?.price) && item.tierFrom.price < headline ? item.tierFrom.price : null;
+  const showFrom = ranged || tierLow !== null;
+  const amount = tierLow ?? headline;
 
   if (!isListed(item)) return null;
 
@@ -109,15 +112,15 @@ export default function ProductTile({
 
   const priceBlock = pricing ? (
             <span className={styles.prices}>
-              {ranged && <span className={styles.from}>{text.from}</span>}
-              {ranged && " "}
+              {showFrom && <span className={styles.from}>{text.from}</span>}
+              {showFrom && " "}
               <span className={styles.price}>
                 <span className={styles.cur}>KES</span>
                 <span className="sr-only"> </span>
                 {formatKes(amount).replace(/^KES\s?/, "")}
                 {item.unit && <span className={styles.unit}>/{item.unit}</span>}
               </span>
-              {onSale && !ranged && (
+              {onSale && !showFrom && (
                 <s className={styles.was}>
                   <span className="sr-only">{text.was} </span>
                   {formatKes(pricing.regularPrice)}
@@ -131,10 +134,10 @@ export default function ProductTile({
   const picture = (
       <span className={styles.media}>
         <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} />
-        {onSale && !ranged && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
+        {onSale && !showFrom && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flash)}
         {tag && <span className={styles.tag}>{tag}</span>}
-        <OfferChip offer={item.offer} className={`${styles.offer} ${tag ? styles.offerLow : ""} ${onSale && !ranged ? styles.offerBesideSale : ""}`} labels={text.offerChip} />
+        <OfferChip offer={item.offer} className={`${styles.offer} ${tag ? styles.offerLow : ""} ${onSale && !showFrom ? styles.offerBesideSale : ""}`} labels={text.offerChip} />
         <StockTag item={item} labels={text} className={styles.stockTag} onPicture lifted={Boolean(item.flash?.sale)} />
         {hasVideo && (
           <span className={styles.video} title={text.videos}>

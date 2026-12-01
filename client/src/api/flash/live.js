@@ -158,6 +158,17 @@ const itemRow = (row, business) =>
     createdAt: row.created_at
   });
 
+// The lowest quantity-tier price of each listed item (migration 0176), one call per page of cards: Map(id -> { price, minQty }). A database
+// without the function, or any failure, is "no tier prices": cards keep their unit price.
+const tierFromFor = async (ids) => {
+  const list = [...new Set(ids)].filter(Boolean).slice(0, 200);
+  if (!list.length) return new Map();
+  const found = await supabase.rpc("public_items_tier_from", { p_ids: list });
+  if (found.error || !Array.isArray(found.data)) return new Map();
+  return new Map(found.data.map((r) => [r.item_id, { price: Number(r.price), minQty: Number(r.min_qty) }]));
+};
+const tierFromOf = (map, id) => (map.has(id) ? { tierFrom: map.get(id) } : {});
+
 // Options, option variants, option availability matrix and size chart (migration 0086), in one call. These are NEW keys: the item's
 // own `availability` status string and its legacy `variants` list (which pricing.variants is built from, flash included) are not
 // touched. A database without the function yet (Postgres 42883, PostgREST PGRST202) has no options; any other failure throws, so an
@@ -261,7 +272,7 @@ export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed =
   const business = await findBusiness(ref);
   if (!business) return [];
   const rows = unwrap(await supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", business.id).order("sort").order("created_at", { ascending: false })) ?? [];
-  const [{ now, entries }, chips] = await Promise.all([liveEntries(), chipsByItem(business.id)]);
+  const [{ now, entries }, chips, lows] = await Promise.all([liveEntries(), chipsByItem(business.id), tierFromFor(rows.map((row) => row.id))]);
   const current = rows.find((row) => row.id === excludeItemId);
   const shaped = rows
     // The view already leaves sold-out items out; this keeps an older database (before migration 0046) from showing one.
@@ -270,7 +281,7 @@ export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed =
       const item = itemRow(row, business);
       const entry = entries.find((e) => e.item.id === row.id);
       const pricing = cardPricing(item, entry);
-      return { ...item, pricing, flash: entry ? flashParts(entry, now) : null, offer: chips.get(row.id) ?? null };
+      return { ...item, pricing, ...tierFromOf(lows, row.id), flash: entry ? flashParts(entry, now) : null, offer: chips.get(row.id) ?? null };
     });
   // The closest to the item being viewed first (shared, so the demo orders the same way).
   return orderStoreItems(current ?? null, shaped, { seed }).slice(0, limit);
@@ -483,6 +494,7 @@ export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = n
   }
   const sales = new Map(live.entries.map((entry) => [entry.item.id, entry]));
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const lows = await tierFromFor(ranked.items.map((c) => c.id));
   const items = ranked.items
     .map((c) => {
       const row = byId.get(c.id);
@@ -495,6 +507,7 @@ export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = n
         brand: row.brand,
         fromThisShop: c.fromThisShop,
         pricing: cardPricing(item, entry),
+        ...tierFromOf(lows, row.id),
         flash: entry ? flashParts(entry, live.now) : null,
         business: {
           id: business.id,
@@ -547,7 +560,7 @@ export async function getAllProducts() {
     // keep regular prices
   }
   const sales = new Map(live.entries.map((e) => [e.item.id, e]));
-  const chips = await chipsByItem();
+  const [chips, lows] = await Promise.all([chipsByItem(), tierFromFor(rows.map((row) => row.id))]);
   return rows.flatMap((row) => {
     const business = byId.get(row.business_id);
     if (!business || !isListed(row)) return [];
@@ -558,6 +571,7 @@ export async function getAllProducts() {
       {
         ...item,
         pricing,
+        ...tierFromOf(lows, row.id),
         ...(Array.isArray(sizeValues[row.id]) && sizeValues[row.id].length ? { sizeValues: sizeValues[row.id] } : {}),
         flash: entry ? flashParts(entry, live.now) : null,
         offer: chips.get(row.id) ?? null,
@@ -654,7 +668,8 @@ export async function getBusiness(ref, origin = null) {
     optionalRows("public_staff", row.id, "sort"),
     optionalRows("public_timetable", row.id, "start_time")
   ]);
-  const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), offer: chips.get(item.id) ?? null }));
+  const lows = await tierFromFor((items ?? []).map((item) => item.id));
+  const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null }));
   const team = teamOf(staff, services);
   const business = businessOf(row, {
     category: categories.find((c) => c.id === row.category_id) ?? null,

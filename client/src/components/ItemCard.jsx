@@ -14,7 +14,7 @@ export default function ItemCard({ item, onSelect, className = "", save = true }
       action={action ?? undefined}
       onSelect={onSelect}
       className={className}
-      labels={{ ...labels, was: t("item.was"), lowStock: t("item.lowStock"), onlyLeft: t("item.onlyLeft"), offerChip: { offer: t("offer.chip"), more: t("offer.more") } }}
+      labels={{ ...labels, was: t("item.was"), from: t("item.from"), lowStock: t("item.lowStock"), onlyLeft: t("item.onlyLeft"), offerChip: { offer: t("offer.chip"), more: t("offer.more") } }}
       renderFlash={(chipClass) => <FlashChip endsAt={item.flash.sale.endsAt} className={chipClass} />}
     />
   );

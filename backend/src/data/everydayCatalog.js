@@ -22,7 +22,11 @@ export const EVERYDAY_ITEMS = {
     good("Mumias brown sugar 2kg", 330, "Salt and sugar", "Kenyan brown sugar, 2 kg packet.", [["Brand", "Mumias"], ["Weight", "2 kg"], ["Type", "Sugar"]], { brand: "Mumias" }),
     good("Kabras white sugar 1kg", 175, "Salt and sugar", "Refined white sugar, 1 kg packet.", [["Brand", "Kabras"], ["Weight", "1 kg"], ["Type", "Sugar"]], { brand: "Kabras" }),
     good("Fresh Fri cooking oil 3L", 1050, "Cooking oil", "Vegetable cooking oil, 3 litre jerrican.", [["Brand", "Fresh Fri"], ["Size", "3 litres"], ["Type", "Cooking oil"]], { brand: "Fresh Fri" }),
-    good("Pishori rice 2kg", 420, "Rice and flour", "Aromatic Mwea pishori rice.", [["Weight", "2 kg"], ["Type", "Rice"], ["Origin", "Mwea"]]),
+    good("Pishori rice 2kg", 420, "Rice and flour", "Aromatic Mwea pishori rice.", [["Weight", "2 kg"], ["Type", "Rice"], ["Origin", "Mwea"]], {
+      unit: "packet",
+      priceTiers: [{ minQty: 1, maxQty: 4, unitPrice: 420 }, { minQty: 5, maxQty: 9, unitPrice: 400 }, { minQty: 10, maxQty: null, unitPrice: 380 }],
+      priceTierMode: "whole"
+    }),
     good("Ketepa Pride tea leaves 250g", 150, "Tea and coffee", "Strong Kenyan black tea leaves.", [["Brand", "Ketepa"], ["Weight", "250 g"], ["Type", "Tea leaves"]], { brand: "Ketepa" }),
     good("Cadbury Dairy Milk chocolate bar 80g", 230, "Chocolates and sweets", "Milk chocolate bar.", [["Brand", "Cadbury"], ["Weight", "80 g"], ["Type", "Chocolate bar"]], { brand: "Cadbury" }),
     good("Ferrero Rocher 16 pieces gift box", 1450, "Chocolates and sweets", "Hazelnut chocolates in a gift box, 16 pieces (200 g).", [["Brand", "Ferrero"], ["Weight", "200 g"], ["Pieces", "16"], ["Packaging", "Gift box"]], { brand: "Ferrero" }),

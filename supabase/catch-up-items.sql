@@ -73,7 +73,8 @@ begin
     ('0138_item_page_sections', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'page_text_ok') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'page_media_id_ok') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'item_delivery_valid') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'item_notices_valid') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'item_gallery_valid') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'item_brand_page_valid') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'item_page_media_ok') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_set_item_page') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_item_extras') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'delivery') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'notices') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'gallery') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'brand_page')),
     ('0139_renew_plan_choice', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'plan_switch_quote') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'mpesa_plan_switch')),
     ('0157_trending_adaptive_window', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_target') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_mid_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_max_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_half_life') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'search_trending' and column_name = 'window_days')),
-    ('0175_item_measure', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'items_measure_guard') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_min') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_step'))
+    ('0175_item_measure', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'items_measure_guard') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_min') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_step')),
+    ('0176_card_tier_prices', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'public_items_tier_from'))
   ) as x(f, ok) where not x.ok order by x.f limit 1;
 
   if v_first is null then
@@ -22123,7 +22124,31 @@ end $$;
 revoke all on function public.seller_save_item(uuid, jsonb) from public, anon;
 grant execute on function public.seller_save_item(uuid, jsonb) to authenticated, service_role;
 
-$m_0175_item_measure$)
+$m_0175_item_measure$),
+    ('0176_card_tier_prices', $m_0176_card_tier_prices$
+-- 0176_card_tier_prices.sql
+-- public_items_tier_from(ids): the lowest quantity-tier price of each listed PUBLIC item (its own tiers and its options' tiers), so a card can say
+-- "from KES x per sack". One call per page of cards. Items without tiers are not returned; at most 200 ids are read.
+
+create or replace function public.public_items_tier_from(p_ids uuid[]) returns table (item_id uuid, price numeric, min_qty integer)
+language sql stable security definer set search_path = public as $$
+  with ids as (select pi.id from public.public_items pi where pi.id = any(p_ids[1:200])),
+  sets as (
+    select i.id, i.price_tiers as tiers from public.items i join ids on ids.id = i.id where i.price_tiers is not null
+    union all
+    select v.item_id, v.price_tiers from public.item_variants v join ids on ids.id = v.item_id where v.price_tiers is not null
+  ),
+  flat as (
+    select s.id, (e ->> 'unitPrice')::numeric as price, (e ->> 'minQty')::integer as min_qty
+      from sets s cross join lateral jsonb_array_elements(s.tiers) e
+  )
+  select distinct on (f.id) f.id, f.price, f.min_qty from flat f order by f.id, f.price, f.min_qty
+$$;
+
+revoke all on function public.public_items_tier_from(uuid[]) from public;
+grant execute on function public.public_items_tier_from(uuid[]) to anon, authenticated, service_role;
+
+$m_0176_card_tier_prices$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

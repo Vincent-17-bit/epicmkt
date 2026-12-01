@@ -8,6 +8,7 @@ import styles from "./ItemCard.module.css";
 
 const DEFAULT_LABELS = {
   was: "Was",
+  from: "From",
   lowStock: "Low stock",
   onlyLeft: "Only {n} left",
 };
@@ -25,7 +26,8 @@ export default function ItemCard({
   action = null,
 }) {
   const pricing = item.pricing;
-  const onSale = Boolean(pricing && pricing.savings > 0);
+  const tierLow = pricing && Number.isFinite(item.tierFrom?.price) && item.tierFrom.price < pricing.salePrice ? item.tierFrom.price : null;
+  const onSale = Boolean(pricing && pricing.savings > 0) && tierLow === null;
   const blurb = cardBlurb(item);
 
   const face = (
@@ -49,7 +51,11 @@ export default function ItemCard({
         <span className={styles.meta}>
           {pricing ? (
             <span className={styles.prices}>
-              <span className={styles.price}>{formatKes(pricing.salePrice)}</span>
+              {tierLow !== null && <span className={styles.from}>{labels.from ?? DEFAULT_LABELS.from}</span>}
+              <span className={styles.price}>
+                {formatKes(tierLow ?? pricing.salePrice)}
+                {tierLow !== null && item.unit && <span className={styles.unit}>/{item.unit}</span>}
+              </span>
               {onSale && (
                 <s className={styles.was}>
                   <span className="sr-only">{labels.was} </span>

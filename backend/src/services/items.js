@@ -1,4 +1,4 @@
-import { orderStoreItems, rankRelated } from "@epicmkt/shared";
+import { lowestTier, orderStoreItems, rankRelated } from "@epicmkt/shared";
 import { BUSINESS_STATUS, PLAN_FEATURES, distanceKm, isListed, isOpenAllDay, comboKey, legacyVariantsToOptions, publicOptions, rankSimilar, statusOf, getFixture, getFixtures, itemPriceBounds, productTypeById, cleanShoeConversion } from "@epicmkt/shared";
 import { store } from "../store.js";
 import { delay } from "../latency.js";
@@ -91,6 +91,7 @@ const toItem = (business, svc, index) => {
     regularPrice: Number.isFinite(svc.priceKes) ? svc.priceKes : null,
     priceType: svc.priceType ?? "fixed",
     unit: svc.unit ?? null,
+    ...tiersOf(svc),
     // Out of stock is not listed to customers, whatever else the item says.
     status: !isListed(svc) ? "unlisted" : (svc.status ?? "listed"),
     unlistReason: !isListed(svc) ? "out_of_stock" : (svc.unlistReason ?? null),
@@ -140,6 +141,11 @@ const sellerCard = (business, origin) => ({
   timezone: business.timezone,
   distanceKm: origin ? distanceKm(origin, business) : null
 });
+
+const tiersOf = (svc) => {
+  const low = lowestTier(svc.priceTiers);
+  return low ? { priceTiers: svc.priceTiers, priceTierMode: svc.priceTierMode === "graduated" ? "graduated" : "whole", tierFrom: low } : {};
+};
 
 const flashParts = (item, sale) => ({
   sale,
