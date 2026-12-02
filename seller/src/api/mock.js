@@ -4,7 +4,7 @@ import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, vie
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
-import { checkDeliveryBands, checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
+import { checkDeliveryBands, checkItemShipping, checkShipping, cleanCountries, checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, isMediaId } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
@@ -254,6 +254,33 @@ export const setDeliveryBands = async (bands) => {
   if (!checked.ok) throw new ApiError(checked.errors.bands);
   bill.business.deliveryBands = checked.value;
   return deliveryInfo({ ...bill.business, delivery: undefined });
+};
+// Mirror seller_shipping, seller_set_shipping, seller_item_shipping and seller_set_item_shipping: the same checks and error codes.
+export const getShipping = async () => {
+  signedIn();
+  await wait();
+  return copy(bill.business.overseas ?? { ships: false, countries: [], note: "" });
+};
+export const setShipping = async ({ ships, countries, note = null } = {}) => {
+  writer();
+  await wait();
+  const errors = checkShipping({ ships, countries, note });
+  if (errors.length) throw new ApiError(errors[0]);
+  bill.business.overseas = { ships, countries: cleanCountries(countries), note: (note ?? "").trim() };
+  return copy(bill.business.overseas);
+};
+export const getItemShipping = async (id) => {
+  signedIn();
+  await wait();
+  return copy(bill.itemShipping?.[id] ?? { localOnly: false, blocked: [] });
+};
+export const setItemShipping = async (id, { localOnly, blocked = [] } = {}) => {
+  writer();
+  await wait();
+  const errors = checkItemShipping({ localOnly, blocked });
+  if (errors.length) throw new ApiError(errors[0]);
+  bill.itemShipping = { ...(bill.itemShipping ?? {}), [id]: { localOnly, blocked: localOnly ? [] : cleanCountries(blocked) } };
+  return copy(bill.itemShipping[id]);
 };
 // Demo twin of seller_unmet_demand: a few shoppers' asks on the demo items, so the page has something to show.
 export const getUnmetDemand = async (period = 7) => {

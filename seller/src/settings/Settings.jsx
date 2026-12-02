@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBell, faClock, faComment, faDatabase, faLocationDot, faPalette, faShieldHalved, faTags, faTruck } from "@fortawesome/free-solid-svg-icons";
+import { faBell, faClock, faComment, faDatabase, faGlobe, faLocationDot, faPalette, faShieldHalved, faTags, faTruck } from "@fortawesome/free-solid-svg-icons";
 import ShopLocation from "./ShopLocation.jsx";
 import ShopDelivery from "./ShopDelivery.jsx";
+import ShopOverseas from "./ShopOverseas.jsx";
 import HoursEditor from "./HoursEditor.jsx";
 import AccountSecurity from "./AccountSecurity.jsx";
 import NotificationPrefs from "./NotificationPrefs.jsx";
@@ -17,6 +18,7 @@ import styles from "./settings.module.css";
 const SECTIONS = [
   { id: "location", label: "Shop location", icon: faLocationDot, Panel: ShopLocation },
   { id: "delivery", label: "Delivery", icon: faTruck, Panel: ShopDelivery },
+  { id: "overseas", label: "Overseas shipping", icon: faGlobe, Panel: ShopOverseas },
   { id: "hours", label: "Opening hours", icon: faClock, Panel: HoursEditor },
   { id: "account", label: "Account and security", icon: faShieldHalved, Panel: AccountSecurity },
   { id: "notifications", label: "Notifications", icon: faBell, Panel: NotificationPrefs },

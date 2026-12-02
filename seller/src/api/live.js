@@ -74,6 +74,10 @@ export const setLocation = ({ lat, lng, address } = {}) => rpc("seller_set_locat
 // Distance bands (migration 0178): [{ upToKm, fee }], at most 6, each distance over the one before; an empty list goes back to the flat fee and radius.
 export const getDeliveryBands = () => rpc("seller_delivery_bands");
 export const setDeliveryBands = (bands) => rpc("seller_set_delivery_bands", { p_bands: bands });
+export const getShipping = () => rpc("seller_shipping");
+export const setShipping = ({ ships, countries, note = null }) => rpc("seller_set_shipping", { p_ships: ships, p_countries: countries, p_note: note });
+export const getItemShipping = (id) => rpc("seller_item_shipping", { p_item: id });
+export const setItemShipping = (id, { localOnly, blocked }) => rpc("seller_set_item_shipping", { p_item: id, p_local_only: localOnly, p_blocked: blocked });
 // The shop's own delivery setting (migration 0114). { offers, fee, radiusKm, area, minOrder, notes } -> the public object the buyer sees.
 export const setDelivery = ({ offers, fee = null, radiusKm = null, area = null, minOrder = null, notes = null } = {}) =>
   rpc("seller_set_delivery", { p_offers: offers, p_fee: fee, p_radius_km: radiusKm, p_area: area, p_min_order: minOrder, p_notes: notes });
