@@ -34,6 +34,14 @@ const view = (path) => {
 afterEach(() => vi.clearAllMocks());
 
 describe("Department page", () => {
+  it("shows From KES x per tier on an item that has quantity prices", async () => {
+    departmentsApi.getDepartments.mockResolvedValue(DEPARTMENTS);
+    departmentsApi.getDepartmentBrowse.mockResolvedValue({ total: 1, items: [{ ...cyberItem, hasOptions: false, price: 420, tierFrom: { price: 380, minQty: 10 } }] });
+    view("/d/phones");
+    const link = await screen.findByRole("link", { name: /Galaxy A15/ });
+    expect(link.closest("div")).toHaveTextContent(/From\s*KES\s*380/);
+  });
+
   it("shows a phone from a cyber shop under Phones, linking to the item", async () => {
     departmentsApi.getDepartments.mockResolvedValue(DEPARTMENTS);
     departmentsApi.getDepartmentBrowse.mockResolvedValue({ total: 1, items: [cyberItem] });

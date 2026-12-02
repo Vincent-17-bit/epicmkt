@@ -1,4 +1,5 @@
 import { withTiers } from "./tiers.js";
+import { tierFromFor as lowTiers, tierFromOf } from "../tierFrom.js";
 import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
@@ -162,14 +163,7 @@ const itemRow = (row, business) =>
 
 // The lowest quantity-tier price of each listed item (migration 0176), one call per page of cards: Map(id -> { price, minQty }). A database
 // without the function, or any failure, is "no tier prices": cards keep their unit price.
-const tierFromFor = async (ids) => {
-  const list = [...new Set(ids)].filter(Boolean).slice(0, 200);
-  if (!list.length) return new Map();
-  const found = await supabase.rpc("public_items_tier_from", { p_ids: list });
-  if (found.error || !Array.isArray(found.data)) return new Map();
-  return new Map(found.data.map((r) => [r.item_id, { price: Number(r.price), minQty: Number(r.min_qty) }]));
-};
-const tierFromOf = (map, id) => (map.has(id) ? { tierFrom: map.get(id) } : {});
+const tierFromFor = (ids) => lowTiers(supabase, ids);
 
 // Options, option variants, option availability matrix and size chart (migration 0086), in one call. These are NEW keys: the item's
 // own `availability` status string and its legacy `variants` list (which pricing.variants is built from, flash included) are not
@@ -426,10 +420,12 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
     limit,
     seed: visit
   });
+  const lows = await tierFromFor(ranked.map(({ s }) => s.item.id));
   // The same business fields the home product grid gives its cards, so the card looks and behaves the same.
   return ranked.map(({ s }) => ({
     ...s.item,
     pricing: s.pricing,
+    ...tierFromOf(lows, s.item.id),
     flash: s.entry ? flashParts(s.entry, live.now) : null,
     offer: chips.get(s.item.id) ?? null,
     business: cardBusinessOf(s.business, { featured: PLAN_FEATURES[s.business.plan_key]?.featured === true })
@@ -630,6 +626,7 @@ export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = M
   const windows = await Promise.all(
     ids.filter((id) => slugOf.has(id)).map(async (id) => [id, await showcaseWindow(id, pool, rng)])
   );
+  const lows = await tierFromFor(windows.flatMap(([, { rows }]) => rows.map((row) => row.id)));
   return Object.fromEntries(
     windows.map(([id, { rows, total }]) => [
       id,
@@ -639,7 +636,7 @@ export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = M
           const item = itemRow(row, { slug: slugOf.get(id) });
           const entry = sales.get(row.id);
           const pricing = cardPricing(item, entry);
-          return { ...item, pricing, flash: entry ? flashParts(entry, live.now) : null };
+          return { ...item, pricing, ...tierFromOf(lows, row.id), flash: entry ? flashParts(entry, live.now) : null };
         })
       }
     ])

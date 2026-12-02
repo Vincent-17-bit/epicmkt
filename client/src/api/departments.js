@@ -1,6 +1,7 @@
 // Department browse (migration 0118). Live reads the public functions; the demo backend has no departments, so it shows none.
 import { isLive } from "./flash/mode.js";
 import { mediaUrl } from "./flash/shape.js";
+import { tierFromFor } from "./tierFrom.js";
 
 const live = () => import("./applications/supabaseClient");
 
@@ -15,6 +16,7 @@ export const cardOfDepartmentItem = (row) => ({
   hasOptions: Boolean(row.hasOptions),
   brand: row.brand ?? null,
   image: mediaUrl(Array.isArray(row.imagePaths) ? row.imagePaths[0] : null),
+  ...(row.tierFrom ? { tierFrom: row.tierFrom } : {}),
   shop: row.business ? { id: row.business.id, slug: row.business.slug, name: row.business.name, town: row.business.town ?? null } : null
 });
 
@@ -34,7 +36,9 @@ export async function getDepartmentBrowse(department, type, { limit = 24, offset
   const { supabase } = await live();
   const { data, error } = await supabase.rpc("public_department_browse", { p_department: department, p_type: type ?? null, p_limit: limit, p_offset: offset });
   if (error) throw new Error("department_unavailable");
-  return { ...EMPTY, ...data, items: (data?.items ?? []).map(cardOfDepartmentItem) };
+  const rows = data?.items ?? [];
+  const lows = await tierFromFor(supabase, rows.map((row) => row.id));
+  return { ...EMPTY, ...data, items: rows.map((row) => cardOfDepartmentItem(lows.has(row.id) ? { ...row, tierFrom: lows.get(row.id) } : row)) };
 }
 
 export async function getShopDepartments(businessId) {

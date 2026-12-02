@@ -513,6 +513,21 @@ const SUGGEST_CACHE = "public, max-age=60, s-maxage=600, stale-while-revalidate=
 // Only what the grid shows leaves the function: no search text, no internal ids.
 const outgoing = ({ hay: _hay, sizeValues: _sizeValues, specs: _specs, highlights: _highlights, optionValues: _optionValues, ...product }) => product;   // filter-only facts stay here; swatches are shown on the cards
 
+// The lowest quantity-tier price of the page's items (migration 0176), one call per page. A database without the function, or any
+// failure, is "no tier prices": the cards keep their unit price.
+async function withTierFrom(items) {
+  const ids = [...new Set(items.map((p) => p.id).filter(Boolean))].slice(0, 200);
+  if (!ids.length) return items;
+  try {
+    const rows = await rpc("public_items_tier_from", { p_ids: ids }, { timeoutMs: 3_000 });
+    if (!Array.isArray(rows) || !rows.length) return items;
+    const low = new Map(rows.map((r) => [r.item_id, { price: Number(r.price), minQty: Number(r.min_qty) }]));
+    return items.map((p) => (low.has(p.id) ? { ...p, tierFrom: low.get(p.id) } : p));
+  } catch {
+    return items;
+  }
+}
+
 export default async function handler(req) {
   if (req.method !== "GET" && req.method !== "HEAD") return reply({ error: "method_not_allowed" }, 405, "no-store");
   if (!configured()) return reply({ error: "not_configured" }, 503, "no-store");
@@ -562,7 +577,7 @@ export default async function handler(req) {
           }
         }
       }
-      return reply({ ...result, ...extra, items: result.items.map(outgoing), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
+      return reply({ ...result, ...extra, items: await withTierFrom(result.items.map(outgoing)), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
     } catch (error) {
       console.error(`[products] search unavailable: ${error?.message ?? error}`);
       return reply({ error: "unavailable" }, 502, "no-store");
@@ -611,14 +626,14 @@ export default async function handler(req) {
         const entry = await feedPool(epoch);
         if (entry.snap.products.length >= MIN_POOL) {
           const result = feedPage(entry, epoch, { page, pageSize, variant }, now);
-          return reply({ ...result, catalogTotal: Math.max(result.catalogTotal, snap.products.length), items: result.items.map(outgoing), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
+          return reply({ ...result, catalogTotal: Math.max(result.catalogTotal, snap.products.length), items: await withTierFrom(result.items.map(outgoing)), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
         }
       } catch (error) {
         console.warn(`[products] products_feed_pool unavailable (${error?.message ?? error}); blending the snapshot`);
       }
     }
     const result = pageOf(snap.products, filters ?? EMPTY_FILTERS, { page, pageSize, epoch, variant });
-    return reply({ ...result, items: result.items.map(outgoing), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
+    return reply({ ...result, items: await withTierFrom(result.items.map(outgoing)), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
   } catch (error) {
     console.error(`[products] unavailable: ${error?.message ?? error}`);
     return reply({ error: "unavailable" }, 502, "no-store");

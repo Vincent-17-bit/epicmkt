@@ -30,6 +30,7 @@ export const asCardItem = (item) => {
     name: item.name,
     hasOptions: item.hasOptions,
     images: item.image ? [{ id: "i1", url: item.image, caption: item.name }] : [],
+    ...(item.tierFrom ? { tierFrom: item.tierFrom } : {}),
     pricing: item.price == null ? null : { salePrice: item.price, regularPrice: item.price, savings: 0, discountPercent: 0, hasRange: from, priceMin: item.price },
     business: item.shop ? { id: item.shop.id, slug: item.shop.slug, name: item.shop.name, town: item.shop.town } : null
   };

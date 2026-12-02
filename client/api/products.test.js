@@ -89,6 +89,39 @@ describe("/api/products", () => {
     expect(bread.flash.sale).toMatchObject({ itemId: "item-1" });
   });
 
+  describe("tier prices on cards", () => {
+    const withTiers = (rows) => {
+      fetchMock = vi.fn(async (url, init) => {
+        const u = String(url);
+        if (u.includes("/rpc/products_snapshot")) return new Response(JSON.stringify(payload), { status: 200 });
+        if (u.includes("/rpc/public_items_tier_from")) return rows === null ? new Response("{}", { status: 404 }) : new Response(JSON.stringify(rows), { status: 200 });
+        return new Response("{}", { status: 404 });
+      });
+      vi.stubGlobal("fetch", fetchMock);
+    };
+    const tierCalls = () => fetchMock.mock.calls.filter(([u]) => String(u).includes("/rpc/public_items_tier_from"));
+
+    it("adds the lowest tier price to a page and a search, in one call per page", async () => {
+      withTiers([{ item_id: "item-3", price: "250.00", min_qty: 10 }]);
+      const page = await (await call("op=page")).json();
+      expect(page.items.find((p) => p.id === "item-3").tierFrom).toEqual({ price: 250, minQty: 10 });
+      expect(page.items.find((p) => p.id === "item-4")).not.toHaveProperty("tierFrom");
+      expect(tierCalls()).toHaveLength(1);
+      expect(JSON.parse(tierCalls()[0][1].body).p_ids).toContain("item-3");
+      const found = await (await call("op=page&q=product")).json();
+      expect(found.items.find((p) => p.id === "item-3").tierFrom.price).toBe(250);
+    });
+
+    it("a database without the function, or one that fails, leaves the cards as they were", async () => {
+      withTiers(null);
+      const res = await call("op=page");
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.items.length).toBe(5);
+      expect(body.items.some((p) => "tierFrom" in p)).toBe(false);
+    });
+  });
+
   it("carries a card's video paths from the snapshot, and an empty list when there are none", async () => {
     payload.items[0].video_paths = ["b1/item-1/clip.mp4"];
     const body = await (await call("op=page&q=bread")).json();
