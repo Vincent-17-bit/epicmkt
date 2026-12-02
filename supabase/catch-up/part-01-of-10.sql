@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 1 OF 10 (migrations 0038 to 0052). Run the parts in order in the Supabase SQL editor: 1, 2, ... 10.
+-- EpicMKT catch-up, PART 1 OF 10 (migrations 0038 to 0051). Run the parts in order in the Supabase SQL editor: 1, 2, ... 10.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. If this part says 'Nothing to do', you are finished: skip the other parts.
@@ -75,7 +75,8 @@ begin
     ('0157_trending_adaptive_window', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_target') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_mid_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_max_days') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trending_settings' and column_name = 'popular_half_life') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'search_trending' and column_name = 'window_days')),
     ('0175_item_measure', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'items_measure_guard') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_min') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'measure_step')),
     ('0176_card_tier_prices', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'public_items_tier_from')),
-    ('0178_delivery_bands', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_delivery_bands') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_set_delivery_bands') and exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = 'business_delivery_bands'))
+    ('0178_delivery_bands', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_delivery_bands') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_set_delivery_bands') and exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = 'business_delivery_bands')),
+    ('0179_overseas_shipping', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'shipping_codes_valid') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_shipping') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_set_shipping') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_item_shipping') and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'seller_set_item_shipping') and exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = 'business_overseas') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'local_only') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'blocked_countries'))
     ) as x(f, ok) where not x.ok order by x.f limit 1;
     insert into catch_up.state (first, done, total) values (v_first, 0, 10);
     truncate catch_up.log;
@@ -2415,77 +2416,7 @@ where public.business_is_visible(b)
 revoke all on public.public_offers from public;
 grant select on public.public_offers to anon, authenticated, service_role;
 
-$m_0051_offers_skip_unlisted$),
-    ('0052_import_item_details', $m_0052_import_item_details$
--- seller_import_items (0017) also takes the optional brand, short_description, pack_size, terms and includes of each row.
--- A row without them is stored exactly as before. A bad value stops the whole import with invalid_details.
-create or replace function public.seller_import_items(p_rows jsonb) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare
-  v_id uuid := public.my_business_id();
-  v_b public.businesses;
-  r jsonb;
-  v_sort integer;
-  v_n integer := 0;
-  v_tags text[];
-  v_brand text;
-  v_short text;
-  v_pack text;
-  v_terms text;
-  v_inc text[];
-  k text;
-begin
-  perform public.assert_seller_active();
-  if v_id is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
-  select * into v_b from public.businesses where id = v_id;
-  if v_b.plan_key <> 'premium' then raise exception 'premium_required' using errcode = 'P0001'; end if;
-  if p_rows is null or jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) = 0 then raise exception 'no_rows' using errcode = 'P0001'; end if;
-  if jsonb_array_length(p_rows) > 500 then raise exception 'too_many_rows' using errcode = 'P0001'; end if;
-  select coalesce(max(sort), 0) into v_sort from public.items where business_id = v_id;
-  for r in select * from jsonb_array_elements(p_rows) loop
-    if left(coalesce(r ->> 'name', ''), 1) in ('=','+','-','@') or left(coalesce(r ->> 'section', ''), 1) in ('=','+','-','@')
-       or left(coalesce(r ->> 'unit', ''), 1) in ('=','+','-','@') then
-      raise exception 'formula_rejected' using errcode = 'P0001';
-    end if;
-    foreach k in array array['brand', 'short_description', 'pack_size', 'terms'] loop
-      if r ? k and jsonb_typeof(r -> k) not in ('string', 'null') then raise exception 'invalid_details' using errcode = 'P0001'; end if;
-      if left(coalesce(r ->> k, ''), 1) in ('=','+','-','@') then raise exception 'formula_rejected' using errcode = 'P0001'; end if;
-    end loop;
-    if r ? 'includes' and jsonb_typeof(r -> 'includes') not in ('array', 'null') then raise exception 'invalid_details' using errcode = 'P0001'; end if;
-    if exists (select 1 from jsonb_array_elements(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) e where jsonb_typeof(e) <> 'string') then
-      raise exception 'invalid_details' using errcode = 'P0001';
-    end if;
-    if exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) e
-               where left(btrim(e), 1) in ('=','+','-','@')) then
-      raise exception 'formula_rejected' using errcode = 'P0001';
-    end if;
-
-    v_brand := nullif(btrim(coalesce(r ->> 'brand', '')), '');
-    v_short := nullif(btrim(coalesce(r ->> 'short_description', '')), '');
-    v_pack := nullif(btrim(coalesce(r ->> 'pack_size', '')), '');
-    v_terms := nullif(btrim(coalesce(r ->> 'terms', '')), '');
-    select coalesce(array_agg(btrim(x.t) order by x.n) filter (where btrim(x.t) <> ''), '{}') into v_inc
-      from jsonb_array_elements_text(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) with ordinality as x(t, n);
-    if char_length(coalesce(v_brand, '')) > 60 or char_length(coalesce(v_short, '')) > 140
-       or char_length(coalesce(v_pack, '')) > 40 or char_length(coalesce(v_terms, '')) > 500
-       or not public.item_includes_valid(v_inc) then
-      raise exception 'invalid_details' using errcode = 'P0001';
-    end if;
-
-    select coalesce(array_agg(t), '{}') into v_tags from jsonb_array_elements_text(coalesce(r -> 'tags', '[]'::jsonb)) as t;
-    v_sort := v_sort + 1;
-    insert into public.items (business_id, name, section, price, price_max, price_type, unit, availability, tags, visible, draft, sort,
-      brand, short_description, pack_size, terms, includes)
-    values (v_id, btrim(r ->> 'name'), nullif(btrim(coalesce(r ->> 'section', '')), ''), (r ->> 'price')::numeric, (r ->> 'price_max')::numeric,
-      coalesce(r ->> 'price_type', 'fixed'), nullif(btrim(coalesce(r ->> 'unit', '')), ''), coalesce(r ->> 'availability', 'available'), v_tags, false, true, v_sort,
-      v_brand, v_short, v_pack, v_terms, v_inc);
-    v_n := v_n + 1;
-  end loop;
-  perform public.write_audit(v_id, 'items_imported', 'item', null, jsonb_build_object('count', v_n));
-  return jsonb_build_object('created', v_n);
-end $$;
-
-$m_0052_import_item_details$)
+$m_0051_offers_skip_unlisted$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

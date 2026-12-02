@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 2 OF 10 (migrations 0053 to 0073). Run the parts in order in the Supabase SQL editor: 1, 2, ... 10.
+-- EpicMKT catch-up, PART 2 OF 10 (migrations 0052 to 0072). Run the parts in order in the Supabase SQL editor: 1, 2, ... 10.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -27,6 +27,76 @@ begin
   select coalesce(max(step), 0) into v_step from catch_up.log;
   if v_first is not null then
     for m in select * from (values
+    ('0052_import_item_details', $m_0052_import_item_details$
+-- seller_import_items (0017) also takes the optional brand, short_description, pack_size, terms and includes of each row.
+-- A row without them is stored exactly as before. A bad value stops the whole import with invalid_details.
+create or replace function public.seller_import_items(p_rows jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid := public.my_business_id();
+  v_b public.businesses;
+  r jsonb;
+  v_sort integer;
+  v_n integer := 0;
+  v_tags text[];
+  v_brand text;
+  v_short text;
+  v_pack text;
+  v_terms text;
+  v_inc text[];
+  k text;
+begin
+  perform public.assert_seller_active();
+  if v_id is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  select * into v_b from public.businesses where id = v_id;
+  if v_b.plan_key <> 'premium' then raise exception 'premium_required' using errcode = 'P0001'; end if;
+  if p_rows is null or jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) = 0 then raise exception 'no_rows' using errcode = 'P0001'; end if;
+  if jsonb_array_length(p_rows) > 500 then raise exception 'too_many_rows' using errcode = 'P0001'; end if;
+  select coalesce(max(sort), 0) into v_sort from public.items where business_id = v_id;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    if left(coalesce(r ->> 'name', ''), 1) in ('=','+','-','@') or left(coalesce(r ->> 'section', ''), 1) in ('=','+','-','@')
+       or left(coalesce(r ->> 'unit', ''), 1) in ('=','+','-','@') then
+      raise exception 'formula_rejected' using errcode = 'P0001';
+    end if;
+    foreach k in array array['brand', 'short_description', 'pack_size', 'terms'] loop
+      if r ? k and jsonb_typeof(r -> k) not in ('string', 'null') then raise exception 'invalid_details' using errcode = 'P0001'; end if;
+      if left(coalesce(r ->> k, ''), 1) in ('=','+','-','@') then raise exception 'formula_rejected' using errcode = 'P0001'; end if;
+    end loop;
+    if r ? 'includes' and jsonb_typeof(r -> 'includes') not in ('array', 'null') then raise exception 'invalid_details' using errcode = 'P0001'; end if;
+    if exists (select 1 from jsonb_array_elements(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) e where jsonb_typeof(e) <> 'string') then
+      raise exception 'invalid_details' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) e
+               where left(btrim(e), 1) in ('=','+','-','@')) then
+      raise exception 'formula_rejected' using errcode = 'P0001';
+    end if;
+
+    v_brand := nullif(btrim(coalesce(r ->> 'brand', '')), '');
+    v_short := nullif(btrim(coalesce(r ->> 'short_description', '')), '');
+    v_pack := nullif(btrim(coalesce(r ->> 'pack_size', '')), '');
+    v_terms := nullif(btrim(coalesce(r ->> 'terms', '')), '');
+    select coalesce(array_agg(btrim(x.t) order by x.n) filter (where btrim(x.t) <> ''), '{}') into v_inc
+      from jsonb_array_elements_text(case when jsonb_typeof(r -> 'includes') = 'array' then r -> 'includes' else '[]'::jsonb end) with ordinality as x(t, n);
+    if char_length(coalesce(v_brand, '')) > 60 or char_length(coalesce(v_short, '')) > 140
+       or char_length(coalesce(v_pack, '')) > 40 or char_length(coalesce(v_terms, '')) > 500
+       or not public.item_includes_valid(v_inc) then
+      raise exception 'invalid_details' using errcode = 'P0001';
+    end if;
+
+    select coalesce(array_agg(t), '{}') into v_tags from jsonb_array_elements_text(coalesce(r -> 'tags', '[]'::jsonb)) as t;
+    v_sort := v_sort + 1;
+    insert into public.items (business_id, name, section, price, price_max, price_type, unit, availability, tags, visible, draft, sort,
+      brand, short_description, pack_size, terms, includes)
+    values (v_id, btrim(r ->> 'name'), nullif(btrim(coalesce(r ->> 'section', '')), ''), (r ->> 'price')::numeric, (r ->> 'price_max')::numeric,
+      coalesce(r ->> 'price_type', 'fixed'), nullif(btrim(coalesce(r ->> 'unit', '')), ''), coalesce(r ->> 'availability', 'available'), v_tags, false, true, v_sort,
+      v_brand, v_short, v_pack, v_terms, v_inc);
+    v_n := v_n + 1;
+  end loop;
+  perform public.write_audit(v_id, 'items_imported', 'item', null, jsonb_build_object('count', v_n));
+  return jsonb_build_object('created', v_n);
+end $$;
+
+$m_0052_import_item_details$),
     ('0053_reorder_item_photos', $m_0053_reorder_item_photos$
 create or replace function public.seller_reorder_item_photos(p_item uuid, p_paths text[]) returns integer
 language plpgsql security definer set search_path = public as $$
@@ -2999,129 +3069,7 @@ end $$;
 revoke all on function public.admin_cancel_broadcast(uuid, text) from public, anon;
 grant execute on function public.admin_cancel_broadcast(uuid, text) to authenticated, service_role;
 
-$m_0072_broadcast_cancel$),
-    ('0073_template_state', $m_0073_template_state$
--- 0073_template_state.sql
--- Message templates can be disabled, enabled and deleted, and a broadcast to one category accepts the category's name.
---
---   * disabled_at: a disabled template cannot be used for a broadcast (admin-message answers template_disabled).
---   * Delete is refused with template_in_use for the keys the system itself writes into messages: welcome, login_details,
---     application.* (admin-decide-application) and billing_* (the daily lifecycle). Disable those instead.
---   * Owner only, like editing a template. Every change is audited.
---   * message_segment('category:<x>') matched the category id only, but the admin pickers list category names.
---     It now matches either. This is the 0029 definition with that one branch widened.
---
--- Additive and safe to re-run.
---
--- ROLLBACK (run by hand):
---   drop function if exists public.admin_delete_template(text);
---   drop function if exists public.admin_set_template_enabled(text, boolean);
---   drop function if exists public.message_template_is_system(text);
---   alter table public.message_templates drop column if exists disabled_at;
---   re-run "create or replace function public.admin_templates_list" from 0025 and "message_segment" from 0029.
-
-alter table public.message_templates add column if not exists disabled_at timestamptz;
-
-create or replace function public.message_template_is_system(p_key text) returns boolean
-language sql immutable as $$
-  select p_key in ('welcome', 'login_details') or p_key like 'application.%' or p_key like 'billing\_%'
-$$;
-revoke all on function public.message_template_is_system(text) from public, anon;
-grant execute on function public.message_template_is_system(text) to authenticated, service_role;
-
-create or replace function public.admin_templates_list() returns jsonb
-language plpgsql stable security definer set search_path = public as $$
-begin
-  if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
-  return coalesce((
-    select jsonb_agg(to_jsonb(x) order by x.key)
-    from (
-      select t.key, t.channel, t.subject, t.body_en, t.body_sw, t.transactional, t.version, t.updated_at,
-             t.disabled_at, public.message_template_is_system(t.key) as system,
-             (select count(*) from public.messages m where m.template_key = t.key and m.created_at >= now() - interval '30 days') as used_30d
-        from public.message_templates t
-    ) x
-  ), '[]'::jsonb);
-end $$;
-
-create or replace function public.admin_set_template_enabled(p_key text, p_enabled boolean) returns boolean
-language plpgsql security definer set search_path = public as $$
-declare
-  t public.message_templates;
-begin
-  if not public.has_role(array['owner']) then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_key is null or p_enabled is null then raise exception 'invalid_input'; end if;
-  select * into t from public.message_templates where key = p_key for update;
-  if not found then raise exception 'template_not_found'; end if;
-  if (t.disabled_at is null) = p_enabled then return false; end if;
-
-  update public.message_templates set disabled_at = case when p_enabled then null else now() end where key = p_key;
-  perform public.admin_audit_action(case when p_enabled then 'template.enable' else 'template.disable' end, 'template', p_key,
-    jsonb_build_object('enabled', t.disabled_at is null), jsonb_build_object('enabled', p_enabled), null, null);
-  return true;
-end $$;
-revoke all on function public.admin_set_template_enabled(text, boolean) from public, anon;
-grant execute on function public.admin_set_template_enabled(text, boolean) to authenticated, service_role;
-
-create or replace function public.admin_delete_template(p_key text) returns boolean
-language plpgsql security definer set search_path = public as $$
-declare
-  t public.message_templates;
-begin
-  if not public.has_role(array['owner']) then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_key is null then raise exception 'invalid_input'; end if;
-  select * into t from public.message_templates where key = p_key for update;
-  if not found then raise exception 'template_not_found'; end if;
-  if public.message_template_is_system(p_key) then raise exception 'template_in_use'; end if;
-
-  delete from public.message_templates where key = p_key;
-  perform public.admin_audit_action('template.delete', 'template', p_key,
-    jsonb_build_object('channel', t.channel, 'subject', t.subject, 'body_en', t.body_en, 'version', t.version), null, null, null);
-  return true;
-end $$;
-revoke all on function public.admin_delete_template(text) from public, anon;
-grant execute on function public.admin_delete_template(text) to authenticated, service_role;
-
-CREATE OR REPLACE FUNCTION public.message_segment(p_segment text, p_now timestamp with time zone DEFAULT now())
- RETURNS SETOF uuid
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-begin
-  -- `return query` does not end a set-returning function, so each branch returns explicitly.
-  if p_segment = 'all_live' then
-    return query select id from public.businesses where status = 'live';
-    return;
-  elsif p_segment = 'expiring_7d' then
-    return query select id from public.businesses
-      where status = 'live' and paid_until is not null
-        and public.nairobi_day(paid_until) between public.nairobi_day(p_now) and public.nairobi_day(p_now) + 7;
-    return;
-  elsif p_segment = 'in_grace' then
-    return query select id from public.businesses
-      where status <> 'deleted' and paid_until is not null and public.listing_state(paid_until, p_now, grace_days) = 'grace';
-    return;
-  elsif p_segment = 'expired' then
-    return query select id from public.businesses
-      where status <> 'deleted' and paid_until is not null and public.listing_state(paid_until, p_now, grace_days) = 'expired';
-    return;
-  elsif p_segment like 'category:%' then
-    return query select b.id from public.businesses b
-      where b.status = 'live'
-        and (b.category_id = substr(p_segment, 10)
-             or b.category_id in (select c.id from public.categories c where lower(c.name) = lower(btrim(substr(p_segment, 10)))));
-    return;
-  elsif p_segment like 'town:%' then
-    return query select id from public.businesses where status = 'live' and lower(town) = lower(substr(p_segment, 6));
-    return;
-  end if;
-  raise exception 'unknown_segment' using errcode = '22023';
-end $function$;
-revoke all on function public.message_segment(text, timestamptz) from public, anon, authenticated;
-grant execute on function public.message_segment(text, timestamptz) to service_role;
-
-$m_0073_template_state$)
+$m_0072_broadcast_cancel$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

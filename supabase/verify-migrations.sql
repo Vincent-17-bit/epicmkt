@@ -959,7 +959,15 @@ values
   ('0176', 'function', 'public_items_tier_from', ''),
   ('0178', 'table', 'business_delivery_bands', ''),
   ('0178', 'function', 'seller_set_delivery_bands', ''),
-  ('0178', 'function', 'seller_delivery_bands', '')
+  ('0178', 'function', 'seller_delivery_bands', ''),
+  ('0179', 'table', 'business_overseas', ''),
+  ('0179', 'function', 'shipping_codes_valid', ''),
+  ('0179', 'function', 'seller_shipping', ''),
+  ('0179', 'function', 'seller_set_shipping', ''),
+  ('0179', 'function', 'seller_item_shipping', ''),
+  ('0179', 'function', 'seller_set_item_shipping', ''),
+  ('0179', 'column', 'local_only', 'items'),
+  ('0179', 'column', 'blocked_countries', 'items')
 ), present as (
   select 'table' as kind, c.relname::text as name, '' as extra from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
   union all select 'view', c.relname, '' from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v','m')
