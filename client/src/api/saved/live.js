@@ -14,7 +14,7 @@ export const isLiveId = (id) => UUID.test(String(id ?? ""));
 const CHUNK = 100;
 const PARALLEL = 4;
 const ITEM_COLUMNS = `${CARD_COLUMNS},variants,product_type_id`;
-const SHOP_COLUMNS = "id,slug,name,category_id,logo_path,whatsapp,phone,lat,lng,hours,exceptions,timezone,verification_level,town,county";
+const SHOP_COLUMNS = "id,slug,name,category_id,logo_path,whatsapp,phone,lat,lng,hours,exceptions,timezone,verification_level,town,county,delivery";
 
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n));
 

@@ -91,13 +91,27 @@ const countText = (qty, word) => {
 
 const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 
-export function orderMessage({ item, shop = "", choices = [], order }) {
+/**
+ * What a chosen delivery adds to a message: where, about how far, and the fee, then the total with delivery. `delivery` is { fee, place, distanceKm }
+ * or null (pick up, or no choice made). A fee of null says it is to be confirmed.
+ */
+export function deliveryLines(delivery, goods) {
+  if (!delivery) return [];
+  const where = plain(delivery.place) || "my location";
+  const far = Number.isFinite(delivery.distanceKm) ? ` (about ${Math.round(delivery.distanceKm * 10) / 10} km by road)` : "";
+  const fee = Number.isFinite(delivery.fee) ? (delivery.fee === 0 ? "free" : formatKes(delivery.fee)) : "fee to be confirmed";
+  const out = [`Delivery to ${where}${far}: ${fee}`];
+  if (Number.isFinite(goods) && Number.isFinite(delivery.fee)) out.push(`Total with delivery: ${formatKes(sumTotals([goods, delivery.fee]))}`);
+  return out;
+}
+
+export function orderMessage({ item, shop = "", choices = [], order, delivery = null }) {
   const verb = item.kind === "service" ? "book" : "order";
   const lines = [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, "", `*${plain(item.name)}*`];
   for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
   lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);
   if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitText(order.unit, order.unitLabel) : `${formatKes(order.unit)} each`}`);
-  lines.push(`Total: ${formatKes(order.total)}`, "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
+  lines.push(`Total: ${formatKes(order.total)}`, ...deliveryLines(delivery, order.total), "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
   return lines.join("\n");
 }
 
@@ -227,7 +241,7 @@ const MESSAGE_LIMIT = 3000; // the encoded text stays under this, so the link op
  * A line with no price ends "· price?"; one whose options are not chosen ends "· which option?".
  * A very long list ends "+6 more items": the list on the device keeps every line, only the message is cut.
  */
-export function listMessage({ business, lines }) {
+export function listMessage({ business, lines, delivery = null }) {
   const name = plain(business?.name);
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);
@@ -265,6 +279,7 @@ export function listMessage({ business, lines }) {
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
+    out.push(...deliveryLines(delivery, priced.length ? total : null));
     out.push(...closing);
     return out.join("\n");
   };

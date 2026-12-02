@@ -7,6 +7,9 @@ import { directionsLink, formatDate, formatDistance, formatKes, formatTime, dist
 import { resizedUrl } from "@epicmkt/ui";
 import { logContactEvent, logEvent } from "../../api/index.js";
 import { listMessage } from "../../lib/itemView.js";
+import { useDeliveryQuote } from "../../lib/useDeliveryQuote.js";
+import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
+import DeliveryBox from "./DeliveryBox.jsx";
 import { savedList } from "../../lib/savedList.js";
 import { useSaved } from "../../stores/saved.js";
 import { useGeoStore } from "../../stores/geo.js";
@@ -40,8 +43,11 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const hasPin = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
   const km = exact && hasPin ? distanceKm(exact, { lat, lng }) : null;
   const lines = sendable(group);
+  const delivery = useDeliveryQuote({ seller: shop?.delivery && typeof shop.delivery === "object" ? shop : null, subtotal: group.priced > 0 ? group.subtotal : null });
+  const pickedDelivery = useDeliveryChoice((s) => s.choice[group.businessId] ?? null);
+  const chosenDelivery = pickedDelivery === "delivery" && delivery.quote.kind === "delivers" ? { fee: delivery.quote.fee, place: delivery.place, distanceKm: delivery.quote.distanceKm } : null;
   const whatsapp = shop?.whatsapp;
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, delivery: chosenDelivery, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
@@ -107,6 +113,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
       )}
 
       <footer className={styles.foot}>
+        <DeliveryBox businessId={group.businessId} delivery={delivery} />
         {(group.priced > 0 || sentAt > 0) && (
           <div className={styles.totals}>
             {group.priced > 0 && (
