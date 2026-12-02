@@ -210,3 +210,53 @@ describe("savedList", () => {
     expect(list.has("ancient")).toBe(true);
   });
 });
+
+describe("savedList: the `auto` mark (an option worked out for the buyer)", () => {
+  it("is kept, stored and read back for a line saved as the item's default, and absent on every other line", () => {
+    const { storage, list } = make();
+    list.add(entry(1, { optionParam: "grey.128", optionLabel: "Grey, 128 GB", auto: true }));
+    list.add(entry(2, { optionParam: "black.128", optionLabel: "Black, 128 GB" }));
+    list.add(entry(3, { auto: false }));
+    expect(list.get("item-1|grey.128").auto).toBe(true);
+    expect(list.get("item-2|black.128")).not.toHaveProperty("auto");
+    expect(list.get("item-3|")).not.toHaveProperty("auto");
+    const again = createSavedList({ storage, now });
+    expect(again.get("item-1|grey.128").auto).toBe(true);
+    expect(stored(storage).entries.find((e) => e.itemId === "item-2")).not.toHaveProperty("auto");
+  });
+
+  it("only a literal true counts (a stored string or number is ignored)", () => {
+    const storage = fakeStorage({ [SAVED_KEY]: JSON.stringify({ v: 1, entries: [{ itemId: "a", businessId: "s", qty: 1, optionParam: "x", auto: "true" }, { itemId: "b", businessId: "s", qty: 1, optionParam: "x", auto: 1 }] }) });
+    const list = createSavedList({ storage, now });
+    expect(list.list().every((e) => !("auto" in e))).toBe(true);
+  });
+
+  it("setOption keeps the mark by default, sets it with auto:true, and drops it with auto:false", () => {
+    const { list } = make();
+    list.add(entry(1, { optionParam: "grey.128", optionLabel: "Grey", auto: true }));
+    expect(list.setOption("item-1|grey.128", "black.256", "Black", undefined)).toEqual({ key: "item-1|black.256", merged: false });
+    expect(list.get("item-1|black.256")).toMatchObject({ optionParam: "black.256", optionLabel: "Black", auto: true });
+    list.setOption("item-1|black.256", "blue.256", "Blue", undefined, { auto: true });
+    expect(list.get("item-1|blue.256").auto).toBe(true);
+    list.setOption("item-1|blue.256", "blue.512", "Blue 512", undefined, { auto: false });
+    expect(list.get("item-1|blue.512")).not.toHaveProperty("auto");
+    list.setOption("item-1|blue.512", "grey.512", "Grey 512");
+    expect(list.get("item-1|grey.512")).not.toHaveProperty("auto");
+  });
+
+  it("setOption turns an unchosen line into an auto one only when asked, and keeps the quantity and the new snapshot", () => {
+    const { list } = make();
+    list.add(entry(1, { qty: 3 }));
+    list.setOption("item-1|", "grey.128", "Grey", { name: "Item 1", unit: 21000 }, { auto: true });
+    expect(list.get("item-1|grey.128")).toMatchObject({ qty: 3, auto: true, snap: { unit: 21000 } });
+  });
+
+  it("when the target combination already has its own line, that line stays as it was and the moved line goes", () => {
+    const { list } = make();
+    list.add(entry(1, { optionParam: "grey.128", auto: true }));
+    list.add(entry(1, { optionParam: "black.128" }));
+    expect(list.setOption("item-1|grey.128", "black.128", "Black")).toEqual({ key: "item-1|black.128", merged: true });
+    expect(list.list().map((e) => e.key)).toEqual(["item-1|black.128"]);
+    expect(list.get("item-1|black.128")).not.toHaveProperty("auto");
+  });
+});
