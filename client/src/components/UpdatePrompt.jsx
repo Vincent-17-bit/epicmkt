@@ -19,6 +19,15 @@ export default function UpdatePrompt() {
     }
   });
 
+  const reload = async () => {
+    try {
+      await updateServiceWorker(true);
+    } catch {
+      /* reload anyway */
+    }
+    window.location.reload();
+  };
+
   if (!needRefresh) return null;
 
   return (
@@ -28,7 +37,7 @@ export default function UpdatePrompt() {
         A new version of EpicMKT is ready.
       </p>
       <div className={styles.actions}>
-        <Button size="sm" onClick={() => updateServiceWorker(true)}>
+        <Button size="sm" onClick={reload}>
           Reload
         </Button>
         <Button size="sm" variant="dark" className={styles.later} onClick={() => setNeedRefresh(false)}>
