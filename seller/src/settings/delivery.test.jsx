@@ -78,4 +78,46 @@ describe("preview line", () => {
     expect(previewLine({ ...base, fee: "100", minOrder: "500" }, "")).toBe("Delivery from KES 100 minimum order KES 500.");
     expect(previewLine({ ...base, offers: false }, "Maseno, Kisumu")).toBe("No delivery. Pick up from the shop, Maseno, Kisumu.");
   });
+
+  it("charges by distance: steps, one preview line, saved and read back", async () => {
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("switch", { name: "I deliver" }));
+    await user.click(screen.getByRole("switch", { name: "Fee by distance" }));
+    expect(screen.queryByLabelText("Delivery fee (KES)")).toBeNull();
+    await user.type(screen.getByLabelText("Step 1: up to (km)"), "10");
+    await user.type(screen.getByLabelText("Step 1: fee (KES)"), "100");
+    await user.click(screen.getByRole("button", { name: "Add a step" }));
+    await user.type(screen.getByLabelText("Step 2: up to (km)"), "25");
+    await user.type(screen.getByLabelText("Step 2: fee (KES)"), "150");
+    expect(screen.getByTestId("delivery-preview")).toHaveTextContent("Delivery KES 100 up to 10 km, KES 150 up to 25 km.");
+    await user.click(screen.getByRole("button", { name: "Save delivery" }));
+    await waitFor(() => expect(useToasts.getState().toasts.some((t) => t.message === "Delivery saved")).toBe(true));
+    expect(await mock.getDeliveryBands()).toEqual([{ upToKm: 10, fee: 100 }, { upToKm: 25, fee: 150 }]);
+  });
+
+  it("a step that is not further than the one before is named and nothing is saved", async () => {
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("switch", { name: "I deliver" }));
+    await user.click(screen.getByRole("switch", { name: "Fee by distance" }));
+    await user.type(screen.getByLabelText("Step 1: up to (km)"), "10");
+    await user.type(screen.getByLabelText("Step 1: fee (KES)"), "100");
+    await user.click(screen.getByRole("button", { name: "Add a step" }));
+    await user.type(screen.getByLabelText("Step 2: up to (km)"), "10");
+    await user.type(screen.getByLabelText("Step 2: fee (KES)"), "150");
+    await user.click(screen.getByRole("button", { name: "Save delivery" }));
+    expect(await screen.findByText("Each distance must be further than the one before it.")).toBeInTheDocument();
+    expect(await mock.getDeliveryBands()).toEqual([]);
+  });
+
+  it("removing the last step goes back to the flat fee, and the steps have no accessibility violations", async () => {
+    const user = userEvent.setup();
+    const { container } = await open();
+    await user.click(screen.getByRole("switch", { name: "I deliver" }));
+    await user.click(screen.getByRole("switch", { name: "Fee by distance" }));
+    expect((await axe(container)).violations).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Remove step 1" }));
+    expect(screen.getByLabelText("Delivery fee (KES)")).toBeInTheDocument();
+  });
 });

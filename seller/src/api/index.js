@@ -20,6 +20,8 @@ export const setTimezone = (...a) => impl.setTimezone(...a);
 export const saveWeeklyHours = (...a) => impl.saveWeeklyHours(...a);
 export const setLocation = (...a) => impl.setLocation(...a);
 export const setDelivery = (...a) => impl.setDelivery(...a);
+export const getDeliveryBands = (...a) => impl.getDeliveryBands(...a);
+export const setDeliveryBands = (...a) => impl.setDeliveryBands(...a);
 export const getUnmetDemand = (...a) => impl.getUnmetDemand(...a);
 export const getItemTiers = (...a) => impl.getItemTiers(...a);
 export const getSimilarGroups = (...a) => impl.getSimilarGroups(...a);

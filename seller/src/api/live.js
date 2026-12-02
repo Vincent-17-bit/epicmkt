@@ -71,6 +71,9 @@ export const setTimezone = (timezone) => rpc("seller_set_timezone", { p_timezone
 export const saveWeeklyHours = (hours) => rpc("seller_set_hours", { p_hours: hours });
 // Moves the shop pin on the map. `address` (the landmark text) is optional: leave it out to keep what is saved.
 export const setLocation = ({ lat, lng, address } = {}) => rpc("seller_set_location", { p_lat: lat, p_lng: lng, p_address: address ?? null });
+// Distance bands (migration 0178): [{ upToKm, fee }], at most 6, each distance over the one before; an empty list goes back to the flat fee and radius.
+export const getDeliveryBands = () => rpc("seller_delivery_bands");
+export const setDeliveryBands = (bands) => rpc("seller_set_delivery_bands", { p_bands: bands });
 // The shop's own delivery setting (migration 0114). { offers, fee, radiusKm, area, minOrder, notes } -> the public object the buyer sees.
 export const setDelivery = ({ offers, fee = null, radiusKm = null, area = null, minOrder = null, notes = null } = {}) =>
   rpc("seller_set_delivery", { p_offers: offers, p_fee: fee, p_radius_km: radiusKm, p_area: area, p_min_order: minOrder, p_notes: notes });

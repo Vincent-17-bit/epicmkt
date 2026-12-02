@@ -4,7 +4,7 @@ import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, vie
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
-import { checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
+import { checkDeliveryBands, checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, isMediaId } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
@@ -240,6 +240,20 @@ export const setDelivery = async ({ offers, fee = null, radiusKm = null, area = 
   const v = checked.value;
   Object.assign(bill.business, { delivers: v.offers, deliveryFee: v.fee, deliveryRadiusKm: v.radiusKm, deliveryArea: v.area, deliveryMinOrder: v.minOrder, deliveryNotes: v.notes });
   return deliveryInfo({ delivery: { offers: v.offers, fee: v.fee, radiusKm: v.radiusKm, area: v.area, minOrder: v.minOrder, notes: v.notes } });
+};
+export const getDeliveryBands = async () => {
+  signedIn();
+  await wait();
+  return copy(bill.business.deliveryBands ?? []);
+};
+// Mirrors seller_set_delivery_bands: the same limits and the same error codes.
+export const setDeliveryBands = async (bands) => {
+  writer();
+  await wait();
+  const checked = checkDeliveryBands(bands);
+  if (!checked.ok) throw new ApiError(checked.errors.bands);
+  bill.business.deliveryBands = checked.value;
+  return deliveryInfo({ ...bill.business, delivery: undefined });
 };
 // Demo twin of seller_unmet_demand: a few shoppers' asks on the demo items, so the page has something to show.
 export const getUnmetDemand = async (period = 7) => {
