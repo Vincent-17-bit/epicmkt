@@ -3,6 +3,7 @@ import { ItemView } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { kesText } from "../../lib/flash.js";
 import Delivery from "./Delivery.jsx";
+import Shipping from "./Shipping.jsx";
 import Details, { Specs } from "./Details.jsx";
 import Flash from "./Flash.jsx";
 import FlashSticky from "./FlashSticky.jsx";
@@ -51,6 +52,7 @@ export default function ItemLayout({ ctx }) {
             <Offers key={item.id} ctx={ctx} />
             <Quantity ctx={ctx} slot={{ item }} />
             <div id="item-delivery"><Delivery ctx={ctx} /></div>
+            <Shipping ctx={ctx} />
           </>
         }
         seller={<SoldFrom ctx={ctx} />}

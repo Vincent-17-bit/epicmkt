@@ -149,6 +149,8 @@ const itemRow = (row, business) =>
     unit: row.unit,
     measureMin: row.measure_min,
     measureStep: row.measure_step,
+    localOnly: row.local_only,
+    blockedCountries: row.blocked_countries,
     section: row.section,
     availability: row.availability,
     stockLeft: row.stock_left ?? null,

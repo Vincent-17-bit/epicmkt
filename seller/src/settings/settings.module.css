@@ -814,7 +814,7 @@ button.dangerBtn {
   overflow-y: auto;
   list-style: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 .countryOption {

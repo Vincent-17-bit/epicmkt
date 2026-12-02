@@ -10,6 +10,7 @@ import { listMessage } from "../../lib/itemView.js";
 import { useDeliveryQuote } from "../../lib/useDeliveryQuote.js";
 import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 import DeliveryBox from "./DeliveryBox.jsx";
+import ShipBox from "./ShipBox.jsx";
 import { savedList } from "../../lib/savedList.js";
 import { useSaved } from "../../stores/saved.js";
 import { useGeoStore } from "../../stores/geo.js";
@@ -114,6 +115,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
 
       <footer className={styles.foot}>
         <DeliveryBox businessId={group.businessId} delivery={delivery} />
+        <ShipBox shop={shop} items={group.lines.filter((l) => l.status !== "unavailable")} />
         {(group.priced > 0 || sentAt > 0) && (
           <div className={styles.totals}>
             {group.priced > 0 && (

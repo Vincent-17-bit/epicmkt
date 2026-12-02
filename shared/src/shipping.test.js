@@ -44,3 +44,10 @@ test("validation", () => {
   assert.deepEqual(checkItemShipping({ localOnly: "yes" }), ["invalid_local_only"]);
   assert.deepEqual(itemShipping({ localOnly: true, blockedCountries: ["za"] }), { localOnly: true, blocked: ["ZA"] });
 });
+
+test("the public shop carries it inside delivery, and a shop that does not deliver locally can still ship overseas", () => {
+  const publicShop = { delivery: { offers: false, overseas: { ships: true, countries: ["QA"], note: "" } } };
+  assert.equal(overseasInfo(publicShop).ships, true);
+  assert.equal(shipQuote({ shop: publicShop, country: "QA" }).kind, "overseas");
+  assert.equal(shipQuote({ shop: publicShop, country: "BR" }).kind, "unserved");
+});

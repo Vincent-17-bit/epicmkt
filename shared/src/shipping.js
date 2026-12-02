@@ -27,7 +27,8 @@ export const cleanCountries = (list) => cleanCodes(list, { drop: [HOME_COUNTRY] 
 
 /** What a shop says about overseas shipping. Nothing is shown unless it ships and names at least one country. */
 export function overseasInfo(business) {
-  const o = business && typeof business === "object" && business.overseas && typeof business.overseas === "object" ? business.overseas : null;
+  const raw = business && typeof business === "object" ? business.overseas ?? business.delivery?.overseas : null;
+  const o = raw && typeof raw === "object" ? raw : null;
   const countries = cleanCountries(o?.countries);
   const ships = o?.ships === true && countries.length > 0;
   const note = typeof o?.note === "string" ? o.note.trim().slice(0, SHIPPING_LIMITS.noteMax) : "";
