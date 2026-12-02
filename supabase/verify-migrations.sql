@@ -956,7 +956,10 @@ values
   ('0175', 'column', 'measure_step', 'items'),
   ('0175', 'function', 'items_measure_guard', ''),
   ('0175', 'trigger', 'items_measure_guard', ''),
-  ('0176', 'function', 'public_items_tier_from', '')
+  ('0176', 'function', 'public_items_tier_from', ''),
+  ('0178', 'table', 'business_delivery_bands', ''),
+  ('0178', 'function', 'seller_set_delivery_bands', ''),
+  ('0178', 'function', 'seller_delivery_bands', '')
 ), present as (
   select 'table' as kind, c.relname::text as name, '' as extra from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
   union all select 'view', c.relname, '' from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v','m')
