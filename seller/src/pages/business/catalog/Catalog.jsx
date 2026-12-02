@@ -19,6 +19,7 @@ import { setTypeReport } from "@epicmkt/shared";
 import ItemInsights from "./ItemInsights.jsx";
 import PerformancePanel from "../PerformancePanel.jsx";
 import ListRow from "./ListRow.jsx";
+import PriceTable from "./PriceTable.jsx";
 import ListingCard from "./ListingCard.jsx";
 import Modal from "./Modal.jsx";
 import RestockDialog from "./RestockDialog.jsx";
@@ -29,7 +30,7 @@ import { productTypesReady } from "./AddItem.data.js";
 import styles from "./catalog.module.css";
 
 const PAGE_SIZE = 60;
-const MODES = [["comfortable", "Comfortable"], ["compact", "Compact"], ["list", "List"]];
+const MODES = [["comfortable", "Comfortable"], ["compact", "Compact"], ["list", "List"], ["prices", "Prices"]];
 const UNDO_MS = 8000;
 const EMPTY = [];
 
@@ -351,7 +352,7 @@ export default function Catalog() {
   const filterNode = (q, onChange) => <FilterPanel query={q} onChange={onChange} sections={sections} bounds={bounds} />;
 
   const limitText = `${enriched.length} ${enriched.length === 1 ? "item" : "items"} listed. No limit.`;
-  const cards = mode !== "list";
+  const cards = mode !== "list" && mode !== "prices";
 
   if (catalog.isLoading) return <div className={styles.page}><p className={ui.muted} role="status">Loading your listings.</p></div>;
   if (catalog.isError) return <div className={styles.page}><div className={`${ui.banner} ${ui.tone_danger}`} role="alert"><h2>We could not load your listings</h2><p>{errorText(catalog.error)}</p></div></div>;
@@ -499,7 +500,9 @@ export default function Catalog() {
               </p>
             )}
 
-            {filtered.length === 0 ? (
+            {filtered.length > 0 && mode === "prices" ? (
+              <PriceTable items={filtered} refresh={refresh} />
+            ) : filtered.length === 0 ? (
               <section className={styles.empty} data-testid="empty-results">
                 <h2>No items match</h2>
                 <p>Try different words, or clear the filters to see all {enriched.length} items.</p>

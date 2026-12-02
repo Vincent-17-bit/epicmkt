@@ -991,7 +991,7 @@ export const getCatalog = async () => {
   signedIn();
   await wait();
   settleFlash();
-  return { shop: { slug: "demo-shop", status: bill.business.status, live: shopLive(), planKey: bill.business.planKey, itemsLimit: null }, items: copy(bill.items).map((i) => ({ ...i, inFlashSale: inFlashSale(i.id) })).sort((a, b) => a.sort - b.sort) };
+  return { shop: { slug: "demo-shop", status: bill.business.status, live: shopLive(), planKey: bill.business.planKey, itemsLimit: null }, items: copy(bill.items).map((i) => ({ ...i, inFlashSale: inFlashSale(i.id), hasTiers: tiersStore().has(i.id), hasOptions: (bill.options.get(i.id)?.axes?.length ?? 0) > 0 })).sort((a, b) => a.sort - b.sort) };
 };
 export const getShopPreview = async () => {
   signedIn();
@@ -1405,6 +1405,52 @@ export const bulkItems = async (action, ids, args = {}) => {
       if (i.trackStock && ["out_of_stock", "unavailable"].includes(args.availability)) i.stockCount = 0;
       affected += 1;
     });
+  } else if (action === "set_rows") {
+    settleFlash();
+    const list = args?.rows;
+    if (!Array.isArray(list) || list.length === 0 || list.length > 500) throw new ApiError("invalid_rows");
+    const failed = [];
+    const applied = [];
+    const AVAIL = ["available", "limited_stock", "out_of_stock", "unavailable", "by_appointment"];
+    for (const r of list) {
+      const i = targets.find((t) => t.id === r.id);
+      try {
+        if (!i) throw new Error("not_found");
+        let price = i.price;
+        let sale = i.salePrice;
+        let avail = i.availability;
+        let count = i.stockCount;
+        if (Object.prototype.hasOwnProperty.call(r, "price")) {
+          if (!["fixed", "from"].includes(i.priceType) || i.price === null) throw new Error("no_fixed_price");
+          if ((bill.options.get(i.id)?.axes?.length ?? 0) > 0) throw new Error("has_options");
+          if (tiersStore().has(i.id)) throw new Error("has_tiers");
+          if (inFlashSale(i.id)) throw new Error("in_flash_sale");
+          price = Math.round(Number(r.price) * 100) / 100;
+          if (!Number.isFinite(price) || price < 0.01 || price > 9999999999.99) throw new Error("invalid_price");
+          if (Object.prototype.hasOwnProperty.call(r, "salePrice")) sale = r.salePrice === null ? null : Number(r.salePrice);
+          else if (sale !== null && sale >= price) sale = null;
+        }
+        if (Object.prototype.hasOwnProperty.call(r, "availability")) {
+          if (!AVAIL.includes(r.availability)) throw new Error("invalid_availability");
+          if ((bill.options.get(i.id)?.axes?.length ?? 0) > 0) throw new Error("has_options");
+          avail = r.availability;
+          if (i.trackStock) {
+            if (Object.prototype.hasOwnProperty.call(r, "stockCount")) count = r.stockCount;
+            else if (["out_of_stock", "unavailable"].includes(avail)) count = 0;
+            if (["available", "limited_stock"].includes(avail) && !(count > 0)) throw new Error("needs_count");
+          }
+        }
+        applied.push({ id: i.id, before: { price: i.price, salePrice: i.salePrice, availability: i.availability, stockCount: i.stockCount } });
+        if (price !== i.price) i.priceConfirmedAt = now;
+        Object.assign(i, { price, salePrice: sale, availability: avail, stockCount: count });
+        affected += 1;
+      } catch (e) {
+        failed.push({ id: r.id, reason: /^[a-z_]+$/.test(e.message) ? e.message : "could_not_save" });
+      }
+    }
+    skipped += failed.length;
+    targets.forEach((t) => { t.updatedAt = now; });
+    return { affected, skipped, failed, applied };
   } else if (action === "price_percent") {
     settleFlash();
     const eligible = targets.filter((i) => !inFlashSale(i.id));

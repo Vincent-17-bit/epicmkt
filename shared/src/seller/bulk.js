@@ -3,7 +3,7 @@ export const MAX_PERCENT_DOWN = -90;
 export const ROUNDING_RULE = "Prices are rounded to the nearest whole KES (halves round up) and never go below KES 1.";
 export const MAX_SAVED_VIEWS = 10;
 export const VIEW_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._&'()-]{0,29}$/;
-export const BULK_ACTIONS = ["hide", "show", "delete", "move_section", "set_availability", "price_percent", "confirm_prices"];   // set_type is its own call, see seller_set_item_types
+export const BULK_ACTIONS = ["hide", "show", "delete", "move_section", "set_availability", "price_percent", "confirm_prices", "set_rows"];   // set_type is its own call, see seller_set_item_types
 
 export const validatePercent = (value) => {
   const n = typeof value === "string" ? Number(value.trim()) : value;

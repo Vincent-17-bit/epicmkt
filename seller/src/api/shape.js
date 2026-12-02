@@ -102,7 +102,7 @@ export const catalogItem = (i) => ({
   adminHideReason: i.admin_hide_reason ?? i.admin_reason ?? null, tags: i.tags ?? [], badge: i.badge ?? null, variants: Array.isArray(i.variants) ? i.variants : [],
   priceConfirmedAt: i.price_confirmed_at ?? null, createdAt: i.created_at, updatedAt: i.updated_at,
   imagePaths: i.image_paths ?? [], imageCount: (i.image_paths ?? []).length, hasVideo: !!i.has_video,
-  inFlashSale: !!i.in_flash_sale, specs: Array.isArray(i.specs) ? i.specs : [],
+  inFlashSale: !!i.in_flash_sale, hasOptions: !!i.has_options, hasTiers: Array.isArray(i.price_tiers) && i.price_tiers.length > 0, specs: Array.isArray(i.specs) ? i.specs : [],
   productTypeId: i.product_type_id ?? i.productTypeId ?? null,
   brand: i.brand ?? null, shortDescription: i.short_description ?? null, packSize: i.pack_size ?? null, terms: i.terms ?? null, includes: Array.isArray(i.includes) ? i.includes : [], highlights: Array.isArray(i.highlights) ? i.highlights : [],
   // The photo next to each "What's included" line (migration 0137): a media id or null, in the same order as `includes`.
