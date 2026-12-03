@@ -18,17 +18,16 @@ describe("Delivery says delivered or pickup, and nothing about cost", () => {
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
-  it("a shop that does not deliver says no delivery, where to collect and a directions link", () => {
+  it("a shop that does not deliver says pickup only, with where to collect, on one line", () => {
     mount(pickup);
-    expect(screen.getByText("No delivery")).toBeInTheDocument();
-    expect(screen.getByText("Pick up at Milimani")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Directions/ })).toHaveAttribute("href", expect.stringContaining("destination=-0.1021,34.7523"));
+    expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("an item set to pickup only says so even when the shop delivers", () => {
     mount(delivers, { deliveryOverride: { mode: "none" } });
-    expect(screen.getByText("Pickup only")).toBeInTheDocument();
+    expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
     expect(screen.queryByText("Delivery available")).toBeNull();
   });
 

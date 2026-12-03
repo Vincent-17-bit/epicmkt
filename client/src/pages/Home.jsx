@@ -15,7 +15,6 @@ import FlashStrip from "../components/FlashStrip.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import BrowseResults from "../components/BrowseResults.jsx";
 import Deferred from "../components/Deferred.jsx";
-import NearYou from "../components/NearYou.jsx";
 import StatusPage from "../components/StatusPage.jsx";
 import NotFound from "./NotFound.jsx";
 import styles from "./Home.module.css";
@@ -144,16 +143,6 @@ export default function Home() {
       <Container>
         <FlashStrip id="home-flash-title" />
       </Container>
-
-
-      <section className={styles.section} aria-labelledby="near-title">
-        <Container>
-          <h2 id="near-title" className={styles.heading}>
-            Near you
-          </h2>
-          <NearYou />
-        </Container>
-      </section>
 
       <Deferred height="24rem">
         <FeaturedStores />
