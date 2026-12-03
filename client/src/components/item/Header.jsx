@@ -1,4 +1,3 @@
-import ShipBadge from "./ShipBadge.jsx";
 import { ItemHeader } from "@epicmkt/ui";
 import { sizeInItemName, unitPricePolicy, unitPrices } from "@epicmkt/shared";
 import { amountText } from "@epicmkt/shared";
@@ -57,7 +56,6 @@ export default function Header({ ctx, slot }) {
       <ItemHeader {...header} />
       {many && <p className={styles.priceFor} data-testid="price-for">{forText}</p>}
       {per.length > 0 && <p className={styles.unitPrice} data-testid="unit-price">{per.map((x) => x.text).join(" · ")}</p>}
-      <ShipBadge ctx={ctx} />
     </>
   );
 }

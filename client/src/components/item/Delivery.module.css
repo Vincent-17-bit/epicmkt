@@ -1,3 +1,6 @@
 .root { padding: var(--space-2) var(--space-4); }
-.line { margin: 0; color: var(--text-muted); font-size: 0.9375rem; }
-.root[data-state="delivers"] .line { color: var(--text); }
+.list { display: grid; gap: var(--space-1); margin: 0; font-size: 0.9375rem; }
+.row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; }
+.row dt { margin: 0; color: var(--text-muted); }
+.row dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.note { display: block; color: var(--text-muted); }

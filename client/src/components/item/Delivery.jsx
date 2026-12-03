@@ -1,6 +1,7 @@
-import { deliveryInfo, itemDeliveryInfo } from "@epicmkt/shared";
+import { deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
+import { countryList } from "./shipPills.js";
 import styles from "./Delivery.module.css";
 
 export const directionsHref = (seller) =>
@@ -8,18 +9,39 @@ export const directionsHref = (seller) =>
     ? `https://www.google.com/maps/dir/?api=1&destination=${seller.lat},${seller.lng}`
     : null;
 
+export function deliveryRows({ seller, item }) {
+  const own = item?.deliveryOverride ?? null;
+  const rows = [];
+  if (own || (seller.delivery && typeof seller.delivery === "object")) {
+    const info = itemDeliveryInfo(own, deliveryInfo(seller));
+    const area = seller.area || seller.townName || seller.town || "";
+    rows.push({ key: "delivery", label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
+  }
+  const ship = shipSummary({ shop: seller, item });
+  if (ship.localOnly) rows.push({ key: "overseas", label: t("ship.overseas"), value: t("ship.kenyaOnly") });
+  else {
+    if (ship.allowed.length) rows.push({ key: "overseas", label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
+    if (ship.blocked.length) rows.push({ key: "blocked", label: t("ship.notTo"), value: countryList(ship.blocked) });
+  }
+  return rows;
+}
+
 export default function Delivery({ ctx }) {
   const seller = ctx?.seller;
-  const own = ctx?.item?.deliveryOverride ?? null;
-
-  if (!seller || (!own && (!seller.delivery || typeof seller.delivery !== "object"))) return null;
-
-  const info = itemDeliveryInfo(own, deliveryInfo(seller));
-  const shopArea = seller.area || seller.townName || seller.town || "";
+  if (!seller) return null;
+  const rows = deliveryRows({ seller, item: ctx.item });
+  if (!rows.length) return null;
 
   return (
-    <section className={styles.root} aria-label={t("delivery.heading")} data-state={info.offers ? "delivers" : "none"}>
-      <p className={styles.line}>{info.offers ? t("delivery.available") : shopArea ? `${t("delivery.pickupOnly")} · ${shopArea}` : t("delivery.pickupOnly")}</p>
+    <section className={styles.root} aria-label={t("delivery.heading")}>
+      <dl className={styles.list}>
+        {rows.map((r) => (
+          <div key={r.key} className={styles.row} data-row={r.key}>
+            <dt>{r.label}</dt>
+            <dd>{r.value}{r.note && <span className={styles.note}>{r.note}</span>}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { shipSummary } from "@epicmkt/shared";
 import { t } from "../../i18n/index.js";
-import { shipPills } from "../item/ShipBadge.jsx";
+import { shipPills } from "../item/shipPills.js";
 import styles from "./ShopGroup.module.css";
 
 // The shop box's overseas lines: where the shop ships, and which saved items have a limit. Nothing unless the seller set something.
