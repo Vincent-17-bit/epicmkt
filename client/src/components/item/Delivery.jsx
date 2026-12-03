@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBan, faGlobe, faLocationDot, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
@@ -15,13 +17,13 @@ export function deliveryRows({ seller, item }) {
   if (own || (seller.delivery && typeof seller.delivery === "object")) {
     const info = itemDeliveryInfo(own, deliveryInfo(seller));
     const area = seller.area || seller.townName || seller.town || "";
-    rows.push({ key: "delivery", label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
+    rows.push({ key: "delivery", icon: info.offers ? faTruckFast : faStore, label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
   }
   const ship = shipSummary({ shop: seller, item });
-  if (ship.localOnly) rows.push({ key: "overseas", label: t("ship.overseas"), value: t("ship.kenyaOnly") });
+  if (ship.localOnly) rows.push({ key: "overseas", icon: faLocationDot, label: t("ship.overseas"), value: t("ship.kenyaOnly") });
   else {
-    if (ship.allowed.length) rows.push({ key: "overseas", label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
-    if (ship.blocked.length) rows.push({ key: "blocked", label: t("ship.notTo"), value: countryList(ship.blocked) });
+    if (ship.allowed.length) rows.push({ key: "overseas", icon: faGlobe, label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
+    if (ship.blocked.length) rows.push({ key: "blocked", icon: faBan, label: t("ship.notTo"), value: countryList(ship.blocked) });
   }
   return rows;
 }
@@ -37,7 +39,7 @@ export default function Delivery({ ctx }) {
       <dl className={styles.list}>
         {rows.map((r) => (
           <div key={r.key} className={styles.row} data-row={r.key}>
-            <dt>{r.label}</dt>
+            <dt><FontAwesomeIcon icon={r.icon} className={styles.icon} aria-hidden="true" />{r.label}</dt>
             <dd>{r.value}{r.note && <span className={styles.note}>{r.note}</span>}</dd>
           </div>
         ))}
