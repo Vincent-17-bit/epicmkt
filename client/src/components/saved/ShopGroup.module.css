@@ -317,8 +317,8 @@
   }
 }
 
-.delivery { display: flex; align-items: center; gap: var(--space-3); }
-.deliveryTile { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); }
-.delivery[data-state="delivers"] .deliveryTile { background: var(--primary-tint); color: var(--primary-pressed); }
+.delivery { display: flex; align-items: baseline; gap: var(--space-2); }
+.deliveryIcon { flex: none; width: 1rem; color: var(--text-muted); }
+.delivery[data-state="delivers"] .deliveryIcon { color: var(--primary-pressed); }
 .deliveryText { display: grid; gap: 0.125rem; min-width: 0; }
 .deliveryLine { margin: 0; font-weight: 600; }

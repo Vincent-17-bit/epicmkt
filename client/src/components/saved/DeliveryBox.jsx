@@ -9,7 +9,7 @@ export default function DeliveryBox({ delivery }) {
   const delivers = delivery.deliver.length > 0;
   return (
     <div className={styles.delivery} data-testid="saved-delivery" data-state={delivers ? "delivers" : "none"}>
-      <span className={styles.deliveryTile} aria-hidden="true"><FontAwesomeIcon icon={delivers ? faTruckFast : faStore} /></span>
+      <FontAwesomeIcon icon={delivers ? faTruckFast : faStore} className={styles.deliveryIcon} aria-hidden="true" />
       <div className={styles.deliveryText}>
         <p className={styles.deliveryLine}>{delivers ? t("delivery.available") : t("delivery.pickupOnly")}</p>
         {delivers && delivery.pickup.length > 0 && <p className={styles.note}>{fill("delivery.pickupItems", { names: delivery.pickup.map((l) => l.name).join(", ") })}</p>}

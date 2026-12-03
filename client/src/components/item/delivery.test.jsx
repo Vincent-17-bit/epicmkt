@@ -12,17 +12,16 @@ const pickup = { ...shop, delivery: { offers: false } };
 afterEach(cleanup);
 
 describe("Delivery says delivered or pickup, and nothing about cost", () => {
-  it("a shop that delivers says so, by name, with no picker", () => {
+  it("a shop that delivers says so, with no picker", () => {
     mount(delivers);
     expect(screen.getByText("Delivery available")).toBeInTheDocument();
-    expect(screen.getByText("Delivered by Aqua Fresh")).toBeInTheDocument();
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("a shop that does not deliver says no delivery, where to collect and a directions link", () => {
     mount(pickup);
     expect(screen.getByText("No delivery")).toBeInTheDocument();
-    expect(screen.getByText("Pick up from Aqua Fresh, Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Pick up at Milimani")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Directions/ })).toHaveAttribute("href", expect.stringContaining("destination=-0.1021,34.7523"));
     expect(screen.queryByRole("radio")).toBeNull();
   });

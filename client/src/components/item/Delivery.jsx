@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationArrow, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
+import { faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { deliveryInfo, itemDeliveryInfo } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
@@ -22,31 +22,15 @@ export default function Delivery({ ctx }) {
   const shopArea = seller.area || seller.townName || seller.town || "";
   const href = directionsHref(seller);
 
-  if (info.offers) {
-    return (
-      <section className={styles.root} aria-label={t("delivery.heading")} data-state="delivers">
-        <span className={styles.tile} aria-hidden="true"><FontAwesomeIcon icon={faTruckFast} /></span>
-        <div className={styles.text}>
-          <strong className={styles.title}>{t("delivery.available")}</strong>
-          <span className={styles.sub}>{fill("delivery.from", { shop: seller.name })}</span>
-        </div>
-      </section>
-    );
-  }
-
+  const Icon = info.offers ? faTruckFast : faStore;
   return (
-    <section className={styles.root} aria-label={t("delivery.heading")} data-state="none">
-      <span className={styles.tile} aria-hidden="true"><FontAwesomeIcon icon={faStore} /></span>
-      <div className={styles.text}>
-        <strong className={styles.title}>{info.pickupOnly ? t("delivery.pickupOnly") : t("delivery.none")}</strong>
-        <span className={styles.sub}>{shopArea ? fill("delivery.pickup", { shop: seller.name, area: shopArea }) : fill("delivery.pickupNoArea", { shop: seller.name })}</span>
-      </div>
-      {href && (
-        <a className={styles.action} href={href} target="_blank" rel="noopener noreferrer">
-          <FontAwesomeIcon icon={faLocationArrow} aria-hidden="true" />
-          {t("delivery.directions")}<span className={styles.sr}> ({seller.name})</span>
-        </a>
-      )}
+    <section className={styles.root} aria-label={t("delivery.heading")} data-state={info.offers ? "delivers" : "none"}>
+      <FontAwesomeIcon icon={Icon} className={styles.icon} aria-hidden="true" />
+      <p className={styles.line}>
+        <strong>{info.offers ? t("delivery.available") : info.pickupOnly ? t("delivery.pickupOnly") : t("delivery.none")}</strong>
+        {!info.offers && <span className={styles.sub}>{shopArea ? fill("delivery.pickup", { area: shopArea }) : t("delivery.pickupNoArea")}</span>}
+        {!info.offers && href && <a className={styles.action} href={href} target="_blank" rel="noopener noreferrer">{t("delivery.directions")}<span className={styles.sr}> ({seller.name})</span></a>}
+      </p>
     </section>
   );
 }
