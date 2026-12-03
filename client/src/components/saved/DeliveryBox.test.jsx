@@ -1,19 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import DeliveryBox from "./DeliveryBox.jsx";
 import { groupDelivery } from "./model.js";
-import { deliveryLines } from "../../lib/itemView.js";
-import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 
 const line = (name, deliveryOverride = null) => ({ name, deliveryOverride });
 const delivers = { delivery: { offers: true } };
 const pickup = { delivery: { offers: false } };
 
-beforeEach(() => {
-  localStorage.clear();
-  useDeliveryChoice.setState({ choice: {} });
-});
 afterEach(cleanup);
 
 describe("groupDelivery", () => {
@@ -38,33 +31,24 @@ describe("groupDelivery", () => {
 });
 
 describe("the Saved delivery box", () => {
-  it("offers the choice when something is delivered and names what is collected", async () => {
+  it("says delivery is available and names what is collected", () => {
     const sofa = line("Sofa", { mode: "none" });
-    render(<DeliveryBox businessId="b1" delivery={groupDelivery([sofa, line("Rice")], delivers)} />);
+    render(<DeliveryBox delivery={groupDelivery([sofa, line("Rice")], delivers)} />);
     expect(screen.getByText("Delivery available")).toBeInTheDocument();
     expect(screen.getByText("Pickup only: Sofa")).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Deliver to me"));
-    expect(useDeliveryChoice.getState().choice.b1).toBe("delivery");
+    expect(screen.queryByRole("radio")).toBeNull();
   });
 
-  it("says pickup only, with no choice, when nothing in the basket is delivered", () => {
-    render(<DeliveryBox businessId="b1" delivery={groupDelivery([line("A")], pickup)} />);
+  it("says pickup only when nothing in the basket is delivered", () => {
+    render(<DeliveryBox delivery={groupDelivery([line("A")], pickup)} />);
     expect(screen.getByText("Pickup only")).toBeInTheDocument();
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("renders nothing without delivery data, and never shows a price", () => {
-    const { container, rerender } = render(<DeliveryBox businessId="b1" delivery={null} />);
+    const { container, rerender } = render(<DeliveryBox delivery={null} />);
     expect(container).toBeEmptyDOMElement();
-    rerender(<DeliveryBox businessId="b1" delivery={groupDelivery([line("A")], delivers)} />);
+    rerender(<DeliveryBox delivery={groupDelivery([line("A")], delivers)} />);
     expect(container.textContent).not.toMatch(/KES|km/);
-  });
-});
-
-describe("deliveryLines", () => {
-  it("asks for delivery and names what will be collected", () => {
-    expect(deliveryLines({ deliver: true, pickup: ["Sofa", "Bed"] })).toEqual(["Delivery: yes, please deliver to me", "I will collect: Sofa, Bed"]);
-    expect(deliveryLines({ deliver: true, pickup: [] })).toEqual(["Delivery: yes, please deliver to me"]);
-    expect(deliveryLines(null)).toEqual([]);
   });
 });

@@ -1,9 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { configureAxe } from "vitest-axe";
 import Delivery, { directionsHref } from "./Delivery.jsx";
-import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 
 const axe = configureAxe({ rules: { "color-contrast": { enabled: false } } });
 const shop = { id: "b1", name: "Aqua Fresh", area: "Milimani", lat: -0.1021, lng: 34.7523 };
@@ -11,19 +9,14 @@ const mount = (seller, item) => render(<Delivery ctx={{ seller, item }} />);
 const delivers = { ...shop, delivery: { offers: true } };
 const pickup = { ...shop, delivery: { offers: false } };
 
-beforeEach(() => {
-  localStorage.clear();
-  useDeliveryChoice.setState({ choice: {} });
-});
 afterEach(cleanup);
 
 describe("Delivery says delivered or pickup, and nothing about cost", () => {
-  it("a shop that delivers says so and offers the choice", async () => {
+  it("a shop that delivers says so, by name, with no picker", () => {
     mount(delivers);
     expect(screen.getByText("Delivery available")).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Deliver to me"));
-    expect(useDeliveryChoice.getState().choice.b1).toBe("delivery");
-    expect(screen.getByLabelText("Deliver to me")).toBeChecked();
+    expect(screen.getByText("Delivered by Aqua Fresh")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("a shop that does not deliver says no delivery, where to collect and a directions link", () => {

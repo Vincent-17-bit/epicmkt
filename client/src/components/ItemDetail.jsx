@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { choiceToParam, deliveryInfo, itemDeliveryInfo, whatsappLink } from "@epicmkt/shared";
+import { choiceToParam, whatsappLink } from "@epicmkt/shared";
 import { items, logContactEvent, logEvent } from "../api/index.js";
 import { chatMessage, choiceLines, defaultVariantId, orderMessage } from "../lib/itemView.js";
 import { lineFor, optionShown } from "../lib/lineFor.js";
-import { useDeliveryChoice } from "../stores/deliveryChoice.js";
 import { savedList, lineKey } from "../lib/savedList.js";
 import { useItemJsonLd } from "../hooks/useItemJsonLd.js";
 import { t } from "../i18n/index.js";
@@ -209,8 +208,6 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const qty = line?.qty ?? 1;
   const setQty = (value) => setQtyChoice({ itemId, value });
   const order = line?.order ?? null;
-  const deliveryChosen = useDeliveryChoice((st) => (seller?.id ? st.choice[seller.id] ?? null : null));
-  const chosenDelivery = deliveryChosen === "delivery" && itemDeliveryInfo(current?.deliveryOverride ?? null, deliveryInfo(seller)).offers ? { deliver: true } : null;
   // Changing the quantity updates the saved line (after 300 ms, without a toast). Starting at the saved quantity writes nothing.
   useEffect(() => {
     if (preview || !current || qtyChoice.itemId !== itemId || !Number.isFinite(qtyChoice.value)) return undefined;
@@ -231,7 +228,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const reach = seller?.whatsapp || seller?.phone || "";
   const chatHref = seller && reach ? whatsappLink(reach, message) : undefined;
   const orderReady = Boolean(current && order && !option?.unmatched && (!made.on || madeToMeasure));
-  const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order, delivery: chosenDelivery }));
+  const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order }));
   const orderHref = orderReady && reach ? whatsappLink(reach, orderText) : undefined;
 
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...extra }); };

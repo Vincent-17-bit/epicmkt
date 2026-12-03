@@ -7,7 +7,6 @@ import { directionsLink, formatDate, formatDistance, formatKes, formatTime, dist
 import { resizedUrl } from "@epicmkt/ui";
 import { logContactEvent, logEvent } from "../../api/index.js";
 import { listMessage } from "../../lib/itemView.js";
-import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 import DeliveryBox from "./DeliveryBox.jsx";
 import ShipBox from "./ShipBox.jsx";
 import { savedList } from "../../lib/savedList.js";
@@ -44,10 +43,8 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const km = exact && hasPin ? distanceKm(exact, { lat, lng }) : null;
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
-  const pickedDelivery = useDeliveryChoice((s) => s.choice[group.businessId] ?? null);
-  const chosenDelivery = pickedDelivery === "delivery" && delivery?.deliver.length ? { deliver: true, pickup: delivery.pickup.map((l) => l.name) } : null;
   const whatsapp = shop?.whatsapp;
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, delivery: chosenDelivery, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
@@ -113,7 +110,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
       )}
 
       <footer className={styles.foot}>
-        <DeliveryBox businessId={group.businessId} delivery={delivery} />
+        <DeliveryBox delivery={delivery} />
         <ShipBox shop={shop} items={group.lines.filter((l) => l.status !== "unavailable")} />
         {(group.priced > 0 || sentAt > 0) && (
           <div className={styles.totals}>

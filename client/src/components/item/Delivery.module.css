@@ -1,20 +1,38 @@
 .root {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--border);
   min-height: 3.5rem;
 }
-.line { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
-.sub { margin: 0; color: var(--text-muted); }
-.headline { font-size: 1.05em; }
-.inlineLink { text-decoration: underline; color: var(--text); min-height: var(--tap); display: inline-flex; align-items: center; }
-.inlineLink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.icon, .iconMuted { flex: none; margin-top: 0.2em; }
-.iconMuted { color: var(--text-muted); }
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.root[data-state="delivers"] .tile { background: var(--primary-tint); color: var(--primary-pressed); }
+.text { display: grid; gap: 0.125rem; min-width: 0; flex: 1 1 12rem; }
+.title { font-size: 1.05em; }
+.sub { color: var(--text-muted); overflow-wrap: anywhere; }
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.action:hover { background: var(--surface-2); }
+.action:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.choice { display: grid; gap: var(--space-1); margin: 0; padding: 0; border: 0; min-width: 0; }
-.choiceLegend { padding: 0; font-weight: 600; }
-.choiceOption { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; cursor: pointer; }
-.choiceOption input { width: 1.25rem; height: 1.25rem; }
-.choiceOption input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
