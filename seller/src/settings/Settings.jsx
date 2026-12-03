@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBell, faClock, faComment, faDatabase, faGlobe, faLocationDot, faPalette, faShieldHalved, faTags, faTruck } from "@fortawesome/free-solid-svg-icons";
+import { faBell, faClock, faComment, faDatabase, faHeadset, faGlobe, faLocationDot, faPalette, faShieldHalved, faTags, faTruck } from "@fortawesome/free-solid-svg-icons";
 import ShopLocation from "./ShopLocation.jsx";
 import ShopDelivery from "./ShopDelivery.jsx";
 import ShopOverseas from "./ShopOverseas.jsx";
@@ -12,6 +12,7 @@ import AppearancePrefs from "./AppearancePrefs.jsx";
 import CatalogDefaults from "./CatalogDefaults.jsx";
 import MessagingDefaults from "./MessagingDefaults.jsx";
 import DataAccount from "./DataAccount.jsx";
+import ContactPanel from "./ContactPanel.jsx";
 import ui from "../styles/ui.module.css";
 import styles from "./settings.module.css";
 
@@ -25,7 +26,8 @@ const SECTIONS = [
   { id: "appearance", label: "Appearance", icon: faPalette, Panel: AppearancePrefs },
   { id: "catalog", label: "Catalog defaults", icon: faTags, Panel: CatalogDefaults },
   { id: "messaging", label: "Messaging", icon: faComment, Panel: MessagingDefaults },
-  { id: "data", label: "Data and account", icon: faDatabase, Panel: DataAccount }
+  { id: "data", label: "Data and account", icon: faDatabase, Panel: DataAccount },
+  { id: "contact", label: "Contact EpicMKT", icon: faHeadset, Panel: ContactPanel }
 ];
 
 export default function Settings() {
