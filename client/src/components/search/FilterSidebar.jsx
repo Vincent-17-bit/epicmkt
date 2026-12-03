@@ -114,7 +114,7 @@ function CheckFacet({ facet, onToggle, open: startOpen = false }) {
   );
 }
 
-// Yes/no filters ("Open now", "Free delivery") as switches.
+// Yes/no filters ("Open now", "Shop delivers") as switches.
 function ToggleFacet({ facet, onToggle }) {
   return (
     <ul className={styles.checks}>

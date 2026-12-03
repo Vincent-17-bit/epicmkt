@@ -54,12 +54,7 @@ export function pagePayload(form, ids = {}, { includes = false } = {}) {
 }
 
 const NOTICE_TEXT = { required: "Fill this in", too_long: "Too long" };
-const DELIVERY_TEXT = {
-  invalid_fee: "Enter the fee in shillings, like 150. Use 0 for free delivery, or leave it empty.",
-  area_too_long: `Keep the area under ${PAGE_LIMITS.delivery.area} characters.`,
-  time_too_long: `Keep the delivery time under ${PAGE_LIMITS.delivery.time} characters.`,
-  notes_too_long: `Keep the notes under ${PAGE_LIMITS.delivery.notes} characters.`
-};
+const DELIVERY_TEXT = { invalid_mode: "Choose how this item reaches the buyer." };
 
 /** Problems in the page sections and in the "What's included" names, in the shape the editor's error list reads. */
 export function pageErrors(form) {

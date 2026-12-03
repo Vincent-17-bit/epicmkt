@@ -22,11 +22,9 @@ const write = (choice) => {
 // What the buyer chose for each shop: "delivery" or "pickup". Nothing chosen means the message says nothing about delivery.
 export const useDeliveryChoice = create((set, get) => ({
   choice: read(),
-  subtotal: null,
   setChoice: (businessId, value) => {
     const next = { ...get().choice, [businessId]: value };
     write(next);
     set({ choice: next });
-  },
-  setSubtotal: (subtotal) => set({ subtotal: Number.isFinite(subtotal) ? subtotal : null })
+  }
 }));

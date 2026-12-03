@@ -58,12 +58,12 @@ test("at most 80 extra pictures per item", async () => {
 test("delivery for one item: same as the shop (null), its own, or pickup only; nonsense is refused", async () => {
   const id = await save(asA, null, base);
   await listed(id);
-  const own = { mode: "custom", fee: 150, area: "Kisumu CBD and Milimani", time: "Same day before 4 pm", notes: null, pickup: true };
+  const own = { mode: "custom" };
   assert.deepEqual((await page(asA, id, { delivery: own })).delivery, own);
   assert.deepEqual((await sql(c, `select delivery from public_items where id = $1`, [id]))[0].delivery, own);
-  assert.deepEqual((await page(asA, id, { delivery: { mode: "none", notes: "Collect at the shop", pickup: true } })).delivery.mode, "none");
+  assert.deepEqual((await page(asA, id, { delivery: { mode: "none" } })).delivery.mode, "none");
   assert.equal((await page(asA, id, { delivery: null })).delivery, null);
-  for (const bad of [{ mode: "fly" }, { mode: "custom", fee: -1 }, { mode: "custom", fee: "100" }, { mode: "custom", area: "a".repeat(121) }, { mode: "custom", colour: "red" }]) {
+  for (const bad of [{ mode: "fly" }, { mode: "custom", fee: 100 }, { mode: "none", notes: "x" }, { mode: "custom", pickup: true }, { mode: "custom", colour: "red" }]) {
     await rejects(c, asA, `select seller_set_item_page($1, $2::jsonb)`, [id, JSON.stringify({ delivery: bad })], /invalid_delivery/);
   }
   await rejects(c, asB, `select seller_set_item_page($1, $2::jsonb)`, [id, JSON.stringify({ delivery: null })], /item_not_found/);
@@ -74,7 +74,7 @@ test("delivery for one item: same as the shop (null), its own, or pickup only; n
   try {
     assert.equal((await sql(c, `select delivery from public_items where id = $1`, [id]))[0].delivery, null);
     await rejects(c, asA, `select seller_set_item_page($1, $2::jsonb)`, [id, JSON.stringify({ delivery: own })], /feature_off/);
-    assert.equal((await page(asA, id, { delivery: { mode: "none", notes: null, pickup: true } })).delivery.mode, "none");
+    assert.equal((await page(asA, id, { delivery: { mode: "none" } })).delivery.mode, "none");
   } finally {
     await sql(c, `update global_limits set standard = $1::jsonb where id = 1`, [JSON.stringify(before)]);
   }
@@ -154,10 +154,10 @@ test("a 'What's included' line may use an extra picture or a photo; the older ca
 
 test("a duplicated item keeps its delivery and notes", async () => {
   const id = await save(asA, null, base);
-  await page(asA, id, { delivery: { mode: "custom", fee: 0, area: "Kisumu", time: null, notes: null, pickup: false }, notices: [{ tone: "info", title: "Warranty", text: "18 months" }] });
+  await page(asA, id, { delivery: { mode: "custom" }, notices: [{ tone: "info", title: "Warranty", text: "18 months" }] });
   const copy = (await mine(asA, `select seller_duplicate_item($1) as id`, [id]))[0].id;
   const [row] = await sql(c, `select delivery, notices, gallery, brand_page from items where id = $1`, [copy]);
-  assert.equal(row.delivery.fee, 0);
+  assert.deepEqual(row.delivery, { mode: "custom" });
   assert.equal(row.notices[0].title, "Warranty");
   assert.deepEqual(row.gallery, []);
   assert.equal(row.brand_page, null);

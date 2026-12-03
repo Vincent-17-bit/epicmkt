@@ -109,7 +109,7 @@ export function understandQuery(raw, { places = placePhrases(), modelNumbers = n
   const original = String(raw ?? "").slice(0, 200);
   const state = { s: original.toLowerCase().replace(/[“”‘’`´]/g, (c) => (c === "’" || c === "‘" || c === "`" || c === "´" ? "'" : '"')), chips: [] };
   const out = {
-    text: "", groups: [], exact: [], exclude: [], min: null, max: null, sort: null, conditions: [], deals: [], delivery: false, freeDelivery: false,
+    text: "", groups: [], exact: [], exclude: [], min: null, max: null, sort: null, conditions: [], deals: [], delivery: false,
     store: [], places: [], nearMe: false, chips: []
   };
   const blank = (from, to) => {
@@ -243,12 +243,6 @@ export function understandQuery(raw, { places = placePhrases(), modelNumbers = n
   });
   phrases(DEAL_PHRASES, (id) => {
     if (!out.deals.includes(id)) out.deals.push(id);
-  });
-  scan(/\bfree delivery\b/g, (m, from, to) => {
-    out.delivery = true;
-    out.freeDelivery = true;
-    chip("delivery", "Free delivery", from, to);
-    return true;
   });
   scan(/\b(?:(?:with|home|that|which|who|can|will|we)\s+deliver(?:y|ed|s)?|deliver(?:y|ed)\s+(?:to me|available)|delivered|deliver to me)\b/g, (m, from, to) => {
     out.delivery = true;

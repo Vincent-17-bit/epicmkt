@@ -25,7 +25,7 @@ describe("the page sections in the form", () => {
       includes: ["Remote control: batteries not included", "", "ARC cable"],
       includeMedia: [{ pending: "p1" }, null, { mediaId: "0b8c3d3e-6c7a-4b5e-9a1c-2f3d4e5f6a7b" }],
       page: {
-        delivery: { mode: "custom", fee: "0", area: " Kisumu ", time: "Same day", notes: "", pickup: true },
+        delivery: { mode: "custom" },
         notices: [{ tone: "caution", title: "Product voltage: 240 V", text: "Use a converter on 110 V." }, { tone: "info", title: "", text: "" }],
         gallery: [{ pending: "g1", label: "Film mode", caption: "" }, { pending: "lost", label: "", caption: "" }],
         brand: { banner: { pending: "b1" }, cards: [{ pending: "c1", caption: " Reddot winner 2026 " }] }
@@ -33,7 +33,7 @@ describe("the page sections in the form", () => {
     };
     const ids = { extra: { p1: "11111111-1111-4111-8111-111111111111", g1: "22222222-2222-4222-8222-222222222222", b1: "33333333-3333-4333-8333-333333333333", c1: "44444444-4444-4444-8444-444444444444" } };
     expect(pagePayload(form, ids, { includes: true })).toEqual({
-      delivery: { mode: "custom", fee: 0, area: "Kisumu", time: "Same day", notes: null, pickup: true },
+      delivery: { mode: "custom" },
       notices: [{ tone: "caution", title: "Product voltage: 240 V", text: "Use a converter on 110 V." }],
       gallery: [{ id: ids.extra.g1, label: "Film mode", caption: null }],
       brand: { banner: ids.extra.b1, cards: [{ id: ids.extra.c1, caption: "Reddot winner 2026" }] },
@@ -42,16 +42,16 @@ describe("the page sections in the form", () => {
     expect(pagePayload({ ...emptyItemForm(), page: emptyPage() })).toEqual({ delivery: null, notices: [], gallery: [], brand: null });
   });
 
-  it("a picture needs a name, details need a name, and a half-filled note or a bad fee are caught before saving", () => {
+  it("a picture needs a name, details need a name, and a half-filled note or a bad delivery mode are caught before saving", () => {
     const form = {
       ...emptyItemForm(),
       includes: ["", ": 2 pieces", "Power supply", "  "],
       includeMedia: [{ pending: "x" }, null, null, null],
-      page: { ...emptyPage(), delivery: { mode: "custom", fee: "-3" }, notices: [{ tone: "info", title: "Voltage", text: "" }] }
+      page: { ...emptyPage(), delivery: { mode: "teleport" }, notices: [{ tone: "info", title: "Voltage", text: "" }] }
     };
     const e = pageErrors(form);
     expect(e.includes).toEqual({ 0: "Give this picture a name, like \"Remote control\".", 1: "Add a name before the details." });
-    expect(e.delivery.fee).toMatch(/shillings/);
+    expect(e.delivery.mode).toMatch(/reaches the buyer/);
     expect(e.notices).toEqual({ 0: { text: "Fill this in" } });
   });
 
@@ -87,10 +87,8 @@ describe("the editor", () => {
     expect(await within(gallery).findByLabelText("Image 2: title (optional)")).toBeInTheDocument();
     await user.type(within(gallery).getByLabelText("Image 1: title (optional)"), "Before and after");
     // Delivery for this item (Price step)
-    await user.click(screen.getByText("Set delivery for this item", { exact: true }));
-    await user.type(screen.getByLabelText("Delivery fee (KES)"), "200");
-    await user.type(screen.getByLabelText("Delivery time (optional)"), "Within 2 hours");
-    expect(screen.getByText("Buyers see:", { exact: true }).parentElement).toHaveTextContent("Delivery KES 200 · Arrives: Within 2 hours");
+    await user.click(screen.getByText("Delivered", { exact: true }));
+    expect(screen.getByText("Buyers see:", { exact: true }).parentElement).toHaveTextContent("Delivery available.");
     // A note (Details step)
     await user.click(screen.getByRole("button", { name: /Add a note/ }));
     await user.click(screen.getByText("Warning", { exact: true }));
@@ -100,7 +98,7 @@ describe("the editor", () => {
     await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 8000 });
     expect(upload).toHaveBeenCalledTimes(2);
     const [, page] = save.mock.calls.at(-1);
-    expect(page.delivery).toEqual({ mode: "custom", fee: 200, area: null, time: "Within 2 hours", notes: null, pickup: false });
+    expect(page.delivery).toEqual({ mode: "custom" });
     expect(page.notices).toEqual([{ tone: "warning", title: "Sharp blades", text: "Keep away from children." }]);
     expect(page.gallery.map((g) => g.label)).toEqual(["Before and after", null]);
     // After the save the form points at saved pictures, and the item's photos are untouched.

@@ -72,15 +72,12 @@ export const saveWeeklyHours = (hours) => rpc("seller_set_hours", { p_hours: hou
 // Moves the shop pin on the map. `address` (the landmark text) is optional: leave it out to keep what is saved.
 export const setLocation = ({ lat, lng, address } = {}) => rpc("seller_set_location", { p_lat: lat, p_lng: lng, p_address: address ?? null });
 // Distance bands (migration 0178): [{ upToKm, fee }], at most 6, each distance over the one before; an empty list goes back to the flat fee and radius.
-export const getDeliveryBands = () => rpc("seller_delivery_bands");
-export const setDeliveryBands = (bands) => rpc("seller_set_delivery_bands", { p_bands: bands });
 export const getShipping = () => rpc("seller_shipping");
 export const setShipping = ({ ships, countries, note = null }) => rpc("seller_set_shipping", { p_ships: ships, p_countries: countries, p_note: note });
 export const getItemShipping = (id) => rpc("seller_item_shipping", { p_item: id });
 export const setItemShipping = (id, { localOnly, blocked }) => rpc("seller_set_item_shipping", { p_item: id, p_local_only: localOnly, p_blocked: blocked });
-// The shop's own delivery setting (migration 0114). { offers, fee, radiusKm, area, minOrder, notes } -> the public object the buyer sees.
-export const setDelivery = ({ offers, fee = null, radiusKm = null, area = null, minOrder = null, notes = null } = {}) =>
-  rpc("seller_set_delivery", { p_offers: offers, p_fee: fee, p_radius_km: radiusKm, p_area: area, p_min_order: minOrder, p_notes: notes });
+// Whether the shop delivers (migration 0181).
+export const setDelivery = ({ offers } = {}) => rpc("seller_set_delivery", { p_offers: offers });
 // What shoppers asked for and did not find, for this shop only (migration 0115). period is 7 or 30 days.
 export const getUnmetDemand = (period = 7) => rpc("seller_unmet_demand", { p_period: period });
 // The item's quantity tiers (migration 0117): { tiers, mode, variants: [{ choice, tiers }] }. saveItem sends priceTiers and priceTierMode.
@@ -715,7 +712,7 @@ export const deleteOffer = (id) => rpc("seller_delete_offer", { p_id: id });
 // ---- Settings, help and onboarding ----
 // The few business columns the settings and setup screens read that the shared business shape does not carry.
 export const getBusinessFacts = async () => {
-  const b = await rows(need().from("businesses").select("id, seller_id, name, status, plan_key, category_id, phone, whatsapp, email, logo_path, cover_path, county, town, address, lat, lng, delivers, delivery_fee, delivery_radius_km, delivery_area, delivery_min_order, delivery_notes").maybeSingle());
+  const b = await rows(need().from("businesses").select("id, seller_id, name, status, plan_key, category_id, phone, whatsapp, email, logo_path, cover_path, county, town, address, lat, lng, delivers, delivery_area").maybeSingle());
   if (!b) throw new ApiError("not_a_seller");
   return b;
 };

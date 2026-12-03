@@ -840,3 +840,17 @@ Entry format:
 - Why: one item missing a required spec undid a bulk publish of dozens.
 - Who must act: apply migration 0174 (and use the regenerated catch-up files if the database is behind).
 - Request files: docs/requests/2026-11-12-g05-to-j01-publish-gate-wiring.md
+
+## 2026-12-03 Delivery is yes or no; no delivery or overseas cost anywhere (migration 0181)
+
+- Contract: v1 (breaking for the removed delivery cost fields and RPCs)
+- Lane / author: database, seller and client
+- What changed:
+  - `seller_set_delivery(p_offers boolean)` replaces the fee, radius, minimum order and notes version. `public_businesses.delivery` is `{ offers, overseas }`.
+  - Dropped: `businesses.delivery_fee`, `delivery_radius_km`, `delivery_min_order`, `delivery_notes`, `business_delivery_bands`, `seller_delivery_bands`, `seller_set_delivery_bands`.
+  - An item keeps only its delivery mode: `null` (follows the shop), `{ "mode": "custom" }` (delivered) or `{ "mode": "none" }` (pickup only).
+  - Overseas shipping shows countries and the seller's note, never a cost. Pickup-only items are not shipped abroad.
+  - Seller: Settings > Delivery is one switch; the item editor chooses shop, delivered or pickup only. Buyers see no delivery fee, distance or free-delivery offer.
+- Why: the seller only needs to say whether they deliver.
+- Who must act: deploy the apps, then run 0181. It deletes the stored fees, radii, minimum orders, notes and bands.
+- Request files: none

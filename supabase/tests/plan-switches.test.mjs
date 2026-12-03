@@ -52,7 +52,7 @@ test("3D: a model, frame or poster cannot be attached, a plain photo still can, 
 });
 
 test("delivery: a shop cannot start offering it, can still say it does not, and shoppers see nothing", async () => {
-  const set = (who, offers) => tx(c, who, (k) => sql(k, `select seller_set_delivery($1::boolean, 100, 10, 'Town', null, null) as r`, [offers]), { commit: true });
+  const set = (who, offers) => tx(c, who, (k) => sql(k, `select seller_set_delivery($1::boolean) as r`, [offers]), { commit: true });
   await set(asA, true);
   const shown = async () => (await sql(c, `select delivery from public_businesses where id = $1`, [ids.bizA]))[0].delivery;
   assert.equal((await shown()).offers, true);

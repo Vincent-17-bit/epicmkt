@@ -7,7 +7,6 @@ import { directionsLink, formatDate, formatDistance, formatKes, formatTime, dist
 import { resizedUrl } from "@epicmkt/ui";
 import { logContactEvent, logEvent } from "../../api/index.js";
 import { listMessage } from "../../lib/itemView.js";
-import { useDeliveryQuote } from "../../lib/useDeliveryQuote.js";
 import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 import DeliveryBox from "./DeliveryBox.jsx";
 import ShipBox from "./ShipBox.jsx";
@@ -16,7 +15,7 @@ import { useSaved } from "../../stores/saved.js";
 import { useGeoStore } from "../../stores/geo.js";
 import { t } from "../../i18n/index.js";
 import { external } from "../item/links.js";
-import { fill, sendable } from "./model.js";
+import { fill, groupDelivery, sendable } from "./model.js";
 import SavedLine from "./SavedLine.jsx";
 import { useSaveActions } from "./useSave.js";
 import styles from "./ShopGroup.module.css";
@@ -44,9 +43,9 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const hasPin = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
   const km = exact && hasPin ? distanceKm(exact, { lat, lng }) : null;
   const lines = sendable(group);
-  const delivery = useDeliveryQuote({ seller: shop?.delivery && typeof shop.delivery === "object" ? shop : null, subtotal: group.priced > 0 ? group.subtotal : null });
+  const delivery = groupDelivery(lines, shop);
   const pickedDelivery = useDeliveryChoice((s) => s.choice[group.businessId] ?? null);
-  const chosenDelivery = pickedDelivery === "delivery" && delivery.quote.kind === "delivers" ? { fee: delivery.quote.fee, place: delivery.place, distanceKm: delivery.quote.distanceKm } : null;
+  const chosenDelivery = pickedDelivery === "delivery" && delivery?.deliver.length ? { deliver: true, pickup: delivery.pickup.map((l) => l.name) } : null;
   const whatsapp = shop?.whatsapp;
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, delivery: chosenDelivery, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 

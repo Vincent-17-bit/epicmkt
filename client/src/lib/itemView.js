@@ -92,16 +92,15 @@ const countText = (qty, word) => {
 const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 
 /**
- * What a chosen delivery adds to a message: where, about how far, and the fee, then the total with delivery. `delivery` is { fee, place, distanceKm }
- * or null (pick up, or no choice made). A fee of null says it is to be confirmed.
+ * What a chosen delivery adds to a message. `delivery` is { deliver, pickup } or null (pick up, or no choice made): `deliver` asks for delivery,
+ * `pickup` names the saved items that can only be collected.
  */
-export function deliveryLines(delivery, goods) {
+export function deliveryLines(delivery) {
   if (!delivery) return [];
-  const where = plain(delivery.place) || "my location";
-  const far = Number.isFinite(delivery.distanceKm) ? ` (about ${Math.round(delivery.distanceKm * 10) / 10} km by road)` : "";
-  const fee = Number.isFinite(delivery.fee) ? (delivery.fee === 0 ? "free" : formatKes(delivery.fee)) : "fee to be confirmed";
-  const out = [`Delivery to ${where}${far}: ${fee}`];
-  if (Number.isFinite(goods) && Number.isFinite(delivery.fee)) out.push(`Total with delivery: ${formatKes(sumTotals([goods, delivery.fee]))}`);
+  const out = [];
+  if (delivery.deliver) out.push("Delivery: yes, please deliver to me");
+  const names = (delivery.pickup ?? []).map(plain).filter(Boolean);
+  if (names.length) out.push(`I will collect: ${names.join(", ")}`);
   return out;
 }
 
@@ -111,7 +110,7 @@ export function orderMessage({ item, shop = "", choices = [], order, delivery = 
   for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
   lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);
   if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitText(order.unit, order.unitLabel) : `${formatKes(order.unit)} each`}`);
-  lines.push(`Total: ${formatKes(order.total)}`, ...deliveryLines(delivery, order.total), "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
+  lines.push(`Total: ${formatKes(order.total)}`, ...deliveryLines(delivery), "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
   return lines.join("\n");
 }
 
@@ -279,7 +278,7 @@ export function listMessage({ business, lines, delivery = null }) {
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
-    out.push(...deliveryLines(delivery, priced.length ? total : null));
+    out.push(...deliveryLines(delivery));
     out.push(...closing);
     return out.join("\n");
   };

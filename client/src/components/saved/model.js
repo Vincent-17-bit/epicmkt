@@ -1,7 +1,7 @@
 // What the Saved drawer shows, worked out from three things: the lines on this device (savedList), today's data (items.getSaved) and the
 // clock. Pure: no React, no storage. Prices come from lineFor (via savedLine); nothing here multiplies a price by a quantity. Totals are
 // sums of whole-KES line totals, and a line with no total is shown but left out (Part E).
-import { formatKes, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
+import { deliveryInfo, formatKes, itemDeliveryInfo, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
 import { coverUrl } from "@epicmkt/ui";
 import { savedLine } from "../../lib/lineFor.js";
 import { t } from "../../i18n/index.js";
@@ -78,7 +78,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   const name = item.name || base.name;
   const image = coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
-  const out = { ...base, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
+  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 
   if (sl.status === "choose_options") {
     return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatKes(sl.from) }) : t("saved.chooseOptions"), rules: null };
@@ -146,3 +146,15 @@ export function buildView(entries, data, { stale = false } = {}) {
 
 /** The lines a shop is sent: the ones that exist today (a line that is no longer listed is left out). */
 export const sendable = (group) => group.lines.filter((l) => l.status !== "unavailable" && !group.shopGone);
+
+/**
+ * Which of a shop's saved lines are delivered and which can only be collected: each item's own setting wins, otherwise the shop's.
+ * null when nothing says anything about delivery (an old payload with no delivery object and no item setting).
+ */
+export function groupDelivery(lines, shop) {
+  const shopHas = Boolean(shop?.delivery) && typeof shop.delivery === "object";
+  if (!shopHas && !lines.some((l) => l.deliveryOverride)) return null;
+  const shopInfo = deliveryInfo(shop);
+  const split = lines.map((l) => ({ line: l, offers: itemDeliveryInfo(l.deliveryOverride, shopInfo).offers }));
+  return { deliver: split.filter((x) => x.offers).map((x) => x.line), pickup: split.filter((x) => !x.offers).map((x) => x.line) };
+}

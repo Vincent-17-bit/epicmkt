@@ -1,57 +1,70 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { deliveryInfo, deliveryQuote, deliveryReach } from "@epicmkt/shared";
-import DeliveryBox, { deliveryText } from "./DeliveryBox.jsx";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import DeliveryBox from "./DeliveryBox.jsx";
+import { groupDelivery } from "./model.js";
+import { deliveryLines } from "../../lib/itemView.js";
 import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
-import { deliveryLines, orderMessage, listMessage } from "../../lib/itemView.js";
 
-const shop = { lat: -0.0917, lng: 34.768, delivery: { offers: true, bands: [{ upToKm: 10, fee: 100 }, { upToKm: 25, fee: 150 }], minOrder: 500, radiusKm: 25 } };
-const make = (roadKm, subtotal = null, origin = { lat: -0.1, lng: 34.8 }) => {
-  const info = deliveryInfo(shop);
-  const reach = roadKm === undefined ? { status: "unknown" } : { status: "inside", distanceKm: roadKm, fee: info.bands.find((b) => roadKm <= b.upToKm).fee, band: 0 };
-  return { info, reach, quote: deliveryQuote(info, reach, subtotal), origin };
-};
+const line = (name, deliveryOverride = null) => ({ name, deliveryOverride });
+const delivers = { delivery: { offers: true } };
+const pickup = { delivery: { offers: false } };
 
-describe("Saved drawer delivery box", () => {
-  beforeEach(() => useDeliveryChoice.setState({ choice: {}, subtotal: null }));
+beforeEach(() => {
+  localStorage.clear();
+  useDeliveryChoice.setState({ choice: {} });
+});
+afterEach(cleanup);
 
-  it("says the fee for the band the buyer is in", () => {
-    render(<DeliveryBox businessId="b1" delivery={make(18)} />);
-    expect(screen.getByText("Delivers to you, KES 150")).toBeTruthy();
+describe("groupDelivery", () => {
+  it("follows the shop for items with no setting of their own", () => {
+    const lines = [line("A"), line("B")];
+    expect(groupDelivery(lines, delivers)).toEqual({ deliver: lines, pickup: [] });
+    expect(groupDelivery(lines, pickup)).toEqual({ deliver: [], pickup: lines });
   });
 
-  it("says pick up only when outside every area", () => {
-    const d = make(18);
-    const outside = { ...d, quote: deliveryQuote(d.info, { status: "outside", distanceKm: 900 }, null) };
-    render(<DeliveryBox businessId="b1" delivery={outside} />);
-    expect(screen.getByText("Pick up only")).toBeTruthy();
-    expect(screen.queryByRole("radio")).toBeNull();
+  it("an item's own setting wins, so a basket splits into delivered and collected", () => {
+    const sofa = line("Sofa", { mode: "none" });
+    const cake = line("Cake", { mode: "custom" });
+    const rice = line("Rice");
+    expect(groupDelivery([sofa, cake, rice], delivers)).toEqual({ deliver: [cake, rice], pickup: [sofa] });
+    expect(groupDelivery([sofa, cake, rice], pickup)).toEqual({ deliver: [cake], pickup: [sofa, rice] });
   });
 
-  it("with no location shows a fee-from line, not a promise", () => {
-    const d = make(undefined);
-    expect(deliveryText(d)).toBe("Delivery from KES 100");
+  it("says nothing when no delivery data exists anywhere", () => {
+    expect(groupDelivery([line("A")], {})).toBeNull();
+    expect(groupDelivery([line("A", { mode: "none" })], {})).toEqual({ deliver: [], pickup: [expect.anything()] });
   });
+});
 
-  it("an unmet minimum is one clear line and the choice stays usable", () => {
-    render(<DeliveryBox businessId="b1" delivery={make(18, 200)} />);
-    expect(screen.getByText(/Add KES 300 more to reach the delivery minimum/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText("Deliver to me"));
+describe("the Saved delivery box", () => {
+  it("offers the choice when something is delivered and names what is collected", async () => {
+    const sofa = line("Sofa", { mode: "none" });
+    render(<DeliveryBox businessId="b1" delivery={groupDelivery([sofa, line("Rice")], delivers)} />);
+    expect(screen.getByText("Delivery available")).toBeInTheDocument();
+    expect(screen.getByText("Pickup only: Sofa")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Deliver to me"));
     expect(useDeliveryChoice.getState().choice.b1).toBe("delivery");
   });
 
-  it("the drawer line, the message and the item page agree on the fee", () => {
-    const d = make(18, 800);
-    const fee = d.quote.fee;
-    const lines = deliveryLines({ fee, place: "Chulaimbo", distanceKm: d.quote.distanceKm }, 800);
-    expect(deliveryText(d)).toBe(`Delivers to you, KES ${fee}`);
-    expect(lines[0]).toContain("Delivery to Chulaimbo");
-    expect(lines[0]).toContain("150");
-    expect(lines[1]).toContain("950");
-    const item = { name: "Rice", kind: "good" };
-    const order = { qty: 1, unit: 800, total: 800 };
-    expect(orderMessage({ item, order, delivery: { fee, place: "Chulaimbo", distanceKm: 18 } })).toContain(lines[0]);
-    expect(orderMessage({ item, order })).not.toContain("Delivery to");
-    expect(listMessage({ business: { name: "S" }, lines: [{ name: "Rice", qty: 1, unitPrice: 800, total: 800 }], delivery: { fee, place: "Chulaimbo", distanceKm: 18 } })).toContain(lines[0]);
+  it("says pickup only, with no choice, when nothing in the basket is delivered", () => {
+    render(<DeliveryBox businessId="b1" delivery={groupDelivery([line("A")], pickup)} />);
+    expect(screen.getByText("Pickup only")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("renders nothing without delivery data, and never shows a price", () => {
+    const { container, rerender } = render(<DeliveryBox businessId="b1" delivery={null} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<DeliveryBox businessId="b1" delivery={groupDelivery([line("A")], delivers)} />);
+    expect(container.textContent).not.toMatch(/KES|km/);
+  });
+});
+
+describe("deliveryLines", () => {
+  it("asks for delivery and names what will be collected", () => {
+    expect(deliveryLines({ deliver: true, pickup: ["Sofa", "Bed"] })).toEqual(["Delivery: yes, please deliver to me", "I will collect: Sofa, Bed"]);
+    expect(deliveryLines({ deliver: true, pickup: [] })).toEqual(["Delivery: yes, please deliver to me"]);
+    expect(deliveryLines(null)).toEqual([]);
   });
 });

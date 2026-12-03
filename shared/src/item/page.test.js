@@ -5,35 +5,24 @@ import {
   joinInclude, splitInclude
 } from "./page.js";
 
-const shop = { offers: true, fee: 100, radiusKm: 8, area: "Kisumu town", minOrder: 500, notes: null };
 const ID = "0b8c3d3e-6c7a-4b5e-9a1c-2f3d4e5f6a7b";
 
-test("delivery: 'same as my shop' is stored as null, the item's own setting is cleaned", () => {
+test("delivery: 'same as my shop' is stored as null, the item's own setting is only its mode", () => {
   assert.deepEqual(checkItemDelivery({ mode: "shop", fee: "50" }), { ok: true, value: null });
   assert.deepEqual(checkItemDelivery(undefined), { ok: true, value: null });
-  assert.deepEqual(
-    checkItemDelivery({ mode: "custom", fee: "KES 1,200", area: "  Kisumu   CBD ", time: "Same day", notes: "", pickup: true }),
-    { ok: true, value: { mode: "custom", fee: 1200, area: "Kisumu CBD", time: "Same day", notes: null, pickup: true } }
-  );
-  assert.deepEqual(checkItemDelivery({ mode: "custom", fee: "" }).value.fee, null, "no fee: buyers are told to ask");
-  assert.deepEqual(checkItemDelivery({ mode: "custom", fee: 0 }).value.fee, 0, "0 is free delivery");
-  assert.deepEqual(checkItemDelivery({ mode: "none", notes: "Collect at the back gate", fee: 99 }), { ok: true, value: { mode: "none", notes: "Collect at the back gate", pickup: true } });
-  assert.deepEqual(checkItemDelivery({ mode: "custom", fee: "-5" }).errors, { fee: "invalid_fee" });
-  assert.deepEqual(checkItemDelivery({ mode: "custom", area: "x".repeat(121) }).errors, { area: "area_too_long" });
+  assert.deepEqual(checkItemDelivery({ mode: "custom", fee: "KES 1,200", area: "Kisumu", pickup: true }), { ok: true, value: { mode: "custom" } });
+  assert.deepEqual(checkItemDelivery({ mode: "none", notes: "Collect at the back gate" }), { ok: true, value: { mode: "none" } });
   assert.deepEqual(checkItemDelivery({ mode: "teleport" }).errors, { mode: "invalid_mode" });
 });
 
-test("delivery: the item wins over the shop and keeps the shop's radius and minimum order", () => {
-  assert.equal(itemDeliveryInfo(null, shop).source, "shop");
-  assert.equal(itemDeliveryInfo(null, shop).fee, 100);
-  const own = itemDeliveryInfo({ mode: "custom", fee: 0, area: "Kisumu CBD", time: "Same day", pickup: true }, shop);
-  assert.deepEqual(own, { source: "item", offers: true, fee: 0, area: "Kisumu CBD", time: "Same day", notes: null, pickup: true, radiusKm: 8, minOrder: 500 });
-  const none = itemDeliveryInfo({ mode: "none", notes: "Too heavy to deliver" }, shop);
-  assert.equal(none.offers, false);
-  assert.equal(none.pickup, true);
-  assert.equal(itemDeliveryInfo({ mode: "custom", fee: 50 }, { offers: false }).radiusKm, null, "no shop radius when the shop does not deliver");
-  assert.deepEqual(deliveryForm(null).mode, "shop");
-  assert.deepEqual(deliveryForm({ mode: "custom", fee: 0, area: "A" }), { mode: "custom", fee: "0", area: "A", time: "", notes: "", pickup: false });
+test("delivery: the item wins over the shop, and says nothing about cost", () => {
+  assert.deepEqual(itemDeliveryInfo(null, { offers: true }), { source: "shop", offers: true, pickupOnly: false });
+  assert.deepEqual(itemDeliveryInfo(null, { offers: false }), { source: "shop", offers: false, pickupOnly: false });
+  assert.deepEqual(itemDeliveryInfo({ mode: "custom" }, { offers: false }), { source: "item", offers: true, pickupOnly: false });
+  assert.deepEqual(itemDeliveryInfo({ mode: "none" }, { offers: true }), { source: "item", offers: false, pickupOnly: true });
+  assert.deepEqual(deliveryForm(null), { mode: "shop" });
+  assert.deepEqual(deliveryForm({ mode: "custom", fee: 0, area: "A" }), { mode: "custom" });
+  assert.deepEqual(deliveryForm({ mode: "weird" }), { mode: "shop" });
 });
 
 test("notes: need a title and a text, at most 3, unknown tones become info", () => {

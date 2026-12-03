@@ -35,10 +35,11 @@ export function overseasInfo(business) {
   return ships ? { ships: true, countries, note } : { ships: false, countries: [], note: "" };
 }
 
-/** What an item allows: Kenya only, or a list of countries it must not go to. */
+/** What an item allows: Kenya only, or a list of countries it must not go to. An item set to pickup only is never posted abroad. */
 export function itemShipping(item) {
   const src = item && typeof item === "object" ? item : {};
-  const localOnly = (src.local_only ?? src.localOnly) === true;
+  const pickupOnly = (src.delivery?.mode ?? src.deliveryOverride?.mode) === "none";
+  const localOnly = (src.local_only ?? src.localOnly) === true || pickupOnly;
   const blocked = cleanCountries(src.blocked_countries ?? src.blockedCountries);
   return { localOnly, blocked };
 }

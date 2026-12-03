@@ -1,7 +1,7 @@
 // Offers ("deals"): one engine for every place an offer is created, stored, shown or checked.
 //
 // There are two kinds of offer, told apart by `scope`. A PRODUCT offer belongs to one or more products: a product card shows
-// the chip only when that product is in the offer. A STORE offer belongs to the whole shop (welcome offer, free delivery
+// the chip only when that product is in the offer. A STORE offer belongs to the whole shop (welcome offer, spend discount
 // over a set spend, weekend special): it has no products, its own settings, and shows on the store page and the store card.
 // A store card shows an Offer chip because the shop has a running store offer or at least one product has one. The offer
 // never rewrites the product's price: the listed price (and any flash sale price) stays the truth on the card, and the
@@ -140,9 +140,9 @@ export const OFFER_KINDS = {
   },
   free_gift: {
     name: "Free gift or perk",
-    blurb: "A free extra with the product: free delivery, a free gift, a free fitting.",
+    blurb: "A free extra with the product: a free gift, a free fitting, a free case.",
     fields: [
-      { key: "gift", label: "What they get", type: "text", placeholder: "Free delivery" },
+      { key: "gift", label: "What they get", type: "text", placeholder: "A free gift" },
       { key: "minQty", label: "When they buy at least", type: "number", min: 1, max: 1000, optional: true, placeholder: "1" }
     ],
     defaults: { gift: "", minQty: 1 },
@@ -184,9 +184,9 @@ export const STORE_OFFER_KINDS = {
   },
   free_gift: {
     name: "Free perk with the order",
-    blurb: "Free delivery, a free gift or a free extra with every qualifying order.",
-    fields: [{ key: "gift", label: "What they get", type: "text", placeholder: "Free delivery" }],
-    defaults: { gift: "Free delivery" },
+    blurb: "A free gift or a free extra with every qualifying order.",
+    fields: [{ key: "gift", label: "What they get", type: "text", placeholder: "A free gift" }],
+    defaults: { gift: "A free gift" },
     check: (c) => {
       const gift = cleanText(c.gift, OFFER_GIFT);
       return gift.ok && gift.value ? { gift: gift.value } : null;
@@ -584,7 +584,6 @@ export const OFFER_RECIPES = [
   { key: "multi3", title: "3 for a set price", blurb: "A round price is easy to say and remember.", example: "3 loaves for KES 200", icon: "layer-group", kind: "multi_buy", config: { qty: 3 }, needs: ["price"] },
   { key: "bottle_refill", title: "Bottle + refill combo", blurb: "Pair a product with its refill or its partner and price the pair.", example: "New 20L bottle plus first refill for KES 450", icon: "puzzle-piece", kind: "bundle", config: { rewardType: "bundle_price" }, needs: ["rewardValue", "companion"] },
   { key: "bundle_gift", title: "Buy together, get a gift", blurb: "Reward the pair with something small.", example: "Buy a phone and a case, get a screen guard free", icon: "box-open", kind: "bundle", config: { rewardType: "free_gift" }, needs: ["gift", "companion"] },
-  { key: "free_delivery", title: "Free delivery", blurb: "Remove the thing that stops people ordering.", example: "Free delivery on 5 or more", icon: "truck-fast", kind: "free_gift", config: { gift: "Free delivery", minQty: 1 } },
   { key: "free_gift", title: "Free gift with purchase", blurb: "Add something that costs you little and feels generous.", example: "Free cupcake with every cake", icon: "heart", kind: "free_gift", config: { gift: "", minQty: 1 }, needs: ["gift"] },
   { key: "happy_hour", title: "Happy hour", blurb: "Fill your quiet hours.", example: "20% off from 4pm to 6pm, weekdays", icon: "clock", kind: "percent_off", config: { percent: 20 }, conditions: { daysOfWeek: ["mon", "tue", "wed", "thu", "fri"], hours: { from: "16:00", to: "18:00" } }, chipText: "Happy hour" },
   { key: "weekend", title: "Weekend special", blurb: "Bring people in when you want them.", example: "KES 100 off on Saturday and Sunday", icon: "calendar-day", kind: "amount_off", config: { amount: 100 }, conditions: { daysOfWeek: ["sat", "sun"] }, chipText: "Weekend deal" },
@@ -596,7 +595,6 @@ export const OFFER_RECIPES = [
 
 export const STORE_OFFER_RECIPES = [
   { key: "store_welcome", title: "Welcome offer", blurb: "Win a first order.", example: "10% off a customer's first order", kind: "percent_off", config: { percent: 10 }, conditions: { newCustomersOnly: true }, chipText: "Welcome offer" },
-  { key: "store_free_delivery", title: "Free delivery over a set spend", blurb: "Lift the size of each order.", example: "Free delivery on orders over KES 1,000", kind: "free_gift", config: { gift: "Free delivery" }, conditions: { minSpend: 1000 } },
   { key: "store_spend_save", title: "Spend more, save more", blurb: "A reward for bigger orders.", example: "KES 200 off orders over KES 2,000", kind: "amount_off", config: { amount: 200 }, conditions: { minSpend: 2000 } },
   { key: "store_weekend", title: "Weekend special", blurb: "Bring people in when you want them.", example: "10% off everything on Saturday and Sunday", kind: "percent_off", config: { percent: 10 }, conditions: { daysOfWeek: ["sat", "sun"] }, chipText: "Weekend deal" },
   { key: "store_happy_hour", title: "Happy hour", blurb: "Fill your quiet hours.", example: "15% off everything from 4pm to 6pm", kind: "percent_off", config: { percent: 15 }, conditions: { hours: { from: "16:00", to: "18:00" } }, chipText: "Happy hour" }

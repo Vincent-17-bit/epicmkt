@@ -5,35 +5,14 @@
   border-top: 1px solid var(--border);
   min-height: 3.5rem;
 }
-.line, .reach { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.line { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
 .sub { margin: 0; color: var(--text-muted); }
-.facts { list-style: none; margin: 0; padding-left: calc(var(--space-4) + var(--space-2)); color: var(--text-muted); display: grid; gap: var(--space-1); }
-.facts li { display: flex; gap: var(--space-2); align-items: baseline; overflow-wrap: anywhere; }
-.factIcon { flex: none; inline-size: 0.9em; color: var(--text-muted); }
 .headline { font-size: 1.05em; }
-.pickup { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; margin: 0; color: var(--text-muted); }
 .inlineLink { text-decoration: underline; color: var(--text); min-height: var(--tap); display: inline-flex; align-items: center; }
 .inlineLink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .icon, .iconMuted { flex: none; margin-top: 0.2em; }
 .iconMuted { color: var(--text-muted); }
-.reach[data-status="inside"] { color: var(--status-ok-fg); }
-.reach[data-status="outside"] { color: var(--status-bad-fg); }
-.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.btn, .btnQuiet {
-  min-height: 2.75rem;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.btn { background: var(--surface-3); font-weight: 600; }
-.btn:focus-visible, .btnQuiet:focus-visible, .link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.link { justify-self: start; min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.minShort { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 .choice { display: grid; gap: var(--space-1); margin: 0; padding: 0; border: 0; min-width: 0; }
 .choiceLegend { padding: 0; font-weight: 600; }
 .choiceOption { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; cursor: pointer; }

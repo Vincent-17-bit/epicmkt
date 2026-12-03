@@ -262,7 +262,6 @@ export function describe(p) {
     offer: Boolean(p.offer),
     bulk: BULK.test(`${p.name ?? ""} ${p.unit ?? ""} ${p.shortDescription ?? ""}`),
     delivers: delivery.offers,
-    freeDelivery: delivery.offers && delivery.fee === 0,
     county: normalizeText(p.business?.county ?? "")
   };
   cache.set(p, d);
@@ -273,7 +272,7 @@ export function describe(p) {
 // `type` is the listing type: "" for everything, "product" or "service". `ranges` holds a shopper's own min and max for a number
 // filter ({ weight: { min: 0.5, max: 2 } }), in the filter's own unit (kg, L, GB, cc ...).
 export const EMPTY_SEARCH = Object.freeze({
-  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, freeDelivery: false, shops: [], towns: [], counties: [],
+  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, shops: [], towns: [], counties: [],
   store: [], avail: [], min: null, max: null, price: "", facets: {}, ranges: {}, sort: "featured", page: 1
 });
 export const LISTING_TYPES = ["product", "service"];
@@ -303,7 +302,6 @@ export function parseSearch(params) {
   out.type = LISTING_TYPES.includes(get("t")) ? get("t") : "";
   for (const [field, key] of Object.entries(LIST_KEYS)) out[field] = list(get(key));
   out.delivery = get("dlv") === "1";
-  out.freeDelivery = get("fdlv") === "1";
   out.min = amount(get("min"));
   out.max = amount(get("max"));
   out.price = PRICE_PRESETS.some((p) => p.id === get("price")) ? get("price") : "";
@@ -331,7 +329,6 @@ export function writeSearch(search) {
   if (search.type) p.set("t", search.type);
   for (const [field, key] of Object.entries(LIST_KEYS)) if (search[field]?.length) p.set(key, search[field].join(","));
   if (search.delivery) p.set("dlv", "1");
-  if (search.freeDelivery) p.set("fdlv", "1");
   if (search.price) p.set("price", search.price);
   if (search.min !== null && search.min !== undefined) p.set("min", String(search.min));
   if (search.max !== null && search.max !== undefined) p.set("max", String(search.max));
@@ -388,7 +385,7 @@ function passes(p, d, search, skip = null) {
   if (skip !== "colour" && search.colours.length && !search.colours.some((c) => d.colours.has(c))) return false;
   if (skip !== "condition" && search.conditions.length && !search.conditions.includes(d.condition)) return false;
   if (skip !== "deals" && search.deals.length && !search.deals.every((x) => DEAL_TEST[x]?.(d))) return false;
-  if (skip !== "delivery" && ((search.delivery && !d.delivers) || (search.freeDelivery && !d.freeDelivery))) return false;
+  if (skip !== "delivery" && search.delivery && !d.delivers) return false;
   if (skip !== "avail" && search.avail.length && !search.avail.some((a) => d.avail.includes(a))) return false;
   if (skip !== "shop" && search.shops.length && !search.shops.includes(p.business?.slug)) return false;
   if (skip !== "town" && search.towns.length && !search.towns.includes(normalizeText(p.business?.town))) return false;
@@ -606,8 +603,7 @@ function buildFacets(matched, search, kinds) {
       const facet = {
         id: "delivery", label: "Delivery", type: "checkbox", toggle: true,
         values: splits([
-          { id: "1", label: "Shop delivers", count: rows.filter((r) => r.d.delivers).length, selected: search.delivery },
-          { id: "free", label: "Free delivery", count: rows.filter((r) => r.d.freeDelivery).length, selected: search.freeDelivery }
+          { id: "1", label: "Shop delivers", count: rows.filter((r) => r.d.delivers).length, selected: search.delivery }
         ], rows.length)
       };
       show(facet, facet.values.length > 0);
@@ -812,7 +808,6 @@ function interpret(products, s) {
   search.deals = [...new Set([...s.deals, ...u.deals])];
   search.store = [...new Set([...s.store, ...u.store])];
   search.delivery = s.delivery || u.delivery;
-  search.freeDelivery = s.freeDelivery || u.freeDelivery;
   const changes = [];
   // Sizes and amounts ("250 ml", "0.25l", "half a kilo") are matched as measures, the way the products spell them; the joining
   // words between names ("and", "na") say nothing.
@@ -941,7 +936,7 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
     ["place", (x) => ({ ...x, __places: false }), () => placeHits.length > 0, `the place (${placeHits.join(", ")})`],
     ["price", (x) => ({ ...x, min: given.min, max: given.max }), () => s.min !== given.min || s.max !== given.max, "the price limit"],
     ["condition", (x) => ({ ...x, conditions: given.conditions }), () => s.conditions.length !== given.conditions.length, "the condition"],
-    ["deals", (x) => ({ ...x, deals: given.deals, store: given.store, delivery: given.delivery, freeDelivery: given.freeDelivery }), () => s.deals.length !== given.deals.length || s.store.length !== given.store.length || s.delivery !== given.delivery || s.freeDelivery !== given.freeDelivery, "the offer, shop or delivery filter"]
+    ["deals", (x) => ({ ...x, deals: given.deals, store: given.store, delivery: given.delivery }), () => s.deals.length !== given.deals.length || s.store.length !== given.store.length || s.delivery !== given.delivery, "the offer, shop or delivery filter"]
   ];
   if (!kept.length) {
     for (const [id, loosen, applies, label] of ladder) {

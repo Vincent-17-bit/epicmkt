@@ -1,7 +1,6 @@
 // The item page sections a seller sets beside the basics (migration 0138). Pure functions, no imports from the app.
 //
-//   delivery   null = same as the shop (Settings → Delivery). Or { mode: "custom", fee, area, time, notes, pickup } for this item only,
-//              or { mode: "none", notes, pickup: true } for pickup only.
+//   delivery   null = same as the shop (Settings → Delivery). Or { mode: "custom" } (this item is delivered) or { mode: "none" } (pickup only).
 //   notices    up to 3 notes buyers must see, shown under "About this item": { tone: info | caution | warning, title, text }.
 //   gallery    up to 5 pictures shown above the videos, each { mediaId, label, caption }: a tab label and a line under the picture.
 //   brand      "From the brand": { banner: mediaId | null, cards: [{ mediaId, caption }] } (achievements, awards, figures).
@@ -15,7 +14,6 @@ export const PAGE_LIMITS = Object.freeze({
   notices: Object.freeze({ rows: 3, title: 60, text: 300 }),
   gallery: Object.freeze({ rows: 5, label: 30, caption: 140 }),
   brand: Object.freeze({ cards: 8, caption: 80 }),
-  delivery: Object.freeze({ feeMax: 100000, area: 120, time: 60, notes: 300 }),
   include: Object.freeze({ name: 80 }),
   extras: 80
 });
@@ -31,87 +29,32 @@ export const isMediaId = (v) => typeof v === "string" && MEDIA_ID.test(v);
 // Delivery for one item
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-const amount = (v, max) => {
-  if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) return { ok: true, value: null };
-  const s = typeof v === "number" ? String(v) : String(v).replace(/[,\s]/g, "").replace(/^kes/i, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(s)) return { ok: false };
-  const n = Number(s);
-  return Number.isFinite(n) && n >= 0 && n <= max ? { ok: true, value: n } : { ok: false };
-};
-
 /**
  * What seller_set_item_page accepts as `delivery`, checked the way the database checks it.
- * input: { mode: "shop" | "custom" | "none", fee, area, time, notes, pickup }. "shop" (or nothing) is stored as null.
- * Returns { ok: true, value } or { ok: false, errors: { field: code } }.
+ * input: { mode: "shop" | "custom" | "none" }. "shop" (or nothing) is stored as null.
+ * Returns { ok: true, value } or { ok: false, errors: { mode: code } }.
  */
 export function checkItemDelivery(input) {
   const f = input && typeof input === "object" ? input : {};
   const mode = f.mode ?? "shop";
   if (!DELIVERY_MODES.includes(mode)) return { ok: false, errors: { mode: "invalid_mode" } };
-  if (mode === "shop") return { ok: true, value: null };
-  const L = PAGE_LIMITS.delivery;
-  const errors = {};
-  const words = (key, max) => {
-    const raw = f[key];
-    if (raw === null || raw === undefined) return null;
-    if (typeof raw !== "string") { errors[key] = `invalid_${key}`; return null; }
-    const t = text(raw);
-    if (t.length > max) { errors[key] = `${key}_too_long`; return null; }
-    return t || null;
-  };
-  const notes = words("notes", L.notes);
-  if (mode === "none") {
-    if (Object.keys(errors).length) return { ok: false, errors };
-    return { ok: true, value: { mode: "none", notes, pickup: true } };
-  }
-  const fee = amount(f.fee, L.feeMax);
-  if (!fee.ok) errors.fee = "invalid_fee";
-  const area = words("area", L.area);
-  const time = words("time", L.time);
-  if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { mode: "custom", fee: fee.value, area, time, notes, pickup: f.pickup === true } };
+  return { ok: true, value: mode === "shop" ? null : { mode } };
 }
 
 /** The form fields for an item's stored delivery (null = the shop's). */
-export const deliveryForm = (stored) => {
-  const d = stored && typeof stored === "object" ? stored : null;
-  if (!d || !["custom", "none"].includes(d.mode)) return { mode: "shop", fee: "", area: "", time: "", notes: "", pickup: false };
-  return {
-    mode: d.mode,
-    fee: d.fee === null || d.fee === undefined ? "" : String(d.fee),
-    area: d.area ?? "",
-    time: d.time ?? "",
-    notes: d.notes ?? "",
-    pickup: d.mode === "none" ? true : d.pickup === true
-  };
-};
+export const deliveryForm = (stored) => ({ mode: stored && typeof stored === "object" && ["custom", "none"].includes(stored.mode) ? stored.mode : "shop" });
 
 /**
- * What the buyer sees for one item. The item's own setting wins; without one, the shop's (`shopInfo` is deliveryInfo(shop)).
- * A custom setting keeps the shop's radius and minimum order (they describe where and when the shop drives at all).
- * -> { source: "item" | "shop", offers, fee, area, time, notes, pickup, radiusKm, minOrder }
+ * Whether this item is delivered. The item's own setting wins (custom: delivered, none: pickup only); without one, the shop's
+ * (`shopInfo` is deliveryInfo(shop)).
+ * -> { source: "item" | "shop", offers, pickupOnly }
  */
 export function itemDeliveryInfo(itemDelivery, shopInfo) {
   const shop = shopInfo && typeof shopInfo === "object" ? shopInfo : { offers: false };
-  const d = itemDelivery && typeof itemDelivery === "object" && ["custom", "none"].includes(itemDelivery.mode) ? itemDelivery : null;
-  if (!d) return { source: "shop", time: null, pickup: false, ...shop };
-  const L = PAGE_LIMITS.delivery;
-  const clip = (v, max) => (text(v).slice(0, max) || null);
-  if (d.mode === "none") {
-    return { source: "item", offers: false, fee: null, area: null, time: null, notes: clip(d.notes, L.notes), pickup: true, radiusKm: null, minOrder: null };
-  }
-  const fee = amount(d.fee, L.feeMax);
-  return {
-    source: "item",
-    offers: true,
-    fee: fee.ok ? fee.value : null,
-    area: clip(d.area, L.area),
-    time: clip(d.time, L.time),
-    notes: clip(d.notes, L.notes),
-    pickup: d.pickup === true,
-    radiusKm: shop.offers ? shop.radiusKm ?? null : null,
-    minOrder: shop.offers ? shop.minOrder ?? null : null
-  };
+  const mode = itemDelivery && typeof itemDelivery === "object" ? itemDelivery.mode : null;
+  if (mode === "custom") return { source: "item", offers: true, pickupOnly: false };
+  if (mode === "none") return { source: "item", offers: false, pickupOnly: true };
+  return { source: "shop", offers: shop.offers === true, pickupOnly: false };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------

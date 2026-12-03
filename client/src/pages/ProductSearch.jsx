@@ -32,7 +32,7 @@ const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", 
 
 const activeCount = (s) =>
   (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.store.length + s.avail.length +
-  (s.delivery ? 1 : 0) + (s.freeDelivery ? 1 : 0) + (s.price || s.min !== null || s.max !== null ? 1 : 0) +
+  (s.delivery ? 1 : 0) + (s.price || s.min !== null || s.max !== null ? 1 : 0) +
   Object.values(s.facets).reduce((n, v) => n + v.length, 0) + Object.values(s.ranges).filter(Boolean).length;
 
 // How far the visitor had loaded this list (pages 3, 4 ... after "Load more"), so Back from an item comes back to it.
@@ -159,7 +159,7 @@ export default function ProductSearch() {
   };
   const toggle = (facetId, valueId) => {
     logEvent("product_search_filter", { facet: facetId, kind: search.kind || data?.facets?.find((f) => f.kind)?.kind || "" });
-    if (facetId === "delivery") return go(valueId === "free" ? { freeDelivery: !search.freeDelivery } : { delivery: !search.delivery });
+    if (facetId === "delivery") return go({ delivery: !search.delivery });
     const field = FIELD_OF[facetId];
     if (field) {
       const list = search[field];

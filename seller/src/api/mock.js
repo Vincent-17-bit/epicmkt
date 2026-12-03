@@ -4,7 +4,7 @@ import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, vie
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
-import { checkDeliveryBands, checkItemShipping, checkShipping, cleanCountries, checkDeliverySetting, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
+import { checkItemShipping, checkShipping, cleanCountries, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, isMediaId } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
@@ -231,29 +231,13 @@ export const setLocation = async ({ lat, lng, address } = {}) => {
   if (address != null) bill.business.address = String(address).trim() || null;
   return { lat: bill.business.lat, lng: bill.business.lng, address: bill.business.address ?? null };
 };
-// Mirrors seller_set_delivery: the same limits and the same error codes.
-export const setDelivery = async ({ offers, fee = null, radiusKm = null, area = null, minOrder = null, notes = null } = {}) => {
+// Mirrors seller_set_delivery: a yes or no.
+export const setDelivery = async ({ offers } = {}) => {
   writer();
   await wait();
-  const checked = checkDeliverySetting({ offers, fee, radiusKm, area, minOrder, notes });
-  if (!checked.ok) throw new ApiError(Object.values(checked.errors)[0]);
-  const v = checked.value;
-  Object.assign(bill.business, { delivers: v.offers, deliveryFee: v.fee, deliveryRadiusKm: v.radiusKm, deliveryArea: v.area, deliveryMinOrder: v.minOrder, deliveryNotes: v.notes });
-  return deliveryInfo({ delivery: { offers: v.offers, fee: v.fee, radiusKm: v.radiusKm, area: v.area, minOrder: v.minOrder, notes: v.notes } });
-};
-export const getDeliveryBands = async () => {
-  signedIn();
-  await wait();
-  return copy(bill.business.deliveryBands ?? []);
-};
-// Mirrors seller_set_delivery_bands: the same limits and the same error codes.
-export const setDeliveryBands = async (bands) => {
-  writer();
-  await wait();
-  const checked = checkDeliveryBands(bands);
-  if (!checked.ok) throw new ApiError(checked.errors.bands);
-  bill.business.deliveryBands = checked.value;
-  return deliveryInfo({ ...bill.business, delivery: undefined });
+  if (typeof offers !== "boolean") throw new ApiError("invalid_offers");
+  bill.business.delivers = offers;
+  return deliveryInfo({ delivery: { offers } });
 };
 // Mirror seller_shipping, seller_set_shipping, seller_item_shipping and seller_set_item_shipping: the same checks and error codes.
 export const getShipping = async () => {
@@ -648,7 +632,7 @@ export const getBusinessFacts = async () => {
   signedIn();
   await wait();
   const b = bill.business;
-  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_fee: b.deliveryFee ?? null, delivery_radius_km: b.deliveryRadiusKm ?? null, delivery_area: b.deliveryArea ?? null, delivery_min_order: b.deliveryMinOrder ?? null, delivery_notes: b.deliveryNotes ?? null ?? null };
+  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_area: b.deliveryArea ?? null };
 };
 export const getSettings = async () => { signedIn(); await wait(); return resolveSettings(state.settings); };
 

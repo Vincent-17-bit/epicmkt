@@ -48,3 +48,13 @@ test("the public shop carries it inside delivery, and a shop that does not deliv
   assert.equal(overseasInfo(publicShop).ships, true);
   assert.deepEqual(shipSummary({ shop: publicShop }).allowed, ["QA"]);
 });
+
+test("an item set to pickup only is never shipped abroad, whichever shape carries it", () => {
+  const shop = { overseas: { ships: true, countries: ["TZ"] } };
+  for (const item of [{ delivery: { mode: "none" } }, { deliveryOverride: { mode: "none" } }]) {
+    assert.equal(itemShipping(item).localOnly, true);
+    assert.equal(shipSummary({ shop, item }).localOnly, true);
+  }
+  const delivered = { deliveryOverride: { mode: "custom" } };
+  assert.deepEqual(shipSummary({ shop, item: delivered }).allowed, ["TZ"]);
+});

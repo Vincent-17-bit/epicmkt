@@ -13,7 +13,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isLiveId = (id) => UUID.test(String(id ?? ""));
 const CHUNK = 100;
 const PARALLEL = 4;
-const ITEM_COLUMNS = `${CARD_COLUMNS},variants,product_type_id,local_only,blocked_countries`;
+const ITEM_COLUMNS = `${CARD_COLUMNS},variants,product_type_id,local_only,blocked_countries,delivery`;
 const SHOP_COLUMNS = "id,slug,name,category_id,logo_path,whatsapp,phone,lat,lng,hours,exceptions,timezone,verification_level,town,county,delivery";
 
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n));

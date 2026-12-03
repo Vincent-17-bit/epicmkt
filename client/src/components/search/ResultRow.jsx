@@ -9,10 +9,7 @@ export const itemHref = (item, valueId = null) => `/b/${item.business?.slug ?? i
 export function deliveryLine(business) {
   if (!business) return null;
   const d = deliveryInfo(business);
-  if (d.offers) {
-    const fee = d.fee === 0 ? "Free delivery" : Number.isFinite(d.fee) ? `Delivery KES ${kes(d.fee)}` : "Delivers";
-    return { kind: "delivery", text: d.radiusKm ? `${fee} · ${d.radiusKm} km` : fee };
-  }
+  if (d.offers) return { kind: "delivery", text: "Delivers" };
   return { kind: "pickup", text: business.town ? `Pick up · ${business.town}` : "Pick up from the shop" };
 }
 
