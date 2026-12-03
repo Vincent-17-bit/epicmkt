@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { choiceToParam, shipQuote, whatsappLink } from "@epicmkt/shared";
+import { choiceToParam, whatsappLink } from "@epicmkt/shared";
 import { items, logContactEvent, logEvent } from "../api/index.js";
 import { chatMessage, choiceLines, defaultVariantId, orderMessage } from "../lib/itemView.js";
 import { lineFor, optionShown } from "../lib/lineFor.js";
 import { useDeliveryQuote } from "../lib/useDeliveryQuote.js";
-import { useBuyerCountry } from "../stores/country.js";
 import { useDeliveryChoice } from "../stores/deliveryChoice.js";
 import { savedList, lineKey } from "../lib/savedList.js";
 import { useItemJsonLd } from "../hooks/useItemJsonLd.js";
@@ -219,9 +218,6 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
     setDeliverySubtotal(goodsTotal);
     return () => setDeliverySubtotal(null);
   }, [goodsTotal]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { country: buyerCountry } = useBuyerCountry();
-  const shipNow = shipQuote({ shop: seller, item: current, country: buyerCountry });
-  const shipTo = shipNow.kind === "overseas" ? { country: shipNow.name } : null;
   const chosenDelivery = deliveryChosen === "delivery" && deliveryNow.quote.kind === "delivers" ? { fee: deliveryNow.quote.fee, place: deliveryNow.place, distanceKm: deliveryNow.quote.distanceKm } : null;
   // Changing the quantity updates the saved line (after 300 ms, without a toast). Starting at the saved quantity writes nothing.
   useEffect(() => {
@@ -243,7 +239,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const reach = seller?.whatsapp || seller?.phone || "";
   const chatHref = seller && reach ? whatsappLink(reach, message) : undefined;
   const orderReady = Boolean(current && order && !option?.unmatched && (!made.on || madeToMeasure));
-  const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order, delivery: chosenDelivery, ship: shipTo }));
+  const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order, delivery: chosenDelivery }));
   const orderHref = orderReady && reach ? whatsappLink(reach, orderText) : undefined;
 
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...extra }); };

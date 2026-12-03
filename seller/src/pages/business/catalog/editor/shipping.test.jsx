@@ -15,7 +15,7 @@ describe("where can this item go", () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.selectOptions(screen.getByLabelText("Ships to"), "kenya");
-    expect(screen.getByLabelText("How buyers see this").textContent).toMatch(/Sold in Kenya only/);
+    expect(screen.getAllByLabelText("How buyers see this").map((e) => e.textContent).join(" ")).toMatch(/Sold in Kenya only/);
   });
 
   it("not to some countries offers only the shop's countries and shows the warning card", async () => {
@@ -24,7 +24,7 @@ describe("where can this item go", () => {
     await user.selectOptions(screen.getByLabelText("Ships to"), "some");
     expect(screen.queryByRole("checkbox", { name: "Brazil" })).toBeNull();
     await user.click(screen.getByText("South Africa"));
-    expect(screen.getByLabelText("How buyers see this").textContent).toMatch(/Not available in South Africa/);
+    expect(screen.getAllByLabelText("How buyers see this").map((e) => e.textContent).join(" ")).toMatch(/Not available in South Africa/);
   });
 
   it("that choice is off, with the reason, when the shop does not ship overseas", () => {
@@ -35,7 +35,8 @@ describe("where can this item go", () => {
   });
 
   it("no preview when nothing is said and the shop does not ship", () => {
-    expect(shippingPreview(SHIPPING_EMPTY, null)).toBeNull();
-    expect(shippingPreview(SHIPPING_EMPTY, shop).tone).toBe("info");
+    expect(shippingPreview(SHIPPING_EMPTY, null)).toEqual([]);
+    expect(shippingPreview(SHIPPING_EMPTY, shop)[0].title).toBe("Ships to South Africa, India");
+    expect(shippingPreview({ localOnly: false, blocked: ["ZA"] }, shop).map((p) => p.title)).toEqual(["Ships to India", "Not available in South Africa"]);
   });
 });

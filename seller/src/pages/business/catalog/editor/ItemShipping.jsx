@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBan, faEarthAfrica, faLocationDot } from "@fortawesome/free-solid-svg-icons";
-import { checkItemShipping, cleanCountries, countryName, overseasInfo } from "@epicmkt/shared";
+import { checkItemShipping, countryName, overseasInfo, shipSummary } from "@epicmkt/shared";
 import styles from "./sections.module.css";
 import editorStyles from "./editor.module.css";
 
@@ -14,12 +14,14 @@ const MODES = [
 ];
 const modeOf = (v) => (v.localOnly ? "kenya" : v.blocked.length > 0 ? "some" : "shop");
 
-/** The one line a buyer abroad reads, in the colour of its weight. Null when there is nothing to say. */
+/** What buyers read, as pills in the colour of their weight: the same words as the item page. Empty when there is nothing to say. */
 export function shippingPreview(value, shop) {
-  const v = { localOnly: value.localOnly === true, blocked: cleanCountries(value.blocked) };
-  if (v.localOnly) return { tone: "caution", icon: faLocationDot, title: "Sold in Kenya only" };
-  if (v.blocked.length > 0) return { tone: "warning", icon: faBan, title: `Not available in ${v.blocked.map(countryName).join(", ")}` };
-  return overseasInfo({ overseas: shop }).ships ? { tone: "info", icon: faEarthAfrica, title: "Ships overseas" } : null;
+  const sum = shipSummary({ shop: { overseas: shop }, item: { localOnly: value.localOnly === true, blockedCountries: value.blocked } });
+  if (sum.localOnly) return [{ tone: "caution", icon: faLocationDot, title: "Sold in Kenya only" }];
+  const out = [];
+  if (sum.allowed.length) out.push({ tone: "info", icon: faEarthAfrica, title: `Ships to ${sum.allowed.map(countryName).join(", ")}` });
+  if (sum.blocked.length) out.push({ tone: "warning", icon: faBan, title: `Not available in ${sum.blocked.map(countryName).join(", ")}` });
+  return out;
 }
 
 // Where this item may go, in the Price and stock step beside delivery. Saved with the item (Add item too).
@@ -41,11 +43,11 @@ export default function ItemShipping({ value, onChange, shop }) {
         <select id={`${uid}-mode`} className={styles.shipSelect} value={mode} onChange={(e) => pick(e.target.value)}>
           {MODES.map((m) => <option key={m.id} value={m.id} disabled={m.id === "some" && !info.ships}>{m.label}</option>)}
         </select>
-        {preview && (
-          <span className={styles.shipPill} data-tone={preview.tone} aria-label="How buyers see this">
-            <FontAwesomeIcon icon={preview.icon} aria-hidden="true" /> {preview.title}
+        {preview.map((p) => (
+          <span key={p.tone} className={styles.shipPill} data-tone={p.tone} aria-label="How buyers see this">
+            <FontAwesomeIcon icon={p.icon} aria-hidden="true" /> {p.title}
           </span>
-        )}
+        ))}
       </div>
       {mode === "kenya" && <p className={editorStyles.hint}>Buyers in other countries are told this item is not available to them. They can still message you.</p>}
       {!info.ships && <p className={editorStyles.hint}>Your shop does not ship overseas yet. To leave out single countries, switch on Settings, Overseas shipping.</p>}

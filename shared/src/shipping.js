@@ -63,21 +63,12 @@ export function checkItemShipping(input) {
 }
 
 /**
- * Where the buyer stands for one item. kind: local (buyer in Kenya, or the item is Kenya only and so is the buyer), overseas (shop ships there and
- * the item may go), blocked (this item may not go there), unserved (the shop does not ship there), unknown (no buyer country).
+ * What the seller has set for one item, as the buyer reads it: countries it ships to (the shop's list minus the item's exclusions),
+ * countries it must not go to, or Kenya only. No buyer country is involved.
  */
-export function shipQuote({ shop, item = null, country = null }) {
+export function shipSummary({ shop, item = null }) {
   const info = overseasInfo(shop);
   const rule = itemShipping(item);
-  const code = String(country ?? "").trim().toUpperCase();
-  const name = countryName(code);
-  const base = { info, rule, country: BY_CODE.has(code) ? code : null, name };
-  if (!BY_CODE.has(code)) return { ...base, kind: "unknown" };
-  if (code === HOME_COUNTRY) return { ...base, kind: "local" };
-  if (rule.localOnly || rule.blocked.includes(code)) return { ...base, kind: "blocked" };
-  if (info.ships && info.countries.includes(code)) return { ...base, kind: "overseas" };
-  return { ...base, kind: "unserved" };
+  if (rule.localOnly) return { localOnly: true, allowed: [], blocked: [], note: "" };
+  return { localOnly: false, allowed: info.countries.filter((c) => !rule.blocked.includes(c)), blocked: rule.blocked, note: info.note };
 }
-
-/** The chip a shop or item shows without knowing the buyer: only when overseas shipping is on and the item is not Kenya only. */
-export const showsOverseasChip = (shop, item = null) => overseasInfo(shop).ships && !itemShipping(item).localOnly;
