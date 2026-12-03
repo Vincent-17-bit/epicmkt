@@ -2,7 +2,7 @@
 .list { display: grid; gap: var(--space-1); margin: 0; font-size: 0.9375rem; }
 .row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; }
 .row dt { margin: 0; color: var(--text-muted); display: flex; align-items: baseline; gap: var(--space-2); }
-.icon { flex: none; width: 1rem; color: var(--text-muted); }
-.row[data-row="delivery"] .icon { color: var(--text); }
+.icon { flex: none; width: 1rem; color: var(--primary-pressed); }
+.row[data-row="blocked"] .icon { color: var(--status-bad-fg); }
 .row dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 .note { display: block; color: var(--text-muted); }
