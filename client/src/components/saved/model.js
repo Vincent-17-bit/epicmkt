@@ -27,6 +27,10 @@ function resolve(entry, data) {
 
 const chip = (tone, text) => ({ tone, text });
 
+// Can the buyer choose this line's option from the list? The item has options to choose from, and the line is not one that follows a merge
+// (the stored line belongs to the old item, so a choice made here would not mean what it says).
+const hasChoices = (item) => Array.isArray(item?.options) && item.options.length > 0 && Array.isArray(item?.optionVariants) && item.optionVariants.length > 0;
+
 // Has today's data said anything about this line yet? A line saved a moment ago may not be in an older answer: it draws from its snapshot
 // until the next refresh, and is never called "unavailable" just because it was not asked about.
 const known = (entry, data) => Boolean(data) && (entry.itemId in (data.items ?? {}) || Boolean(data.redirects?.[entry.itemId]));
@@ -53,7 +57,9 @@ export function lineView(entry, data, { shopGone = false } = {}) {
     chip: null,
     note: "",
     link: true,
-    redirected: false
+    redirected: false,
+    // The fresh item, when the buyer can choose this line's option from the list (see hasChoices); null otherwise.
+    picker: null
   };
 
   // Offline, or the first load has not come back: draw from the snapshot, with its own price.
@@ -78,7 +84,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   const name = item.name || base.name;
   const image = coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
-  const out = { ...base, name, image, href, service: sl.service, redirected, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
+  const out = { ...base, name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 
   if (sl.status === "choose_options") {
     return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatKes(sl.from) }) : t("saved.chooseOptions"), rules: null };

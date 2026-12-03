@@ -1,7 +1,7 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { LazyImage, Skeleton, resizedUrl } from "@epicmkt/ui";
 import { formatKes } from "@epicmkt/shared";
 import QuantityStepper from "../QuantityStepper.jsx";
@@ -9,6 +9,7 @@ import { savedList } from "../../lib/savedList.js";
 import { t } from "../../i18n/index.js";
 import { fill } from "./model.js";
 import { useSaveActions } from "./useSave.js";
+import OptionSheet from "./OptionSheet.jsx";
 import styles from "./SavedLine.module.css";
 
 // One saved line: a compact two-row card. Picture spans both rows; row 1 is the name, the line total and the delete button; row 2 is the option
@@ -17,6 +18,7 @@ import styles from "./SavedLine.module.css";
 export default function SavedLine({ line, loading, goTo }) {
   const { removeLines } = useSaveActions();
   const setQty = useCallback((qty) => savedList().setQty(line.key, qty), [line.key]);
+  const [choosing, setChoosing] = useState(false);
   const gone = line.status === "unavailable";
   const tag = line.chip;
   const go = (e, to) => {
@@ -62,8 +64,14 @@ export default function SavedLine({ line, loading, goTo }) {
           <span className={styles.chip} data-tone={tag.tone}>
             {tag.text}
           </span>
+        ) : line.picker && line.optionLabel ? (
+          <OptionButton line={line} onOpen={() => setChoosing(true)}>{line.optionLabel}</OptionButton>
         ) : line.note ? (
-          <span className={line.status === "choose_options" ? styles.hint : styles.muted}>{line.note}</span>
+          line.picker && line.status === "choose_options" ? (
+            <OptionButton line={line} onOpen={() => setChoosing(true)} hint>{line.note}</OptionButton>
+          ) : (
+            <span className={line.status === "choose_options" ? styles.hint : styles.muted}>{line.note}</span>
+          )
         ) : line.optionLabel ? (
           <span className={styles.muted}>{line.optionLabel}</span>
         ) : null}
@@ -72,7 +80,12 @@ export default function SavedLine({ line, loading, goTo }) {
             {t("saved.findSimilar")}
           </a>
         )}
-        {line.status === "option_gone" && line.href && (
+        {line.status === "option_gone" && line.picker && (
+          <button type="button" className={styles.action} onClick={() => setChoosing(true)}>
+            {t("saved.chooseAnother")}
+          </button>
+        )}
+        {line.status === "option_gone" && !line.picker && line.href && (
           <a href={line.href} className={styles.action} onClick={(e) => go(e, line.href)}>
             {t("saved.chooseAnother")}
           </a>
@@ -86,6 +99,18 @@ export default function SavedLine({ line, loading, goTo }) {
           <QuantityStepper mode={line.mode} rules={line.rules} value={line.qty} onChange={setQty} size="sm" hints={false} label={fill("saved.qtyOf", { name: line.name })} />
         ) : null}
       </span>
+
+      {line.picker && <OptionSheet open={choosing} onClose={() => setChoosing(false)} line={line} item={line.picker} />}
     </li>
+  );
+}
+
+// The option shown on a line, as a button that opens the option sheet: the text is the option (or "choose options"), with a caret.
+function OptionButton({ line, onOpen, hint = false, children }) {
+  return (
+    <button type="button" className={hint ? styles.optionHint : styles.option} onClick={onOpen} aria-haspopup="dialog" aria-label={`${fill("saved.changeOption", { name: line.name })}: ${children}`}>
+      <span>{children}</span>
+      <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" className={styles.caret} />
+    </button>
   );
 }

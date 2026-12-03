@@ -214,3 +214,50 @@
     height: 48px;
   }
 }
+
+/* The option as a button (it opens the option sheet): the same quiet text as .muted, with a caret, and a 32 px-tall tap area. */
+.option,
+.optionHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.optionHint {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.option:hover span,
+.optionHint:hover span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.option:focus-visible,
+.optionHint:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
+}
+
+.caret {
+  font-size: 10px;
+}
+
+button.action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}

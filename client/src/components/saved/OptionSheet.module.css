@@ -1,0 +1,120 @@
+/* The option sheet of a saved line. The shell (fixed to the bottom, the scrim, the rise) is BottomSheet's; this is what sits in it.
+   On a wide screen it is a centred card instead of a full-width strip. */
+/* The shell (bottom sheet on a phone, centred card from 40rem, the scrim, focus handling) is Modal's "sheet" variant; this is what sits in it. */
+.sheet {
+  max-height: min(44rem, 90dvh);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm, 8px);
+  object-fit: cover;
+  background: var(--surface-2, var(--border));
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.now {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.close:focus-visible,
+.cancel:focus-visible,
+.apply:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
+}
+
+.picker {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.cancel,
+.apply {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 2px solid var(--text);
+  border-radius: var(--radius-btn, 10px);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.apply {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.apply:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

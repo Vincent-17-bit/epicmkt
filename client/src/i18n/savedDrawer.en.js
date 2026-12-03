@@ -56,5 +56,13 @@ extend({
   "saved.browse": "Browse products",
   "saved.liveTotal": "Estimated total {total}",
   "saved.priceLoading": "Updating prices",
-  "saved.notListedShop": "Shop"
+  "saved.notListedShop": "Shop",
+  "saved.changeOption": "Change option for {name}",
+  "saved.optionApply": "Update",
+  "saved.optionCancel": "Cancel",
+  "saved.sheetClose": "Close",
+  "saved.optionChanged": "Changed to {label}",
+  "saved.optionMerged": "{label} is already in your list",
+  "saved.optionNotSold": "Not available right now. Pick another.",
+  "saved.optionFor": "for {n}"
 });
