@@ -14,15 +14,14 @@ describe("where can this item go", () => {
   it("Kenya only shows the caution card (Kensalt)", async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    await user.click(screen.getByText("Kenya only"));
+    await user.selectOptions(screen.getByLabelText("Ships to"), "kenya");
     expect(screen.getByLabelText("How buyers see this").textContent).toMatch(/Sold in Kenya only/);
   });
 
   it("not to some countries offers only the shop's countries and shows the warning card", async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    await user.click(screen.getByText("Not to some countries"));
-    expect(screen.getByRole("radio", { name: /Not to some countries/ }).checked).toBe(true);
+    await user.selectOptions(screen.getByLabelText("Ships to"), "some");
     expect(screen.queryByRole("checkbox", { name: "Brazil" })).toBeNull();
     await user.click(screen.getByText("South Africa"));
     expect(screen.getByLabelText("How buyers see this").textContent).toMatch(/Not available in South Africa/);
@@ -30,9 +29,9 @@ describe("where can this item go", () => {
 
   it("that choice is off, with the reason, when the shop does not ship overseas", () => {
     render(<Harness shop={null} />);
-    expect(screen.getByRole("radio", { name: /Not to some countries/ }).disabled).toBe(true);
+    expect(screen.getByRole("option", { name: "Not to some countries" }).disabled).toBe(true);
     expect(screen.getByText(/does not ship overseas yet/)).toBeTruthy();
-    expect(screen.getByRole("radio", { name: /Kenya only/ }).disabled).toBe(false);
+    expect(screen.getByRole("option", { name: "Kenya only" }).disabled).toBe(false);
   });
 
   it("no preview when nothing is said and the shop does not ship", () => {

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleExclamation, faCircleInfo, faEarthAfrica, faLocationDot, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faEarthAfrica, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import { checkItemShipping, cleanCountries, countryName, overseasInfo } from "@epicmkt/shared";
 import styles from "./sections.module.css";
 import editorStyles from "./editor.module.css";
@@ -8,50 +8,47 @@ import editorStyles from "./editor.module.css";
 export const SHIPPING_EMPTY = { localOnly: false, blocked: [] };
 
 const MODES = [
-  { id: "shop", label: "Wherever my shop ships", icon: faEarthAfrica, hint: "Follows your Overseas shipping list in Settings." },
-  { id: "kenya", label: "Kenya only", icon: faLocationDot, hint: "For goods not allowed abroad, such as Kensalt." },
-  { id: "some", label: "Not to some countries", icon: faTriangleExclamation, hint: "Pick the countries where this item must not go." }
+  { id: "shop", label: "Wherever my shop ships" },
+  { id: "kenya", label: "Kenya only" },
+  { id: "some", label: "Not to some countries" }
 ];
 const modeOf = (v) => (v.localOnly ? "kenya" : v.blocked.length > 0 ? "some" : "shop");
 
-/** What a buyer in a country will read about this item: the same three tones as the notes. */
+/** The one line a buyer abroad reads, in the colour of its weight. Null when there is nothing to say. */
 export function shippingPreview(value, shop) {
   const v = { localOnly: value.localOnly === true, blocked: cleanCountries(value.blocked) };
-  if (v.localOnly) return { tone: "caution", icon: faTriangleExclamation, title: "Sold in Kenya only", text: "Buyers in other countries read “Not available in” their country. They can still message you." };
-  if (v.blocked.length > 0) return { tone: "warning", icon: faCircleExclamation, title: `Not available in ${v.blocked.map(countryName).join(", ")}`, text: "Buyers in these countries read this on the item. They can still message you." };
-  const info = overseasInfo({ overseas: shop });
-  if (info.ships) return { tone: "info", icon: faCircleInfo, title: "Ships overseas", text: `Buyers in ${info.countries.map(countryName).join(", ")} see that this item can be shipped to them.` };
-  return null;
+  if (v.localOnly) return { tone: "caution", icon: faLocationDot, title: "Sold in Kenya only" };
+  if (v.blocked.length > 0) return { tone: "warning", icon: faBan, title: `Not available in ${v.blocked.map(countryName).join(", ")}` };
+  return overseasInfo({ overseas: shop }).ships ? { tone: "info", icon: faEarthAfrica, title: "Ships overseas" } : null;
 }
 
-// Where this item may go, next to the notes buyers must see. It is saved with the item (Add item too): Kenya only, or a list of countries it must not go to.
-export default function ItemShipping({ value, onChange, shop, errors = [] }) {
+// Where this item may go, in the Price and stock step beside delivery. Saved with the item (Add item too).
+export default function ItemShipping({ value, onChange, shop }) {
+  const uid = useId();
   const info = overseasInfo({ overseas: shop });
   const [mode, setMode] = useState(modeOf(value));
-  const pick = (id) => setMode(id) || onChange(id === "kenya" ? { localOnly: true, blocked: [] } : id === "some" ? { localOnly: false, blocked: value.blocked } : SHIPPING_EMPTY);
+  const pick = (id) => {
+    setMode(id);
+    onChange(id === "kenya" ? { localOnly: true, blocked: [] } : id === "some" ? { localOnly: false, blocked: value.blocked } : SHIPPING_EMPTY);
+  };
   const toggle = (code) => onChange({ localOnly: false, blocked: value.blocked.includes(code) ? value.blocked.filter((c) => c !== code) : [...value.blocked, code] });
   const preview = shippingPreview(value, shop);
-  const problem = checkItemShipping(value).length > 0 || errors.length > 0;
+  const invalid = checkItemShipping(value).length > 0;
   return (
-    <div className={editorStyles.subBlock} data-area="shipping">
-      <h3 className={editorStyles.subTitle}>Where can this item go? (optional)</h3>
-      <p className={editorStyles.hint}>
-        Some goods are not allowed in other countries. Say so here and buyers there are told on the item page, right under the notes. Most items need no change.
-      </p>
-      <fieldset className={styles.tones}>
-        <legend className={styles.legend}>Where this item may be shipped</legend>
-        {MODES.map((m) => {
-          const off = m.id === "some" && !info.ships;
-          return (
-            <label key={m.id} className={styles.tone} data-tone={m.id === "kenya" ? "caution" : m.id === "some" ? "warning" : "info"} data-on={mode === m.id ? "" : undefined} aria-disabled={off || undefined}>
-              <input type="radio" name="item-ship-mode" value={m.id} checked={mode === m.id} disabled={off} onChange={() => pick(m.id)} />
-              <FontAwesomeIcon icon={m.icon} aria-hidden="true" /> {m.label}
-            </label>
-          );
-        })}
-      </fieldset>
-      <p className={editorStyles.hint}>{mode === "some" ? "" : MODES.find((m) => m.id === mode).hint}</p>
-      {!info.ships && <p className={editorStyles.hint}>Your shop does not ship overseas yet. To pick single countries, switch on Settings, Overseas shipping and choose where you ship.</p>}
+    <div className={styles.shipRow} data-area="shipping">
+      <div className={styles.shipPick}>
+        <label htmlFor={`${uid}-mode`} className={styles.shipLabel}>Ships to</label>
+        <select id={`${uid}-mode`} className={styles.shipSelect} value={mode} onChange={(e) => pick(e.target.value)}>
+          {MODES.map((m) => <option key={m.id} value={m.id} disabled={m.id === "some" && !info.ships}>{m.label}</option>)}
+        </select>
+        {preview && (
+          <span className={styles.shipPill} data-tone={preview.tone} aria-label="How buyers see this">
+            <FontAwesomeIcon icon={preview.icon} aria-hidden="true" /> {preview.title}
+          </span>
+        )}
+      </div>
+      {mode === "kenya" && <p className={editorStyles.hint}>Buyers in other countries are told this item is not available to them. They can still message you.</p>}
+      {!info.ships && <p className={editorStyles.hint}>Your shop does not ship overseas yet. To leave out single countries, switch on Settings, Overseas shipping.</p>}
       {mode === "some" && info.ships && (
         <fieldset className={styles.countryChips}>
           <legend className={styles.legend}>Do not ship this item to</legend>
@@ -64,16 +61,7 @@ export default function ItemShipping({ value, onChange, shop, errors = [] }) {
         </fieldset>
       )}
       {mode === "some" && value.blocked.length === 0 && info.ships && <p className={editorStyles.hint} role="status">Tick at least one country, or choose Wherever my shop ships.</p>}
-      {problem && <p className={editorStyles.error} role="alert">Pick countries from your shipping list.</p>}
-      {preview && (
-        <div className={styles.notePreview} data-tone={preview.tone} aria-label="How buyers see this">
-          <FontAwesomeIcon icon={preview.icon} className={styles.noteIcon} aria-hidden="true" />
-          <div>
-            <strong>{preview.title}</strong>
-            <p>{preview.text}</p>
-          </div>
-        </div>
-      )}
+      {invalid && <p className={editorStyles.error} role="alert">Pick countries from your shipping list.</p>}
     </div>
   );
 }

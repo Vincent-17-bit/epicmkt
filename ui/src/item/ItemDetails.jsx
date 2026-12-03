@@ -42,18 +42,17 @@ function Highlights({ items, onMore, t, dataHl }) {
 
 // The Details slot: the highlights and the description. `onMoreSpecs` (when the item has a specs table) adds the "More details" link
 // that opens it; the table itself is the separate specs slot, which sits in its own column. Renders nothing when there is neither.
-export default function ItemDetails({ item, t = itemT, onMoreSpecs, marks, notice = null }) {
+export default function ItemDetails({ item, t = itemT, onMoreSpecs, marks }) {
   const mark = (part) => marks?.(part);
   const highlights = normalizeHighlights(item.highlights);
   const fullDescription = dedupeDescription(item.shortDescription, item.description);
   // Notes buyers must see (migration 0138) sit right under "About this item", before the description.
   const notices = cleanNotices(item.notices);
-  if (highlights.length === 0 && !fullDescription && notices.length === 0 && !notice) return null;
+  if (highlights.length === 0 && !fullDescription && notices.length === 0) return null;
   return (
     <>
       {highlights.length > 0 && <Highlights key={`highlights-${item.id}`} dataHl={mark("highlights")} items={highlights} onMore={onMoreSpecs} t={t} />}
       {notices.length > 0 && <ItemNotices notices={notices} />}
-      {notice}
       {fullDescription && <ItemDescription key={`description-${item.id}`} text={fullDescription} t={t} dataHl={mark("description")} />}
     </>
   );
