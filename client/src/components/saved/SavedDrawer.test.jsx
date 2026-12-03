@@ -106,7 +106,7 @@ describe("SavedDrawer", () => {
     await screen.findByText("Lamp");
     expect(screen.getByText("Ask for the price")).toBeInTheDocument();
     expect(screen.getAllByText(/From KES 24,000 · Choose options/).length).toBeGreaterThan(0);
-    expect(screen.getByText("No longer available")).toBeInTheDocument();
+    expect(screen.getByText("No longer listed")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Find similar" }).getAttribute("href")).toBe("/products?q=gone");
     expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 900 · 2 items without a price");
   });
@@ -290,11 +290,27 @@ describe("SavedDrawer", () => {
     expect(screen.getAllByText(/Sent \d/)).toHaveLength(1);
   });
 
+  it("never says 'Estimated total KES 0': with nothing to buy the footer says so, and with only unpriced lines it says there is no total yet", async () => {
+    seed([entry("a", shopA)]);
+    mocks.getSaved.mockResolvedValue({ items: { a: null }, redirects: {}, shops: {}, now: 1, fetchedAt: 1 });
+    const { unmount } = mount();
+    expect(await screen.findByText("Not on EpicMKT right now")).toBeInTheDocument();
+    expect(screen.getByTestId("saved-total")).toHaveTextContent("Nothing here can be ordered right now");
+    expect(screen.getByTestId("saved-total")).not.toHaveTextContent("KES 0");
+    unmount();
+
+    seed([entry("c", shopA)]);
+    mocks.getSaved.mockResolvedValue(answer([product("c", "Sofa", 1, shopA, { pricing: pricing(24000), options: phone().options, optionVariants: phone().optionVariants })]));
+    mount();
+    await screen.findByText("Sofa");
+    expect(screen.getByTestId("saved-total")).toHaveTextContent("No total yet · 1 item without a price");
+  });
+
   it("a shop that is no longer live keeps its lines and says so", async () => {
     seed([entry("a", shopA)]);
     mocks.getSaved.mockResolvedValue({ items: { a: null }, redirects: {}, shops: {}, now: 1, fetchedAt: 1 });
     mount();
-    expect(await screen.findByText("This shop isn't on EpicMKT right now")).toBeInTheDocument();
+    expect(await screen.findByText("Not on EpicMKT right now")).toBeInTheDocument();
     expect(savedList().count()).toBe(1);
   });
 

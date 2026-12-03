@@ -6,6 +6,8 @@ import { announce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { fill } from "./text.js";
 import { requestSavedOpen } from "../../stores/savedUi.js";
+import { items } from "../../api/index.js";
+import { defaultOptionFor } from "./defaultOption.js";
 
 const loadEntry = () => import("./entry.js");
 let warmed = false;
@@ -73,6 +75,24 @@ export function useSaveActions() {
   return useMemo(() => ({ save, removeLines, removeItem }), [save, removeLines, removeItem]);
 }
 
+/**
+ * Save from a card or a list, where the buyer has not chosen anything. An item with options is saved as its normal one (the default variant
+ * the item page would start on), marked `auto` so the line can follow a later choice. If the item's details cannot be had (offline) or
+ * nothing is on sale, it is saved without an option and the toast says to choose it in the list, exactly as before.
+ */
+async function saveWithDefault(save, item) {
+  let pick = null;
+  try {
+    pick = defaultOptionFor(await items.getDetail(item.id));
+  } catch {
+    pick = null;
+  }
+  if (!pick) return save({ item }, { chooseLater: true });
+  const args = { item, optionParam: pick.optionParam, optionLabel: pick.optionLabel, unit: pick.unit };
+  const entry = { ...(await loadEntry()).entryFor(args), auto: true };
+  return save(args, { entry });
+}
+
 /** What a card's heart needs: { saved, onToggle, label }. Saved means any line of this item is in the list. */
 export function useSaveAction(item) {
   const saved = useIsSaved(item?.id);
@@ -84,7 +104,7 @@ export function useSaveAction(item) {
     return {
       saved,
       label: fill(saved ? "saved.removeItem" : "saved.saveItem", { name: item.name }),
-      onToggle: () => (saved ? removeItem(item.id) : save({ item }))
+      onToggle: () => (saved ? removeItem(item.id) : item.hasOptions ? saveWithDefault(save, item) : save({ item }))
     };
   }, [item, withShop, saved, save, removeItem]);
 }

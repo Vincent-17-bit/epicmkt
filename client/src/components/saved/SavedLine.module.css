@@ -190,6 +190,11 @@
   color: var(--on-primary-tint);
 }
 
+.chip[data-tone="muted"] {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
 .chip[data-tone="bad"] {
   background: var(--surface-2);
   color: var(--text);
@@ -213,4 +218,80 @@
     width: 48px;
     height: 48px;
   }
+}
+
+/* The option as a button (it opens the option sheet): the same quiet text as .muted, with a caret, and a 32 px-tall tap area. */
+.option,
+.optionHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.optionHint {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.option:hover span,
+.optionHint:hover span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.option:focus-visible,
+.optionHint:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
+}
+
+.caret {
+  font-size: 10px;
+}
+
+button.action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* A line that cannot be bought: what it cost when the buyer saved it (to read, not to add up), and a clear way to look for something like it. */
+.was {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.similar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.similar:hover {
+  background: var(--surface-2);
+}
+
+.similar:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
 }

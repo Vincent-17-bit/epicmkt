@@ -39,7 +39,10 @@ function clean(raw) {
     qty,
     savedAt,
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : savedAt,
-    snap
+    snap,
+    // true: the option was worked out for the buyer (the item's default), not chosen by them. Such a line follows the choice the buyer
+    // makes on the item page; a line they chose or confirmed themselves never moves. Absent (not false) on every other line.
+    ...(raw.auto === true ? { auto: true } : {})
   };
 }
 
@@ -197,7 +200,9 @@ export function createSavedList({ storage = safeStorage(), key = SAVED_KEY, now 
     },
 
     // Choosing an option for a line. If that option's line already exists, it stays and the old line goes.
-    setOption(k, optionParam, optionLabel = "", snap) {
+    // `auto` (the fifth argument) is the line's "worked out for the buyer" mark: leave it out to keep the line as it is, true to follow the
+    // buyer's pick on the item page and stay marked, false when the buyer confirms the choice as their own (the mark is then dropped).
+    setOption(k, optionParam, optionLabel = "", snap, { auto } = {}) {
       return mutate(() => {
         const at = indexOf(k);
         if (at < 0) return null;
@@ -207,7 +212,12 @@ export function createSavedList({ storage = safeStorage(), key = SAVED_KEY, now 
           entries = entries.filter((_, i) => i !== at);
           return { key: to, merged: true };
         }
-        entries = entries.map((e, i) => (i === at ? { ...e, key: to, optionParam: optionParam || "", optionLabel: optionLabel || "", snap: snap ?? e.snap, updatedAt: now() } : e));
+        entries = entries.map((e, i) => {
+          if (i !== at) return e;
+          const { auto: was, ...rest } = e;
+          const mark = auto === undefined ? was === true : auto === true;
+          return { ...rest, key: to, optionParam: optionParam || "", optionLabel: optionLabel || "", snap: snap ?? e.snap, updatedAt: now(), ...(mark ? { auto: true } : {}) };
+        });
         return { key: to, merged: false };
       });
     },
