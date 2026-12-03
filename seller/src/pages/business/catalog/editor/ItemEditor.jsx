@@ -1,3 +1,4 @@
+import { SHIPPING_EMPTY } from "./ItemShipping.jsx";
 import { usePlanFeatures } from "../../../../lib/usePlanFeatures.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -222,7 +223,13 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const firstStep = useRef(true);
   const landedOnField = useRef(false);
 
-  const formDirty = JSON.stringify(form) !== baseRef.current;
+  const shipSaved = useQuery({ queryKey: ["item-shipping", item?.id ?? null], queryFn: () => api.getItemShipping(item.id), enabled: Boolean(item?.id), staleTime: 30000 });
+  const shipShop = useQuery({ queryKey: ["shipping"], queryFn: api.getShipping, staleTime: 30000 });
+  const [shipDraft, setShipDraft] = useState(null);
+  const shipBase = { ...SHIPPING_EMPTY, ...(shipSaved.data ?? {}) };
+  const shipValue = shipDraft ?? shipBase;
+  const shipChanged = shipDraft !== null && JSON.stringify(shipDraft) !== JSON.stringify(shipBase);
+  const formDirty = JSON.stringify(form) !== baseRef.current || shipChanged;
   const dirty = formDirty || media.hasQueued;
   const { blocker, allow } = useUnsavedGuard(dirty);
 
@@ -405,6 +412,15 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       } catch (err) {
         problems.push(`Delivery, notes, Images, From the brand and the What's included photos were not saved: ${blockedText(err) ?? saveErrorText(err)}`);
       }
+      if (shipChanged) {
+        try {
+          await api.setItemShipping(id, shipDraft);
+          await qc.invalidateQueries({ queryKey: ["item-shipping"] });
+          setShipDraft(null);
+        } catch (err) {
+          problems.push(`Where this item may be shipped was not saved: ${errorText(err)}`);
+        }
+      }
       if (customProblem) problems.push(customProblem);
       // Photos chosen for a size or type before the item existed (or while still uploading) have their ids only now: link them.
       // The re-read of the options further down then shows what was really stored.
@@ -496,7 +512,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [form, type, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults]);
+  }, [form, type, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults, shipChanged, shipDraft]);
 
   // A save from the new-item route lands on the edit route; show what happened there.
   useEffect(() => {
@@ -557,7 +573,8 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const mediaIssues = useMedia3dWarnings(item?.id ?? null, form.options);
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
-  const stepProps = { type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
+  const shipping = { value: shipValue, onChange: setShipDraft, shop: shipShop.data };
+  const stepProps = { shipping, type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
   const stepButtons = (variant) => (

@@ -53,6 +53,7 @@ export { default as ItemGallery } from "./item/ItemGallery.jsx";
 export { default as ItemHeader } from "./item/ItemHeader.jsx";
 export { default as ItemOptions } from "./item/ItemOptions.jsx";
 export { default as ItemDetails } from "./item/ItemDetails.jsx";
+export { default as ItemNotices } from "./item/ItemNotices.jsx";
 export { default as ItemDescription } from "./item/ItemDescription.jsx";
 export { ITEM_LABELS, itemT } from "./item/labels.js";
 export { HIGHLIGHT_LIMIT, SPEC_GROUPS, buildSpecGroups, countRows, normalizeHighlights } from "./item/itemView.js";

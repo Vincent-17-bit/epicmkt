@@ -70,3 +70,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .mode, .tone, .add { transition: background-color 120ms ease, border-color 120ms ease; }
 }
+
+.countryChips { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.countryChip { position: relative; display: inline-flex; align-items: center; min-block-size: var(--tap); padding: 0 var(--space-3); font-size: var(--text-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); cursor: pointer; }
+.countryChip input { position: absolute; opacity: 0; pointer-events: none; }
+.countryChip:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.countryChip[data-on] { color: var(--danger-text); background: var(--danger-bg); border-color: var(--danger-border); font-weight: 600; }
+.tone[aria-disabled] { opacity: 0.6; cursor: not-allowed; }

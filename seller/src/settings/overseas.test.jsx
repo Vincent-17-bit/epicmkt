@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import * as api from "../api/index.js";
 import ShopOverseas, { overseasPreview } from "./ShopOverseas.jsx";
-import ItemShipping from "../pages/business/catalog/editor/ItemShipping.jsx";
 
 const wrap = (ui, path = "/") => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -36,14 +35,5 @@ describe("overseas shipping settings", () => {
     await user.click(await screen.findByRole("switch", { name: "I ship overseas" }));
     await user.click(screen.getByRole("button", { name: "Save overseas shipping" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/at least one country/);
-  });
-
-  it("an item can be marked Kenya only", async () => {
-    const user = userEvent.setup();
-    await api.setShipping({ ships: true, countries: ["ZA"] });
-    wrap(<ItemShipping />, "/item/it-1");
-    await user.click(await screen.findByRole("checkbox", { name: /Kenya only/ }));
-    await user.click(screen.getByRole("button", { name: "Save shipping" }));
-    await waitFor(async () => expect((await api.getItemShipping("it-1")).localOnly).toBe(true));
   });
 });

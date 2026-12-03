@@ -6,6 +6,7 @@ import { LIMITS } from "./model.js";
 import { Field, RowList, SectionCard } from "./parts.jsx";
 import BrandEditor from "./BrandEditor.jsx";
 import NoticesEditor from "./NoticesEditor.jsx";
+import ItemShipping from "./ItemShipping.jsx";
 import { emptyPage, rawDetails, rawJoin, rawName } from "./page.js";
 import FaqEditor from "./FaqEditor.jsx";
 import IncludePhoto from "./IncludePhoto.jsx";
@@ -58,7 +59,7 @@ function SpecQuickAdd({ form, typeName, category, used, full, onAdd }) {
 
 const INCLUDE_NAME = PAGE_LIMITS.include.name;
 
-export default function DetailsSection({ form, patch, errors, focusOn, type, more, onMore, category, media = null, extras = null, goTo = null }) {
+export default function DetailsSection({ form, patch, errors, focusOn, type, more, onMore, category, media = null, extras = null, goTo = null, shipping = null }) {
   const page = form.page ?? emptyPage();
   const setPage = (key, value) => patch("page", { ...page, [key]: value });
   const hl = LIMITS.highlights;
@@ -131,6 +132,8 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
           </div>
 
           <NoticesEditor notices={page.notices} onChange={(v) => setPage("notices", v)} errors={errors.notices} focusOn={focusOn} />
+
+          {shipping && <ItemShipping value={shipping.value} onChange={shipping.onChange} shop={shipping.shop} />}
 
           <div className={styles.subBlock} data-area="specs">
             <h3 className={styles.subTitle}>Specifications</h3>

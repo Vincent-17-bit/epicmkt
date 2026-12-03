@@ -2,7 +2,7 @@ import { shipQuote } from "@epicmkt/shared";
 import { t } from "../../i18n/index.js";
 import { useBuyerCountry } from "../../stores/country.js";
 import CountrySelect from "../CountrySelect.jsx";
-import { shipText } from "../item/Shipping.jsx";
+import { shipText } from "../item/ShipNotice.jsx";
 import styles from "./ShopGroup.module.css";
 
 const fill = (key, values) => Object.entries(values).reduce((text, [k, v]) => text.replace(`{${k}}`, v), t(key));

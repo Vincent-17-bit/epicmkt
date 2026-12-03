@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ItemDetails, ItemSpecs } from "@epicmkt/ui";
 import { t as clientT } from "../../i18n/index.js";
 import { specGroupsFor, topHighlights, variantOverrides } from "../../lib/itemView.js";
+import ShipNotice from "./ShipNotice.jsx";
 import ClientItemSpecs from "../ItemSpecs.jsx";
 import DetailsTabs from "./DetailsTabs.jsx";
 import { RecommendList } from "./Recommend.jsx";
@@ -49,7 +50,7 @@ function TypedDetails({ ctx, slot }) {
           </dl>
         </section>
       )}
-      <ItemDetails item={bullets} t={t} marks={marks} onMoreSpecs={more} />
+      <ItemDetails item={bullets} t={t} marks={marks} onMoreSpecs={more} notice={<ShipNotice ctx={ctx} />} />
       {shown.length > 1 && <DetailsTabs tabs={shown} active={current} onChange={setActive} label={t("item.detailsTabs")} />}
       {shown.length === 1 && shown[0].content}
     </>
@@ -61,7 +62,7 @@ function TypedDetails({ ctx, slot }) {
 export default function Details({ ctx, slot }) {
   if (!slot?.item) return null;
   if (typed(slot.item)) return <TypedDetails ctx={ctx} slot={slot} />;
-  return <ItemDetails {...slot} />;
+  return <ItemDetails {...slot} notice={<ShipNotice ctx={ctx} />} />;
 }
 
 // The specs table is the other half of Details. It sits in its own column of the layout, so it is a second component, not a second slot.
