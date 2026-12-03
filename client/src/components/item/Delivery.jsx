@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBan, faGlobe, faLocationDot, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faPlaneDeparture, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
@@ -20,9 +20,9 @@ export function deliveryRows({ seller, item }) {
     rows.push({ key: "delivery", icon: info.offers ? faTruckFast : faStore, label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
   }
   const ship = shipSummary({ shop: seller, item });
-  if (ship.localOnly) rows.push({ key: "overseas", icon: faLocationDot, label: t("ship.overseas"), value: t("ship.kenyaOnly") });
+  if (ship.localOnly) rows.push({ key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas"), value: t("ship.kenyaOnly") });
   else {
-    if (ship.allowed.length) rows.push({ key: "overseas", icon: faGlobe, label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
+    if (ship.allowed.length) rows.push({ key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
     if (ship.blocked.length) rows.push({ key: "blocked", icon: faBan, label: t("ship.notTo"), value: countryList(ship.blocked) });
   }
   return rows;

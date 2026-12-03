@@ -34,7 +34,7 @@ export default {
   "item.availability.limited_stock": "Low stock",
   "item.availability.out_of_stock": "Out of stock",
   "ship.kenyaOnlyTitle": "Sold in Kenya only",
-  "ship.overseas": "Overseas",
+  "ship.overseas": "Overseas shipment",
   "ship.kenyaOnly": "Kenya only",
   "ship.notTo": "Not available in",
   "ship.to": "Ships to {country}",

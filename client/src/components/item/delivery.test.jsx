@@ -79,7 +79,7 @@ describe("delivery and overseas share one block", () => {
   it("pickup only and overseas can sit together", () => {
     mount({ ...abroad, delivery: { ...abroad.delivery, offers: false } });
     expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
-    expect(screen.getByText("Overseas")).toBeInTheDocument();
+    expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
   });
 
   it("an item limited to Kenya says so", () => {

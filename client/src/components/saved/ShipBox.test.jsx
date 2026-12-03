@@ -18,7 +18,7 @@ describe("overseas shipping, as the seller set it", () => {
 
   it("shows the countries the shop ships to and the seller's note", () => {
     render(<Delivery ctx={{ seller: shipper, item: { name: "Soap" } }} />);
-    expect(screen.getByText("Overseas")).toBeTruthy();
+    expect(screen.getByText("Overseas shipment")).toBeTruthy();
     expect(screen.getByText(/South Africa, India, Qatar/)).toBeTruthy();
     expect(screen.getByText("Courier, 5 to 10 days")).toBeTruthy();
   });
