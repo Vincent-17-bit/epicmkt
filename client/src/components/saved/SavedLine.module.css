@@ -190,6 +190,11 @@
   color: var(--on-primary-tint);
 }
 
+.chip[data-tone="muted"] {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
 .chip[data-tone="bad"] {
   background: var(--surface-2);
   color: var(--text);
@@ -260,4 +265,33 @@ button.action {
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+/* A line that cannot be bought: what it cost when the buyer saved it (to read, not to add up), and a clear way to look for something like it. */
+.was {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.similar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.similar:hover {
+  background: var(--surface-2);
+}
+
+.similar:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
 }

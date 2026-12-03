@@ -78,7 +78,22 @@ export function lineView(entry, data, { shopGone = false } = {}) {
 
   const { item, optionParam, itemId, redirected } = resolve(entry, data);
   if (!item || shopGone || item.availability === "out_of_stock") {
-    return { ...base, status: "unavailable", link: false, chip: chip("bad", t("saved.unavailable")), note: "", qty: entry.qty };
+    // Three different things, said differently: the shop is not on EpicMKT (the box says so once, the line stays quiet), the item is gone
+    // from a live shop, or the item is only sold out and may be back (its page still opens). The last price the buyer saw is kept to read.
+    const reason = shopGone ? "shop" : !item ? "gone" : "soldout";
+    const unit = finite(snap.unit) ? snap.unit : null;
+    const back = reason === "soldout";
+    return {
+      ...base,
+      ...(back ? { name: item.name || base.name, image: coverUrl(item) || base.image, href: `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(entry.itemId)}${entry.optionParam ? `?v=${encodeURIComponent(entry.optionParam)}` : ""}` } : {}),
+      status: "unavailable",
+      reason,
+      link: back,
+      chip: reason === "gone" ? chip("muted", t("saved.chipGone")) : back ? chip("warn", t("saved.chipSoldOut")) : null,
+      was: unit !== null ? formatKes(lineTotal(unit, entry.qty)) : null,
+      note: "",
+      qty: entry.qty
+    };
   }
   const sl = savedLine({ entry: { ...entry, optionParam }, item });
   const name = item.name || base.name;
@@ -139,7 +154,8 @@ export function buildView(entries, data, { stale = false } = {}) {
       unpriced: lines.filter((l) => ["no_price", "choose_options", "option_gone"].includes(l.status)).length
     });
   }
-  groups.sort((a, b) => b.activity - a.activity);
+  // Shops that are live come first, newest activity on top; a shop that is not on EpicMKT right now sinks to the bottom, still there but out of the way.
+  groups.sort((a, b) => Number(a.shopGone) - Number(b.shopGone) || b.activity - a.activity);
   return {
     groups,
     count: entries.length,

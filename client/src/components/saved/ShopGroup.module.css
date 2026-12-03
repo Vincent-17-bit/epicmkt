@@ -316,3 +316,78 @@
     flex: 1;
   }
 }
+
+/* A shop that is not on EpicMKT right now: the same box, but quiet. A dashed edge and a paler logo with a small "closed shop" mark say it is
+   paused; the note explains once, so the lines below do not each have to. */
+.box[data-gone="true"] {
+  border-style: dashed;
+  background: var(--surface-2);
+}
+
+.box[data-gone="true"] .logo {
+  position: relative;
+  overflow: visible;
+  background: var(--surface);
+  color: var(--text-muted);
+  filter: grayscale(1);
+}
+
+.box[data-gone="true"] .name {
+  color: var(--text-muted);
+}
+
+.logoBadge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  box-sizing: content-box;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 10px;
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.noticeIcon {
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.noticeText {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.noticeBtn {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.noticeBtn:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 2px;
+}

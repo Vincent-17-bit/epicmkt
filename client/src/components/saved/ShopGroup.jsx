@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faLocationArrow, faPhone, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faCircleInfo, faLocationArrow, faPhone, faStoreSlash, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { directionsLink, formatDate, formatDistance, formatKes, formatTime, distanceKm, telLink, whatsappLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
@@ -43,6 +43,9 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const whatsapp = shop?.whatsapp;
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 
+  // The footer is for totals and the ways to reach the shop; a box with neither (a shop that is gone, or a lone sold-out line) has no empty bar.
+  const hasFooter = group.priced > 0 || sentAt > 0 || Boolean(href) || (Boolean(shop?.phone) && !group.shopGone) || (hasPin && !group.shopGone);
+
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
     for (const l of lines) logContactEvent({ businessId: group.businessId, itemId: l.itemId ?? l.entry.itemId, type: "whatsapp" });
@@ -58,10 +61,11 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   };
 
   return (
-    <section className={styles.box} aria-labelledby={`${uid}-h`} data-testid="saved-shop" style={{ "--i": Math.min(index, 6) }}>
+    <section className={styles.box} aria-labelledby={`${uid}-h`} data-testid="saved-shop" data-gone={group.shopGone ? "true" : undefined} style={{ "--i": Math.min(index, 6) }}>
       <header className={styles.head}>
         <span className={styles.logo} aria-hidden="true">
           {shop?.logo ? <img src={resizedUrl(shop.logo, 64)} width={32} height={32} alt="" loading="lazy" decoding="async" className={styles.logoImg} /> : group.name.slice(0, 1).toUpperCase()}
+          {group.shopGone && <FontAwesomeIcon icon={faStoreSlash} className={styles.logoBadge} />}
         </span>
         <div className={styles.who}>
           <h3 id={`${uid}-h`} className={styles.name}>
@@ -95,6 +99,16 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         </button>
       </header>
 
+      {group.shopGone && (
+        <div className={styles.notice} role="note" data-testid="saved-shop-gone">
+          <FontAwesomeIcon icon={faCircleInfo} className={styles.noticeIcon} aria-hidden="true" />
+          <p className={styles.noticeText}>{t("saved.shopGoneNote")}</p>
+          <button type="button" className={styles.noticeBtn} onClick={() => removeLines(group.lines.map((l) => l.key), { detail: group.name })}>
+            {t("saved.removeGone")}
+          </button>
+        </div>
+      )}
+
       <ul className={styles.lines}>
         {shown.map((line) => (
           <SavedLine key={line.key} line={line} loading={loading} goTo={goTo} />
@@ -106,7 +120,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         </button>
       )}
 
-      <footer className={styles.foot}>
+      {hasFooter && <footer className={styles.foot}>
         {(group.priced > 0 || sentAt > 0) && (
           <div className={styles.totals}>
             {group.priced > 0 && (
@@ -141,7 +155,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             </a>
           ) : null}
         </div>
-      </footer>
+      </footer>}
     </section>
   );
 }

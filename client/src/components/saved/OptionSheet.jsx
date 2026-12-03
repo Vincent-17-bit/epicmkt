@@ -1,10 +1,11 @@
-import { useId } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Modal, resizedUrl } from "@epicmkt/ui";
 import { choiceToParam, formatKes } from "@epicmkt/shared";
 import OptionsPicker from "../item/OptionsPicker.jsx";
 import { savedLine } from "../../lib/lineFor.js";
+import { items as itemsApi } from "../../api/index.js";
 import { savedList } from "../../lib/savedList.js";
 import { showToast } from "../../stores/toast.js";
 import { announce } from "../../stores/savedAnnounce.js";
@@ -34,7 +35,28 @@ export function applyOption({ line, item, option, param, preview }) {
   return res;
 }
 
-function Body({ line, item, onClose, titleId }) {
+// The choices come from the product's own details, fetched when the sheet opens (the same call the product page makes), so what is offered is
+// what the seller offers now: a colour removed a minute ago is not listed, and one added is. The copy the list already has is shown at once and
+// swapped for the fresh one when it arrives; if the fetch fails the copy stays. The choice is reconciled against whatever is current.
+function useCurrentItem(item) {
+  const [fresh, setFresh] = useState(null);
+  useEffect(() => {
+    let live = true;
+    Promise.resolve()
+      .then(() => itemsApi.getDetail(item.id))
+      .then((d) => {
+        if (live && d && Array.isArray(d.options) && Array.isArray(d.optionVariants)) setFresh(d);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [item.id]);
+  return useMemo(() => (fresh ? { ...item, options: fresh.options, optionVariants: fresh.optionVariants, defaultVariantId: fresh.defaultVariantId ?? null } : item), [item, fresh]);
+}
+
+function Body({ line, item: saved, onClose, titleId }) {
+  const item = useCurrentItem(saved);
   const option = useLineOptionChoice(item, line.entry.optionParam);
   if (!option) return null;
   const param = choiceToParam(option.axes, option.choice);

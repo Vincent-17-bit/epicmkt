@@ -37,7 +37,7 @@ extend({
   "saved.closed": "Closed",
   "saved.showMore": "Show {n} more",
   "saved.showFewer": "Show fewer",
-  "saved.shopGone": "This shop isn't on EpicMKT right now",
+  "saved.shopGone": "Not on EpicMKT right now",
   "saved.unavailable": "No longer available",
   "saved.chooseOptions": "Choose options",
   "saved.fromChoose": "From {price} · Choose options",
@@ -64,5 +64,12 @@ extend({
   "saved.optionChanged": "Changed to {label}",
   "saved.optionMerged": "{label} is already in your list",
   "saved.optionNotSold": "Not available right now. Pick another.",
-  "saved.optionFor": "for {n}"
+  "saved.optionFor": "for {n}",
+  "saved.shopGoneNote": "Prices and contact details aren't available for this shop right now. Your saved items stay here in case it comes back.",
+  "saved.removeGone": "Remove from my list",
+  "saved.chipGone": "No longer listed",
+  "saved.chipSoldOut": "Sold out",
+  "saved.wasPrice": "Last price {price}",
+  "saved.totalNone": "No total yet",
+  "saved.totalNothing": "Nothing here can be ordered right now"
 });
