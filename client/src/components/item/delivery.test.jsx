@@ -21,15 +21,16 @@ describe("Delivery says delivered or pickup, and nothing about cost", () => {
 
   it("a shop that does not deliver says None for delivery and where to collect", () => {
     mount(pickup);
-    expect(screen.getByText("Milimani")).toBeInTheDocument();
+    expect(screen.getAllByText("Milimani").length).toBeGreaterThan(0);
     expect(screen.getAllByText("None")).toHaveLength(2);
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("link", { name: "Directions" })).toHaveAttribute("href", directionsHref(shop));
+    expect(screen.getByRole("link", { name: "View larger map" }).getAttribute("href")).toMatch(/openstreetmap\.org/);
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("an item set to pickup only says so even when the shop delivers", () => {
     mount(delivers, { deliveryOverride: { mode: "none" } });
-    expect(screen.getByText("Milimani")).toBeInTheDocument();
+    expect(screen.getAllByText("Milimani").length).toBeGreaterThan(0);
     expect(screen.queryByText("Available")).toBeNull();
   });
 

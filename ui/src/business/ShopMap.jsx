@@ -42,6 +42,9 @@ export default function ShopMap({ name, lat, lng, interactive = true, className 
           <FontAwesomeIcon icon={faLocationDot} />
         </span>
       )}
+      <a className={styles.credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" tabIndex={interactive ? undefined : -1}>
+        © OpenStreetMap
+      </a>
     </div>
   );
 }

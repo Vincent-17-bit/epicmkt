@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlaneDeparture, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
-import { countryName, deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
+import { ShopMap, MapActions } from "@epicmkt/ui";
+import { countryName, deliveryInfo, formatDistance, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
 import styles from "./Delivery.module.css";
@@ -43,14 +44,33 @@ function Countries({ codes }) {
   );
 }
 
+function Where({ seller, business, distanceKm }) {
+  const lat = Number(seller.lat);
+  const lng = Number(seller.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0) || seller.lat == null || seller.lng == null) return null;
+  const place = [seller.townName || business?.area || "", business?.county && business.county !== (seller.townName || business?.area) ? business.county : ""].filter(Boolean).join(", ");
+  return (
+    <div className={styles.where} id="item-store-map">
+      <h3 className={styles.whereTitle}>{t("delivery.whereTitle")}</h3>
+      <ShopMap name={seller.name} lat={lat} lng={lng} interactive={false} className={styles.map} />
+      <p className="sr-only">{`Map: ${seller.name} is in ${place || "the pinned area"}.`}</p>
+      <p className={styles.place}>
+        <strong>{place || seller.name}</strong>
+        {Number.isFinite(distanceKm) ? ` · ${formatDistance(distanceKm)} ${t("delivery.fromYou")}` : ""}
+      </p>
+      <MapActions lat={lat} lng={lng} directionsHref={directionsHref(seller)} labels={{ directions: t("delivery.directions"), larger: t("delivery.larger") }} />
+    </div>
+  );
+}
+
 export default function Delivery({ ctx, flush = false }) {
   const seller = ctx?.seller;
   if (!seller) return null;
   const rows = deliveryRows({ seller, item: ctx.item });
 
   return (
-    <section className={styles.root} data-flush={flush ? "" : undefined} {...(flush ? { "aria-label": t("delivery.heading") } : { "aria-labelledby": "delivery-title" })}>
-      {!flush && <h2 id="delivery-title" className={styles.title}>{t("delivery.heading")}</h2>}
+    <section className={styles.root} data-card={flush ? undefined : ""} data-flush={flush ? "" : undefined} {...(flush ? { "aria-label": t("delivery.heading") } : { "aria-labelledby": "delivery-title" })}>
+      {!flush && <h2 id="delivery-title" className={styles.title}>{t("delivery.title")}</h2>}
       <dl className={styles.list}>
         {rows.map((r) => (
           <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined}>
@@ -64,6 +84,7 @@ export default function Delivery({ ctx, flush = false }) {
           </div>
         ))}
       </dl>
+      {!flush && <Where seller={seller} business={ctx.business} distanceKm={ctx.distanceKm} />}
     </section>
   );
 }

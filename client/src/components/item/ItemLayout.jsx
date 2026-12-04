@@ -9,6 +9,7 @@ import FlashSticky from "./FlashSticky.jsx";
 import Gallery from "./Gallery.jsx";
 import Header from "./Header.jsx";
 import { BrandStory, CompareTable, ItemImages, ItemIncluded, ItemVideos } from "./ItemSections.jsx";
+import OrderNow from "./OrderNow.jsx";
 import Offers from "./Offers.jsx";
 import Options from "./Options.jsx";
 import ProductInformation, { ProductInfoLink, openProductInfo } from "./ProductInformation.jsx";
@@ -50,6 +51,7 @@ export default function ItemLayout({ ctx }) {
           <>
             <Offers key={item.id} ctx={ctx} />
             <Quantity ctx={ctx} slot={{ item }} />
+            <OrderNow ctx={ctx} />
           </>
         }
         seller={
