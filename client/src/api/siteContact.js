@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { site } from "../lib/site.js";
 import { isLive } from "./flash/mode.js";
 
-const FIELDS = ["phone", "whatsapp", "email", "hours"];
-const fallback = () => ({ phone: site.phone, whatsapp: site.whatsapp, email: site.email, hours: site.supportHours });
+const FIELDS = ["phone", "whatsapp", "email"];
+const fallback = () => ({ phone: site.phone, whatsapp: site.whatsapp, email: site.email });
 
 /** What the admin saved under Content → Support, or null when nothing is saved or it cannot be read. */
 export async function getSupportConfig() {

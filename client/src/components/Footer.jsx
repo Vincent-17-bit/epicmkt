@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faChevronDown, faClock, faEnvelope, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUp, faChevronDown, faEnvelope, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
 import { site } from "../lib/site.js";
@@ -50,8 +50,7 @@ export const buildContactRows = (c) =>
   [
     c.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(c.phone), href: telLink(c.phone) },
     c.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneKE(c.whatsapp)}`, href: whatsappLink(c.whatsapp), external: true },
-    c.email && { key: "email", icon: faEnvelope, label: c.email, href: `mailto:${c.email}` },
-    c.hours && { key: "hours", icon: faClock, label: `${t("footer.support")} ${c.hours}`, to: "/contact" }
+    c.email && { key: "email", icon: faEnvelope, label: c.email, href: `mailto:${c.email}` }
   ].filter(Boolean);
 
 // Below this width the link groups collapse into an accordion.
