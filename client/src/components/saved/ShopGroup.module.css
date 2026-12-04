@@ -321,4 +321,4 @@
 .deliveryIcon { flex: none; width: 1rem; color: var(--text-muted); }
 .delivery[data-state="delivers"] .deliveryIcon { color: var(--primary-pressed); }
 .deliveryText { display: grid; gap: 0.125rem; min-width: 0; }
-.deliveryLine { margin: 0; font-weight: 600; }
+.deliveryLine { margin: 0; font-size: 13px; font-weight: 600; }
