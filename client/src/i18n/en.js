@@ -41,7 +41,7 @@ export default {
   "ship.to": "Ships to {country}",
   "ship.blocked": "Not available in {country}",
   "delivery.heading": "Delivery",
-  "delivery.local": "Local delivery",
+  "delivery.local": "Local dispatch",
   "delivery.title": "Delivery and pickup",
   "delivery.whereTitle": "Where to collect",
   "delivery.fromYou": "from you",
