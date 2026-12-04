@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationArrow, faLocationDot, faStar, faFlag } from "@fortawesome/free-solid-svg-icons";
+import { faLocationArrow, faLocationDot, faFlag } from "@fortawesome/free-solid-svg-icons";
 import { directionsLink, formatDistance, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
@@ -29,7 +29,6 @@ export default function BusinessPage({
   business,
   icon,
   statusText,
-  reviewsText,
   distanceKm,
   fromTown,
   locate,
@@ -48,6 +47,7 @@ export default function BusinessPage({
   focusSection,
   focusItem,
   fulfilment,
+  Pager,
   searchLabel,
   shareNote,
   crumbInert = false,
@@ -110,10 +110,6 @@ export default function BusinessPage({
               {business.plan === "premium" && <FeaturedBadge />}
               {business.verified && <VerifiedBadge />}
               <span className={business.isOpen ? styles.open : styles.closed}>{statusText}</span>
-              <span className={styles.rating}>
-                <FontAwesomeIcon icon={faStar} />
-                {reviewsText}
-              </span>
               <span className={styles.rating}>{productsLabel(productCount)}</span>
             </div>
 
@@ -187,6 +183,7 @@ export default function BusinessPage({
               departments={departments}
               departmentLabels={departmentLabels}
               search={search}
+              Pager={Pager}
             />
 
             {business.gallery.length > 0 && (

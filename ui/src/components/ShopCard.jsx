@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPhone, faLocationArrow, faStar, faStore } from "@fortawesome/free-solid-svg-icons";
+import { faPhone, faLocationArrow, faStore } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { directionsLink, formatDistance, formatKes, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
@@ -105,16 +105,6 @@ export default function ShopCard({
         )}
 
         <div className={styles.meta}>
-          <span className={styles.rating}>
-            <FontAwesomeIcon icon={faStar} />
-            {business.reviewCount > 0 ? (
-              <>
-                {business.rating.toFixed(1)} <span className={styles.count}>({business.reviewCount})</span>
-              </>
-            ) : (
-              "New"
-            )}
-          </span>
           <span className={business.isOpen ? styles.open : styles.closed}>{business.isOpen ? "Open now" : "Closed"}</span>
         </div>
         {business.statusLine && <p className={styles.statusLine}>{business.statusLine}</p>}

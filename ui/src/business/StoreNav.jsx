@@ -11,7 +11,7 @@ export default function StoreNav({ tabs, search, onSearch, disabled, label = "Se
             {disabled ? (
               <button type="button" className={styles.tab} disabled>{tab.label}</button>
             ) : (
-              <a className={styles.tab} href={`#${tab.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(tab.id)?.scrollIntoView({ block: "start" }); }}>
+              <a className={styles.tab} href={`#${tab.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(tab.id)?.scrollIntoView?.({ block: "start" }); }}>
                 {tab.label}
               </a>
             )}

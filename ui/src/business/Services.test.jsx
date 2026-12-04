@@ -148,3 +148,24 @@ describe("Services with a Save heart", () => {
     expect(screen.queryByRole("button", { name: /^Save / })).toBeNull();
   });
 });
+
+describe("Services with a pager", () => {
+  const Pager = ({ pages, page, onPage }) => (
+    <nav aria-label="Product pages">
+      <span>{`page ${page} of ${pages}`}</span>
+      <button type="button" onClick={() => onPage(page + 1)}>next</button>
+    </nav>
+  );
+  const many = Array.from({ length: 30 }, (_, i) => svc(`s${i}`, `Item ${i}`, { section: null }));
+
+  it("shows one page at a time and moves on request, with no Show more button", () => {
+    render(<Services services={many} Pager={Pager} />);
+    expect(screen.getByText("page 1 of 2")).toBeInTheDocument();
+    expect(screen.getByText("Item 0")).toBeInTheDocument();
+    expect(screen.queryByText("Item 29")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+    fireEvent.click(screen.getByText("next"));
+    expect(screen.getByText("Item 29")).toBeInTheDocument();
+    expect(screen.queryByText("Item 0")).toBeNull();
+  });
+});

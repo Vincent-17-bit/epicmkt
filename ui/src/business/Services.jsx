@@ -12,7 +12,7 @@ import styles from "./Services.module.css";
 
 const DEPT_DEFAULTS = { all: "All", other: "Other", label: "Browse this shop by department" };
 
-export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, search }) {
+export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, search, Pager }) {
   // Out of stock items are not listed to customers. The database already leaves them out; this keeps one from showing.
   const listed = useMemo(() => listedOnly(all), [all]);
   // A shop that sells in more than one department gets a row of chips; "other" is the items with no type (id null).
@@ -28,6 +28,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
   const text = search ?? ownText;
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
   const facets = useMemo(() => buildFacets(services), [services]);
   const filtered = useMemo(() => applyServiceFilters(searchServices(services, query), filters), [services, query, filters]);
   const active = countActive(filters);
@@ -43,7 +44,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
 
   useEffect(() => {
     setShown(PAGE_SIZE);
-  }, [query, filters]);
+    setPage(1);
+  }, [query, filters, picked]);
 
   const ordered = useMemo(() => (sorted ? filtered : groupServices(filtered).flatMap((g) => g.items)), [filtered, sorted]);
   const needed = useMemo(() => {
@@ -54,9 +56,20 @@ export default function Services({ services: all, count, hitSection, focusSectio
     return at < 0 ? 0 : Math.ceil((at + 1) / PAGE_SIZE) * PAGE_SIZE;
   }, [ordered, searching, active, focusItem, focusSection]);
   const limit = Math.max(shown, needed);
-  const visible = ordered.slice(0, limit);
+  const pages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+  const focusPage = needed > 0 ? Math.ceil(needed / PAGE_SIZE) : 1;
+  const current = Pager ? Math.min(page, pages) : 1;
+  const visible = Pager ? ordered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE) : ordered.slice(0, limit);
   const groups = sorted ? [{ id: null, name: null, items: visible }] : groupServices(visible);
-  const remaining = ordered.length - visible.length;
+  useEffect(() => {
+    if (focusPage > 1) setPage(focusPage);
+  }, [focusPage]);
+
+  const remaining = Pager ? 0 : ordered.length - visible.length;
+  const goToPage = (n) => {
+    setPage(n);
+    document.getElementById("services")?.scrollIntoView?.({ block: "start" });
+  };
 
   const clearAll = () => {
     setFilters(EMPTY_FILTERS);
@@ -138,6 +151,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
           </ul>
         </div>
       ))}
+      {Pager && !preview && <Pager pages={pages} page={current} onPage={goToPage} label="Product pages" />}
       {remaining > 0 && (
         <button type="button" className={styles.more} onClick={() => setShown(limit + PAGE_SIZE)}>
           Show more

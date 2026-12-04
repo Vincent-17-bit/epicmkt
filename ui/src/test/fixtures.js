@@ -46,7 +46,6 @@ export const pageProps = {
   business,
   icon: { prefix: "fas", iconName: "store", icon: [1, 1, [], "f000", "M0 0"] },
   statusText: "Open now",
-  reviewsText: "4.5 (3)",
   distanceKm: null,
   locate: { label: "Show distance from me", onClick: () => {} },
   hoursRows: [{ day: "mon", name: "Monday", today: true, text: "8:00 AM to 5:00 PM" }],

@@ -81,16 +81,15 @@
   border-bottom: 2px solid var(--border-strong);
 }
 
-/* The cover is a 3:1 crop. It runs edge to edge and is tall enough to show the photo, instead of a thin strip. */
+/* The cover runs edge to edge in a modest band, so the products stay near the top. */
 .cover {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   max-width: 120rem;
-  min-height: clamp(11rem, 34vw, 22rem);
+  height: clamp(8rem, 22vw, 14rem);
   margin-inline: auto;
-  aspect-ratio: 3 / 1;
   overflow: hidden;
   background: hsl(var(--hue) 70% 86%);
   color: hsl(var(--hue) 55% 30%);
@@ -121,8 +120,8 @@
   }
 
   .logo {
-    width: 10rem;
-    margin-top: -5rem;
+    width: 9rem;
+    margin-top: -4.5rem;
   }
 
   .name {
@@ -135,9 +134,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: clamp(6rem, 26vw, 8rem);
+  width: clamp(5.5rem, 24vw, 7.5rem);
   aspect-ratio: 1;
-  margin-top: calc(clamp(6rem, 26vw, 8rem) / -2);
+  margin-top: calc(clamp(5.5rem, 24vw, 7.5rem) / -2);
   overflow: hidden;
   border: 4px solid var(--surface);
   border-radius: var(--radius-pill);
@@ -163,8 +162,8 @@
   }
 
   .logo {
-    width: clamp(5.5rem, 26vw, 7rem);
-    margin-top: calc(clamp(5.5rem, 26vw, 7rem) / -2);
+    width: clamp(5rem, 22vw, 6rem);
+    margin-top: calc(clamp(5rem, 22vw, 6rem) / -2);
     font-size: 1.375rem;
   }
 

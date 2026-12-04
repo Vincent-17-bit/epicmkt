@@ -17,6 +17,7 @@ import { visibleFields } from "@epicmkt/shared";
 import TemplateDetails from "../components/TemplateDetails.jsx";
 import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
 import ItemDetail from "../components/ItemDetail.jsx";
+import Pagination from "../components/Pagination.jsx";
 import Delivery from "../components/item/Delivery.jsx";
 import FlashStrip from "../components/FlashStrip.jsx";
 import QrCode from "../components/QrCode.jsx";
@@ -114,7 +115,6 @@ export default function Business() {
   const origin = live ?? geo.coords;
   const distance = origin ? distanceKm(origin, data) : null;
   const hasDetails = visibleFields(data.category?.fields, data.attributes).some((f) => f.key in (data.attributes ?? {}));
-  const reviews = data.reviewCount > 0 ? `${data.rating.toFixed(1)} (${data.reviewCount})` : "New";
 
   const locateLabel =
     geo.status === "asking" ? "Finding you" : geo.status === "denied" || geo.status === "unsupported" ? "Choose your town to see distance" : "Show distance from me";
@@ -124,7 +124,6 @@ export default function Business() {
       business={data}
       icon={icon}
       statusText={statusText(data)}
-      reviewsText={reviews}
       distanceKm={distance}
       fromTown={geo.town}
       locate={{ label: locateLabel, onClick: geo.request, disabled: geo.status === "asking" }}
@@ -144,6 +143,7 @@ export default function Business() {
       }}
       details={hasDetails ? <TemplateDetails fields={data.category.fields} attributes={data.attributes} /> : null}
       detailsTitle={`${data.category?.singular} details`}
+      Pager={Pagination}
       fulfilment={<Delivery ctx={{ seller: data }} flush />}
       searchLabel={t("shop.search")}
       flash={<FlashStrip id="business-flash-title" businessId={data.id} heat={false} />}
