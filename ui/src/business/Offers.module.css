@@ -530,3 +530,27 @@
   margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
 }
+
+/* The store page's offers: the same yellow tickets, open, with no Claim now bar. */
+.storeOffers {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.showAll {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.showAll:hover { background: var(--surface-2); }
+.showAll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.storeOffers .deals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }

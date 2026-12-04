@@ -239,11 +239,24 @@ export function OfferList({ offers, mode = "live", onOpenItem, labels: given }) 
   );
 }
 
+const STORE_SHOWN = 4;
+
 export default function Offers({ offers, mode = "live", onOpenItem, labels: given }) {
   const labels = { ...DEFAULT_LABELS, ...given };
+  const preview = isPreview(mode);
+  const [all, setAll] = useState(false);
+  const more = offers.length - STORE_SHOWN;
+  const shown = all || preview || more <= 0 ? offers : offers.slice(0, STORE_SHOWN);
   return (
     <BusinessSection title={labels.title} id="offers">
-      <OfferList offers={offers} mode={mode} onOpenItem={onOpenItem} labels={labels} />
+      <div className={styles.storeOffers}>
+        <OfferTickets offers={shown} mode={mode} onOpenItem={onOpenItem} labels={labels} />
+        {!all && !preview && more > 0 && (
+          <button type="button" className={styles.showAll} onClick={() => setAll(true)}>
+            {`Show ${more} more ${more === 1 ? "offer" : "offers"}`}
+          </button>
+        )}
+      </div>
     </BusinessSection>
   );
 }
