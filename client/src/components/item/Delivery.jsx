@@ -96,3 +96,27 @@ export default function Delivery({ ctx, flush = false }) {
     </section>
   );
 }
+
+const chipText = (r) => {
+  if (r.key === "delivery") return r.none ? t("delivery.noneChip") : t("delivery.availableChip");
+  if (r.key === "pickup") return `${t("delivery.pickup")} · ${r.value}`;
+  if (r.none) return t("ship.noneChip");
+  if (r.countries) return `${t("ship.overseas")} · ${r.countries.length === 1 ? countryName(r.countries[0]) : `${r.countries.length} ${t("ship.countries")}`}`;
+  return `${t("ship.overseas")} · ${r.value}`;
+};
+
+export function FulfilmentChips({ ctx }) {
+  const seller = ctx?.seller;
+  if (!seller) return null;
+  const rows = deliveryRows({ seller, item: ctx.item });
+  return (
+    <ul className={styles.chips} aria-label={t("delivery.heading")}>
+      {rows.map((r) => (
+        <li key={r.key} className={styles.chip} data-row={r.key} data-none={r.none ? "" : undefined}>
+          <FontAwesomeIcon icon={r.icon} className={styles.chipIcon} aria-hidden="true" />
+          {chipText(r)}
+        </li>
+      ))}
+    </ul>
+  );
+}

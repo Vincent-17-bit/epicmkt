@@ -54,7 +54,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, categoryId = null, 
             ...entries.map((entry, index) => (
               <FlashSaleCard key={entry.sale.id} entry={entry} size={desktop && index === 0 && heat ? "hero" : "standard"} priority={heat && index === 0} data-wide={desktop && index === 0 && heat ? "true" : undefined} />
             )),
-            <SeeAllTile key="all" to={seeAll} />
+            ...(businessId ? [] : [<SeeAllTile key="all" to={seeAll} />])
           ]}
     </HScroller>
     </>
