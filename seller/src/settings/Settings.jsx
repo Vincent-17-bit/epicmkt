@@ -19,7 +19,7 @@ import styles from "./settings.module.css";
 const SECTIONS = [
   { id: "location", label: "Shop location", icon: faLocationDot, Panel: ShopLocation },
   { id: "delivery", label: "Delivery", icon: faTruck, Panel: ShopDelivery },
-  { id: "overseas", label: "Overseas shipping", icon: faGlobe, Panel: ShopOverseas },
+  { id: "overseas", label: "Overseas shipment", icon: faGlobe, Panel: ShopOverseas },
   { id: "hours", label: "Opening hours", icon: faClock, Panel: HoursEditor },
   { id: "account", label: "Account and security", icon: faShieldHalved, Panel: AccountSecurity },
   { id: "notifications", label: "Notifications", icon: faBell, Panel: NotificationPrefs },

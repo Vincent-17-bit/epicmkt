@@ -12,10 +12,10 @@ import styles from "./settings.module.css";
 const KEY = ["shipping"];
 const EMPTY = { ships: false, countries: [], note: "" };
 
-/** The line a buyer reads, nothing at all when the shop does not ship abroad. */
+/** The line a buyer reads: the countries, or that there is no overseas shipment. */
 export function overseasPreview(v) {
-  if (!v.ships || v.countries.length === 0) return "Not shown. Buyers outside Kenya see no overseas shipping from your shop.";
-  return `Ships overseas to ${v.countries.map(countryName).join(", ")}.${v.note.trim() ? ` ${v.note.trim()}` : ""}`;
+  if (!v.ships || v.countries.length === 0) return "No overseas shipment.";
+  return `Overseas shipment: ${v.countries.map(countryName).join(", ")}.${v.note.trim() ? ` ${v.note.trim()}` : ""}`;
 }
 
 export default function ShopOverseas() {
@@ -37,7 +37,7 @@ export default function ShopOverseas() {
     try {
       await api.setShipping({ ships: value.ships, countries: value.countries, note: value.note.trim() || null });
       await Promise.all([qc.invalidateQueries({ queryKey: KEY }), qc.invalidateQueries({ queryKey: ["shop-preview"] })]);
-      showToast("Overseas shipping saved");
+      showToast("Overseas shipment saved");
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -46,8 +46,8 @@ export default function ShopOverseas() {
   };
 
   return (
-    <Section id="overseas" title="Overseas shipping">
-      <Row label="I ship overseas" hint="Buyers outside Kenya see a Ships overseas label only when this is on. Each item can still be marked Kenya only.">
+    <Section id="overseas" title="Overseas shipment">
+      <Row label="I ship overseas" hint="Off means buyers read No overseas shipment. Each item can still be marked Kenya only.">
         <Switch checked={value.ships} onChange={(on) => setValue((v) => ({ ...v, ships: on }))} label="I ship overseas" disabled={busy} />
       </Row>
       {value.ships && (
@@ -65,7 +65,7 @@ export default function ShopOverseas() {
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.actions}>
-        <Button size="sm" onClick={save} disabled={!changed || busy}>{busy ? "Saving…" : "Save overseas shipping"}</Button>
+        <Button size="sm" onClick={save} disabled={!changed || busy}>{busy ? "Saving…" : "Save overseas shipment"}</Button>
         {changed && !busy && <button type="button" className={styles.linkBtn} onClick={() => { setValue({ ...EMPTY, ...saved }); setError(null); }}>Undo changes</button>}
       </div>
     </Section>

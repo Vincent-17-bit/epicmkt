@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBan, faPlaneDeparture, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
-import { deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
+import { faPlaneDeparture, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
+import { countryName, deliveryInfo, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
-import { countryList } from "./shipPills.js";
 import styles from "./Delivery.module.css";
+
+const SHOWN = 5;
 
 export const directionsHref = (seller) =>
   Number.isFinite(Number(seller?.lat)) && Number.isFinite(Number(seller?.lng)) && seller.lat != null && seller.lng != null
@@ -20,27 +22,43 @@ export function deliveryRows({ seller, item }) {
     rows.push({ key: "delivery", icon: info.offers ? faTruckFast : faStore, label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
   }
   const ship = shipSummary({ shop: seller, item });
-  if (ship.localOnly) rows.push({ key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas"), value: t("ship.kenyaOnly") });
-  else {
-    if (ship.allowed.length) rows.push({ key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas"), value: countryList(ship.allowed), note: ship.note });
-    if (ship.blocked.length) rows.push({ key: "blocked", icon: faBan, label: t("ship.notTo"), value: countryList(ship.blocked) });
-  }
+  const row = { key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas") };
+  if (ship.localOnly) rows.push({ ...row, value: t("ship.kenyaOnly") });
+  else if (ship.allowed.length) rows.push({ ...row, countries: ship.allowed, except: ship.blocked, note: ship.note });
+  else rows.push({ ...row, none: true, value: t("ship.none") });
   return rows;
+}
+
+function Countries({ codes }) {
+  const [open, setOpen] = useState(false);
+  const names = codes.map(countryName);
+  const more = names.length - SHOWN;
+  const list = open || more <= 1 ? names : names.slice(0, SHOWN);
+  return (
+    <>
+      {list.join(", ")}
+      {!open && more > 1 && <> <button type="button" className={styles.more} onClick={() => setOpen(true)} aria-expanded="false">{`+${more} more`}</button></>}
+    </>
+  );
 }
 
 export default function Delivery({ ctx }) {
   const seller = ctx?.seller;
   if (!seller) return null;
   const rows = deliveryRows({ seller, item: ctx.item });
-  if (!rows.length) return null;
 
   return (
     <section className={styles.root} aria-label={t("delivery.heading")}>
       <dl className={styles.list}>
         {rows.map((r) => (
-          <div key={r.key} className={styles.row} data-row={r.key}>
-            <dt><FontAwesomeIcon icon={r.icon} className={styles.icon} aria-hidden="true" />{r.label}</dt>
-            <dd>{r.value}{r.note && <span className={styles.note}>{r.note}</span>}</dd>
+          <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined}>
+            <FontAwesomeIcon icon={r.icon} className={styles.icon} aria-hidden="true" />
+            <dt className={styles.label}>{r.label}</dt>
+            <dd className={styles.value}>
+              {r.countries ? <Countries codes={r.countries} /> : r.value}
+              {r.except?.length > 0 && <span className={styles.sub}>{t("ship.except")} {r.except.map(countryName).join(", ")}</span>}
+              {r.note && <span className={styles.sub}>{r.note}</span>}
+            </dd>
           </div>
         ))}
       </dl>

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { cleanup, render, screen } from "@testing-library/react";
 import { configureAxe } from "vitest-axe";
 import Delivery, { directionsHref } from "./Delivery.jsx";
@@ -36,9 +37,11 @@ describe("Delivery says delivered or pickup, and nothing about cost", () => {
     expect(screen.getByText("Available")).toBeInTheDocument();
   });
 
-  it("shows nothing when the page has no delivery data at all", () => {
+  it("a shop that set nothing shows no delivery row and says no overseas shipment", () => {
     const { container } = mount(shop);
-    expect(container).toBeEmptyDOMElement();
+    expect(container.querySelectorAll("[data-row]")).toHaveLength(1);
+    expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
+    expect(screen.getByText("None")).toBeInTheDocument();
   });
 
   it("never shows a price, a distance or a location button", () => {
@@ -74,6 +77,18 @@ describe("delivery and overseas share one block", () => {
     expect(screen.getByText(/India, United Arab Emirates, United Kingdom/)).toBeInTheDocument();
     expect(screen.getByText("Courier, 5 to 10 days")).toBeInTheDocument();
     expect(container.querySelectorAll("[data-row]")).toHaveLength(2);
+  });
+
+  it("long country lists collapse and open on request", async () => {
+    mount({ ...abroad, delivery: { offers: true, overseas: { ships: true, countries: ["IN", "AE", "GB", "US", "CA", "AU", "DE", "FR"] } } });
+    expect(screen.queryByText(/Germany/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "+3 more" }));
+    expect(screen.getByText(/Germany/)).toBeInTheDocument();
+  });
+
+  it("exclusions sit under the same row", () => {
+    mount(abroad, { blockedCountries: ["IN"] });
+    expect(screen.getByText("Except India")).toBeInTheDocument();
   });
 
   it("pickup only and overseas can sit together", () => {

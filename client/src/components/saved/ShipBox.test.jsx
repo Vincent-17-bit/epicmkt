@@ -11,7 +11,7 @@ const rice = { key: "r", name: "Rice", blockedCountries: ["ZA"] };
 describe("overseas shipping, as the seller set it", () => {
   it("a shop that does not ship overseas and set nothing shows nothing, on the item page and in the drawer", () => {
     const a = render(<Delivery ctx={{ seller: { id: "s3", name: "Bare" }, item: { name: "x" } }} />);
-    expect(a.container.textContent).toBe("");
+    expect(a.container.textContent).toBe("Overseas shipmentNone");
     const b = render(<ShipBox shop={plain} items={[{ key: "x", name: "x" }]} />);
     expect(b.container.textContent).toBe("");
   });
@@ -32,8 +32,7 @@ describe("overseas shipping, as the seller set it", () => {
   it("excluded countries leave the list and are named as not available", () => {
     render(<Delivery ctx={{ seller: shipper, item: rice }} />);
     expect(screen.getByText("India, Qatar")).toBeTruthy();
-    expect(screen.getByText("Not available in")).toBeTruthy();
-    expect(screen.getByText("South Africa")).toBeTruthy();
+    expect(screen.getByText("Except South Africa")).toBeTruthy();
   });
 
   it("a Kenya only item in a shop that never ships overseas still says Kenya only", () => {
