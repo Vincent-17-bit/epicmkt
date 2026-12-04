@@ -91,26 +91,13 @@ const countText = (qty, word) => {
 
 const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 
-/**
- * What a chosen delivery adds to a message. `delivery` is { deliver, pickup } or null (pick up, or no choice made): `deliver` asks for delivery,
- * `pickup` names the saved items that can only be collected.
- */
-export function deliveryLines(delivery) {
-  if (!delivery) return [];
-  const out = [];
-  if (delivery.deliver) out.push("Delivery: yes, please deliver to me");
-  const names = (delivery.pickup ?? []).map(plain).filter(Boolean);
-  if (names.length) out.push(`I will collect: ${names.join(", ")}`);
-  return out;
-}
-
-export function orderMessage({ item, shop = "", choices = [], order, delivery = null }) {
+export function orderMessage({ item, shop = "", choices = [], order }) {
   const verb = item.kind === "service" ? "book" : "order";
   const lines = [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, "", `*${plain(item.name)}*`];
   for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
   lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);
   if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitText(order.unit, order.unitLabel) : `${formatKes(order.unit)} each`}`);
-  lines.push(`Total: ${formatKes(order.total)}`, ...deliveryLines(delivery), "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
+  lines.push(`Total: ${formatKes(order.total)}`, "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
   return lines.join("\n");
 }
 
@@ -240,7 +227,7 @@ const MESSAGE_LIMIT = 3000; // the encoded text stays under this, so the link op
  * A line with no price ends "· price?"; one whose options are not chosen ends "· which option?".
  * A very long list ends "+6 more items": the list on the device keeps every line, only the message is cut.
  */
-export function listMessage({ business, lines, delivery = null }) {
+export function listMessage({ business, lines }) {
   const name = plain(business?.name);
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);
@@ -278,7 +265,6 @@ export function listMessage({ business, lines, delivery = null }) {
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
-    out.push(...deliveryLines(delivery));
     out.push(...closing);
     return out.join("\n");
   };

@@ -1,11 +1,8 @@
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faCommentDots, faFlag, faPhone, faShareNodes, faStore } from "@fortawesome/free-solid-svg-icons";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { formatKes } from "@epicmkt/shared";
 import { formatDistance, telLink } from "@epicmkt/shared";
-import { ShopMap, resizedUrl } from "@epicmkt/ui";
-import { directionsHref } from "./Delivery.jsx";
+import { resizedUrl } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { external } from "./links.js";
 import { CardSave } from "./SaveItem.jsx";
@@ -13,17 +10,8 @@ import styles from "../ItemDetail.module.css";
 
 // The "Sold by" card: who sells it, whether they are open, and the visit / chat / call / share / report actions.
 export default function SoldFrom({ ctx }) {
-  const { seller, sellerCount, distanceKm, chatHref, orderHref, order, onVisit, onChat, onCall, onShare, onReport, business } = ctx;
-  const total = order && Number.isFinite(order.total) ? formatKes(order.total) : "";
+  const { seller, sellerCount, distanceKm, chatHref, onVisit, onChat, onCall, onShare, onReport } = ctx;
   if (!seller) return null;
-  // Where the shop is: the same map as the shop page, as a still picture with words for screen readers and two links out.
-  const lat = Number(seller.lat);
-  const lng = Number(seller.lng);
-  const hasMap = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
-  const area = seller.townName || business?.area || "";
-  const county = business?.county && business.county !== area ? business.county : "";
-  const place = [area, county].filter(Boolean).join(", ");
-  const larger = hasMap ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}` : null;
   return (
     <section className={styles.sold} aria-label={t("item.soldBy")} id="item-store">
       <div className={styles.seller}>
@@ -49,39 +37,6 @@ export default function SoldFrom({ ctx }) {
         </div>
         <span className={seller.isOpen ? styles.open : styles.closed}>{seller.isOpen ? t("item.open") : t("item.closed")}</span>
       </div>
-
-      <div className={styles.soldWhere} id="item-store-map">
-        {hasMap ? (
-          <>
-            <ShopMap name={seller.name} lat={lat} lng={lng} interactive={false} className={styles.soldMap} />
-            <p className="sr-only">{`Map: ${seller.name} is in ${place || "the pinned area"}.`}</p>
-          </>
-        ) : null}
-        <p className={styles.soldPlace}>
-          <strong>{place || seller.name}</strong>
-          {Number.isFinite(distanceKm) ? ` · ${formatDistance(distanceKm)} from you` : ""}
-        </p>
-        <p className={styles.soldLinks}>
-          {hasMap ? (
-            <>
-              <a href={directionsHref(seller)} {...external} className={styles.soldLink}>{t("delivery.directions")}</a>
-              <span aria-hidden="true"> · </span>
-              <a href={larger} {...external} className={styles.soldLink}>View larger map</a>
-            </>
-          ) : (
-            <a href={chatHref} {...external} className={styles.soldLink} onClick={onChat("where")}>Ask the shop for directions</a>
-          )}
-        </p>
-      </div>
-
-      {/* The main action sits first and full width, so it is on the page itself and not only in the footer bar. */}
-      {orderHref && (
-        <a href={orderHref} {...external} className={styles.orderInline} data-testid="order-whatsapp-inline" onClick={onChat("order")}>
-          <FontAwesomeIcon icon={faWhatsapp} className={styles.icon} aria-hidden="true" />
-          <span>{t("item.orderWhatsapp")}</span>
-          {total && <span className={styles.orderTotal}>{total}</span>}
-        </a>
-      )}
 
       <div className={styles.actions}>
         <Link to={`/b/${seller.slug}`} className={styles.outline} onClick={onVisit("card")}>

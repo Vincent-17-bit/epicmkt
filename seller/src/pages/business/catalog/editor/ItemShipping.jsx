@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBan, faEarthAfrica, faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faPlaneDeparture } from "@fortawesome/free-solid-svg-icons";
 import { checkItemShipping, countryName, overseasInfo, shipSummary } from "@epicmkt/shared";
 import styles from "./sections.module.css";
 import editorStyles from "./editor.module.css";
@@ -14,13 +14,14 @@ const MODES = [
 ];
 const modeOf = (v) => (v.localOnly ? "kenya" : v.blocked.length > 0 ? "some" : "shop");
 
-/** What buyers read, as pills in the colour of their weight: the same words as the item page. Empty when there is nothing to say. */
+/** What buyers read, in the same words as the item page. Always says something: the countries, Kenya only, or no overseas shipment. */
 export function shippingPreview(value, shop) {
   const sum = shipSummary({ shop: { overseas: shop }, item: { localOnly: value.localOnly === true, blockedCountries: value.blocked } });
-  if (sum.localOnly) return [{ tone: "caution", icon: faLocationDot, title: "Sold in Kenya only" }];
+  if (sum.localOnly) return [{ key: "kenya", title: "Overseas shipment: Kenya only" }];
   const out = [];
-  if (sum.allowed.length) out.push({ tone: "info", icon: faEarthAfrica, title: `Ships to ${sum.allowed.map(countryName).join(", ")}` });
-  if (sum.blocked.length) out.push({ tone: "warning", icon: faBan, title: `Not available in ${sum.blocked.map(countryName).join(", ")}` });
+  if (sum.allowed.length) out.push({ key: "to", title: `Overseas shipment: ${sum.allowed.map(countryName).join(", ")}` });
+  else out.push({ key: "none", title: "No overseas shipment" });
+  if (sum.allowed.length && sum.blocked.length) out.push({ key: "except", icon: faBan, title: `Except ${sum.blocked.map(countryName).join(", ")}` });
   return out;
 }
 
@@ -44,13 +45,13 @@ export default function ItemShipping({ value, onChange, shop }) {
           {MODES.map((m) => <option key={m.id} value={m.id} disabled={m.id === "some" && !info.ships}>{m.label}</option>)}
         </select>
         {preview.map((p) => (
-          <span key={p.tone} className={styles.shipPill} data-tone={p.tone} aria-label="How buyers see this">
-            <FontAwesomeIcon icon={p.icon} aria-hidden="true" /> {p.title}
+          <span key={p.key} className={styles.shipPill} data-key={p.key} aria-label="How buyers see this">
+            <FontAwesomeIcon icon={p.icon ?? faPlaneDeparture} className={styles.shipIcon} aria-hidden="true" /> {p.title}
           </span>
         ))}
       </div>
       {mode === "kenya" && <p className={editorStyles.hint}>Buyers in other countries are told this item is not available to them. They can still message you.</p>}
-      {!info.ships && <p className={editorStyles.hint}>Your shop does not ship overseas yet. To leave out single countries, switch on Settings, Overseas shipping.</p>}
+      {!info.ships && <p className={editorStyles.hint}>Your shop does not ship overseas yet. To leave out single countries, switch on Settings, Overseas shipment.</p>}
       {mode === "some" && info.ships && (
         <fieldset className={styles.countryChips}>
           <legend className={styles.legend}>Do not ship this item to</legend>

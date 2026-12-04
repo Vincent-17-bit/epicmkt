@@ -317,76 +317,8 @@
   }
 }
 
-/* Delivery: one small switch (Deliver | Pick up) across the top of the foot, or a single quiet "Pick up only" line. */
-.delivery {
-  flex: 1 1 100%;
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.segment {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin: 0;
-  padding: 3px;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.segmentOption {
-  position: relative;
-  display: block;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.segmentOption input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.segmentOption span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 38px;
-  border-radius: var(--radius-pill);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 700;
-  transition: background-color 120ms, color 120ms;
-}
-
-.segmentOption input:checked + span {
-  background: var(--text);
-  color: var(--surface);
-}
-
-.segmentOption input:focus-visible + span {
-  outline: 3px solid var(--focus, var(--text));
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .segmentOption span {
-    transition: none;
-  }
-}
-
-.pickOnly {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 700;
-}
+.delivery { flex: 1 1 100%; display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.deliveryIcon { flex: none; width: 1rem; color: var(--text-muted); }
+.delivery[data-state="delivers"] .deliveryIcon { color: var(--primary-pressed); }
+.deliveryText { display: grid; gap: 0.125rem; min-width: 0; }
+.deliveryLine { margin: 0; font-weight: 600; }

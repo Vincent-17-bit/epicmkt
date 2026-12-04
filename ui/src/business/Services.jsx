@@ -12,7 +12,7 @@ import styles from "./Services.module.css";
 
 const DEPT_DEFAULTS = { all: "All", other: "Other", label: "Browse this shop by department" };
 
-export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave }) {
+export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, search, Pager }) {
   // Out of stock items are not listed to customers. The database already leaves them out; this keeps one from showing.
   const listed = useMemo(() => listedOnly(all), [all]);
   // A shop that sells in more than one department gets a row of chips; "other" is the items with no type (id null).
@@ -24,9 +24,11 @@ export default function Services({ services: all, count, hitSection, focusSectio
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [text, setText] = useState("");
+  const [ownText, setText] = useState("");
+  const text = search ?? ownText;
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
   const facets = useMemo(() => buildFacets(services), [services]);
   const filtered = useMemo(() => applyServiceFilters(searchServices(services, query), filters), [services, query, filters]);
   const active = countActive(filters);
@@ -42,7 +44,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
 
   useEffect(() => {
     setShown(PAGE_SIZE);
-  }, [query, filters]);
+    setPage(1);
+  }, [query, filters, picked]);
 
   const ordered = useMemo(() => (sorted ? filtered : groupServices(filtered).flatMap((g) => g.items)), [filtered, sorted]);
   const needed = useMemo(() => {
@@ -53,9 +56,20 @@ export default function Services({ services: all, count, hitSection, focusSectio
     return at < 0 ? 0 : Math.ceil((at + 1) / PAGE_SIZE) * PAGE_SIZE;
   }, [ordered, searching, active, focusItem, focusSection]);
   const limit = Math.max(shown, needed);
-  const visible = ordered.slice(0, limit);
+  const pages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+  const focusPage = needed > 0 ? Math.ceil(needed / PAGE_SIZE) : 1;
+  const current = Pager ? Math.min(page, pages) : 1;
+  const visible = Pager ? ordered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE) : ordered.slice(0, limit);
   const groups = sorted ? [{ id: null, name: null, items: visible }] : groupServices(visible);
-  const remaining = ordered.length - visible.length;
+  useEffect(() => {
+    if (focusPage > 1) setPage(focusPage);
+  }, [focusPage]);
+
+  const remaining = Pager ? 0 : ordered.length - visible.length;
+  const goToPage = (n) => {
+    setPage(n);
+    document.getElementById("services")?.scrollIntoView?.({ block: "start" });
+  };
 
   const clearAll = () => {
     setFilters(EMPTY_FILTERS);
@@ -67,10 +81,37 @@ export default function Services({ services: all, count, hitSection, focusSectio
     <BusinessSection
       title={`All products (${picked === null ? total : services.length})`}
       id="services"
-      action={canFilter ? <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /> : null}
+      action={canFilter ? <span className={styles.filterTop}><ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /></span> : null}
     >
+      <div className={styles.shop}>
+        {(chips.length > 0 || canFilter) && (
+          <aside className={styles.rail} aria-label="Browse and filter">
+            {chips.length > 0 && (
+              <nav className={styles.railBlock} aria-label={dept.label}>
+                <h3 className={styles.railTitle}>{dept.title ?? "Categories"}</h3>
+                <ul className={styles.railList}>
+                  {[{ id: null, key: null, name: dept.all, count: total }, ...chips.map((d) => ({ ...d, key: d.id ?? "other", name: d.id === null ? dept.other : d.name }))].map((d) => (
+                    <li key={d.key ?? "all"}>
+                      <button type="button" className={styles.railItem} aria-pressed={picked === d.key} disabled={preview} onClick={() => setDeptId(d.key)}>
+                        <span>{d.name}</span>
+                        <span className={styles.deptCount}>{d.count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            {canFilter && (
+              <div className={styles.railBlock}>
+                <h3 className={styles.railTitle}>Filter</h3>
+                <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} inline />
+              </div>
+            )}
+          </aside>
+        )}
+        <div className={styles.results}>
       {chips.length > 0 && (
-        <div className={styles.depts} role="group" aria-label={dept.label}>
+        <div className={`${styles.depts} ${styles.deptsTop}`} role="group" aria-label={dept.label}>
           <button type="button" className={styles.dept} aria-pressed={picked === null} disabled={preview} onClick={() => setDeptId(null)}>
             {dept.all}
           </button>
@@ -84,7 +125,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
           })}
         </div>
       )}
-      {canFilter && (
+      {canFilter && search === undefined && (
         <input
           type="search"
           className={styles.search}
@@ -137,11 +178,14 @@ export default function Services({ services: all, count, hitSection, focusSectio
           </ul>
         </div>
       ))}
+      {Pager && !preview && <Pager pages={pages} page={current} onPage={goToPage} label="Product pages" />}
       {remaining > 0 && (
         <button type="button" className={styles.more} onClick={() => setShown(limit + PAGE_SIZE)}>
           Show more
         </button>
       )}
+        </div>
+      </div>
     </BusinessSection>
   );
 }

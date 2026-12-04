@@ -1,9 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
+import { cleanup, render, screen } from "@testing-library/react";
 import { configureAxe } from "vitest-axe";
 import Delivery, { directionsHref } from "./Delivery.jsx";
-import { useDeliveryChoice } from "../../stores/deliveryChoice.js";
 
 const axe = configureAxe({ rules: { "color-contrast": { enabled: false } } });
 const shop = { id: "b1", name: "Aqua Fresh", area: "Milimani", lat: -0.1021, lng: 34.7523 };
@@ -11,43 +10,41 @@ const mount = (seller, item) => render(<Delivery ctx={{ seller, item }} />);
 const delivers = { ...shop, delivery: { offers: true } };
 const pickup = { ...shop, delivery: { offers: false } };
 
-beforeEach(() => {
-  localStorage.clear();
-  useDeliveryChoice.setState({ choice: {} });
-});
 afterEach(cleanup);
 
 describe("Delivery says delivered or pickup, and nothing about cost", () => {
-  it("a shop that delivers says so and offers the choice", async () => {
+  it("a shop that delivers says so, with no picker", () => {
     mount(delivers);
-    expect(screen.getByText("Delivery available")).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Deliver to me"));
-    expect(useDeliveryChoice.getState().choice.b1).toBe("delivery");
-    expect(screen.getByLabelText("Deliver to me")).toBeChecked();
+    expect(screen.getByText("Available")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).toBeNull();
   });
 
-  it("a shop that does not deliver says no delivery, where to collect and a directions link", () => {
+  it("a shop that does not deliver says None for delivery and where to collect", () => {
     mount(pickup);
-    expect(screen.getByText("No delivery")).toBeInTheDocument();
-    expect(screen.getByText("Pick up from Aqua Fresh, Milimani")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Directions/ })).toHaveAttribute("href", expect.stringContaining("destination=-0.1021,34.7523"));
+    expect(screen.getAllByText("Milimani").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("None")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Directions" })).toHaveAttribute("href", directionsHref(shop));
+    expect(screen.getByRole("link", { name: "View larger map" }).getAttribute("href")).toMatch(/openstreetmap\.org/);
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("an item set to pickup only says so even when the shop delivers", () => {
     mount(delivers, { deliveryOverride: { mode: "none" } });
-    expect(screen.getByText("Pickup only")).toBeInTheDocument();
-    expect(screen.queryByText("Delivery available")).toBeNull();
+    expect(screen.getAllByText("Milimani").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Available")).toBeNull();
   });
 
   it("an item set to delivered says so even when the shop does not deliver", () => {
     mount(pickup, { deliveryOverride: { mode: "custom" } });
-    expect(screen.getByText("Delivery available")).toBeInTheDocument();
+    expect(screen.getByText("Available")).toBeInTheDocument();
+    expect(screen.queryByText("Pickup")).toBeNull();
   });
 
-  it("shows nothing when the page has no delivery data at all", () => {
+  it("a shop that set nothing shows no delivery rows and says no overseas shipment", () => {
     const { container } = mount(shop);
-    expect(container).toBeEmptyDOMElement();
+    expect(container.querySelectorAll("[data-row]")).toHaveLength(1);
+    expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
+    expect(screen.getByText("None")).toBeInTheDocument();
   });
 
   it("never shows a price, a distance or a location button", () => {
@@ -71,5 +68,40 @@ describe("directionsHref", () => {
     expect(directionsHref({ lat: 1, lng: 2 })).toBe("https://www.google.com/maps/dir/?api=1&destination=1,2");
     expect(directionsHref({ lat: 1 })).toBeNull();
     expect(directionsHref(null)).toBeNull();
+  });
+});
+
+describe("delivery and overseas share one block", () => {
+  const abroad = { ...shop, delivery: { offers: true, overseas: { ships: true, countries: ["IN", "AE", "GB"], note: "Courier, 5 to 10 days" } } };
+
+  it("lists delivery, pickup and the overseas countries as three rows, in plain text", () => {
+    const { container } = mount(abroad);
+    expect(screen.getByText("Available")).toBeInTheDocument();
+    expect(screen.getByText(/India, United Arab Emirates, United Kingdom/)).toBeInTheDocument();
+    expect(screen.getByText("Courier, 5 to 10 days")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-row]")).toHaveLength(3);
+  });
+
+  it("long country lists collapse and open on request", async () => {
+    mount({ ...abroad, delivery: { offers: true, overseas: { ships: true, countries: ["IN", "AE", "GB", "US", "CA", "AU", "DE", "FR"] } } });
+    expect(screen.queryByText(/Germany/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "+3 more" }));
+    expect(screen.getByText(/Germany/)).toBeInTheDocument();
+  });
+
+  it("exclusions sit under the same row", () => {
+    mount(abroad, { blockedCountries: ["IN"] });
+    expect(screen.getByText("Except India")).toBeInTheDocument();
+  });
+
+  it("pickup and overseas sit together when the shop does not deliver", () => {
+    mount({ ...abroad, delivery: { ...abroad.delivery, offers: false } });
+    expect(screen.getByText("Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
+  });
+
+  it("an item limited to Kenya says so", () => {
+    mount(abroad, { localOnly: true });
+    expect(screen.getByText("Kenya only")).toBeInTheDocument();
   });
 });

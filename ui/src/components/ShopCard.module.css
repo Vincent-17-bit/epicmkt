@@ -124,17 +124,6 @@
   font-weight: 600;
 }
 
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.count {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
 .open,
 .closed {
   padding: var(--space-1) var(--space-3);

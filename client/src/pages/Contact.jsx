@@ -6,12 +6,9 @@ import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
 import InfoPage from "../components/InfoPage.jsx";
 import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../hooks/usePageTitle.js";
+import { useSiteContact } from "../api/siteContact.js";
 import { readSuggestion } from "../lib/suggestion.js";
 import styles from "./Contact.module.css";
-
-const email = import.meta.env.VITE_CONTACT_EMAIL;
-const phone = import.meta.env.VITE_CONTACT_PHONE;
-const whatsapp = import.meta.env.VITE_CONTACT_WHATSAPP;
 
 // Ready-made messages the rest of the site can link to with /contact?topic=<key>.
 const TOPICS = {
@@ -23,7 +20,7 @@ const TOPICS = {
   }
 };
 
-const buildChannels = (message, requesting) =>
+const buildChannels = ({ email, phone, whatsapp }, message, requesting) =>
   [
     email && {
       key: "email",
@@ -43,12 +40,13 @@ const buildChannels = (message, requesting) =>
 
 export default function Contact() {
   usePageTitle("Contact");
+  const contact = useSiteContact();
   const [params] = useSearchParams();
   const suggestion = readSuggestion(params);
   const topicKey = params.get("topic") ?? "";
   const topic = !suggestion && Object.prototype.hasOwnProperty.call(TOPICS, topicKey) ? TOPICS[topicKey] : null;
   const message = suggestion ? { subject: "Listing suggestion", note: suggestion.note } : topic;
-  const channels = buildChannels(message, Boolean(topic));
+  const channels = buildChannels(contact, message, Boolean(topic));
   // WhatsApp leads on the request card: it is how most visitors will reach us and the message is already written.
   const ordered = topic ? [...channels].sort((x, y) => Number(y.key === "whatsapp") - Number(x.key === "whatsapp")) : channels;
   const buttons = ordered.length ? (

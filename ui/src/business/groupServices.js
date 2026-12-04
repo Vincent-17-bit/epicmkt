@@ -19,3 +19,5 @@ export const mapSrc = (lat, lng) => {
   const bbox = [lng - d, lat - d, lng + d, lat + d].join("%2C");
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
 };
+
+export const largerMapHref = (lat, lng) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;

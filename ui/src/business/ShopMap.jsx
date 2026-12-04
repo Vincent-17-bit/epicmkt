@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import { isPreview } from "../preview.js";
 import { mapSrc } from "./groupServices.js";
 import styles from "./ShopMap.module.css";
 
@@ -10,7 +11,7 @@ import styles from "./ShopMap.module.css";
  * it inert, so it takes no focus and cannot trap scrolling; the caller adds "View larger map" and the words for screen
  * readers). The map is only requested when the box comes near the screen.
  */
-export default function ShopMap({ name, lat, lng, interactive = true, className = "" }) {
+export default function ShopMap({ name, lat, lng, interactive = true, className = "", mode = "live" }) {
   const box = useRef(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -41,6 +42,13 @@ export default function ShopMap({ name, lat, lng, interactive = true, className 
         <span className={styles.pin} aria-hidden="true">
           <FontAwesomeIcon icon={faLocationDot} />
         </span>
+      )}
+      {isPreview(mode) ? (
+        <span className={styles.credit}>© OpenStreetMap</span>
+      ) : (
+        <a className={styles.credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" tabIndex={interactive ? undefined : -1}>
+          © OpenStreetMap
+        </a>
       )}
     </div>
   );

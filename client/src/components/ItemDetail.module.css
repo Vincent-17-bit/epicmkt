@@ -776,27 +776,7 @@
   }
 }
 
-/* "Sold from": the shop's map, place and links (C17). */
-.soldWhere {
-  display: grid;
-  gap: var(--space-2);
-  margin-block: var(--space-3);
-}
-.soldMap {
-  aspect-ratio: 16 / 7;
-}
-.soldPlace,
-.soldLinks {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text);
-}
-.soldLink {
-  color: var(--link);
-  font-weight: 600;
-}
-
-/* Order now inside the "Sold by" card: the one filled, full-width button of the card. */
+/* Order now, straight under the quantity: the one filled, full-width button of the buy area. */
 .orderInline {
   display: flex;
   align-items: center;
@@ -819,6 +799,7 @@
 .orderInline:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 @media (hover: hover) { .orderInline:hover { background: var(--primary-hover); } }
 .orderInline .orderTotal { margin-inline-start: var(--space-2); }
+.orderInline { margin-block: var(--space-3); }
 
 /* ---- Phones: tighter, so more of the product shows and nothing is oversized ---- */
 @media (max-width: 47.99rem) {
@@ -826,7 +807,6 @@
   .sold { padding: var(--space-3); gap: var(--space-3); }
   .logo { width: 40px; height: 40px; }
   .actions > * { flex-basis: 6.5rem; }
-  .soldMap { aspect-ratio: 16 / 6; }
   .outline, .chat, .orderInline { height: 44px; font-size: var(--text-sm); }
   .iconBtn { width: 44px; height: 44px; font-size: 1rem; }
   .footer { padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--safe-bottom)); }

@@ -9,6 +9,7 @@ import FlashSticky from "./FlashSticky.jsx";
 import Gallery from "./Gallery.jsx";
 import Header from "./Header.jsx";
 import { BrandStory, CompareTable, ItemImages, ItemIncluded, ItemVideos } from "./ItemSections.jsx";
+import OrderNow from "./OrderNow.jsx";
 import Offers from "./Offers.jsx";
 import Options from "./Options.jsx";
 import ProductInformation, { ProductInfoLink, openProductInfo } from "./ProductInformation.jsx";
@@ -50,10 +51,15 @@ export default function ItemLayout({ ctx }) {
           <>
             <Offers key={item.id} ctx={ctx} />
             <Quantity ctx={ctx} slot={{ item }} />
-            <div id="item-delivery"><Delivery ctx={ctx} /></div>
+            <OrderNow ctx={ctx} />
           </>
         }
-        seller={<SoldFrom ctx={ctx} />}
+        seller={
+          <>
+            <div id="item-delivery"><Delivery ctx={ctx} /></div>
+            <SoldFrom ctx={ctx} />
+          </>
+        }
         after={selective}
       />
       {/* Below the top: first other products (what goes with this one, then similar products from other shops), then this item's own

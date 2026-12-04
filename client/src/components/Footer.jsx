@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faChevronDown, faClock, faEnvelope, faLocationDot, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUp, faChevronDown, faEnvelope, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
 import { site } from "../lib/site.js";
+import { useSiteContact } from "../api/siteContact.js";
 import { businessLinks, helpLinks, links } from "../config/nav.js";
 import { t } from "../i18n/index.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
@@ -45,13 +46,12 @@ const columns = [
   }
 ];
 
-const contactRows = [
-  site.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(site.phone), href: telLink(site.phone) },
-  site.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneKE(site.whatsapp)}`, href: whatsappLink(site.whatsapp), external: true },
-  site.email && { key: "email", icon: faEnvelope, label: site.email, href: `mailto:${site.email}` },
-  site.town && { key: "town", icon: faLocationDot, label: site.town },
-  site.supportHours && { key: "hours", icon: faClock, label: `${t("footer.support")} ${site.supportHours}` }
-].filter(Boolean);
+export const buildContactRows = (c) =>
+  [
+    c.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(c.phone), href: telLink(c.phone) },
+    c.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneKE(c.whatsapp)}`, href: whatsappLink(c.whatsapp), external: true },
+    c.email && { key: "email", icon: faEnvelope, label: c.email, href: `mailto:${c.email}` }
+  ].filter(Boolean);
 
 // Below this width the link groups collapse into an accordion.
 const WIDE = "(min-width: 40rem)";
@@ -82,6 +82,7 @@ function Section({ id, title, area, desktop, children }) {
 
 export default function Footer() {
   const desktop = useMediaQuery(WIDE);
+  const contactRows = buildContactRows(useSiteContact());
 
   return (
     <footer className={styles.footer} data-theme="light">
@@ -112,7 +113,11 @@ export default function Footer() {
             {contactRows.map((row) => (
               <li key={row.key} className={styles.row}>
                 <FontAwesomeIcon icon={row.icon} className={styles.rowIcon} aria-hidden="true" />
-                {row.href ? (
+                {row.to ? (
+                  <Link to={row.to} className={styles.rowLink}>
+                    {row.label}
+                  </Link>
+                ) : row.href ? (
                   <a href={row.href} className={styles.rowLink} {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     {row.label}
                   </a>

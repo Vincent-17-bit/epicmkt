@@ -179,7 +179,6 @@ export default function Preview() {
           business={business}
           icon={faStore}
           statusText={statusText(business)}
-          reviewsText="New"
           distanceKm={null}
           locate={{ label: "Show distance from me" }}
           hoursRows={hoursRows(hours, exceptions, shop.timezone)}
