@@ -50,10 +50,14 @@ export default function ItemLayout({ ctx }) {
           <>
             <Offers key={item.id} ctx={ctx} />
             <Quantity ctx={ctx} slot={{ item }} />
-            <div id="item-delivery"><Delivery ctx={ctx} /></div>
           </>
         }
-        seller={<SoldFrom ctx={ctx} />}
+        seller={
+          <>
+            <div id="item-delivery"><Delivery ctx={ctx} /></div>
+            <SoldFrom ctx={ctx} />
+          </>
+        }
         after={selective}
       />
       {/* Below the top: first other products (what goes with this one, then similar products from other shops), then this item's own

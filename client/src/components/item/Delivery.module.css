@@ -1,5 +1,6 @@
 .root { padding: var(--space-2) var(--space-4); }
 .root[data-flush] { padding: 0; }
+.title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 700; color: var(--text); }
 .list { display: grid; gap: var(--space-2); margin: 0; }
 .row { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
 .icon { grid-row: 1 / span 2; width: 1.25rem; margin-top: 0.125rem; color: var(--primary-pressed); }

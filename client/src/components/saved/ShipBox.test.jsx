@@ -11,7 +11,7 @@ const rice = { key: "r", name: "Rice", blockedCountries: ["ZA"] };
 describe("overseas shipping, as the seller set it", () => {
   it("a shop that does not ship overseas and set nothing shows nothing, on the item page and in the drawer", () => {
     const a = render(<Delivery ctx={{ seller: { id: "s3", name: "Bare" }, item: { name: "x" } }} />);
-    expect(a.container.textContent).toBe("Overseas shipmentNone");
+    expect(a.container.textContent).toBe("DeliveryOverseas shipmentNone");
     const b = render(<ShipBox shop={plain} items={[{ key: "x", name: "x" }]} />);
     expect(b.container.textContent).toBe("");
   });

@@ -41,6 +41,7 @@ export default {
   "ship.to": "Ships to {country}",
   "ship.blocked": "Not available in {country}",
   "delivery.heading": "Delivery",
+  "delivery.local": "Local delivery",
   "delivery.directions": "Directions",
   "delivery.yes": "Available",
   "delivery.pickup": "Pickup",
