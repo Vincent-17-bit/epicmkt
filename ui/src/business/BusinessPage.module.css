@@ -1,10 +1,11 @@
 .root {
   container: biz / inline-size;
+  background: var(--surface-2);
 }
 
 .root .page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   max-width: var(--content-width);
   padding-block: var(--space-5) clamp(var(--space-5), 5vw, var(--space-7));
   padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
@@ -14,22 +15,19 @@
 .main {
   display: grid;
   align-content: start;
-  gap: var(--space-6);
+  gap: var(--space-3);
   min-width: 0;
 }
 
 @container biz (min-width: 45rem) {
-  .root .page,
-  .root .heroInner {
+  .root .page {
     padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right));
   }
 }
 
 .about {
   display: grid;
-  gap: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 2px solid var(--border);
+  gap: var(--space-3);
   scroll-margin-top: calc(var(--header-h) + 4.5rem);
 }
 
@@ -39,7 +37,7 @@
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -73,8 +71,7 @@
 }
 
 @container biz (min-width: 80rem) {
-  .root .page,
-  .root .heroInner {
+  .root .page {
     padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right));
   }
 }
@@ -87,23 +84,22 @@
 }
 
 .hero {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--surface);
-  border-bottom: 2px solid var(--border-strong);
 }
 
-/* The cover runs edge to edge in a modest band, so the products stay near the top. */
 .cover {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 120rem;
-  height: clamp(8rem, 22vw, 14rem);
-  margin-inline: auto;
+  height: clamp(4rem, 11vw, 7rem);
   overflow: hidden;
   background: hsl(var(--hue) 70% 86%);
   color: hsl(var(--hue) 55% 30%);
-  font-size: 3rem;
+  font-size: 2rem;
 }
 
 :global([data-theme="dark"]) .cover {
@@ -119,24 +115,9 @@
 
 .heroInner {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-4);
-  padding-bottom: var(--space-4);
-}
-
-@container biz (min-width: 45rem) {
-  .heroInner {
-    gap: var(--space-5);
-  }
-
-  .logo {
-    width: 9rem;
-    margin-top: -4.5rem;
-  }
-
-  .name {
-    font-size: var(--text-3xl);
-  }
+  padding: var(--space-4);
 }
 
 .logo {
@@ -144,15 +125,14 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: clamp(5.5rem, 24vw, 7.5rem);
+  width: clamp(4.5rem, 18vw, 6rem);
   aspect-ratio: 1;
-  margin-top: calc(clamp(5.5rem, 24vw, 7.5rem) / -2);
   overflow: hidden;
-  border: 4px solid var(--surface);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
 .logoImg {
@@ -161,24 +141,31 @@
   object-fit: cover;
 }
 
-/* Phones: the logo sits on the cover's edge and the name gets the full width below it, instead of being squeezed into
-   three short lines beside the logo. */
-@container biz (max-width: 44.99rem) {
+@container biz (min-width: 45rem) {
   .heroInner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding-bottom: var(--space-3);
+    gap: var(--space-5);
+    padding: var(--space-5);
   }
 
-  .logo {
-    width: clamp(5rem, 22vw, 6rem);
-    margin-top: calc(clamp(5rem, 22vw, 6rem) / -2);
-    font-size: 1.375rem;
+  .name {
+    font-size: var(--text-2xl);
+  }
+}
+
+@container biz (max-width: 44.99rem) {
+  .heroInner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
   }
 
   .titles {
-    padding-top: 0;
+    flex-basis: calc(100% - 6rem - var(--space-3));
+  }
+
+  .heroActions {
+    flex-basis: 100%;
+    margin-inline-start: 0;
   }
 
   .name {
@@ -197,9 +184,8 @@
 .titles {
   display: grid;
   gap: var(--space-1);
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
-  padding-top: var(--space-3);
 }
 
 .name {
@@ -315,8 +301,10 @@
 .section {
   display: grid;
   gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 2px solid var(--border);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
 .h2 {
@@ -357,3 +345,18 @@
 }
 
 .root :is(#services, #offers, #photos) { scroll-margin-top: calc(var(--header-h) + 4.5rem); }
+
+.root .top {
+  max-width: var(--content-width);
+  padding-block: var(--space-3) 0;
+  padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+  margin-inline: auto;
+}
+
+@container biz (min-width: 45rem) {
+  .root .top { padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right)); }
+}
+
+@container biz (min-width: 80rem) {
+  .root .top { padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right)); }
+}

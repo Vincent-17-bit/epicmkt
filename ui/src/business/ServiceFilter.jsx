@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSliders } from "@fortawesome/free-solid-svg-icons";
-import { EMPTY_FILTERS, SORTS, countActive } from "./serviceFilters.js";
+import { EMPTY_FILTERS, countActive } from "./serviceFilters.js";
 import styles from "./ServiceFilter.module.css";
 
 export default function ServiceFilter({ facets, filters, onChange, disabled = false, inline = false }) {
@@ -40,13 +40,20 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
 
   const fields = (
     <>
-          {facets.sections.length > 1 && (
+          {facets.offers && (
+            <label className={styles.check}>
+              <input type="checkbox" checked={filters.offer} onChange={(e) => set({ offer: e.target.checked })} />
+              <span>On offer</span>
+            </label>
+          )}
+
+          {facets.brands.length > 0 && (
             <div className={styles.field}>
-              <label htmlFor={id("section")} className={styles.label}>Category</label>
-              <select id={id("section")} className={styles.control} value={filters.section} onChange={(e) => set({ section: e.target.value })}>
-                <option value="">All categories</option>
-                {facets.sections.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+              <label htmlFor={id("brand")} className={styles.label}>Brand</label>
+              <select id={id("brand")} className={styles.control} value={filters.brand} onChange={(e) => set({ brand: e.target.value })}>
+                <option value="">All brands</option>
+                {facets.brands.map((b) => (
+                  <option key={b} value={b}>{b}</option>
                 ))}
               </select>
             </div>
@@ -93,15 +100,6 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
             </fieldset>
           )}
 
-          <div className={styles.field}>
-            <label htmlFor={id("sort")} className={styles.label}>Sort by</label>
-            <select id={id("sort")} className={styles.control} value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
-              {SORTS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </div>
-
     </>
   );
 
@@ -109,7 +107,7 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
     return (
       <div className={styles.inline} role="group" aria-label="Filter products">
         {fields}
-        <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange(EMPTY_FILTERS)}>
+        <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange({ ...EMPTY_FILTERS, section: filters.section, sort: filters.sort })}>
           Clear all
         </button>
       </div>
@@ -139,7 +137,7 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
           {fields}
 
           <div className={styles.foot}>
-            <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange(EMPTY_FILTERS)}>
+            <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange({ ...EMPTY_FILTERS, section: filters.section, sort: filters.sort })}>
               Clear all
             </button>
             <button type="button" className={styles.done} onClick={() => setOpen(false)}>

@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronRight, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { formatKes, listedOnly, slugify } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import LazyImage from "../components/LazyImage.jsx";
 import OfferChip from "../components/OfferChip.jsx";
 import StockTag from "../components/StockTag.jsx";
-import BusinessSection from "./BusinessSection.jsx";
 import { groupServices } from "./groupServices.js";
 import ServiceFilter from "./ServiceFilter.jsx";
-import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, searchServices } from "./serviceFilters.js";
+import { EMPTY_FILTERS, PAGE_SIZE, SORTS, applyServiceFilters, buildFacets, countActive, searchServices } from "./serviceFilters.js";
 import styles from "./Services.module.css";
 
 const DEPT_DEFAULTS = { all: "All", other: "Other", label: "Browse this shop by department" };
 
-export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, search, Pager }) {
+export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, Pager }) {
   // Out of stock items are not listed to customers. The database already leaves them out; this keeps one from showing.
   const listed = useMemo(() => listedOnly(all), [all]);
   // A shop that sells in more than one department gets a row of chips; "other" is the items with no type (id null).
@@ -25,13 +26,14 @@ export default function Services({ services: all, count, hitSection, focusSectio
   const act = actionProps(preview);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [ownText, setText] = useState("");
-  const text = search ?? ownText;
+  const text = ownText;
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
   const [page, setPage] = useState(1);
   const facets = useMemo(() => buildFacets(services), [services]);
   const filtered = useMemo(() => applyServiceFilters(searchServices(services, query), filters), [services, query, filters]);
   const active = countActive(filters);
+  const narrowed = active > 0 || filters.section !== "";
   const searching = query.trim() !== "";
   const sorted = filters.sort !== "default";
   const canFilter = services.length > 1;
@@ -49,12 +51,12 @@ export default function Services({ services: all, count, hitSection, focusSectio
 
   const ordered = useMemo(() => (sorted ? filtered : groupServices(filtered).flatMap((g) => g.items)), [filtered, sorted]);
   const needed = useMemo(() => {
-    if (searching || active > 0) return 0;
+    if (searching || narrowed) return 0;
     const itemAt = focusItem ? ordered.findIndex((svc) => svc.id === focusItem) : -1;
     const sectionAt = focusSection ? ordered.findIndex((svc) => svc.section && slugify(svc.section) === focusSection) : -1;
     const at = Math.max(itemAt, sectionAt);
     return at < 0 ? 0 : Math.ceil((at + 1) / PAGE_SIZE) * PAGE_SIZE;
-  }, [ordered, searching, active, focusItem, focusSection]);
+  }, [ordered, searching, narrowed, focusItem, focusSection]);
   const limit = Math.max(shown, needed);
   const pages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
   const focusPage = needed > 0 ? Math.ceil(needed / PAGE_SIZE) : 1;
@@ -72,79 +74,131 @@ export default function Services({ services: all, count, hitSection, focusSectio
   };
 
   const clearAll = () => {
-    setFilters(EMPTY_FILTERS);
+    setFilters({ ...EMPTY_FILTERS, sort: filters.sort });
     setText("");
     setQuery("");
   };
 
+  const categories = [{ name: null, label: "All", count: services.length }, ...facets.sections.map((name) => ({ name, label: name, count: facets.sectionCounts[name] }))];
+  const pickSection = (name) => setFilters({ ...filters, section: name ?? "" });
+  const deptList = [{ id: null, key: null, name: dept.all, count: total }, ...chips.map((d) => ({ ...d, key: d.id ?? "other", name: d.id === null ? dept.other : d.name }))];
+  const showRail = chips.length > 0 || facets.sections.length > 1 || canFilter;
+
   return (
-    <BusinessSection
-      title={`All products (${picked === null ? total : services.length})`}
-      id="services"
-      action={canFilter ? <span className={styles.filterTop}><ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /></span> : null}
-    >
-      <div className={styles.shop}>
-        {(chips.length > 0 || canFilter) && (
-          <aside className={styles.rail} aria-label="Browse and filter">
-            {chips.length > 0 && (
-              <nav className={styles.railBlock} aria-label={dept.label}>
-                <h3 className={styles.railTitle}>{dept.title ?? "Categories"}</h3>
-                <ul className={styles.railList}>
-                  {[{ id: null, key: null, name: dept.all, count: total }, ...chips.map((d) => ({ ...d, key: d.id ?? "other", name: d.id === null ? dept.other : d.name }))].map((d) => (
-                    <li key={d.key ?? "all"}>
-                      <button type="button" className={styles.railItem} aria-pressed={picked === d.key} disabled={preview} onClick={() => setDeptId(d.key)}>
-                        <span>{d.name}</span>
-                        <span className={styles.deptCount}>{d.count}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-            {canFilter && (
-              <div className={styles.railBlock}>
-                <h3 className={styles.railTitle}>Filter</h3>
-                <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} inline />
-              </div>
-            )}
-          </aside>
-        )}
-        <div className={styles.results}>
-      {chips.length > 0 && (
-        <div className={`${styles.depts} ${styles.deptsTop}`} role="group" aria-label={dept.label}>
-          <button type="button" className={styles.dept} aria-pressed={picked === null} disabled={preview} onClick={() => setDeptId(null)}>
-            {dept.all}
-          </button>
-          {chips.map((d) => {
-            const id = d.id ?? "other";
-            return (
-              <button key={id} type="button" className={styles.dept} aria-pressed={picked === id} disabled={preview} onClick={() => setDeptId(id)}>
-                {d.id === null ? dept.other : d.name} <span className={styles.deptCount}>{d.count}</span>
+    <section className={styles.shop} id="services" aria-labelledby="services-title">
+      {showRail && (
+        <aside className={styles.rail} aria-label="Browse and filter">
+          {chips.length > 0 && (
+            <nav className={styles.railBlock} aria-label={dept.label}>
+              <h3 className={styles.railTitle}>{dept.title ?? "Departments"}</h3>
+              <ul className={styles.railList}>
+                {deptList.map((d) => (
+                  <li key={d.key ?? "all"}>
+                    <button type="button" className={styles.railItem} aria-pressed={picked === d.key} disabled={preview} onClick={() => setDeptId(d.key)}>
+                      <span>{d.name}</span>
+                      <span className={styles.railEnd}><span className={styles.deptCount}>{d.count}</span><FontAwesomeIcon icon={faChevronRight} aria-hidden="true" /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {facets.sections.length > 1 && (
+            <nav className={styles.railBlock} aria-label="Store category">
+              <h3 className={styles.railTitle}>Store Category</h3>
+              <ul className={styles.railList}>
+                {categories.map((c) => (
+                  <li key={c.name ?? "all"}>
+                    <button type="button" className={styles.railItem} aria-pressed={filters.section === (c.name ?? "")} disabled={preview} onClick={() => pickSection(c.name)}>
+                      <span>{c.label}</span>
+                      <span className={styles.railEnd}><span className={styles.deptCount}>{c.count}</span><FontAwesomeIcon icon={faChevronRight} aria-hidden="true" /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {canFilter && (
+            <div className={styles.railBlock}>
+              <h3 className={styles.railTitle}>Filter</h3>
+              <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} inline />
+            </div>
+          )}
+        </aside>
+      )}
+      <div className={styles.results}>
+        <header className={styles.head}>
+          <h2 id="services-title" className={styles.title}>{`All products (${picked === null ? total : services.length})`}</h2>
+          {canFilter && (
+            <form
+              className={styles.find}
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setQuery(text);
+              }}
+            >
+              <input
+                type="search"
+                className={styles.search}
+                placeholder="Search this store"
+                aria-label="Search this store"
+                autoComplete="off"
+                value={text}
+                disabled={preview}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <button type="submit" className={styles.go} disabled={preview} aria-label="Search">
+                <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
               </button>
-            );
-          })}
-        </div>
-      )}
-      {canFilter && search === undefined && (
-        <input
-          type="search"
-          className={styles.search}
-          placeholder="Search this store"
-          aria-label="Search this store"
-          autoComplete="off"
-          value={text}
-          disabled={preview}
-          onChange={(e) => setText(e.target.value)}
-        />
-      )}
-      {(active > 0 || searching) && (
-        <p className={styles.status} role="status">
-          Showing {filtered.length} of {services.length}
-          <button type="button" className={styles.reset} onClick={clearAll}>
-            Clear
-          </button>
-        </p>
-      )}
+            </form>
+          )}
+        </header>
+        {canFilter && (
+          <div className={styles.bar}>
+            <span className={styles.found} role="status">
+              {narrowed || searching ? `Showing ${filtered.length} of ${services.length}` : `${services.length} ${services.length === 1 ? "product" : "products"}`}
+              {(narrowed || searching) && (
+                <button type="button" className={styles.reset} onClick={clearAll}>
+                  Clear
+                </button>
+              )}
+            </span>
+            <label className={styles.sort}>
+              <span>Sort by</span>
+              <select value={filters.sort} disabled={preview} onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>
+                {SORTS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+            <span className={styles.filterTop}><ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /></span>
+          </div>
+        )}
+        {facets.sections.length > 1 && (
+          <div className={`${styles.depts} ${styles.deptsTop}`} role="group" aria-label="Browse by category">
+            {categories.map((c) => (
+              <button key={c.name ?? "all"} type="button" className={styles.dept} aria-pressed={filters.section === (c.name ?? "")} disabled={preview} onClick={() => pickSection(c.name)}>
+                {c.label} <span className={styles.deptCount}>{c.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {chips.length > 0 && (
+          <div className={`${styles.depts} ${styles.deptsTop}`} role="group" aria-label={dept.label}>
+            <button type="button" className={styles.dept} aria-pressed={picked === null} disabled={preview} onClick={() => setDeptId(null)}>
+              {dept.all}
+            </button>
+            {chips.map((d) => {
+              const id = d.id ?? "other";
+              return (
+                <button key={id} type="button" className={styles.dept} aria-pressed={picked === id} disabled={preview} onClick={() => setDeptId(id)}>
+                  {d.id === null ? dept.other : d.name} <span className={styles.deptCount}>{d.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       {services.length === 0 && <p className={styles.empty}>No products listed yet.</p>}
       {services.length > 0 && filtered.length === 0 && (
         <p className={styles.empty}>{searching ? "Nothing matches your search." : "Nothing matches those filters."}</p>
@@ -184,8 +238,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
           Show more
         </button>
       )}
-        </div>
       </div>
-    </BusinessSection>
+    </section>
   );
 }

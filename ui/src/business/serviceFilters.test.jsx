@@ -32,6 +32,19 @@ describe("service filters", () => {
     expect(f.price).toEqual({ min: 100, max: 200 });
     expect(f.availability).toEqual(["Available", "Low stock", "Unavailable"]);
   });
+  it("filters by brand and offer, and lists brands and offers as facets", () => {
+    const items = [
+      { id: "a", name: "A", brand: "X", offer: { id: 1 } },
+      { id: "b", name: "B", brand: "Y" },
+      { id: "c", name: "C", brand: "X" }
+    ];
+    expect(applyServiceFilters(items, { ...EMPTY_FILTERS, brand: "X" }).map((s) => s.id)).toEqual(["a", "c"]);
+    expect(applyServiceFilters(items, { ...EMPTY_FILTERS, offer: true }).map((s) => s.id)).toEqual(["a"]);
+    const f = buildFacets(items);
+    expect(f.brands).toEqual(["X", "Y"]);
+    expect(f.offers).toBe(true);
+    expect(f.sectionCounts).toEqual({});
+  });
   it("searches name, brand, section and tags without case", () => {
     const items = [
       { id: "a", name: "Red Shoe", brand: "Nike", section: "Footwear", tags: ["running"] },

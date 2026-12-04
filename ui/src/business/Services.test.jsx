@@ -60,11 +60,36 @@ describe("Services on the store page", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 200));
     });
-    expect(list.getByText("Showing 1 of 3")).toBeInTheDocument();
+    expect(list.getByText(/Showing 1 of 3/)).toBeInTheDocument();
     expect(list.queryByText("Fade cut")).not.toBeInTheDocument();
     fireEvent.click(list.getByRole("button", { name: "Clear" }));
     expect(list.getByText("Fade cut")).toBeInTheDocument();
     expect(list.queryByText(/Showing/)).toBeNull();
+  });
+
+  it("searches on submit too, within this store's products only", () => {
+    const list = view([svc("a", "Fade cut"), svc("b", "Beard trim")]);
+    fireEvent.change(list.getByPlaceholderText("Search this store"), { target: { value: "beard" } });
+    fireEvent.click(list.getByRole("button", { name: "Search" }));
+    expect(list.getByText("Beard trim")).toBeInTheDocument();
+    expect(list.queryByText("Fade cut")).toBeNull();
+  });
+
+  it("filters by store category and by brand, and sorts", () => {
+    const list = view([
+      svc("a", "Fade cut", { section: "Cuts", brand: "Acme", priceKes: 300 }),
+      svc("b", "Beard trim", { section: "Shaves", brand: "Zed", priceKes: 100 }),
+      svc("c", "Wax", { section: "Shaves", brand: "Acme", priceKes: 200 })
+    ]);
+    const cats = list.getByRole("group", { name: "Browse by category" });
+    fireEvent.click(within(cats).getByRole("button", { name: /Shaves/ }));
+    expect(list.queryByText("Fade cut")).toBeNull();
+    fireEvent.change(list.getByLabelText("Sort by"), { target: { value: "price_asc" } });
+    const names = list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent);
+    expect(names[0]).toMatch(/Beard/);
+    fireEvent.change(list.getAllByLabelText("Brand", { selector: "select" })[0], { target: { value: "Acme" } });
+    expect(list.queryByText("Beard trim")).toBeNull();
+    expect(list.getByText("Wax")).toBeInTheDocument();
   });
 
   it("shows no search or paging for a one item store", () => {
