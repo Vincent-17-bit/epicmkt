@@ -268,3 +268,37 @@
 .service[data-save] .price {
   padding-right: 26px;
 }
+
+.shop { display: grid; gap: var(--space-4); min-width: 0; }
+.results { display: grid; gap: var(--space-4); min-width: 0; align-content: start; }
+.rail { display: none; }
+
+@container biz (min-width: 64rem) {
+  .shop { grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .rail {
+    display: grid;
+    gap: var(--space-4);
+    position: sticky;
+    top: calc(var(--header-h) + 4.5rem);
+    max-height: calc(100dvh - var(--header-h) - 5.5rem);
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .filterTop, .deptsTop { display: none; }
+}
+
+.railBlock { display: grid; gap: var(--space-2); }
+.railBlock + .railBlock { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.railTitle { font-size: var(--text-md); font-weight: 700; }
+.railList { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.railItem {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%;
+  min-height: 2.5rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer;
+}
+.railItem:hover:not(:disabled) { background: var(--surface-2); }
+.railItem[aria-pressed="true"] { background: var(--primary-tint); font-weight: 700; }
+.railItem:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }

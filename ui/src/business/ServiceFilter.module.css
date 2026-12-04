@@ -169,3 +169,6 @@
     width: 20rem;
   }
 }
+
+.inline { display: grid; gap: var(--space-3); }
+.inline .clear { justify-self: start; }

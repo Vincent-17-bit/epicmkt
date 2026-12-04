@@ -4,7 +4,7 @@ import { faSliders } from "@fortawesome/free-solid-svg-icons";
 import { EMPTY_FILTERS, SORTS, countActive } from "./serviceFilters.js";
 import styles from "./ServiceFilter.module.css";
 
-export default function ServiceFilter({ facets, filters, onChange, disabled = false }) {
+export default function ServiceFilter({ facets, filters, onChange, disabled = false, inline = false }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const button = useRef(null);
@@ -38,26 +38,8 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
   const set = (patch) => onChange({ ...filters, ...patch });
   const id = (name) => `${uid}-${name}`;
 
-  return (
-    <div className={styles.wrap} ref={wrap}>
-      <button
-        ref={button}
-        type="button"
-        className={styles.btn}
-        aria-expanded={open}
-        aria-controls={id("panel")}
-        aria-haspopup="true"
-        aria-label={active ? `Filter products, ${active} active` : "Filter products"}
-        disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-        <span className={styles.btnText}>Filter</span>
-        {active > 0 && <span className={styles.badge}>{active}</span>}
-      </button>
-
-      {open && (
-        <div ref={panel} id={id("panel")} className={styles.panel} role="group" aria-label="Filter products">
+  const fields = (
+    <>
           {facets.sections.length > 1 && (
             <div className={styles.field}>
               <label htmlFor={id("section")} className={styles.label}>Category</label>
@@ -119,6 +101,42 @@ export default function ServiceFilter({ facets, filters, onChange, disabled = fa
               ))}
             </select>
           </div>
+
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div className={styles.inline} role="group" aria-label="Filter products">
+        {fields}
+        <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange(EMPTY_FILTERS)}>
+          Clear all
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.wrap} ref={wrap}>
+      <button
+        ref={button}
+        type="button"
+        className={styles.btn}
+        aria-expanded={open}
+        aria-controls={id("panel")}
+        aria-haspopup="true"
+        aria-label={active ? `Filter products, ${active} active` : "Filter products"}
+        disabled={disabled}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
+        <span className={styles.btnText}>Filter</span>
+        {active > 0 && <span className={styles.badge}>{active}</span>}
+      </button>
+
+      {open && (
+        <div ref={panel} id={id("panel")} className={styles.panel} role="group" aria-label="Filter products">
+          {fields}
 
           <div className={styles.foot}>
             <button type="button" className={styles.clear} disabled={active === 0} onClick={() => onChange(EMPTY_FILTERS)}>

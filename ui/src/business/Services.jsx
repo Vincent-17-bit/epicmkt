@@ -81,10 +81,37 @@ export default function Services({ services: all, count, hitSection, focusSectio
     <BusinessSection
       title={`All products (${picked === null ? total : services.length})`}
       id="services"
-      action={canFilter ? <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /> : null}
+      action={canFilter ? <span className={styles.filterTop}><ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} /></span> : null}
     >
+      <div className={styles.shop}>
+        {(chips.length > 0 || canFilter) && (
+          <aside className={styles.rail} aria-label="Browse and filter">
+            {chips.length > 0 && (
+              <nav className={styles.railBlock} aria-label={dept.label}>
+                <h3 className={styles.railTitle}>{dept.title ?? "Categories"}</h3>
+                <ul className={styles.railList}>
+                  {[{ id: null, key: null, name: dept.all, count: total }, ...chips.map((d) => ({ ...d, key: d.id ?? "other", name: d.id === null ? dept.other : d.name }))].map((d) => (
+                    <li key={d.key ?? "all"}>
+                      <button type="button" className={styles.railItem} aria-pressed={picked === d.key} disabled={preview} onClick={() => setDeptId(d.key)}>
+                        <span>{d.name}</span>
+                        <span className={styles.deptCount}>{d.count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            {canFilter && (
+              <div className={styles.railBlock}>
+                <h3 className={styles.railTitle}>Filter</h3>
+                <ServiceFilter facets={facets} filters={filters} onChange={setFilters} disabled={preview} inline />
+              </div>
+            )}
+          </aside>
+        )}
+        <div className={styles.results}>
       {chips.length > 0 && (
-        <div className={styles.depts} role="group" aria-label={dept.label}>
+        <div className={`${styles.depts} ${styles.deptsTop}`} role="group" aria-label={dept.label}>
           <button type="button" className={styles.dept} aria-pressed={picked === null} disabled={preview} onClick={() => setDeptId(null)}>
             {dept.all}
           </button>
@@ -157,6 +184,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
           Show more
         </button>
       )}
+        </div>
+      </div>
     </BusinessSection>
   );
 }
