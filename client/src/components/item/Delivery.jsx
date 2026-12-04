@@ -19,7 +19,8 @@ export function deliveryRows({ seller, item }) {
   if (own || (seller.delivery && typeof seller.delivery === "object")) {
     const info = itemDeliveryInfo(own, deliveryInfo(seller));
     const area = seller.area || seller.townName || seller.town || "";
-    rows.push({ key: "delivery", icon: info.offers ? faTruckFast : faStore, label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : area ? `${t("delivery.pickupOnly")} · ${area}` : t("delivery.pickupOnly") });
+    rows.push({ key: "delivery", icon: faTruckFast, label: t("delivery.heading"), value: info.offers ? t("delivery.yes") : t("ship.none"), none: !info.offers });
+    if (own?.mode !== "custom") rows.push({ key: "pickup", icon: faStore, label: t("delivery.pickup"), value: area || t("delivery.atShop") });
   }
   const ship = shipSummary({ shop: seller, item });
   const row = { key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas") };
@@ -42,13 +43,13 @@ function Countries({ codes }) {
   );
 }
 
-export default function Delivery({ ctx }) {
+export default function Delivery({ ctx, flush = false }) {
   const seller = ctx?.seller;
   if (!seller) return null;
   const rows = deliveryRows({ seller, item: ctx.item });
 
   return (
-    <section className={styles.root} aria-label={t("delivery.heading")}>
+    <section className={styles.root} data-flush={flush ? "" : undefined} aria-label={t("delivery.heading")}>
       <dl className={styles.list}>
         {rows.map((r) => (
           <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined}>

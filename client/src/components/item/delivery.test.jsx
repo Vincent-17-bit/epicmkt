@@ -19,25 +19,27 @@ describe("Delivery says delivered or pickup, and nothing about cost", () => {
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
-  it("a shop that does not deliver says pickup only, with where to collect, on one line", () => {
+  it("a shop that does not deliver says None for delivery and where to collect", () => {
     mount(pickup);
-    expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Milimani")).toBeInTheDocument();
+    expect(screen.getAllByText("None")).toHaveLength(2);
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("an item set to pickup only says so even when the shop delivers", () => {
     mount(delivers, { deliveryOverride: { mode: "none" } });
-    expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Milimani")).toBeInTheDocument();
     expect(screen.queryByText("Available")).toBeNull();
   });
 
   it("an item set to delivered says so even when the shop does not deliver", () => {
     mount(pickup, { deliveryOverride: { mode: "custom" } });
     expect(screen.getByText("Available")).toBeInTheDocument();
+    expect(screen.queryByText("Pickup")).toBeNull();
   });
 
-  it("a shop that set nothing shows no delivery row and says no overseas shipment", () => {
+  it("a shop that set nothing shows no delivery rows and says no overseas shipment", () => {
     const { container } = mount(shop);
     expect(container.querySelectorAll("[data-row]")).toHaveLength(1);
     expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
@@ -71,12 +73,12 @@ describe("directionsHref", () => {
 describe("delivery and overseas share one block", () => {
   const abroad = { ...shop, delivery: { offers: true, overseas: { ships: true, countries: ["IN", "AE", "GB"], note: "Courier, 5 to 10 days" } } };
 
-  it("lists delivery and the overseas countries as two rows, in plain text", () => {
+  it("lists delivery, pickup and the overseas countries as three rows, in plain text", () => {
     const { container } = mount(abroad);
     expect(screen.getByText("Available")).toBeInTheDocument();
     expect(screen.getByText(/India, United Arab Emirates, United Kingdom/)).toBeInTheDocument();
     expect(screen.getByText("Courier, 5 to 10 days")).toBeInTheDocument();
-    expect(container.querySelectorAll("[data-row]")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-row]")).toHaveLength(3);
   });
 
   it("long country lists collapse and open on request", async () => {
@@ -91,9 +93,9 @@ describe("delivery and overseas share one block", () => {
     expect(screen.getByText("Except India")).toBeInTheDocument();
   });
 
-  it("pickup only and overseas can sit together", () => {
+  it("pickup and overseas sit together when the shop does not deliver", () => {
     mount({ ...abroad, delivery: { ...abroad.delivery, offers: false } });
-    expect(screen.getByText("Pickup only · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Milimani")).toBeInTheDocument();
     expect(screen.getByText("Overseas shipment")).toBeInTheDocument();
   });
 

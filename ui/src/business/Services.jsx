@@ -12,7 +12,7 @@ import styles from "./Services.module.css";
 
 const DEPT_DEFAULTS = { all: "All", other: "Other", label: "Browse this shop by department" };
 
-export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave }) {
+export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, search }) {
   // Out of stock items are not listed to customers. The database already leaves them out; this keeps one from showing.
   const listed = useMemo(() => listedOnly(all), [all]);
   // A shop that sells in more than one department gets a row of chips; "other" is the items with no type (id null).
@@ -24,7 +24,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [text, setText] = useState("");
+  const [ownText, setText] = useState("");
+  const text = search ?? ownText;
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
   const facets = useMemo(() => buildFacets(services), [services]);
@@ -84,7 +85,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
           })}
         </div>
       )}
-      {canFilter && (
+      {canFilter && search === undefined && (
         <input
           type="search"
           className={styles.search}

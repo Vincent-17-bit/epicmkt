@@ -21,6 +21,7 @@ import Location from "./Location.jsx";
 import Photos from "./Photos.jsx";
 import Services from "./Services.jsx";
 import ShareQr from "./ShareQr.jsx";
+import StoreNav from "./StoreNav.jsx";
 import { productCountOf, productsLabel } from "./serviceFilters.js";
 import styles from "./BusinessPage.module.css";
 
@@ -46,6 +47,8 @@ export default function BusinessPage({
   departmentLabels,
   focusSection,
   focusItem,
+  fulfilment,
+  searchLabel,
   shareNote,
   crumbInert = false,
   breadcrumbs,
@@ -63,6 +66,7 @@ export default function BusinessPage({
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [lightbox, setLightbox] = useState(null);
+  const [search, setSearch] = useState("");
   const track = (type) => () => onContact?.(business, type);
   const whatsappHref = whatsappLink(business.whatsapp, `Hi ${business.name}, I found you on EpicMKT.`);
   const callHref = telLink(business.phone);
@@ -81,6 +85,18 @@ export default function BusinessPage({
         {breadcrumbs}
       </Container>
       <BusinessHero business={business} icon={icon} />
+      <StoreNav
+        tabs={[
+          { id: "services", label: "Products" },
+          ...(business.offers.length > 0 ? [{ id: "offers", label: "Offers" }] : []),
+          ...(business.gallery.length > 0 ? [{ id: "photos", label: "Photos" }] : []),
+          { id: "about", label: "About" }
+        ]}
+        search={search}
+        onSearch={setSearch}
+        disabled={preview}
+        label={searchLabel}
+      />
 
       <Container className={styles.page}>
         {quickActions && (
@@ -105,6 +121,8 @@ export default function BusinessPage({
             {business.shopSettings?.partialClosureMessage && (
               <p className={styles.partial} data-testid="partial-closure" role="status">{business.shopSettings.partialClosureMessage}</p>
             )}
+
+            {fulfilment}
 
             <p className={styles.description}>{business.description}</p>
 
@@ -168,6 +186,7 @@ export default function BusinessPage({
               renderSave={renderSave}
               departments={departments}
               departmentLabels={departmentLabels}
+              search={search}
             />
 
             {business.gallery.length > 0 && (
@@ -181,7 +200,7 @@ export default function BusinessPage({
               <Details title={detailsTitle}>{details}</Details>
             )}
           </div>
-          <aside className={styles.side}>
+          <aside className={styles.side} id="about" aria-label="About this store">
             <Hours rows={hoursRows} caption={hoursCaption} />
 
             <Location name={business.name} lat={business.lat} lng={business.lng} directionsHref={directionsHref} mode={mode} onDirections={track("directions")} />
