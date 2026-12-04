@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faChevronDown, faClock, faEnvelope, faLocationDot, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUp, faChevronDown, faClock, faEnvelope, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
 import { site } from "../lib/site.js";
@@ -46,14 +46,11 @@ const columns = [
   }
 ];
 
-const mapsLink = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-
 export const buildContactRows = (c) =>
   [
     c.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(c.phone), href: telLink(c.phone) },
     c.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneKE(c.whatsapp)}`, href: whatsappLink(c.whatsapp), external: true },
     c.email && { key: "email", icon: faEnvelope, label: c.email, href: `mailto:${c.email}` },
-    c.town && { key: "town", icon: faLocationDot, label: c.town, href: mapsLink(c.town), external: true },
     c.hours && { key: "hours", icon: faClock, label: `${t("footer.support")} ${c.hours}`, to: "/contact" }
   ].filter(Boolean);
 
