@@ -47,6 +47,7 @@ export default function BusinessPage({
   focusSection,
   focusItem,
   fulfilment,
+  highlights,
   Pager,
   searchLabel,
   shareNote,
@@ -95,6 +96,7 @@ export default function BusinessPage({
             <span className={styles.rating}>{productsLabel(productCount)}</span>
           </div>
         }
+        highlights={highlights}
         actions={
           <ActionRow
             callHref={callHref}
