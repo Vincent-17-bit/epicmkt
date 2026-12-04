@@ -251,12 +251,6 @@
   font-weight: 800;
 }
 
-.emptyBody {
-  margin: 0;
-  max-width: 18rem;
-  color: var(--text-muted);
-}
-
 .browse,
 .keep,
 .danger {

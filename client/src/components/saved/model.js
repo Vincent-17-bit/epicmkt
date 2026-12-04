@@ -89,7 +89,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
       status: "unavailable",
       reason,
       link: back,
-      chip: reason === "gone" ? chip("muted", t("saved.chipGone")) : back ? chip("warn", t("saved.chipSoldOut")) : null,
+      chip: back ? chip("warn", t("saved.chipSoldOut")) : null,
       was: unit !== null ? formatKes(lineTotal(unit, entry.qty)) : null,
       note: "",
       qty: entry.qty
@@ -141,13 +141,20 @@ export function buildView(entries, data, { stale = false } = {}) {
     let priced = 0;
     for (const l of lines) if (finite(l.total)) priced += 1;
     const subtotal = sumTotals(lines.filter((l) => finite(l.total)).map((l) => l.total));
+    const name = shop?.name || first.snap?.businessName || t("saved.notListedShop");
+    const slug = shop?.slug || first.businessSlug || "";
+    // The lines a buyer can act on stay in the shop's box; the ones that cannot be bought are gathered in one quiet section at the bottom
+    // of the list (each remembers its shop's name), so a box never carries a dead line and its subtotal is only what can be ordered.
+    const buyable = lines.filter((l) => l.status !== "unavailable");
+    for (const l of lines) if (l.status === "unavailable") { l.shopName = name; l.shopSlug = slug; }
     groups.push({
       businessId,
-      slug: shop?.slug || first.businessSlug || "",
-      name: shop?.name || first.snap?.businessName || t("saved.notListedShop"),
+      slug,
+      name,
       shop,
       shopGone,
       lines,
+      buyable,
       activity: Math.max(...list.map(ts)),
       subtotal,
       priced,
@@ -156,8 +163,14 @@ export function buildView(entries, data, { stale = false } = {}) {
   }
   // Shops that are live come first, newest activity on top; a shop that is not on EpicMKT right now sinks to the bottom, still there but out of the way.
   groups.sort((a, b) => Number(a.shopGone) - Number(b.shopGone) || b.activity - a.activity);
+  const unavailable = groups.flatMap((g) => g.lines.filter((l) => l.status === "unavailable"));
+  const live = groups.filter((g) => g.buyable.length > 0);
   return {
     groups,
+    // The part of the list that can be ordered, and the part that cannot (see above).
+    live,
+    unavailable,
+    liveCount: live.reduce((n, g) => n + g.buyable.length, 0),
     count: entries.length,
     shops: groups.length,
     total: sumTotals(groups.map((g) => g.subtotal)),

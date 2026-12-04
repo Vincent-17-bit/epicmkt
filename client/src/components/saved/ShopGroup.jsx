@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faCircleInfo, faLocationArrow, faPhone, faStoreSlash, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faLocationArrow, faPhone, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { directionsLink, formatDate, formatDistance, formatKes, formatTime, distanceKm, telLink, whatsappLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
@@ -28,7 +28,8 @@ const sentText = (at) => {
   return same ? fill("saved.sentAt", { time: formatTime(at) }) : fill("saved.sentOn", { date: formatDate(at, { year: undefined }) });
 };
 
-// One shop's box: its head, its lines (the first four, then "Show N more"), its subtotal and the one button that sends the whole list.
+// One shop's box: its head, the lines that can be ordered (the first four, then "Show N more"), its subtotal and the one button that sends the whole
+// list. A line that cannot be bought is not here: the Unavailable section at the bottom of the list holds it.
 export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const uid = useId();
   const { removeLines } = useSaveActions();
@@ -36,8 +37,8 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const exact = useGeoStore((s) => s.exact);
   const sentAt = useSaved((s) => s.sentAt[group.businessId] ?? 0);
   const { shop } = group;
-  const shown = all ? group.lines : group.lines.slice(0, FIRST);
-  const hidden = group.lines.length - shown.length;
+  const shown = all ? group.buyable : group.buyable.slice(0, FIRST);
+  const hidden = group.buyable.length - shown.length;
   const lat = Number(shop?.lat);
   const lng = Number(shop?.lng);
   const hasPin = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
@@ -49,9 +50,6 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const whatsapp = shop?.whatsapp;
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, delivery: chosenDelivery, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 
-  // The footer is for totals and the ways to reach the shop; a box with neither (a shop that is gone, or a lone sold-out line) has no empty bar.
-  const hasFooter = !group.shopGone && (group.lines.some((l) => l.status !== "unavailable") || group.priced > 0 || sentAt > 0 || Boolean(href) || Boolean(shop?.phone) || hasPin);
-
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
     for (const l of lines) logContactEvent({ businessId: group.businessId, itemId: l.itemId ?? l.entry.itemId, type: "whatsapp" });
@@ -60,22 +58,22 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
     savedList().markSent(group.businessId);
   };
   const onCall = () => logContactEvent({ businessId: group.businessId, itemId: lines[0]?.itemId ?? lines[0]?.entry.itemId, type: "call" });
-  const status = shop ? (shop.isOpen ? t("saved.open") : shop.statusLine || t("saved.closed")) : "";
+  // Open or Closed, nothing longer: the shop's own hours are one tap away on its page (the full line is the tooltip).
+  const status = shop ? (shop.isOpen ? t("saved.open") : t("saved.closed")) : "";
   const visit = (e) => {
     e.preventDefault();
     goTo(`/b/${encodeURIComponent(group.slug)}`);
   };
 
   return (
-    <section className={styles.box} aria-labelledby={`${uid}-h`} data-testid="saved-shop" data-gone={group.shopGone ? "true" : undefined} style={{ "--i": Math.min(index, 6) }}>
+    <section className={styles.box} aria-labelledby={`${uid}-h`} data-testid="saved-shop" style={{ "--i": Math.min(index, 6) }}>
       <header className={styles.head}>
         <span className={styles.logo} aria-hidden="true">
           {shop?.logo ? <img src={resizedUrl(shop.logo, 64)} width={32} height={32} alt="" loading="lazy" decoding="async" className={styles.logoImg} /> : group.name.slice(0, 1).toUpperCase()}
-          {group.shopGone && <FontAwesomeIcon icon={faStoreSlash} className={styles.logoBadge} />}
         </span>
         <div className={styles.who}>
           <h3 id={`${uid}-h`} className={styles.name}>
-            {group.slug && !group.shopGone ? (
+            {group.slug ? (
               <Link to={`/b/${group.slug}`} className={styles.nameLink} onClick={visit}>
                 {group.name}
               </Link>
@@ -84,49 +82,34 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             )}
             {shop?.verified && <FontAwesomeIcon icon={faCircleCheck} className={styles.verified} title="Verified" aria-label="Verified" />}
           </h3>
-          {group.shopGone ? (
-            <p className={styles.meta}>{t("saved.shopGone")}</p>
-          ) : (
-            <p className={styles.meta}>
-              <span className={styles.status} data-open={shop?.isOpen ? "true" : "false"}>{status}</span>
-              {Number.isFinite(km) && <span className={styles.dot}>{formatDistance(km)}</span>}
-              <span className={styles.dot}>{group.lines.length === 1 ? t("saved.itemOne") : fill("saved.itemMany", { n: String(group.lines.length) })}</span>
-            </p>
-          )}
+          <p className={styles.meta}>
+            <span className={styles.status} data-open={shop?.isOpen ? "true" : "false"} title={!shop?.isOpen ? shop?.statusLine || undefined : undefined}>{status}</span>
+            {Number.isFinite(km) && <span className={styles.dot}>{formatDistance(km)}</span>}
+          </p>
         </div>
         <button
           type="button"
           className={styles.trash}
           aria-label={fill("saved.removeShop", { name: group.name })}
           title={t("saved.removeShopShort")}
-          onClick={() => removeLines(group.lines.map((l) => l.key), { detail: group.name })}
+          onClick={() => removeLines(group.buyable.map((l) => l.key), { detail: group.name })}
         >
           <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
         </button>
       </header>
-
-      {group.shopGone && (
-        <div className={styles.notice} role="note" data-testid="saved-shop-gone">
-          <FontAwesomeIcon icon={faCircleInfo} className={styles.noticeIcon} aria-hidden="true" />
-          <p className={styles.noticeText}>{t("saved.shopGoneNote")}</p>
-          <button type="button" className={styles.noticeBtn} onClick={() => removeLines(group.lines.map((l) => l.key), { detail: group.name })}>
-            {t("saved.removeGone")}
-          </button>
-        </div>
-      )}
 
       <ul className={styles.lines}>
         {shown.map((line) => (
           <SavedLine key={line.key} line={line} loading={loading} goTo={goTo} />
         ))}
       </ul>
-      {(hidden > 0 || all) && group.lines.length > FIRST && (
+      {(hidden > 0 || all) && group.buyable.length > FIRST && (
         <button type="button" className={styles.more} onClick={() => setAll((v) => !v)} aria-expanded={all}>
           {all ? t("saved.showFewer") : fill("saved.showMore", { n: String(hidden) })}
         </button>
       )}
 
-      {hasFooter && <footer className={styles.foot}>
+      <footer className={styles.foot}>
         <DeliveryBox businessId={group.businessId} delivery={delivery} />
         <ShipBox shop={shop} items={group.lines.filter((l) => l.status !== "unavailable")} />
         {(group.priced > 0 || sentAt > 0) && (
@@ -146,7 +129,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
               <FontAwesomeIcon icon={faPhone} aria-hidden="true" />
             </a>
           )}
-          {hasPin && !group.shopGone && (
+          {hasPin && (
             <a href={directionsLink(lat, lng)} {...external} className={styles.icon} aria-label={t("saved.directions")} title={t("saved.directions")}>
               <FontAwesomeIcon icon={faLocationArrow} aria-hidden="true" />
             </a>
@@ -156,14 +139,14 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
               <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
               <span>{t("saved.send")}</span>
             </a>
-          ) : shop?.phone && !group.shopGone ? (
+          ) : shop?.phone ? (
             <a href={telLink(shop.phone)} className={`${styles.send} ${styles.callMain}`} onClick={onCall}>
               <FontAwesomeIcon icon={faPhone} aria-hidden="true" />
               <span>{t("saved.call")}</span>
             </a>
           ) : null}
         </div>
-      </footer>}
+      </footer>
     </section>
   );
 }

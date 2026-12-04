@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faMagnifyingGlass, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { LazyImage, Skeleton, resizedUrl } from "@epicmkt/ui";
 import { formatKes } from "@epicmkt/shared";
 import QuantityStepper from "../QuantityStepper.jsx";
@@ -25,7 +25,6 @@ export default function SavedLine({ line, loading, goTo }) {
     e.preventDefault();
     goTo(to);
   };
-  const similar = `/products?q=${encodeURIComponent(line.name)}`;
   const name = line.link && line.href ? (
     <Link to={line.href} className={styles.nameLink} onClick={(e) => go(e, line.href)}>
       {line.name}
@@ -75,13 +74,6 @@ export default function SavedLine({ line, loading, goTo }) {
         ) : line.optionLabel ? (
           <span className={styles.muted}>{line.optionLabel}</span>
         ) : null}
-        {gone && line.was && <span className={styles.was}>{fill("saved.wasPrice", { price: line.was })}</span>}
-        {gone && (
-          <a href={similar} className={styles.similar} onClick={(e) => go(e, similar)}>
-            <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
-            <span>{t("saved.findSimilar")}</span>
-          </a>
-        )}
         {line.status === "option_gone" && line.picker && (
           <button type="button" className={styles.action} onClick={() => setChoosing(true)}>
             {t("saved.chooseAnother")}

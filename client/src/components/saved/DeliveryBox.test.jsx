@@ -41,15 +41,19 @@ describe("the Saved delivery box", () => {
   it("offers the choice when something is delivered and names what is collected", async () => {
     const sofa = line("Sofa", { mode: "none" });
     render(<DeliveryBox businessId="b1" delivery={groupDelivery([sofa, line("Rice")], delivers)} />);
-    expect(screen.getByText("Delivery available")).toBeInTheDocument();
-    expect(screen.getByText("Pickup only: Sofa")).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Deliver to me"));
+    expect(screen.getByRole("group", { name: "How to get it" })).toBeInTheDocument();
+    expect(screen.getByText("Pick up only: Sofa")).toBeInTheDocument();
+    expect(screen.getByLabelText("Deliver")).not.toBeChecked();
+    await userEvent.click(screen.getByLabelText("Deliver"));
     expect(useDeliveryChoice.getState().choice.b1).toBe("delivery");
+    expect(screen.getByLabelText("Deliver")).toBeChecked();
+    await userEvent.click(screen.getByLabelText("Pick up"));
+    expect(useDeliveryChoice.getState().choice.b1).toBe("pickup");
   });
 
   it("says pickup only, with no choice, when nothing in the basket is delivered", () => {
     render(<DeliveryBox businessId="b1" delivery={groupDelivery([line("A")], pickup)} />);
-    expect(screen.getByText("Pickup only")).toBeInTheDocument();
+    expect(screen.getByText("Pick up only")).toBeInTheDocument();
     expect(screen.queryByRole("radio")).toBeNull();
   });
 
