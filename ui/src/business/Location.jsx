@@ -11,10 +11,10 @@ export default function Location({ name, lat, lng, directionsHref, mode = "live"
     <BusinessSection title="Location" id="location">
       {preview ? (
         <div {...{ inert: "" }}>
-          <ShopMap name={name} lat={lat} lng={lng} className={styles.mapBox} />
+          <ShopMap name={name} lat={lat} lng={lng} mode={mode} className={styles.mapBox} />
         </div>
       ) : (
-        <ShopMap name={name} lat={lat} lng={lng} className={styles.mapBox} />
+        <ShopMap name={name} lat={lat} lng={lng} mode={mode} className={styles.mapBox} />
       )}
       <MapActions lat={lat} lng={lng} directionsHref={directionsHref} mode={mode} onDirections={onDirections} />
     </BusinessSection>
