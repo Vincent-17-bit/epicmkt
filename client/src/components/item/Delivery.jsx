@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlaneDeparture, faStore, faTruckFast } from "@fortawesome/free-solid-svg-icons";
+import { faLocationDot, faPlaneDeparture, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { ShopMap, MapActions } from "@epicmkt/ui";
 import { countryName, deliveryInfo, formatDistance, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
@@ -21,7 +21,7 @@ export function deliveryRows({ seller, item }) {
     const info = itemDeliveryInfo(own, deliveryInfo(seller));
     const area = seller.area || seller.townName || seller.town || "";
     rows.push({ key: "delivery", icon: faTruckFast, label: t("delivery.local"), value: info.offers ? t("delivery.yes") : t("ship.none"), none: !info.offers });
-    if (own?.mode !== "custom") rows.push({ key: "pickup", icon: faStore, label: t("delivery.pickup"), value: area || t("delivery.atShop") });
+    if (own?.mode !== "custom") rows.push({ key: "pickup", ring: faLocationDot, label: t("delivery.pickup"), value: area || t("delivery.atShop") });
   }
   const ship = shipSummary({ shop: seller, item });
   const row = { key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas") };
@@ -74,7 +74,15 @@ export default function Delivery({ ctx, flush = false }) {
       <dl className={styles.list}>
         {rows.map((r) => (
           <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined}>
-            <FontAwesomeIcon icon={r.icon} className={styles.icon} aria-hidden="true" />
+            {r.ring ? (
+
+              <span className={`${styles.icon} ${styles.ring}`} aria-hidden="true"><FontAwesomeIcon icon={r.ring} /></span>
+
+            ) : (
+
+              <FontAwesomeIcon icon={r.icon} className={styles.icon} aria-hidden="true" />
+
+            )}
             <dt className={styles.label}>{r.label}</dt>
             <dd className={styles.value}>
               {r.countries ? <Countries codes={r.countries} /> : r.value}

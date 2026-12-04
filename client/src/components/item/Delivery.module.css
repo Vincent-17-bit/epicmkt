@@ -4,8 +4,10 @@
 .list { display: grid; gap: var(--space-2); margin: 0; }
 .row { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
 .icon { grid-row: 1 / span 2; width: 1.25rem; margin-top: 0.125rem; color: var(--primary-pressed); }
-.row[data-row="overseas"] .icon { color: #7c3aed; }
-:global([data-theme="dark"]) .row[data-row="overseas"] .icon { color: #c4b5fd; }
+.row[data-row="delivery"] .icon { color: var(--go); }
+.row[data-row="overseas"] .icon { color: var(--ship); }
+.row[data-row="pickup"] .icon { color: var(--primary-pressed); }
+.ring { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.125rem; height: 1.125rem; margin: 0.125rem 0.0625rem 0; border: 2px solid currentColor; border-radius: 50%; font-size: 0.5625rem; }
 .row[data-none] .icon { color: var(--text-muted); }
 .label { margin: 0; font-size: var(--text-sm); line-height: 1.2; color: var(--text-muted); }
 .value { margin: 0; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
