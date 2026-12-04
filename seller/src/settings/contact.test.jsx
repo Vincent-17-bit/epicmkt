@@ -12,6 +12,18 @@ describe("Contact EpicMKT", () => {
     expect(rows[3].href).toBe("https://epicmkt.app/contact");
   });
 
+  it("uses what the admin saved over the deploy defaults, and every row is a link", () => {
+    const rows = contactRows(
+      { phone: "0700000000", whatsapp: "", email: "old@x.test", url: "https://epicmkt.app", town: "Kisumu", supportHours: "" },
+      { phone: "0711222333", whatsapp: "0711222333", email: "help@epicmkt.test", hours: "Mon to Sat, 8am to 6pm" }
+    );
+    expect(rows.find((r) => r.key === "phone").href).toBe("tel:+254711222333");
+    expect(rows.find((r) => r.key === "email").href).toBe("mailto:help@epicmkt.test");
+    expect(rows.find((r) => r.key === "town").href).toMatch(/google\.com\/maps/);
+    expect(rows.find((r) => r.key === "hours").href).toBe("https://epicmkt.app/contact");
+    expect(rows.every((r) => r.href)).toBe(true);
+  });
+
   it("leaves out anything not set", () => {
     expect(contactRows({ phone: "", whatsapp: "", email: "", url: "", town: "", supportHours: "" })).toEqual([]);
   });

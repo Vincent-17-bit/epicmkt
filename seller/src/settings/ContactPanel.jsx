@@ -1,23 +1,39 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { faClock, faEnvelope, faLocationDot, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faEnvelope, faGlobe, faLocationDot, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
+import { useEffect, useState } from "react";
+import * as api from "../api/index.js";
 import { site } from "../lib/site.js";
 import { Section } from "./controls.jsx";
 import styles from "./settings.module.css";
 
-export const contactRows = (s = site) => [
-  s.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(s.phone), href: telLink(s.phone) },
-  s.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `WhatsApp ${formatPhoneKE(s.whatsapp)}`, href: whatsappLink(s.whatsapp), external: true },
-  s.email && { key: "email", icon: faEnvelope, label: s.email, href: `mailto:${s.email}` },
-  s.url && { key: "page", icon: faEnvelope, label: "Contact page", href: `${s.url}/contact`, external: true },
-  s.town && { key: "town", icon: faLocationDot, label: s.town },
-  s.supportHours && { key: "hours", icon: faClock, label: `Support: ${s.supportHours}` }
-].filter(Boolean);
+const mapsLink = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+export const contactRows = (s = site, c = {}) => {
+  const d = { ...s, hours: s.supportHours, ...Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === "string" && v.trim())) };
+  const page = d.url ? `${d.url}/contact` : "";
+  return [
+    d.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(d.phone), href: telLink(d.phone) },
+    d.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `WhatsApp ${formatPhoneKE(d.whatsapp)}`, href: whatsappLink(d.whatsapp), external: true },
+    d.email && { key: "email", icon: faEnvelope, label: d.email, href: `mailto:${d.email}` },
+    page && { key: "page", icon: faGlobe, label: "Contact page", href: page, external: true },
+    d.town && { key: "town", icon: faLocationDot, label: d.town, href: mapsLink(d.town), external: true },
+    d.hours && { key: "hours", icon: faClock, label: `Support: ${d.hours}`, href: page || undefined, external: Boolean(page) }
+  ].filter(Boolean);
+};
 
 /** How to reach EpicMKT, the same details the client site footer shows. */
 export default function ContactPanel() {
-  const rows = contactRows();
+  const [saved, setSaved] = useState({});
+  useEffect(() => {
+    let alive = true;
+    api.supportContacts().then((c) => alive && setSaved(c || {})).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const rows = contactRows(site, saved);
   return (
     <Section id="contact" title="Contact EpicMKT">
       <p className={styles.rowHint}>Need help with your shop, your plan or a listing? Reach us here.</p>
