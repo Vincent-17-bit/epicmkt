@@ -146,7 +146,6 @@ export default function Business() {
       Pager={Pagination}
       fulfilment={<Delivery ctx={{ seller: data }} flush />}
       highlights={<FulfilmentChips ctx={{ seller: data }} />}
-      searchLabel={t("shop.search")}
       flash={<FlashStrip id="business-flash-title" businessId={data.id} heat={false} />}
       socials={socialLinks(data.socials)}
       qr={<QrCode slug={data.slug} plan={data.plan} hasLogo={!!data.logoUrl} label={`QR code linking to ${data.name}`} />}

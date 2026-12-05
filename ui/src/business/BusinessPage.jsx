@@ -21,7 +21,6 @@ import Location from "./Location.jsx";
 import Photos from "./Photos.jsx";
 import Services from "./Services.jsx";
 import ShareQr from "./ShareQr.jsx";
-import StoreNav from "./StoreNav.jsx";
 import { productCountOf, productsLabel } from "./serviceFilters.js";
 import styles from "./BusinessPage.module.css";
 
@@ -49,7 +48,6 @@ export default function BusinessPage({
   fulfilment,
   highlights,
   Pager,
-  searchLabel,
   shareNote,
   crumbInert = false,
   breadcrumbs,
@@ -67,7 +65,6 @@ export default function BusinessPage({
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [lightbox, setLightbox] = useState(null);
-  const [search, setSearch] = useState("");
   const track = (type) => () => onContact?.(business, type);
   const whatsappHref = whatsappLink(business.whatsapp, `Hi ${business.name}, I found you on EpicMKT.`);
   const callHref = telLink(business.phone);
@@ -85,6 +82,7 @@ export default function BusinessPage({
       <Container className={styles.crumbRow} {...(crumbInert ? { inert: "", "aria-hidden": true } : {})}>
         {breadcrumbs}
       </Container>
+      <Container className={styles.top}>
       <BusinessHero
         business={business}
         icon={icon}
@@ -111,18 +109,7 @@ export default function BusinessPage({
           />
         }
       />
-      <StoreNav
-        tabs={[
-          { id: "services", label: "Products" },
-          ...(business.offers.length > 0 ? [{ id: "offers", label: "Offers" }] : []),
-          ...(business.gallery.length > 0 ? [{ id: "photos", label: "Photos" }] : []),
-          { id: "about", label: "About" }
-        ]}
-        search={search}
-        onSearch={setSearch}
-        disabled={preview}
-        label={searchLabel}
-      />
+      </Container>
 
       <Container className={styles.page}>
         {quickActions && (
@@ -153,7 +140,6 @@ export default function BusinessPage({
             renderSave={renderSave}
             departments={departments}
             departmentLabels={departmentLabels}
-            search={search}
             Pager={Pager}
           />
 
