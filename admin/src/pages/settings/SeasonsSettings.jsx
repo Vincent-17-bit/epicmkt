@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { checkSeason } from "@epicmkt/shared";
+import { api } from "../../api/index.js";
+import { ACTION_TEXT } from "../../api/errors.js";
+import Button from "../../components/Button.jsx";
+import LoadError from "../../components/LoadError.jsx";
+import { useToast } from "../../components/Toast.jsx";
+import { friendlyError } from "../../lib/businessDetail.js";
+
+const fieldsOf = (s) => ({ id: s.id, name: s.name, headline: s.headline, subline: s.subline, startsOn: s.startsOn, endsOn: s.endsOn, enabled: s.enabled });
+const same = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
+
+function SeasonCard({ season, saving, onSave }) {
+  const [form, setForm] = useState(fieldsOf(season));
+  useEffect(() => setForm(fieldsOf(season)), [season]);
+  const problem = checkSeason(form);
+  const changed = !same(form, fieldsOf(season));
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const status = season.live ? "Live now" : season.enabled ? "On, waiting for its dates" : "Off";
+  return (
+    <form className="season-card" data-live={season.live ? "" : undefined} aria-label={season.name} onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
+      <div className="season-card__head">
+        <h3 className="heading-sm">{season.name}</h3>
+        <span className="season-card__status" data-state={season.live ? "live" : season.enabled ? "wait" : "off"}>{status}</span>
+      </div>
+      <label className="season-card__switch">
+        <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
+        <span>Switch this season on</span>
+      </label>
+      <div className="season-card__grid">
+        <label>First day<input type="date" value={form.startsOn} onChange={set("startsOn")} /></label>
+        <label>Last day<input type="date" value={form.endsOn} onChange={set("endsOn")} /></label>
+      </div>
+      <label>Name<input type="text" maxLength={60} value={form.name} onChange={set("name")} /></label>
+      <label>Headline<input type="text" maxLength={80} value={form.headline} onChange={set("headline")} /></label>
+      <label>Line under it<textarea rows={2} maxLength={200} value={form.subline} onChange={set("subline")} /></label>
+      <div className="season-card__foot">
+        <span className="muted">{season.tied} {season.tied === 1 ? "item" : "items"} tied by shops</span>
+        <Button type="submit" variant="primary" disabled={!changed || Boolean(problem) || saving}>{saving ? "Saving" : "Save"}</Button>
+      </div>
+      {problem ? <p className="muted" role="status">{ACTION_TEXT[problem]}</p> : null}
+    </form>
+  );
+}
+
+/** Settings > Seasons: switch a season on for a date range, edit its words, or put the whole site back to normal. */
+export default function SeasonsSettings() {
+  const client = useQueryClient();
+  const toast = useToast();
+  const [error, setError] = useState("");
+  const query = useQuery({ queryKey: ["admin-seasons"], queryFn: () => api.getSeasons(), retry: false });
+  const done = (message) => (list) => {
+    setError("");
+    client.setQueryData(["admin-seasons"], list);
+    client.invalidateQueries({ queryKey: ["admin-audit"] });
+    toast.push({ message });
+  };
+  const fail = (failure) => setError(ACTION_TEXT[failure?.code] ?? friendlyError(failure, "We could not save the season. Try again."));
+  const save = useMutation({ mutationFn: (s) => api.saveSeason(s, `Season ${s.name} ${s.enabled ? "switched on or updated" : "updated"}`), onSuccess: done("Season saved."), onError: fail });
+  const revert = useMutation({ mutationFn: () => api.seasonsDefault("Back to the normal site"), onSuccess: done("The site is back to normal."), onError: fail });
+
+  if (query.isError) return <section className="panel"><LoadError what="the seasons" error={query.error} onRetry={query.refetch} /></section>;
+  if (!query.data) return <section className="panel"><p>Loading…</p></section>;
+  const anyOn = query.data.some((s) => s.enabled);
+
+  return (
+    <section className="panel seasons-set" aria-label="Seasons">
+      <div className="panel__header">
+        <h2 className="heading-sm">Seasons</h2>
+        <Button type="button" variant="secondary" disabled={!anyOn || revert.isPending} onClick={() => revert.mutate()}>{revert.isPending ? "Reverting" : "Back to the normal site"}</Button>
+      </div>
+      {error ? <p role="alert" className="admin-login__error">{error}</p> : null}
+      <p className="muted">One season runs at a time, inside its dates. Shops tie items and free gifts to it, and buyers see the season layer. When the last day passes, or you go back to normal, the layer and every tie disappear and the site is as it was.</p>
+      <div className="seasons-set__list">
+        {query.data.map((s) => <SeasonCard key={s.id} season={s} saving={save.isPending && save.variables?.id === s.id} onSave={(form) => save.mutate(form)} />)}
+      </div>
+    </section>
+  );
+}

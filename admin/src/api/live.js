@@ -856,3 +856,9 @@ export const reorderSiteFaqs = ({ ids, reason }) => detailRpc("admin_faq_reorder
 export const deleteSiteFaq = ({ id, reason }) => detailRpc("admin_faq_delete", { p_id: id, p_reason: reason });
 export const getSupportConfig = () => detailRpc("admin_support_get", {});
 export const saveSupportConfig = ({ value, reason }) => detailRpc("admin_support_save", { p_value: value, p_reason: reason });
+
+// Seasons (Christmas, Black Friday, Easter, Ramadhan): migration 0182_seasons.sql. Owner only.
+export const getSeasons = async () => check(await client().rpc("admin_seasons")).data;
+export const saveSeason = async (s, reason) =>
+  check(await client().rpc("admin_season_save", { p_id: s.id, p_name: s.name, p_headline: s.headline, p_subline: s.subline, p_starts_on: s.startsOn, p_ends_on: s.endsOn, p_enabled: s.enabled, p_reason: reason })).data;
+export const seasonsDefault = async (reason) => check(await client().rpc("admin_season_default", { p_reason: reason })).data;

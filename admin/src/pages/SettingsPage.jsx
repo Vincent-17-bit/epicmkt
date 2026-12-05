@@ -8,6 +8,7 @@ import { useToast } from "../components/Toast.jsx";
 import { friendlyError } from "../lib/businessDetail.js";
 import HealthSettings from "./settings/HealthSettings.jsx";
 import ZoomSettings from "./settings/ZoomSettings.jsx";
+import SeasonsSettings from "./settings/SeasonsSettings.jsx";
 
 const FIELDS = ["graceDays", "strikeThreshold", "smsSender", "quietStart", "quietEnd"];
 
@@ -95,6 +96,7 @@ export default function SettingsPage() {
         </div>
       </form>
 
+      <SeasonsSettings />
       <ZoomSettings />
 
       <HealthSettings />

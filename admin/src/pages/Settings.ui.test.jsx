@@ -18,6 +18,7 @@ const api = {
   saveSettings: vi.fn(async (values) => values),
   getZoomSettings: vi.fn(async () => ({ enabled: true, scale: 2, lens: "sky" })),
   saveZoomSettings: vi.fn(async (values) => values),
+  getSeasons: vi.fn(async () => []),
 };
 vi.mock("../api/index.js", () => ({ api, default: api }));
 vi.mock("../components/Toast.jsx", () => ({ useToast: () => ({ push: vi.fn() }) }));
