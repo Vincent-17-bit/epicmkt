@@ -50,7 +50,7 @@
   height: 56px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-3);
 }
