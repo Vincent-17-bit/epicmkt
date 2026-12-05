@@ -19,6 +19,27 @@ export function SeasonRibbon() {
   );
 }
 
+function Badge({ theme, days }) {
+  const label = (
+    <>
+      <b>{days}</b>
+      <small>{days === 1 ? "day" : t("season.days")}</small>
+    </>
+  );
+  if (theme === "ramadhan")
+    return (
+      <span className={styles.badgeArt}>
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path d="M62 6A44 44 0 1 0 62 94A52 52 0 0 1 62 6Z" fill="var(--season-a)" />
+          <path d="M80 30l3.5 8.5 9 .8-6.9 6 2.2 8.9-7.8-5-7.8 5 2.2-8.9-6.9-6 9-.8z" fill="var(--season-b)" />
+        </svg>
+        <span>{label}</span>
+      </span>
+    );
+  if (theme === "easter") return <span className={styles.egg}>{label}</span>;
+  return <span className={styles.baubleBig}>{label}</span>;
+}
+
 export default function SeasonBand() {
   const season = useSeason();
   if (!season) return null;
@@ -36,7 +57,7 @@ export default function SeasonBand() {
           </div>
         </div>
         <div className={styles.baubles} aria-label={days <= 1 ? t("season.lastDay") : `${days} ${t("season.days")}`}>
-          <span className={styles.baubleBig}><b>{days}</b><small>{days === 1 ? "day" : t("season.days")}</small></span>
+          <Badge theme={season.theme} days={days} />
         </div>
       </section>
     </Container>
