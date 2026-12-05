@@ -1,8 +1,8 @@
-import { checkSeason, seasonIsLive } from "@epicmkt/shared";
+import { businessDay, checkSeason, seasonIsLive } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
 
 const wait = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
-const today = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+const today = () => businessDay(Date.now());
 const year = new Date().getFullYear();
 
 let seasons = [

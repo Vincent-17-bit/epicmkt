@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { businessDay, seasonDaysLeft } from "@epicmkt/shared";
 import { isLive } from "./flash/mode.js";
 import { getAllProducts } from "./flash/index.js";
 import { shapeProduct } from "./products/shape.js";
@@ -90,7 +91,4 @@ export const useSeason = () => useQuery({ queryKey: ["season-live"], queryFn: ge
 export const useSeasonPicks = (enabled = true) => useQuery({ queryKey: ["season-picks"], queryFn: getSeasonPicks, staleTime: FIVE_MIN, enabled }).data ?? [];
 export const useItemSeason = (itemId) => useQuery({ queryKey: ["season-item", itemId], queryFn: () => getItemSeason(itemId), staleTime: FIVE_MIN, enabled: Boolean(itemId) }).data ?? null;
 
-export const daysLeftOf = (endsOn, now = Date.now()) => {
-  const end = Date.parse(`${endsOn}T23:59:59+03:00`);
-  return Number.isFinite(end) ? Math.max(0, Math.ceil((end - now) / 86400000)) : 0;
-};
+export const daysLeftOf = (endsOn, now = Date.now()) => seasonDaysLeft({ endsOn }, businessDay(now));
