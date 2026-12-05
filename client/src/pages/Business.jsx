@@ -144,8 +144,8 @@ export default function Business() {
       details={hasDetails ? <TemplateDetails fields={data.category.fields} attributes={data.attributes} /> : null}
       detailsTitle={`${data.category?.singular} details`}
       Pager={Pagination}
-      fulfilment={<Delivery ctx={{ seller: data }} flush />}
-      highlights={<FulfilmentChips ctx={{ seller: data }} />}
+      fulfilment={<Delivery ctx={{ seller: data, store: true }} flush />}
+      highlights={<FulfilmentChips ctx={{ seller: data, store: true }} />}
       flash={<FlashStrip id="business-flash-title" businessId={data.id} heat={false} />}
       socials={socialLinks(data.socials)}
       qr={<QrCode slug={data.slug} plan={data.plan} hasLogo={!!data.logoUrl} label={`QR code linking to ${data.name}`} />}
