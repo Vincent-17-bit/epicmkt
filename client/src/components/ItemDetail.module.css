@@ -693,24 +693,32 @@
 
 @media (min-width: 64rem) {
   .root[data-variant="page"] .footer {
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto 0;
-    border-radius: var(--radius-card);
-    border-bottom: 2px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
     margin-bottom: var(--space-4);
-  }
-
-  .root[data-variant="page"] .footer[data-order] {
-    grid-template-columns: auto auto auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
   }
 
   .root[data-variant="page"] .footer[data-order] .order {
-    padding-inline: var(--space-5);
+    justify-content: center;
+    gap: var(--space-3);
+    flex: 0 1 22rem;
+    min-width: 18rem;
+    height: 52px;
+    margin-inline-start: auto;
+    padding-inline: var(--space-6);
+    font-size: var(--text-lg);
   }
 
   .root[data-variant="page"] .footer[data-order] .orderTotal {
-    margin-inline-start: var(--space-2);
+    margin-inline-start: 0;
+    padding-inline-start: var(--space-3);
   }
 }
 
@@ -800,6 +808,7 @@
 @media (hover: hover) { .orderInline:hover { background: var(--primary-hover); } }
 .orderInline .orderTotal { margin-inline-start: var(--space-2); }
 .orderInline { margin-block: var(--space-3); }
+@media (min-width: 64rem) { .orderInline { height: 52px; font-size: var(--text-lg); } }
 
 /* ---- Phones: tighter, so more of the product shows and nothing is oversized ---- */
 @media (max-width: 47.99rem) {
