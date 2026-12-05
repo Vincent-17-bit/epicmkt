@@ -12,7 +12,7 @@ import { getItemSeason, getLiveSeason, getSeasonPicks } from "../../api/seasons.
 
 const wrap = (node) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>);
 beforeEach(() => localStorage.clear());
-afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
+afterEach(() => { cleanup(); localStorage.clear(); window.history.replaceState({}, "", "/"); });
 
 describe("seasons off: the normal site", () => {
   it("renders nothing at all", async () => {
