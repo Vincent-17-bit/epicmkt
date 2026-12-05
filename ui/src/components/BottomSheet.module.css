@@ -6,7 +6,7 @@
   max-height: 88dvh;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-bottom: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);

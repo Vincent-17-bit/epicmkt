@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Services from "./Services.jsx";
 
@@ -73,6 +73,26 @@ describe("Services on the store page", () => {
     fireEvent.click(list.getByRole("button", { name: "Search" }));
     expect(list.getByText("Beard trim")).toBeInTheDocument();
     expect(list.queryByText("Fade cut")).toBeNull();
+  });
+
+  it("suggests matching products while typing and opens one with the keyboard", () => {
+    const open = vi.fn();
+    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim"), svc("c", "Beard oil")]} onOpenItem={open} />);
+    const box = screen.getByRole("combobox", { name: "Search this store" });
+    fireEvent.change(box, { target: { value: "beard" } });
+    expect(within(screen.getByRole("listbox", { name: "Matching products" })).getAllByRole("option")).toHaveLength(2);
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(open).toHaveBeenCalledWith("b");
+  });
+
+  it("says nothing matched, and the clear button empties the box", () => {
+    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} />);
+    const box = screen.getByRole("combobox", { name: "Search this store" });
+    fireEvent.change(box, { target: { value: "zzz" } });
+    expect(screen.getByText(/No products match/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(box).toHaveValue("");
   });
 
   it("filters by store category and by brand, and sorts", () => {

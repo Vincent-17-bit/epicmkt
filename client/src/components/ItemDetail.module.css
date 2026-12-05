@@ -24,7 +24,7 @@
   max-width: 36rem;
   max-height: 92dvh;
   overflow: hidden;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
   color: var(--text);
@@ -686,31 +686,39 @@
   z-index: 5;
   max-width: 48rem;
   margin-inline: auto;
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-bottom: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
 @media (min-width: 64rem) {
   .root[data-variant="page"] .footer {
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto 0;
-    border-radius: var(--radius-card);
-    border-bottom: 2px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
     margin-bottom: var(--space-4);
-  }
-
-  .root[data-variant="page"] .footer[data-order] {
-    grid-template-columns: auto auto auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
   }
 
   .root[data-variant="page"] .footer[data-order] .order {
-    padding-inline: var(--space-5);
+    justify-content: center;
+    gap: var(--space-3);
+    flex: 0 1 22rem;
+    min-width: 18rem;
+    height: 52px;
+    margin-inline-start: auto;
+    padding-inline: var(--space-6);
+    font-size: var(--text-lg);
   }
 
   .root[data-variant="page"] .footer[data-order] .orderTotal {
-    margin-inline-start: var(--space-2);
+    margin-inline-start: 0;
+    padding-inline-start: var(--space-3);
   }
 }
 
@@ -747,7 +755,7 @@
   max-width: 48rem;
   margin: var(--space-3) auto var(--space-4);
   overflow: hidden;
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -765,7 +773,7 @@
 .root[data-variant="page"] .body > section[id^="item-"]:not(.similar) {
   margin-block: var(--space-3) var(--space-4);
   overflow: clip;
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -800,6 +808,7 @@
 @media (hover: hover) { .orderInline:hover { background: var(--primary-hover); } }
 .orderInline .orderTotal { margin-inline-start: var(--space-2); }
 .orderInline { margin-block: var(--space-3); }
+@media (min-width: 64rem) { .orderInline { height: 52px; font-size: var(--text-lg); } }
 
 /* ---- Phones: tighter, so more of the product shows and nothing is oversized ---- */
 @media (max-width: 47.99rem) {

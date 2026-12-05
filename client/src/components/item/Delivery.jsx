@@ -14,10 +14,10 @@ export const directionsHref = (seller) =>
     ? `https://www.google.com/maps/dir/?api=1&destination=${seller.lat},${seller.lng}`
     : null;
 
-export function deliveryRows({ seller, item }) {
+export function deliveryRows({ seller, item, store = false }) {
   const own = item?.deliveryOverride ?? null;
   const rows = [];
-  if (own || (seller.delivery && typeof seller.delivery === "object")) {
+  if (store || own || (seller.delivery && typeof seller.delivery === "object")) {
     const info = itemDeliveryInfo(own, deliveryInfo(seller));
     const area = seller.area || seller.townName || seller.town || "";
     rows.push({ key: "delivery", icon: faTruckFast, label: t("delivery.local"), value: info.offers ? t("delivery.yes") : t("ship.none"), none: !info.offers });
@@ -66,7 +66,7 @@ function Where({ seller, business, distanceKm }) {
 export default function Delivery({ ctx, flush = false }) {
   const seller = ctx?.seller;
   if (!seller) return null;
-  const rows = deliveryRows({ seller, item: ctx.item });
+  const rows = deliveryRows({ seller, item: ctx.item, store: ctx.store === true });
 
   return (
     <section className={styles.root} data-card={flush ? undefined : ""} data-flush={flush ? "" : undefined} {...(flush ? { "aria-label": t("delivery.heading") } : { "aria-labelledby": "delivery-title" })}>
@@ -108,12 +108,12 @@ const chipText = (r) => {
 export function FulfilmentChips({ ctx }) {
   const seller = ctx?.seller;
   if (!seller) return null;
-  const rows = deliveryRows({ seller, item: ctx.item });
+  const rows = deliveryRows({ seller, item: ctx.item, store: ctx.store === true });
   return (
     <ul className={styles.chips} aria-label={t("delivery.heading")}>
       {rows.map((r) => (
         <li key={r.key} className={styles.chip} data-row={r.key} data-none={r.none ? "" : undefined}>
-          <FontAwesomeIcon icon={r.icon} className={styles.chipIcon} aria-hidden="true" />
+          <FontAwesomeIcon icon={r.icon ?? r.ring} className={styles.chipIcon} aria-hidden="true" />
           {chipText(r)}
         </li>
       ))}

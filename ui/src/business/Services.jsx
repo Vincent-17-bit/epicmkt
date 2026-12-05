@@ -7,6 +7,7 @@ import LazyImage from "../components/LazyImage.jsx";
 import OfferChip from "../components/OfferChip.jsx";
 import StockTag from "../components/StockTag.jsx";
 import { groupServices } from "./groupServices.js";
+import StoreSearch from "./StoreSearch.jsx";
 import ServiceFilter from "./ServiceFilter.jsx";
 import { EMPTY_FILTERS, PAGE_SIZE, SORTS, applyServiceFilters, buildFacets, countActive, searchServices } from "./serviceFilters.js";
 import styles from "./Services.module.css";
@@ -79,6 +80,9 @@ export default function Services({ services: all, count, hitSection, focusSectio
     setQuery("");
   };
 
+  const matches = useMemo(() => searchServices(services, text), [services, text]);
+  const suggestions = useMemo(() => (text.trim() ? matches.slice(0, 5) : []), [matches, text]);
+  const suggestionTotal = text.trim() ? matches.length : 0;
   const categories = [{ name: null, label: "All", count: services.length }, ...facets.sections.map((name) => ({ name, label: name, count: facets.sectionCounts[name] }))];
   const pickSection = (name) => setFilters({ ...filters, section: name ?? "" });
   const deptList = [{ id: null, key: null, name: dept.all, count: total }, ...chips.map((d) => ({ ...d, key: d.id ?? "other", name: d.id === null ? dept.other : d.name }))];
@@ -130,28 +134,19 @@ export default function Services({ services: all, count, hitSection, focusSectio
         <header className={styles.head}>
           <h2 id="services-title" className={styles.title}>{`All products (${picked === null ? total : services.length})`}</h2>
           {canFilter && (
-            <form
-              className={styles.find}
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setQuery(text);
+            <StoreSearch
+              value={text}
+              onChange={setText}
+              onSubmit={() => setQuery(text)}
+              onClear={() => {
+                setText("");
+                setQuery("");
               }}
-            >
-              <input
-                type="search"
-                className={styles.search}
-                placeholder="Search this store"
-                aria-label="Search this store"
-                autoComplete="off"
-                value={text}
-                disabled={preview}
-                onChange={(e) => setText(e.target.value)}
-              />
-              <button type="submit" className={styles.go} disabled={preview} aria-label="Search">
-                <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
-              </button>
-            </form>
+              suggestions={suggestions}
+              total={suggestionTotal}
+              onPick={onOpenItem}
+              disabled={preview}
+            />
           )}
         </header>
         {canFilter && (

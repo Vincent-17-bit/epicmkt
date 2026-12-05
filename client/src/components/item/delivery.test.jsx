@@ -111,14 +111,21 @@ describe("fulfilment chips", () => {
 
   it("show delivery, pickup and overseas at a glance", () => {
     render(<FulfilmentChips ctx={{ seller: abroad }} />);
-    expect(screen.getByText("Delivers")).toBeInTheDocument();
+    expect(screen.getByText("Local dispatch")).toBeInTheDocument();
     expect(screen.getByText("Pickup · Milimani")).toBeInTheDocument();
     expect(screen.getByText("Overseas shipment · 3 countries")).toBeInTheDocument();
   });
 
+  it("the store shows dispatch and pickup even when the seller set nothing", () => {
+    render(<FulfilmentChips ctx={{ seller: shop, store: true }} />);
+    expect(screen.getByText("No local dispatch")).toBeInTheDocument();
+    expect(screen.getByText("Pickup · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("No overseas shipment")).toBeInTheDocument();
+  });
+
   it("say so plainly when nothing is offered", () => {
     render(<FulfilmentChips ctx={{ seller: { ...shop, delivery: { offers: false } } }} />);
-    expect(screen.getByText("No delivery")).toBeInTheDocument();
+    expect(screen.getByText("No local dispatch")).toBeInTheDocument();
     expect(screen.getByText("No overseas shipment")).toBeInTheDocument();
   });
 });

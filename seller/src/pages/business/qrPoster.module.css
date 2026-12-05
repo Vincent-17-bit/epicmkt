@@ -103,7 +103,7 @@
   display: grid;
   gap: 2px;
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
   position: relative;

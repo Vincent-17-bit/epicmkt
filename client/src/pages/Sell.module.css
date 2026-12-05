@@ -9,6 +9,24 @@
   margin-inline: 0;
 }
 
+.faq {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 60rem) {
+  .faq {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .faq .head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
+}
+
 .band {
   background: var(--surface);
 }
@@ -49,7 +67,7 @@
   align-content: start;
   gap: var(--space-2);
   padding: var(--space-5);
-  border: 2px solid var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
