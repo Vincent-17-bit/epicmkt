@@ -1,0 +1,38 @@
+import { useId } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faGift } from "@fortawesome/free-solid-svg-icons";
+import { SEASON_LIMITS, checkGift } from "@epicmkt/shared";
+import styles from "./sections.module.css";
+import editorStyles from "./editor.module.css";
+
+export const SEASON_EMPTY = { tagged: false, giftTitle: "", giftNote: "" };
+
+/** Part of the live season (Christmas and the like), with an optional free gift. Free for every shop; it drops by itself when the season ends. */
+export default function ItemSeason({ season, value, onChange }) {
+  const uid = useId();
+  const problem = checkGift(value.giftTitle, value.giftNote);
+  const set = (key) => (e) => onChange({ ...value, [key]: e.target.value });
+  return (
+    <div className={styles.seasonBox} data-area="season">
+      <label className={styles.seasonSwitch}>
+        <input type="checkbox" checked={value.tagged} onChange={(e) => onChange({ ...value, tagged: e.target.checked })} />
+        <span>Part of {season.name}</span>
+      </label>
+      <p className={editorStyles.hint}>Buyers see this item in the {season.name} picks until {season.endsOn}. After that the tick drops by itself and the item is back to normal.</p>
+      {value.tagged && (
+        <div className={styles.seasonGift}>
+          <label htmlFor={`${uid}-gift`} className={styles.shipLabel}>Free gift with this item (optional)</label>
+          <input id={`${uid}-gift`} className={styles.shipSelect} type="text" maxLength={SEASON_LIMITS.giftTitle} placeholder="A free Christmas tree" value={value.giftTitle} onChange={set("giftTitle")} />
+          <label htmlFor={`${uid}-note`} className={styles.shipLabel}>When the gift applies</label>
+          <input id={`${uid}-note`} className={styles.shipSelect} type="text" maxLength={SEASON_LIMITS.giftNote} placeholder="Buy 2 at KES 200 each" value={value.giftNote} onChange={set("giftNote")} disabled={!value.giftTitle.trim()} />
+          {value.giftTitle.trim() && !problem && (
+            <span className={styles.shipPill} aria-label="How buyers see this">
+              <FontAwesomeIcon icon={faGift} className={styles.shipIcon} aria-hidden="true" /> {value.giftNote.trim() ? `${value.giftNote.trim()}: ` : ""}{value.giftTitle.trim()}
+            </span>
+          )}
+        </div>
+      )}
+      {problem && <p className={editorStyles.error} role="alert">{problem === "invalid_gift_title" ? "Name the gift in 2 to 60 characters." : "Keep the note under 160 characters."}</p>}
+    </div>
+  );
+}

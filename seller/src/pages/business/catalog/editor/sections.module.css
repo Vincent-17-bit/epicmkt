@@ -89,3 +89,8 @@
 .shipPill[data-key="none"] .shipIcon { color: var(--text-muted); }
 .shipPill[data-key="except"] .shipIcon { color: var(--danger-text); }
 :global([data-theme="dark"]) .shipPill[data-key]:not([data-key="none"]):not([data-key="except"]) .shipIcon { color: #c4b5fd; }
+
+.seasonBox { display: grid; gap: var(--space-2); }
+.seasonSwitch { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 700; }
+.seasonSwitch input { width: 1.25rem; height: 1.25rem; }
+.seasonGift { display: grid; gap: var(--space-2); max-width: 32rem; }

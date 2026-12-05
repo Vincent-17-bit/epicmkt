@@ -3,8 +3,9 @@ import DeliveryEditor from "../DeliveryEditor.jsx";
 import { SectionCard } from "../parts.jsx";
 import { emptyPage } from "../page.js";
 import ItemShipping from "../ItemShipping.jsx";
+import ItemSeason from "../ItemSeason.jsx";
 
-export default function PriceStep({ form, patch, errors, focusOn, goTo, type = null, shipping = null }) {
+export default function PriceStep({ form, patch, errors, focusOn, goTo, type = null, shipping = null, season = null }) {
   const page = form.page ?? emptyPage();
   return (
     <>
@@ -15,6 +16,11 @@ export default function PriceStep({ form, patch, errors, focusOn, goTo, type = n
       {shipping && (
         <SectionCard id="shipping" title="Where this item can go" why="Some goods are not allowed in other countries. Buyers there are told on the item page.">
           <ItemShipping value={shipping.value} onChange={shipping.onChange} shop={shipping.shop} />
+        </SectionCard>
+      )}
+      {season?.live && (
+        <SectionCard id="season" title={`${season.live.name}`} why="Free for every shop. Add this item to the season and, if you like, a free gift.">
+          <ItemSeason season={season.live} value={season.value} onChange={season.onChange} />
         </SectionCard>
       )}
     </>

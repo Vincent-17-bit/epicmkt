@@ -1,4 +1,5 @@
 import { nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
+import { cleanGift, checkGift } from "@epicmkt/shared";
 import { normalizeSocials, validateCustomSize } from "@epicmkt/shared";
 import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, view3dIssues } from "@epicmkt/shared";
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
@@ -265,6 +266,30 @@ export const setItemShipping = async (id, { localOnly, blocked = [] } = {}) => {
   if (errors.length) throw new ApiError(errors[0]);
   bill.itemShipping = { ...(bill.itemShipping ?? {}), [id]: { localOnly, blocked: localOnly ? [] : cleanCountries(blocked) } };
   return copy(bill.itemShipping[id]);
+};
+const mockSeason = () => {
+  const on = typeof localStorage !== "undefined" && localStorage.getItem("epicmkt.season") === "off" ? false : true;
+  return on ? { id: "christmas", name: "Christmas & New Year", theme: "christmas", endsOn: "2027-01-05" } : null;
+};
+export const getLiveSeason = async () => {
+  await wait();
+  return mockSeason();
+};
+export const getItemSeason = async (id) => {
+  signedIn();
+  await wait();
+  const season = mockSeason();
+  return copy({ season, ...(season ? { tagged: false, giftTitle: "", giftNote: "", ...(bill.itemSeason?.[id] ?? {}) } : { tagged: false }) });
+};
+export const setItemSeason = async (id, { tagged, giftTitle = "", giftNote = "" } = {}) => {
+  writer();
+  await wait();
+  if (!mockSeason()) throw new ApiError("no_live_season");
+  const gift = cleanGift(giftTitle, giftNote);
+  const errors = checkGift(giftTitle, giftNote);
+  if (errors) throw new ApiError(errors);
+  bill.itemSeason = { ...(bill.itemSeason ?? {}), [id]: { tagged: Boolean(tagged), ...gift } };
+  return getItemSeason(id);
 };
 // Demo twin of seller_unmet_demand: a few shoppers' asks on the demo items, so the page has something to show.
 export const getUnmetDemand = async (period = 7) => {
