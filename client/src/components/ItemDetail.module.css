@@ -24,7 +24,7 @@
   max-width: 36rem;
   max-height: 92dvh;
   overflow: hidden;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
   color: var(--text);

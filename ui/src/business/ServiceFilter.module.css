@@ -83,7 +83,7 @@
   padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-lg);

@@ -139,7 +139,7 @@
   min-width: 11rem;
   padding: 6px;
   background: var(--surface);
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
   animation: pop 140ms ease-out;

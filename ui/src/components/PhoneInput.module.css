@@ -99,7 +99,7 @@
   height: min(34rem, 88dvh);
   margin: 0;
   padding: 0;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-bottom: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
@@ -129,7 +129,7 @@
     margin: auto;
     width: min(26rem, calc(100vw - 2rem));
     height: min(32rem, 80dvh);
-    border: 2px solid var(--text);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-card);
   }
 }
