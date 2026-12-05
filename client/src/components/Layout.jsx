@@ -15,6 +15,8 @@ import OfflineBanner from "./OfflineBanner.jsx";
 import UpdatePrompt from "./UpdatePrompt.jsx";
 import { loadSavedDrawer } from "./saved/lazy.js";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
+import NeonStrip from "./season/NeonStrip.jsx";
+import { SeasonRibbon } from "./season/SeasonBand.jsx";
 import styles from "./Layout.module.css";
 
 const SavedDrawer = lazy(loadSavedDrawer);
@@ -70,8 +72,10 @@ export default function Layout() {
       <a href="#main" className={styles.skip} {...behind}>
         Skip to content
       </a>
+      <NeonStrip />
       <Header />
       <div className={styles.content} {...behind}>
+        <SeasonRibbon />
         <OfflineBanner />
         <main id="main" tabIndex={-1} className={styles.main}>
           <div className={styles.page}>

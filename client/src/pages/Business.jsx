@@ -19,6 +19,7 @@ import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
 import ItemDetail from "../components/ItemDetail.jsx";
 import Pagination from "../components/Pagination.jsx";
 import Delivery from "../components/item/Delivery.jsx";
+import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import FlashStrip from "../components/FlashStrip.jsx";
 import QrCode from "../components/QrCode.jsx";
 import SaveForService from "../components/saved/SaveForService.jsx";
@@ -146,7 +147,12 @@ export default function Business() {
       Pager={Pagination}
       fulfilment={<Delivery ctx={{ seller: data }} flush />}
       searchLabel={t("shop.search")}
-      flash={<FlashStrip id="business-flash-title" businessId={data.id} heat={false} />}
+      flash={
+        <>
+          <SeasonPicks businessId={data.id} wrap={false} />
+          <FlashStrip id="business-flash-title" businessId={data.id} heat={false} />
+        </>
+      }
       socials={socialLinks(data.socials)}
       qr={<QrCode slug={data.slug} plan={data.plan} hasLogo={!!data.logoUrl} label={`QR code linking to ${data.name}`} />}
       shortUrl={shortUrl}
