@@ -10,7 +10,7 @@ describe("ItemSeason", () => {
   it("ticks the item into the season and says when it drops", () => {
     const onChange = vi.fn();
     render(<ItemSeason season={season} value={SEASON_EMPTY} onChange={onChange} />);
-    expect(screen.getByText(/drops by itself/)).toBeInTheDocument();
+    expect(screen.getByText(/drop by themselves/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Part of Christmas & New Year"));
     expect(onChange).toHaveBeenCalledWith({ ...SEASON_EMPTY, tagged: true });
     expect(screen.queryByLabelText(/Free gift with this item/)).toBeNull();
@@ -40,5 +40,12 @@ describe("ItemSeason", () => {
   it("flags a window that is out of order or outside the season", () => {
     render(<ItemSeason season={season} value={{ ...SEASON_EMPTY, tagged: true, from: "2027-01-04", until: "2027-01-02" }} onChange={() => {}} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Pick a start and an end day inside the season");
+  });
+
+  it("says plainly whether the season is live now or starts later", () => {
+    const { rerender } = render(<ItemSeason season={season} value={SEASON_EMPTY} onChange={() => {}} />);
+    expect(screen.getByText("Christmas & New Year is live now and ends on 2027-01-05.")).toBeInTheDocument();
+    rerender(<ItemSeason season={{ ...season, upcoming: true }} value={SEASON_EMPTY} onChange={() => {}} />);
+    expect(screen.getByText(/starts on 2026-12-01 and ends on 2027-01-05.*only once the season starts/)).toBeInTheDocument();
   });
 });

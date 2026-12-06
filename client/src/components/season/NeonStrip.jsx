@@ -15,20 +15,20 @@ export default function NeonStrip() {
     <div className={styles.neon} data-season={season.theme} aria-hidden="true" data-testid="neon-strip">
       <svg className={styles.neonSvg} viewBox="0 0 1480 36" preserveAspectRatio="none" focusable="false">
         <defs>
-          <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="740" y2="0" spreadMethod="reflect">
+          <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="480" y2="0" spreadMethod="reflect">
             <stop offset="0" style={{ stopColor: "var(--neon-1, var(--season-a))" }} />
             <stop offset=".3" style={{ stopColor: "var(--neon-2, var(--season-b))" }} />
             <stop offset=".55" style={{ stopColor: "var(--neon-3, var(--season-c))" }} />
             <stop offset=".8" style={{ stopColor: "var(--neon-4, var(--season-d))" }} />
             <stop offset="1" style={{ stopColor: "var(--neon-1, var(--season-a))" }} />
-            {!still && <animate attributeName="x1" values="0;740" dur="14s" repeatCount="indefinite" />}
-            {!still && <animate attributeName="x2" values="740;1480" dur="14s" repeatCount="indefinite" />}
+            {!still && <animate attributeName="x1" values="0;480" dur="9s" repeatCount="indefinite" />}
+            {!still && <animate attributeName="x2" values="480;960" dur="9s" repeatCount="indefinite" />}
           </linearGradient>
           <filter id={`${id}b`} x="-5%" y="-80%" width="110%" height="260%"><feGaussianBlur stdDeviation="7" /></filter>
         </defs>
-        <path d={WAVE} fill="none" stroke={`url(#${id}g)`} strokeWidth="18" strokeLinecap="round" filter={`url(#${id}b)`} opacity="1" />
+        <path d={WAVE} fill="none" stroke={`url(#${id}g)`} strokeWidth="18" strokeLinecap="round" filter={`url(#${id}b)`} className={still ? undefined : styles.neonGlow} />
         <path d={WAVE} fill="none" stroke="var(--season-rail)" strokeWidth="12" strokeLinecap="round" opacity=".25" />
-        <path d={WAVE} fill="none" stroke={`url(#${id}g)`} strokeWidth="9" strokeLinecap="round" />
+        <path d={WAVE} fill="none" stroke={`url(#${id}g)`} strokeWidth="9" strokeLinecap="round" className={still ? undefined : styles.neonCore} />
         <path d={WAVE} fill="none" stroke="var(--season-white)" strokeWidth="2.4" strokeLinecap="round" opacity=".7" transform="translate(0 -2)" />
       </svg>
     </div>

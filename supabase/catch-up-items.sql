@@ -22774,7 +22774,7 @@ declare v jsonb := public.season_live();
 begin
   if v is not null then return v; end if;
   select jsonb_build_object('id', s.id, 'name', s.name, 'theme', s.theme, 'headline', s.headline, 'subline', s.subline,
-           'startsOn', s.starts_on, 'endsOn', s.ends_on)
+           'startsOn', s.starts_on, 'endsOn', s.ends_on, 'upcoming', true)
     into v from public.seasons s where s.enabled and s.starts_on > public.season_today() order by s.starts_on limit 1;
   return v;
 end $$;
@@ -22865,6 +22865,8 @@ begin
   update public.seasons set name = btrim(p_name), headline = btrim(coalesce(p_headline, '')), subline = btrim(coalesce(p_subline, '')),
     starts_on = p_starts_on, ends_on = p_ends_on, enabled = coalesce(p_enabled, false), updated_at = now() where id = p_id;
   select to_jsonb(s) into v_new from public.seasons s where s.id = p_id;
+  -- Ending or switching a season off takes its ties away at once, not at the next visit
+  delete from public.season_items si using public.seasons s where s.id = si.season_id and (s.ends_on < public.season_today() or not s.enabled);
   perform public.admin_audit_action('season.save', 'season', p_id, v_old, v_new, v_reason, null);
   return public.admin_seasons();
 end $$;

@@ -21,7 +21,10 @@ export default function ItemSeason({ season, value, onChange }) {
         <input type="checkbox" checked={value.tagged} onChange={(e) => onChange({ ...value, tagged: e.target.checked })} />
         <span>Part of {season.name}</span>
       </label>
-      <p className={editorStyles.hint}>Buyers see this item in the {season.name} picks until {season.endsOn}. After that the tick drops by itself and the item is back to normal.</p>
+      <p className={styles.seasonStatus} data-area="season-status" data-state={season.upcoming ? "soon" : "live"}>
+        {season.upcoming ? `${season.name} starts on ${season.startsOn} and ends on ${season.endsOn}. You can set this item up now. Buyers see it only once the season starts.` : `${season.name} is live now and ends on ${season.endsOn}.`}
+      </p>
+      <p className={editorStyles.hint}>When the season ends, or EpicMKT ends it earlier, the tick and the gift drop by themselves and the item is back to normal. Nothing else about your item changes.</p>
       {value.tagged && (
         <div className={styles.seasonGift}>
           <div className={styles.seasonDates} data-area="season-dates">

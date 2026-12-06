@@ -51,4 +51,15 @@ describe("Seasons settings", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Back to the normal site" }));
     await waitFor(() => expect(api.seasonsDefault).toHaveBeenCalled());
   });
+
+  it("ends a live season at any time after one confirmation, keeping its dates", async () => {
+    wrap();
+    const easter = await screen.findByRole("form", { name: "Easter" });
+    fireEvent.click(within(easter).getByRole("button", { name: "End this season now" }));
+    expect(api.saveSeason).not.toHaveBeenCalled();
+    expect(within(easter).getByText(/Buyers see the normal site within a minute/)).toBeInTheDocument();
+    fireEvent.click(within(easter).getByRole("button", { name: "Yes, end it now" }));
+    await waitFor(() => expect(api.saveSeason).toHaveBeenCalled());
+    expect(api.saveSeason.mock.calls[0][0]).toMatchObject({ id: "easter", enabled: false, startsOn: "2026-12-01", endsOn: "2027-01-05" });
+  });
 });

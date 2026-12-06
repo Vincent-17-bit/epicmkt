@@ -94,5 +94,8 @@
 .seasonSwitch { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 700; }
 .seasonSwitch input { width: 1.25rem; height: 1.25rem; }
 .seasonGift { display: grid; gap: var(--space-2); max-width: 32rem; }
+.seasonStatus { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md, 0.5rem); background: var(--color-surface-2, rgb(0 0 0 / 0.05)); font-weight: 600; }
+.seasonStatus[data-state="soon"] { border-left: 4px solid var(--color-warning, #d97706); }
+.seasonStatus[data-state="live"] { border-left: 4px solid var(--color-success, #16a34a); }
 .seasonDates { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
 .seasonDates label { display: grid; gap: var(--space-1); }

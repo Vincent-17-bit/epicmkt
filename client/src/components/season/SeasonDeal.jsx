@@ -1,12 +1,13 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGift } from "@fortawesome/free-solid-svg-icons";
 import { t } from "../../i18n/index.js";
-import { daysLeftOf, useItemSeason } from "../../api/seasons.js";
+import { daysLeftOf, useItemSeason, useToday } from "../../api/seasons.js";
 import styles from "./Season.module.css";
 
 /** On an item the shop tied to the live season: the season line, and the free gift as a clear panel. Nothing otherwise. */
 export default function SeasonDeal({ itemId }) {
   const tie = useItemSeason(itemId);
+  useToday();
   if (!tie) return null;
   const days = daysLeftOf(tie.endsOn);
   return (

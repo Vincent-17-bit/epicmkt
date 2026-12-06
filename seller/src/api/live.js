@@ -76,7 +76,7 @@ export const getShipping = () => rpc("seller_shipping");
 export const setShipping = ({ ships, countries, note = null }) => rpc("seller_set_shipping", { p_ships: ships, p_countries: countries, p_note: note });
 export const getItemShipping = (id) => rpc("seller_item_shipping", { p_item: id });
 export const setItemShipping = (id, { localOnly, blocked }) => rpc("seller_set_item_shipping", { p_item: id, p_local_only: localOnly, p_blocked: blocked });
-export const getLiveSeason = () => rpc("season_live");
+export const getLiveSeason = () => rpc("season_open");
 export const getItemSeason = (id) => rpc("seller_item_season", { p_item: id });
 export const setItemSeason = (id, { tagged, giftTitle, giftNote, from, until }) => rpc("seller_set_item_season", { p_item: id, p_tagged: tagged, p_gift_title: giftTitle || null, p_gift_note: giftNote || null, p_from: from || null, p_until: until || null });
 // Whether the shop delivers (migration 0181).

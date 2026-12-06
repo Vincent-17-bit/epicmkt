@@ -69,3 +69,26 @@ describe("GiftStrip", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("an open tab follows the admin", () => {
+  it("drops the whole season layer within a minute when the season is ended, and brings it back when one starts", async () => {
+    window.history.replaceState({}, "", "/?season=christmas");
+    const { vi } = await import("vitest");
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      wrap(<><NeonStrip /><SeasonRibbon /><SeasonBand /></>);
+      expect(await screen.findByTestId("season-band")).toBeInTheDocument();
+      localStorage.removeItem("epicmkt.season");
+      window.history.replaceState({}, "", "/");
+      await vi.advanceTimersByTimeAsync(61 * 1000);
+      await waitFor(() => expect(screen.queryByTestId("season-band")).toBeNull());
+      expect(screen.queryByTestId("neon-strip")).toBeNull();
+      expect(screen.queryByTestId("season-ribbon")).toBeNull();
+      localStorage.setItem("epicmkt.season", "easter");
+      await vi.advanceTimersByTimeAsync(61 * 1000);
+      expect(await screen.findByTestId("season-band")).toHaveTextContent("A happy Easter");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

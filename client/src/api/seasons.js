@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { businessDay, seasonDaysLeft } from "@epicmkt/shared";
 import { isLive } from "./flash/mode.js";
@@ -86,9 +87,25 @@ export async function getItemSeason(itemId) {
   return hit ? { season: season.id, name: season.name, theme: season.theme, endsOn: season.endsOn, giftTitle: hit.giftTitle, giftNote: hit.giftNote } : null;
 }
 
-const FIVE_MIN = 5 * 60 * 1000;
-export const useSeason = () => useQuery({ queryKey: ["season-live"], queryFn: getLiveSeason, staleTime: FIVE_MIN }).data ?? null;
-export const useSeasonPicks = (enabled = true) => useQuery({ queryKey: ["season-picks"], queryFn: getSeasonPicks, staleTime: FIVE_MIN, enabled }).data ?? [];
-export const useItemSeason = (itemId) => useQuery({ queryKey: ["season-item", itemId], queryFn: () => getItemSeason(itemId), staleTime: FIVE_MIN, enabled: Boolean(itemId) }).data ?? null;
+// A page that stays open follows the admin: while it is visible it asks again every minute, and at once when the tab is shown again or the phone comes back online.
+// So a season that starts at midnight, ends on its last day, or is ended early by the admin changes an open tab within a minute.
+export const SEASON_REFRESH_MS = 60 * 1000;
+const live = { staleTime: 30 * 1000, refetchInterval: SEASON_REFRESH_MS, refetchOnWindowFocus: "always", refetchOnReconnect: "always" };
+
+/** The business day, re-read every minute, so "ends in N days" is right after midnight in a tab left open. */
+export function useToday() {
+  const [day, setDay] = useState(() => businessDay());
+  useEffect(() => {
+    const tick = () => setDay((d) => { const now = businessDay(); return now === d ? d : now; });
+    const timer = setInterval(tick, SEASON_REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, []);
+  return day;
+}
+
+export const useSeason = () => useQuery({ queryKey: ["season-live"], queryFn: getLiveSeason, ...live }).data ?? null;
+export const useSeasonPicks = (enabled = true) => useQuery({ queryKey: ["season-picks"], queryFn: getSeasonPicks, ...live, enabled }).data ?? [];
+export const useItemSeason = (itemId) => useQuery({ queryKey: ["season-item", itemId], queryFn: () => getItemSeason(itemId), ...live, enabled: Boolean(itemId) }).data ?? null;
 
 export const daysLeftOf = (endsOn, now = Date.now()) => seasonDaysLeft({ endsOn }, businessDay(now));

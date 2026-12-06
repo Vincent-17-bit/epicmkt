@@ -11,8 +11,9 @@ import { friendlyError } from "../../lib/businessDetail.js";
 const fieldsOf = (s) => ({ id: s.id, name: s.name, headline: s.headline, subline: s.subline, startsOn: s.startsOn, endsOn: s.endsOn, enabled: s.enabled });
 const same = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
 
-function SeasonCard({ season, saving, onSave }) {
+function SeasonCard({ season, saving, onSave, onEnd }) {
   const [form, setForm] = useState(fieldsOf(season));
+  const [confirming, setConfirming] = useState(false);
   useEffect(() => setForm(fieldsOf(season)), [season]);
   const problem = checkSeason(form);
   const changed = !same(form, fieldsOf(season));
@@ -40,6 +41,17 @@ function SeasonCard({ season, saving, onSave }) {
         <span className="muted">{season.tied} {season.tied === 1 ? "item" : "items"} tied by shops</span>
         <Button type="submit" variant="primary" disabled={!changed || Boolean(problem) || saving}>{saving ? "Saving" : "Save"}</Button>
       </div>
+      {season.enabled ? (
+        confirming ? (
+          <div className="season-card__end" role="group" aria-label={`End ${season.name}`}>
+            <p>End {season.name} now? Buyers see the normal site within a minute, and the {season.tied} tied {season.tied === 1 ? "item loses its tick and gift" : "items lose their ticks and gifts"}. Dates stay saved, so you can switch it on again.</p>
+            <Button type="button" variant="primary" disabled={saving} onClick={() => { setConfirming(false); onEnd(season); }}>Yes, end it now</Button>
+            <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>Keep it</Button>
+          </div>
+        ) : (
+          <Button type="button" variant="secondary" onClick={() => setConfirming(true)}>{season.live ? "End this season now" : "Cancel this scheduled season"}</Button>
+        )
+      ) : null}
       {problem ? <p className="muted" role="status">{ACTION_TEXT[problem]}</p> : null}
     </form>
   );
@@ -59,6 +71,7 @@ export default function SeasonsSettings() {
   };
   const fail = (failure) => setError(ACTION_TEXT[failure?.code] ?? friendlyError(failure, "We could not save the season. Try again."));
   const save = useMutation({ mutationFn: (s) => api.saveSeason(s, `Season ${s.name} ${s.enabled ? "switched on or updated" : "updated"}`), onSuccess: done("Season saved."), onError: fail });
+  const end = useMutation({ mutationFn: (s) => api.saveSeason({ ...fieldsOf(s), enabled: false }, `Season ${s.name} ended early`), onSuccess: done("Season ended. The site is back to normal."), onError: fail });
   const revert = useMutation({ mutationFn: () => api.seasonsDefault("Back to the normal site"), onSuccess: done("The site is back to normal."), onError: fail });
 
   if (query.isError) return <section className="panel"><LoadError what="the seasons" error={query.error} onRetry={query.refetch} /></section>;
@@ -74,7 +87,7 @@ export default function SeasonsSettings() {
       {error ? <p role="alert" className="admin-login__error">{error}</p> : null}
       <p className="muted">Switch a season on and it starts on its first day and ends after its last day, by itself. You can schedule the next one ahead, as long as the dates do not overlap. Shops tie items and free gifts to it (each with their own start and end day), and buyers see the season layer. When the last day passes, or you go back to normal, the layer and every tie disappear and the site is as it was.</p>
       <div className="seasons-set__list">
-        {query.data.map((s) => <SeasonCard key={s.id} season={s} saving={save.isPending && save.variables?.id === s.id} onSave={(form) => save.mutate(form)} />)}
+        {query.data.map((s) => <SeasonCard key={s.id} season={s} saving={save.isPending && save.variables?.id === s.id} onSave={(form) => save.mutate(form)} onEnd={(s) => end.mutate(s)} />)}
       </div>
     </section>
   );

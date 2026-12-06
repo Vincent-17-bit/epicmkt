@@ -18,11 +18,15 @@ export default function PriceStep({ form, patch, errors, focusOn, goTo, type = n
           <ItemShipping value={shipping.value} onChange={shipping.onChange} shop={shipping.shop} />
         </SectionCard>
       )}
-      {season?.live && (
-        <SectionCard id="season" title={`${season.live.name}`} why="Free for every shop. Add this item to the season and, if you like, a free gift.">
+      {season?.live ? (
+        <SectionCard id="season" title={season.live.name} why="Free for every shop. Add this item to the season and, if you like, a free gift.">
           <ItemSeason season={season.live} value={season.value} onChange={season.onChange} />
         </SectionCard>
-      )}
+      ) : season ? (
+        <SectionCard id="season" title="Seasons" why="Free for every shop.">
+          <p data-area="season-none">No season is running or scheduled right now, so there is nothing to set. When EpicMKT starts one (Christmas, Black Friday, Easter or Ramadhan), this card shows here and you can add the item and a free gift. Nothing about your shop changes until then.</p>
+        </SectionCard>
+      ) : null}
     </>
   );
 }

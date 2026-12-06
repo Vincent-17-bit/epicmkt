@@ -269,7 +269,7 @@ export const setItemShipping = async (id, { localOnly, blocked = [] } = {}) => {
 };
 const mockSeason = () => {
   const on = typeof localStorage !== "undefined" && localStorage.getItem("epicmkt.season") === "off" ? false : true;
-  return on ? { id: "christmas", name: "Christmas & New Year", theme: "christmas", startsOn: "2026-12-01", endsOn: "2027-01-05" } : null;
+  return on ? { id: "christmas", name: "Christmas & New Year", theme: "christmas", startsOn: "2026-12-01", endsOn: "2027-01-05", upcoming: false } : null;
 };
 export const getLiveSeason = async () => {
   await wait();

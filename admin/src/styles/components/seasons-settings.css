@@ -9,3 +9,5 @@
 .season-card__switch { display: flex !important; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
 .season-card__status { padding: 0.125rem 0.625rem; border-radius: 99px; font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--border); }
 .season-card__status[data-state="live"] { background: var(--primary-tint); border-color: var(--primary-pressed); }
+.season-card__end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid currentColor; }
+.season-card__end p { flex: 1 1 100%; margin: 0; }

@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { Container } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
-import { daysLeftOf, useSeason } from "../../api/seasons.js";
+import { daysLeftOf, useSeason, useToday } from "../../api/seasons.js";
 import styles from "./Season.module.css";
 
 /** The slim season ribbon under the header and the home band that opens the season. Both vanish with the season. */
 export function SeasonRibbon() {
   const season = useSeason();
+  useToday();
   if (!season) return null;
   const days = daysLeftOf(season.endsOn);
   return (
@@ -42,6 +43,7 @@ function Badge({ theme, days }) {
 
 export default function SeasonBand() {
   const season = useSeason();
+  useToday();
   if (!season) return null;
   const days = daysLeftOf(season.endsOn);
   return (

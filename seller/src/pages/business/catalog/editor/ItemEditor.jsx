@@ -230,7 +230,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const shipBase = { ...SHIPPING_EMPTY, ...(shipSaved.data ?? {}) };
   const shipValue = shipDraft ?? shipBase;
   const shipChanged = shipDraft !== null && JSON.stringify(shipDraft) !== JSON.stringify(shipBase);
-  const seasonLive = useQuery({ queryKey: ["season-live"], queryFn: api.getLiveSeason, staleTime: 60000 });
+  const seasonLive = useQuery({ queryKey: ["season-live"], queryFn: api.getLiveSeason, staleTime: 30000, refetchInterval: 60000, refetchOnWindowFocus: "always" });
   const seasonSaved = useQuery({ queryKey: ["item-season", item?.id ?? null], queryFn: () => api.getItemSeason(item.id), enabled: Boolean(item?.id && seasonLive.data), staleTime: 30000 });
   const [seasonDraft, setSeasonDraft] = useState(null);
   const seasonBase = { ...SEASON_EMPTY, ...(seasonSaved.data ? { tagged: Boolean(seasonSaved.data.tagged), giftTitle: seasonSaved.data.giftTitle ?? "", giftNote: seasonSaved.data.giftNote ?? "", from: seasonSaved.data.from ?? "", until: seasonSaved.data.until ?? "" } : {}) };
@@ -590,7 +590,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
   const shipping = { value: shipValue, onChange: setShipDraft, shop: shipShop.data };
-  const season = seasonLive.data ? { live: seasonLive.data, value: seasonValue, onChange: setSeasonDraft } : null;
+  const season = seasonLive.isSuccess ? { live: seasonLive.data ?? null, value: seasonValue, onChange: setSeasonDraft } : null;
   const stepProps = { shipping, season, type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
