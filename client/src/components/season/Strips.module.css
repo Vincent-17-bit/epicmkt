@@ -1,5 +1,5 @@
 /* Season strips: one design per season, all drawn with transform and opacity only. */
-.glitter, .electric, .lanterns, .bunting { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.glitter, .electric, .lanterns { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* Christmas: neon tubes, a chase of bulbs, glitter */
@@ -43,21 +43,42 @@
 @keyframes flame { 0%, 100% { opacity: 1; } 30% { opacity: 0.78; } 55% { opacity: 1; } 75% { opacity: 0.86; } }
 .tiny { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--season-c); box-shadow: 0 0 5px var(--season-c); opacity: 0; animation: dust var(--t) ease-in-out infinite; animation-delay: var(--d); }
 
-/* Easter: bunting, eggs, confetti */
-.bunting { background: linear-gradient(180deg, var(--season-wash), color-mix(in srgb, var(--season-wash) 70%, var(--season-b))); }
-.flag { position: absolute; width: 0.95rem; height: 1.2rem; margin-left: -0.475rem; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: flutter 3.2s ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.18)); }
-.flag::after { content: ""; position: absolute; left: 25%; top: 18%; width: 50%; height: 22%; background: repeating-linear-gradient(90deg, var(--season-white) 0 2px, transparent 2px 4px); opacity: 0.7; }
-@keyframes flutter { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-.egg { position: absolute; width: 0.85rem; height: 1.12rem; margin-left: -0.425rem; border-radius: 50% 50% 48% 48% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 30%, var(--season-white) 0 8%, var(--c) 9%); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transform-origin: 50% 0; animation: bob 2.6s ease-in-out infinite; animation-delay: var(--d); }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(0.18rem) rotate(4deg); } }
-.confetti { position: absolute; width: 5px; height: 8px; border-radius: 50%; background: var(--c); opacity: 0; transform: rotate(35deg); animation: dust var(--t) ease-in-out infinite; animation-delay: var(--d); }
+/* Easter: spring meadow */
+.meadow { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--neon-1) 50%, var(--season-white)) 0%, color-mix(in srgb, var(--neon-2) 38%, var(--season-white)) 55%, var(--season-c) 100%); }
+.sun { position: absolute; right: 9%; top: -0.9rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: radial-gradient(circle, var(--season-white) 0 22%, var(--season-b) 24% 52%, rgb(255 213 74 / 0) 72%); animation: sun 5s ease-in-out infinite; }
+@keyframes sun { 0%, 100% { transform: scale(0.94); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+.cloud { position: absolute; left: var(--l); top: 12%; width: 4.2rem; height: 0.95rem; border-radius: 99px; background: var(--season-white); opacity: 0.85; filter: blur(0.5px); animation: cloud var(--t) linear infinite alternate; }
+.cloud::before { content: ""; position: absolute; left: 22%; top: -0.5rem; width: 1.7rem; height: 1.3rem; border-radius: 50%; background: inherit; }
+@keyframes cloud { from { transform: translateX(-3rem); } to { transform: translateX(3rem); } }
+.hangEgg { position: absolute; top: 0; width: 0; height: var(--len); transform-origin: 50% 0; animation: eggSwing 3.4s ease-in-out infinite; animation-delay: var(--d); }
+.ribbonLine { position: absolute; left: -0.5px; top: 0; bottom: 0.55rem; width: 1px; background: var(--season-a); opacity: 0.7; }
+.paintedEgg { position: absolute; left: -0.4rem; bottom: -0.55rem; width: 0.8rem; height: 1.05rem; border-radius: 50% 50% 48% 48% / 62% 62% 38% 38%; background: var(--c); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), inset -2px -2px 3px rgb(0 0 0 / 0.12), inset 2px 2px 3px rgb(255 255 255 / 0.5); }
+.paintedEgg[data-pat="zig"] { background: linear-gradient(135deg, transparent 38%, var(--season-white) 38% 48%, transparent 48% 62%, var(--season-white) 62% 72%, transparent 72%), var(--c); }
+.paintedEgg[data-pat="dots"] { background: radial-gradient(circle at 30% 40%, var(--season-white) 0 11%, transparent 12%), radial-gradient(circle at 68% 62%, var(--season-white) 0 11%, transparent 12%), radial-gradient(circle at 40% 78%, var(--season-white) 0 9%, transparent 10%), var(--c); }
+.paintedEgg[data-pat="bands"] { background: linear-gradient(180deg, transparent 30%, var(--season-white) 30% 42%, transparent 42% 58%, var(--season-a) 58% 68%, transparent 68%), var(--c); }
+@keyframes eggSwing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.flower { position: absolute; width: calc(0.55rem * var(--s)); height: calc(0.55rem * var(--s)); margin-left: -0.275rem; transform-origin: 50% 100%; animation: flowerSway 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.flower[data-kind="0"] { border-radius: 50%; background: radial-gradient(circle, var(--season-b) 0 28%, var(--season-white) 30%); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); }
+.flower[data-kind="1"] { border-radius: 50% 50% 55% 55% / 30% 30% 70% 70%; background: var(--c); height: calc(0.75rem * var(--s)); clip-path: polygon(0 0, 28% 40%, 50% 0, 72% 40%, 100% 0, 100% 100%, 0 100%); }
+.flower[data-kind="2"] { border-radius: 50%; background: radial-gradient(circle, var(--season-white) 0 22%, var(--c) 24%); box-shadow: 0 0 4px var(--c); }
+@keyframes flowerSway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.butterfly { position: absolute; left: -2rem; width: 0.9rem; height: 0.6rem; animation: flyAcross var(--t) linear infinite; animation-delay: var(--d); }
+.butterfly::before, .butterfly::after { content: ""; position: absolute; top: 0; width: 0.5rem; height: 0.6rem; border-radius: 60% 40% 60% 40%; background: var(--c); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55); transform-origin: 100% 50%; animation: flap 0.28s ease-in-out infinite alternate; }
+.butterfly::before { left: 0; }
+.butterfly::after { left: 0.4rem; transform-origin: 0 50%; border-radius: 40% 60% 40% 60%; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+@keyframes flyAcross { 0% { transform: translate(0, 0); } 25% { transform: translate(25vw, -0.5rem); } 50% { transform: translate(50vw, 0.35rem); } 75% { transform: translate(78vw, -0.45rem); } 100% { transform: translate(112vw, 0); } }
+.hopper { position: absolute; bottom: 0.15rem; left: -3rem; width: 1.5rem; height: 1.3rem; animation: runAcross 36s linear infinite; }
+.hopper svg { display: block; width: 100%; height: 100%; animation: hop 0.9s ease-out infinite; }
+@keyframes runAcross { to { transform: translateX(calc(100vw + 6rem)); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-0.55rem) rotate(-10deg); } }
 
 @media (max-width: 47.99rem) {
-  .bulb:nth-of-type(2n), .spark:nth-of-type(3n), .hang:nth-of-type(2n), .flag:nth-of-type(2n) { display: none; }
+  .bulb:nth-of-type(2n), .spark:nth-of-type(3n), .hang:nth-of-type(2n), .flower:nth-of-type(2n) { display: none; }
   .tick { font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glow, .glow2, .core, .core2, .bulb, .spark, .dust, .track, .bolt, .hazard, .strobe, .shimmer, .hang, .flame, .tiny, .flag, .egg, .confetti { animation: none; }
-  .spark, .dust, .tiny, .confetti { opacity: 0.7; }
+  .glow, .glow2, .core, .core2, .bulb, .spark, .dust, .track, .bolt, .hazard, .strobe, .shimmer, .hang, .flame, .tiny, .sun, .cloud, .hangEgg, .flower, .butterfly, .butterfly::before, .butterfly::after, .hopper, .hopper svg { animation: none; }
+  .spark, .dust, .tiny { opacity: 0.7; }
   .strobe { display: none; }
 }

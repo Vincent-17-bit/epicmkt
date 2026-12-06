@@ -77,34 +77,59 @@ export function MoonScene() {
   );
 }
 
-/** Three painted eggs that bob, with spring flowers. */
-export function EggScene() {
+/** A bunny in a violet bow tie beside a basket of painted eggs, with spring flowers. Its ears twitch and it blinks. */
+export function BunnyScene() {
   const id = useId().replace(/:/g, "");
-  const EGG = "M50 0C80 0 100 52 100 84A50 50 0 0 1 0 84C0 52 20 0 50 0Z";
-  const eggs = [
-    { x: 8, y: 86, s: 0.95, fill: "var(--season-a)", pat: "zig", d: 0 },
-    { x: 92, y: 60, s: 1.12, fill: "var(--season-end)", pat: "dots", d: 0.7 },
-    { x: 56, y: 140, s: 0.82, fill: "var(--season-b)", pat: "bands", d: 1.3 },
-  ];
+  const Tulip = ({ x, y, c, s = 1 }) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`} className={styles.sway}>
+      <path d="M0 0V-24" stroke="var(--season-d)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M-7 -24C-8 -36 -3 -40 0 -44 3 -40 8 -36 7 -24Z" fill={c} />
+      <path d="M-7 -24 -3 -34 0 -26 3 -34 7 -24Z" fill="var(--season-white)" opacity=".35" />
+    </g>
+  );
   return (
-    <svg className={styles.scene} viewBox="0 0 230 270" aria-hidden="true" focusable="false">
-      <defs>{eggs.map((_, i) => <clipPath id={`${id}c${i}`} key={i}><path d={EGG} /></clipPath>)}</defs>
-      <ellipse cx="115" cy="256" rx="104" ry="10" fill="var(--season-d)" opacity=".45" />
-      {eggs.map((e, i) => (
-        <g key={i} transform={`translate(${e.x} ${e.y}) scale(${e.s})`}>
-          <g className={styles.bob} style={{ "--d": `${e.d}s` }}>
-            <path d={EGG} fill={e.fill} />
-            <g clipPath={`url(#${id}c${i})`} fill="none" stroke="var(--season-white)" strokeWidth="6" opacity=".9">
-              {e.pat === "zig" && <path d="M-4 50 14 38 32 50 50 38 68 50 86 38 104 50M-4 80 14 68 32 80 50 68 68 80 86 68 104 80" />}
-              {e.pat === "dots" && [[30, 40], [64, 36], [46, 70], [78, 78], [22, 88], [50, 108]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="6" fill="var(--season-white)" stroke="none" />)}
-              {e.pat === "bands" && <path d="M-4 52H104M-4 82H104M-4 112H104" stroke="var(--season-a)" />}
-            </g>
-            <ellipse cx="34" cy="34" rx="8" ry="14" fill="var(--season-white)" opacity=".35" transform="rotate(20 34 34)" />
-          </g>
-        </g>
-      ))}
-      {[[14, 232], [210, 236], [120, 250]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-6" rx="3.4" ry="6" fill={COL[(i + 1) % 4]} transform={`rotate(${r})`} />)}<circle r="3" fill="var(--season-b)" /></g>
+    <svg className={styles.scene} viewBox="0 0 270 280" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={`${id}s`}><stop offset="0" stopColor="var(--season-b)" stopOpacity=".55" /><stop offset="1" stopColor="var(--season-b)" stopOpacity="0" /></radialGradient>
+        <clipPath id={`${id}e`}><path d="M25 0C40 0 50 26 50 42A25 25 0 0 1 0 42C0 26 10 0 25 0Z" /></clipPath>
+      </defs>
+      <circle cx="130" cy="150" r="130" fill={`url(#${id}s)`} className={styles.halo} />
+      <path d="M0 262C50 250 90 258 135 252S225 250 270 258V280H0Z" fill="var(--season-d)" />
+      <ellipse cx="108" cy="262" rx="74" ry="9" fill="var(--season-deep)" opacity=".3" />
+      <g transform="translate(8 268)"><Tulip x={0} y={0} c="var(--neon-2)" /><Tulip x={22} y={4} c="var(--neon-3)" s={0.8} /></g>
+      <g transform="translate(250 270)"><Tulip x={0} y={0} c="var(--neon-1)" s={0.9} /><Tulip x={-20} y={4} c="var(--neon-2)" s={0.75} /></g>
+      <g className={styles.earL} style={{ transformOrigin: "86px 92px" }}>
+        <ellipse cx="86" cy="40" rx="17" ry="50" fill="var(--season-white)" transform="rotate(-10 86 40)" />
+        <ellipse cx="86" cy="44" rx="8" ry="36" fill="var(--neon-2)" opacity=".75" transform="rotate(-10 86 44)" />
+      </g>
+      <g className={styles.earR} style={{ transformOrigin: "134px 92px" }}>
+        <ellipse cx="134" cy="40" rx="17" ry="50" fill="var(--season-white)" transform="rotate(12 134 40)" />
+        <ellipse cx="134" cy="44" rx="8" ry="36" fill="var(--neon-2)" opacity=".75" transform="rotate(12 134 44)" />
+      </g>
+      <circle cx="176" cy="226" r="19" fill="var(--season-white)" />
+      <ellipse cx="108" cy="204" rx="62" ry="58" fill="var(--season-white)" />
+      <ellipse cx="108" cy="214" rx="38" ry="40" fill="var(--season-c)" opacity=".5" />
+      <ellipse cx="62" cy="256" rx="26" ry="11" fill="var(--season-white)" /><ellipse cx="154" cy="256" rx="26" ry="11" fill="var(--season-white)" />
+      <ellipse cx="86" cy="240" rx="12" ry="18" fill="var(--season-white)" /><ellipse cx="130" cy="240" rx="12" ry="18" fill="var(--season-white)" />
+      <circle cx="110" cy="128" r="46" fill="var(--season-white)" />
+      <circle cx="88" cy="138" r="9" fill="var(--neon-2)" opacity=".45" /><circle cx="132" cy="138" r="9" fill="var(--neon-2)" opacity=".45" />
+      <g className={styles.blink}><circle cx="93" cy="120" r="5.2" fill="var(--season-deep)" /><circle cx="127" cy="120" r="5.2" fill="var(--season-deep)" /><circle cx="94.6" cy="118.2" r="1.7" fill="var(--season-white)" /><circle cx="128.6" cy="118.2" r="1.7" fill="var(--season-white)" /></g>
+      <path d="M104 134h12l-6 7z" fill="var(--neon-2)" />
+      <path d="M110 141v5M110 146q-6 6-12 2M110 146q6 6 12 2" stroke="var(--season-deep)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <path d="M78 134l-22-4M78 140l-22 4M142 134l22-4M142 140l22 4" stroke="var(--season-deep)" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
+      <path d="M110 170l-22-10v20zM110 170l22-10v20z" fill="var(--season-a)" /><circle cx="110" cy="170" r="6" fill="var(--season-a)" /><circle cx="108.5" cy="168.5" r="2" fill="var(--season-white)" opacity=".5" />
+      <g transform="translate(172 196)">
+        <path d="M0 20H92L82 66Q80 72 74 72H18Q12 72 10 66Z" fill="var(--art-trunk)" />
+        <path d="M6 32H86M10 46H82M14 60H78" stroke="var(--art-lamp)" strokeWidth="2.2" opacity=".55" />
+        <path d="M6 20Q46 -40 86 20" stroke="var(--art-trunk)" strokeWidth="5" fill="none" strokeLinecap="round" />
+        {[[18, 6, "var(--neon-1)", 0], [46, -4, "var(--neon-2)", 0.4], [72, 6, "var(--neon-3)", 0.8]].map(([x, y, c, d], i) => (
+          <g key={i} transform={`translate(${x - 12} ${y - 8}) scale(0.9)`}><g className={styles.bob} style={{ "--d": `${d}s` }}>
+            <path d="M25 0C40 0 50 26 50 42A25 25 0 0 1 0 42C0 26 10 0 25 0Z" fill={c} /><g clipPath={`url(#${id}e)`}><path d="M-2 22 12 14 26 22 40 14 54 22M-2 40 12 32 26 40 40 32 54 40" stroke="var(--season-white)" strokeWidth="4" fill="none" opacity=".9" /></g>
+          </g></g>
+        ))}
+      </g>
+      {[[34, 60, 4], [232, 70, 5], [240, 150, 3.5]].map(([x, y, r], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${r})`}><path d={STAR5} fill="var(--season-white)" className={styles.twinkle} style={{ "--d": `${i * 0.7}s` }} /></g>
       ))}
     </svg>
   );
@@ -131,7 +156,7 @@ export function TagScene() {
   );
 }
 
-export const SCENES = { christmas: Tree, ramadhan: MoonScene, easter: EggScene, blackfriday: TagScene };
+export const SCENES = { christmas: Tree, ramadhan: MoonScene, easter: BunnyScene, blackfriday: TagScene };
 
 /** The large artwork on the right of the home hero. */
 export default function SeasonHeroArt({ theme }) {

@@ -1,7 +1,8 @@
-.heroArt { position: absolute; right: clamp(0.5rem, 7vw, 9rem); bottom: 0; top: 0; width: clamp(5.5rem, 22vw, 20rem); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; z-index: 0; }
+.heroArt { position: absolute; right: clamp(0.5rem, 7vw, 9rem); bottom: 0; top: 0; width: clamp(5.5rem, 22vw, 20rem); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; z-index: 1; }
 .scene { display: block; width: 100%; max-height: 100%; height: auto; overflow: visible; }
 .heroArt .scene { filter: drop-shadow(0 0.5rem 1.4rem rgb(0 0 0 / 0.28)); }
-@media (min-width: 48rem) { .heroArt { bottom: -0.25rem; } .heroArt .scene { max-height: 118%; } }
+.heroArt[data-season="easter"] .scene { max-height: 106%; }
+@media (min-width: 48rem) { .heroArt { bottom: -0.25rem; } .heroArt .scene { max-height: 118%; } .heroArt[data-season="easter"] .scene { max-height: 106%; } }
 @media (max-width: 47.99rem) { .heroArt { top: auto; height: 6.5rem; right: 0.6rem; bottom: 0.4rem; width: 5.5rem; opacity: 0.95; } }
 
 .halo { transform-origin: center; transform-box: fill-box; animation: halo 4.8s ease-in-out infinite; }
@@ -21,4 +22,13 @@
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
 .flashBolt { filter: drop-shadow(0 0 5px var(--season-d)); animation: bolt 2.1s steps(1, end) infinite; animation-delay: var(--d); }
 @keyframes bolt { 0%, 100% { opacity: 1; } 10% { opacity: 0.1; } 16% { opacity: 1; } 22% { opacity: 0.2; } 28% { opacity: 1; } 60% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .halo, .bulb, .starGlow, .twinkle, .swing, .lamp, .bob, .flashBolt { animation: none; } }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.earL { animation: earL 4.6s ease-in-out infinite; }
+.earR { animation: earR 5.3s ease-in-out infinite; }
+@keyframes earL { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(3deg); } }
+@keyframes earR { 0%, 40%, 100% { transform: rotate(0); } 48% { transform: rotate(10deg); } 56% { transform: rotate(-3deg); } }
+.blink { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .sway, .earL, .earR, .blink { animation: none; } .halo, .bulb, .starGlow, .twinkle, .swing, .lamp, .bob, .flashBolt { animation: none; } }

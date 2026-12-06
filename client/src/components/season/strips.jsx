@@ -142,32 +142,46 @@ export function LanternStrip() {
   );
 }
 
-const FLAGS = ["var(--neon-1)", "var(--neon-2)", "var(--neon-3)", "var(--neon-4)"];
+const PASTEL = ["var(--neon-1)", "var(--neon-2)", "var(--neon-3)", "var(--neon-4)"];
+const EGG_PATTERNS = ["zig", "dots", "bands", "dots"];
 
-/** Easter: pastel bunting on a swagged string with painted eggs that bob, and confetti that twinkles. */
-export function BuntingStrip() {
-  const { flags, confetti } = useMemo(() => {
-    const r = seeded(5);
-    const swag = (x) => 5 + 11 * Math.sin((Math.PI * (x % PERIOD)) / PERIOD);
+/** Easter: a spring meadow. Rolling green hills with flowers that sway, painted eggs hanging on ribbons, butterflies, a drifting sun and clouds, and a small bunny that hops across. */
+export function MeadowStrip() {
+  const { flowers, eggs, flies } = useMemo(() => {
+    const r = seeded(21);
     return {
-      flags: Array.from({ length: 28 }, (_, i) => {
-        const x = 20 + i * ((W - 40) / 27);
-        return { left: pct((x / W) * 100), top: pct((swag(x) / H) * 100), c: FLAGS[i % 4], egg: i % 7 === 3, d: (-r() * 3).toFixed(2) };
-      }),
-      confetti: Array.from({ length: 30 }, () => ({ left: pct(r() * 100), top: pct(30 + r() * 65), c: FLAGS[Math.floor(r() * 4)], d: (r() * 5).toFixed(2), t: (1.5 + r() * 2).toFixed(2) })),
+      flowers: Array.from({ length: 34 }, (_, i) => ({ left: pct(2 + (i * 96) / 33 + (r() - 0.5) * 1.6), top: pct(66 + r() * 22), c: PASTEL[i % 4], kind: i % 3, d: (-r() * 3).toFixed(2), s: (0.8 + r() * 0.5).toFixed(2) })),
+      eggs: Array.from({ length: 9 }, (_, i) => ({ left: pct(6 + i * 11.2 + (r() - 0.5) * 3), len: (28 + r() * 22).toFixed(0), c: PASTEL[(i + 1) % 4], pat: EGG_PATTERNS[i % 4], d: (-r() * 4).toFixed(2) })),
+      flies: Array.from({ length: 4 }, (_, i) => ({ top: pct(18 + r() * 34), c: PASTEL[(i + 2) % 4], d: (-i * 7).toFixed(1), t: (22 + r() * 10).toFixed(1) })),
     };
   }, []);
-  let rope = "";
-  for (let x = -20; x <= W + 20; x += 10) rope += `${rope ? "L" : "M"}${x} ${(5 + 11 * Math.sin((Math.PI * (((x + 20) % PERIOD) + PERIOD) % PERIOD) / PERIOD)).toFixed(1)}`;
   return (
-    <div className={styles.bunting}>
-      {confetti.map((p, i) => <i key={`c${i}`} className={styles.confetti} style={{ left: p.left, top: p.top, "--c": p.c, "--d": `${p.d}s`, "--t": `${p.t}s` }} />)}
+    <div className={styles.meadow}>
+      <i className={styles.sun} />
+      <i className={styles.cloud} style={{ "--l": "14%", "--t": "70s" }} />
+      <i className={styles.cloud} style={{ "--l": "58%", "--t": "95s", top: "34%" }} />
       <svg className={styles.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
-        <path d={rope} fill="none" stroke="var(--season-a)" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M0 52V34C150 20 300 40 460 30S760 16 960 30 1240 42 1480 26V52Z" fill="var(--neon-4)" />
+        <path d="M0 52V42C200 33 380 49 600 40S1000 32 1200 42 1400 44 1480 38V52Z" fill="var(--season-d)" />
       </svg>
-      {flags.map((f, i) => (f.egg
-        ? <i key={i} className={styles.egg} style={{ left: f.left, top: f.top, "--c": f.c, "--d": `${f.d}s` }} />
-        : <i key={i} className={styles.flag} style={{ left: f.left, top: f.top, "--c": f.c, "--d": `${f.d}s` }} />))}
+      {eggs.map((e, i) => (
+        <span key={`e${i}`} className={styles.hangEgg} style={{ left: e.left, "--len": `${e.len}%`, "--d": `${e.d}s` }}>
+          <i className={styles.ribbonLine} />
+          <i className={styles.paintedEgg} data-pat={e.pat} style={{ "--c": e.c }} />
+        </span>
+      ))}
+      {flowers.map((f, i) => <i key={`f${i}`} className={styles.flower} data-kind={f.kind} style={{ left: f.left, top: f.top, "--c": f.c, "--d": `${f.d}s`, "--s": f.s }} />)}
+      {flies.map((b, i) => <i key={`b${i}`} className={styles.butterfly} style={{ top: b.top, "--c": b.c, "--d": `${b.d}s`, "--t": `${b.t}s` }} />)}
+      <span className={styles.hopper}>
+        <svg viewBox="0 0 30 26" aria-hidden="true" focusable="false">
+          <ellipse cx="9" cy="6" rx="2.4" ry="6" fill="var(--season-white)" transform="rotate(-12 9 6)" />
+          <ellipse cx="15" cy="5" rx="2.4" ry="6" fill="var(--season-white)" transform="rotate(10 15 5)" />
+          <circle cx="12" cy="14" r="5.4" fill="var(--season-white)" />
+          <ellipse cx="19" cy="19" rx="8" ry="5.4" fill="var(--season-white)" />
+          <circle cx="27" cy="18" r="2.6" fill="var(--season-white)" />
+          <circle cx="10.4" cy="13" r="1" fill="var(--season-deep)" />
+        </svg>
+      </span>
     </div>
   );
 }

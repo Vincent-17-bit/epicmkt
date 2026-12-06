@@ -1,7 +1,6 @@
 /* The light strip along the very top, above the header. Its inner designs are in Strips.module.css. */
 .neon { position: relative; height: 3.4rem; background: var(--season-deep); overflow: hidden; }
 @media (max-width: 47.99rem) { .neon { height: 2.9rem; } }
-.neon[data-season="easter"] { background: var(--season-wash); }
 
 /* Ribbon under the header */
 .ribbonBar { background: linear-gradient(90deg, var(--season-a), var(--season-end)); color: var(--season-ink); font-weight: 700; font-size: var(--text-sm); }

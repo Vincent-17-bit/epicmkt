@@ -101,7 +101,7 @@ describe("the season stays in sight while scrolling", () => {
     wrap(<><NeonStrip /><SeasonAmbient /><SeasonHeroArt theme={theme} /></>);
     const strip = await screen.findByTestId("neon-strip");
     expect(strip).toHaveAttribute("data-season", theme);
-    expect(strip.firstChild.className).toMatch(/glitter|electric|lanterns|bunting/);
+    expect(strip.firstChild.className).toMatch(/glitter|electric|lanterns|meadow/);
     expect(screen.getByTestId("season-ambient")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByTestId("season-chip")).toHaveAttribute("href", "/#season-band-title");
     expect(screen.getByTestId("season-art").querySelector("svg")).not.toBeNull();
