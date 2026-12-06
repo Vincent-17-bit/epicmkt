@@ -47,6 +47,7 @@ export default {
   "season.days": "days",
   "season.lastDay": "Last day",
   "season.shop": "Shop the deals",
+  "season.flashTag": "Flash deals",
   "season.flash": "View flash sales",
   "season.picks": "picks",
   "season.picksNote": "Marked by the shops",

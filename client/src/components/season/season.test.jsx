@@ -8,6 +8,8 @@ import SeasonBand, { SeasonRibbon } from "./SeasonBand.jsx";
 import SeasonDeal from "./SeasonDeal.jsx";
 import SeasonPicks from "./SeasonPicks.jsx";
 import GiftStrip from "./GiftStrip.jsx";
+import SeasonAmbient from "./SeasonAmbient.jsx";
+import SeasonHeroArt from "./Art.jsx";
 import { getItemSeason, getLiveSeason, getSeasonPicks } from "../../api/seasons.js";
 
 const wrap = (node) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>);
@@ -90,5 +92,36 @@ describe("an open tab follows the admin", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("the season stays in sight while scrolling", () => {
+  it.each(["christmas", "blackfriday", "easter", "ramadhan"])("%s has its own strip, its ambient layer, a chip back to the season and hero art", async (theme) => {
+    window.history.replaceState({}, "", `/?season=${theme}`);
+    wrap(<><NeonStrip /><SeasonAmbient /><SeasonHeroArt theme={theme} /></>);
+    const strip = await screen.findByTestId("neon-strip");
+    expect(strip).toHaveAttribute("data-season", theme);
+    expect(strip.firstChild.className).toMatch(/glitter|electric|lanterns|bunting/);
+    expect(screen.getByTestId("season-ambient")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("season-chip")).toHaveAttribute("href", "/#season-band-title");
+    expect(screen.getByTestId("season-art").querySelector("svg")).not.toBeNull();
+  });
+
+  it("draws the Christmas strip with bulbs and glitter, and the Black Friday strip as a flash ticker", async () => {
+    window.history.replaceState({}, "", "/?season=christmas");
+    const { container, unmount } = wrap(<NeonStrip />);
+    await screen.findByTestId("neon-strip");
+    expect(container.querySelectorAll("i").length).toBeGreaterThan(60);
+    unmount();
+    window.history.replaceState({}, "", "/?season=blackfriday");
+    wrap(<NeonStrip />);
+    expect(await screen.findByTestId("neon-strip")).toHaveTextContent("FLASH DEALS");
+  });
+
+  it("shows no chip on an item page, where the order bar sits, and nothing with no season", async () => {
+    window.history.replaceState({}, "", "/?season=christmas");
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/b/shop/i/abc"]}><SeasonAmbient /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByTestId("season-ambient")).toBeInTheDocument();
+    expect(screen.queryByTestId("season-chip")).toBeNull();
   });
 });

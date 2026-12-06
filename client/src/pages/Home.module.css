@@ -5,11 +5,15 @@
 }
 
 .hero[data-season] {
+  position: relative;
+  overflow: hidden;
   background: var(--season-hero);
   color: var(--season-ink);
 }
 
 .heroInner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;

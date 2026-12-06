@@ -15,6 +15,7 @@ import FlashStrip from "../components/FlashStrip.jsx";
 import SeasonBand from "../components/season/SeasonBand.jsx";
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import { useSeason } from "../api/seasons.js";
+import SeasonHeroArt from "../components/season/Art.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import BrowseResults from "../components/BrowseResults.jsx";
 import Deferred from "../components/Deferred.jsx";
@@ -128,6 +129,7 @@ export default function Home() {
   return (
     <>
       <section className={styles.hero} data-season={season?.theme}>
+        {season ? <SeasonHeroArt theme={season.theme} /> : null}
         <Container className={styles.heroInner}>
           <h1 className={styles.title}>Find trusted local businesses near you</h1>
           <p className={styles.lead}>

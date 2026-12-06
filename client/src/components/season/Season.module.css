@@ -1,13 +1,7 @@
-/* Neon strip: a flexible light tube along the very top, above the header. */
-.neon { position: relative; height: 2.5rem; background: var(--season-deep); overflow: hidden; --season-rail: var(--season-white); }
-.neonSvg { display: block; width: 100%; height: 100%; }
-@media (max-width: 47.99rem) { .neon { height: 2rem; } }
-/* A real neon tube hums and stutters: the glow dips in quick uneven flickers, the core follows a beat behind,. */
-.neonGlow { animation: neonGlow 6.5s linear infinite; }
-.neonCore { animation: neonCore 9s linear infinite; }
-@keyframes neonGlow { 0%, 18%, 22%, 62%, 66%, 100% { opacity: 1; } 19% { opacity: 0.55; } 20% { opacity: 0.95; } 21% { opacity: 0.4; } 63% { opacity: 0.7; } 64% { opacity: 1; } 65% { opacity: 0.5; } 80% { opacity: 0.88; } 84% { opacity: 1; } }
-@keyframes neonCore { 0%, 40%, 44%, 100% { opacity: 1; } 41% { opacity: 0.78; } 42% { opacity: 1; } 43% { opacity: 0.6; } 70% { opacity: 0.92; } 72% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .neonGlow, .neonCore { animation: none; } }
+/* The light strip along the very top, above the header. Its inner designs are in Strips.module.css. */
+.neon { position: relative; height: 3.4rem; background: var(--season-deep); overflow: hidden; }
+@media (max-width: 47.99rem) { .neon { height: 2.9rem; } }
+.neon[data-season="easter"] { background: var(--season-wash); }
 
 /* Ribbon under the header */
 .ribbonBar { background: linear-gradient(90deg, var(--season-a), var(--season-end)); color: var(--season-ink); font-weight: 700; font-size: var(--text-sm); }
