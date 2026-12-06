@@ -22714,6 +22714,9 @@ $m_0181_delivery_yes_or_no$),
 -- end by themselves on their dates; several seasons can be scheduled ahead as long as they do not overlap.
 -- Rollback: drop the functions below, then drop table public.season_items, public.seasons.
 
+-- Safe to run more than once. An older four-argument version of this function, if one was ever installed, is replaced.
+drop function if exists public.seller_set_item_season(uuid, boolean, text, text);
+
 create table if not exists public.seasons (
   id text primary key check (id ~ '^[a-z0-9-]{2,30}$'),
   name text not null check (char_length(name) between 2 and 60),

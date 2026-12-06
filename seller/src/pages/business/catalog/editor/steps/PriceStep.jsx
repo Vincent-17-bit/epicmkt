@@ -22,6 +22,14 @@ export default function PriceStep({ form, patch, errors, focusOn, goTo, type = n
         <SectionCard id="season" title={season.live.name} why="Free for every shop. Add this item to the season and, if you like, a free gift.">
           <ItemSeason season={season.live} value={season.value} onChange={season.onChange} />
         </SectionCard>
+      ) : season?.state === "loading" ? (
+        <SectionCard id="season" title="Seasons" why="Free for every shop.">
+          <p data-area="season-loading" role="status">Checking for a running season…</p>
+        </SectionCard>
+      ) : season?.state === "failed" ? (
+        <SectionCard id="season" title="Seasons" why="Free for every shop.">
+          <p data-area="season-failed" role="alert">We could not check for a running season. Your item is not affected.{" "}<button type="button" onClick={season.retry}>Try again</button></p>
+        </SectionCard>
       ) : season ? (
         <SectionCard id="season" title="Seasons" why="Free for every shop.">
           <p data-area="season-none">No season is running or scheduled right now, so there is nothing to set. When EpicMKT starts one (Christmas, Black Friday, Easter or Ramadhan), this card shows here and you can add the item and a free gift. Nothing about your shop changes until then.</p>

@@ -590,7 +590,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
   const shipping = { value: shipValue, onChange: setShipDraft, shop: shipShop.data };
-  const season = seasonLive.isSuccess ? { live: seasonLive.data ?? null, value: seasonValue, onChange: setSeasonDraft } : null;
+  const season = { live: seasonLive.data ?? null, state: seasonLive.isPending ? "loading" : seasonLive.isError ? "failed" : "ready", retry: seasonLive.refetch, value: seasonValue, onChange: setSeasonDraft };
   const stepProps = { shipping, season, type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 

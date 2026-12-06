@@ -9,6 +9,9 @@ export function describeLoadError(error) {
   if (code === "unauthorized") return { problem: "Your sign-in has expired.", fix: "Sign out, then sign in again.", detail: "" };
   if (code === "forbidden") return { problem: "This account can't view this.", fix: "Ask an owner to check your role.", detail: "" };
   if (code === "rate_limited") return { problem: "Too many requests were sent.", fix: "Wait a minute, then try again.", detail: "" };
+  if (error?.cause?.code === "PGRST202" || /could not find the function/i.test(raw)) {
+    return { problem: "This part of the database is not set up yet.", fix: "Run the newest migration in the Supabase SQL editor (for Seasons, 0182_seasons.sql), then try again.", detail: "" };
+  }
   if (NETWORK_FAILURE.test(raw)) return { problem: "We couldn't reach the server.", fix: "Check your internet connection, then try again.", detail: "" };
   return {
     problem: "The server returned an error.",
