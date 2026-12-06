@@ -25,13 +25,44 @@ test("by default no season is live and the site is the normal site", async () =>
   assert.equal((await sql(c, `select count(*)::int as n from season_picks()`))[0].n, 0);
 });
 
-test("the admin switches a season on and it is live; switching on another turns the first off", async () => {
+test("the admin switches a season on and it is live; two seasons cannot overlap, but later ones can be scheduled ahead", async () => {
   await save("christmas");
   assert.equal((await live()).id, "christmas");
-  await save("easter");
-  assert.equal((await live()).id, "easter");
+  await rejects(c, asAdmin, `select admin_season_save('easter', 'Easter', 'h', 's', '2000-06-01', '2999-06-01', true, 'testing seasons')`, [], /season_overlap/);
+  await save("easter", { starts: "3000-04-01", ends: "3000-04-06" });
+  assert.equal((await live()).id, "christmas");
   const list = (await tx(c, asAdmin, (k) => sql(k, `select admin_seasons() as r`)))[0].r;
-  assert.equal(list.filter((s) => s.enabled).length, 1);
+  assert.equal(list.filter((s) => s.enabled).length, 2);
+});
+
+test("a shop sets its own start and end for an item and it starts and ends by itself", async () => {
+  const id = await newItem();
+  await sql(c, `update items set visible = true, draft = false where id = $1`, [id]);
+  await save("christmas", { starts: "2000-01-01", ends: "2999-01-01" });
+  const win = (from, until) => tx(c, asA, (k) => sql(k, `select seller_set_item_season($1::uuid, true, 'Free tree', null, $2::date, $3::date) as r`, [id, from, until]), { commit: true }).then((r) => r[0].r);
+  await rejects(c, asA, `select seller_set_item_season($1::uuid, true, null, null, '2500-01-01', null)`, [id], /invalid_item_window/);
+  await rejects(c, asA, `select seller_set_item_season($1::uuid, true, null, null, '2500-02-01', '2500-01-01')`, [id], /invalid_item_window/);
+  await rejects(c, asA, `select seller_set_item_season($1::uuid, true, null, null, '1999-01-01', '2500-01-01')`, [id], /invalid_item_window/);
+  const later = await win("2500-01-01", "2500-02-01");
+  assert.equal(later.from, "2500-01-01");
+  assert.equal((await sql(c, `select count(*)::int as n from season_picks()`))[0].n, 0);
+  assert.equal((await sql(c, `select season_item($1) as r`, [id]))[0].r, null);
+  await win(null, null);
+  assert.equal((await sql(c, `select count(*)::int as n from season_picks()`))[0].n, 1);
+  await sql(c, `update season_items set starts_on = current_date - 5, ends_on = current_date - 1`);
+  assert.equal((await sql(c, `select count(*)::int as n from season_picks()`))[0].n, 0);
+  await live();
+  assert.equal((await sql(c, `select count(*)::int as n from season_items`))[0].n, 0);
+});
+
+test("a shop can prepare items for a season that is scheduled but has not started", async () => {
+  const id = await newItem();
+  await save("easter", { starts: "2900-04-01", ends: "2900-04-06" });
+  assert.equal(await live(), null);
+  const r = await tie(id, true, "Free egg basket");
+  assert.equal(r.tagged, true);
+  assert.equal(r.season.id, "easter");
+  assert.equal((await sql(c, `select count(*)::int as n from season_picks()`))[0].n, 0);
 });
 
 test("outside its dates a season is not live even when switched on", async () => {

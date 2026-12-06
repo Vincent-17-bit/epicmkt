@@ -28,6 +28,7 @@ function SeasonCard({ season, saving, onSave }) {
         <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
         <span>Switch this season on</span>
       </label>
+      <p className="muted season-card__auto">It starts and ends by itself on its dates.</p>
       <div className="season-card__grid">
         <label>First day<input type="date" value={form.startsOn} onChange={set("startsOn")} /></label>
         <label>Last day<input type="date" value={form.endsOn} onChange={set("endsOn")} /></label>
@@ -71,7 +72,7 @@ export default function SeasonsSettings() {
         <Button type="button" variant="secondary" disabled={!anyOn || revert.isPending} onClick={() => revert.mutate()}>{revert.isPending ? "Reverting" : "Back to the normal site"}</Button>
       </div>
       {error ? <p role="alert" className="admin-login__error">{error}</p> : null}
-      <p className="muted">One season runs at a time, inside its dates. Shops tie items and free gifts to it, and buyers see the season layer. When the last day passes, or you go back to normal, the layer and every tie disappear and the site is as it was.</p>
+      <p className="muted">Switch a season on and it starts on its first day and ends after its last day, by itself. You can schedule the next one ahead, as long as the dates do not overlap. Shops tie items and free gifts to it (each with their own start and end day), and buyers see the season layer. When the last day passes, or you go back to normal, the layer and every tie disappear and the site is as it was.</p>
       <div className="seasons-set__list">
         {query.data.map((s) => <SeasonCard key={s.id} season={s} saving={save.isPending && save.variables?.id === s.id} onSave={(form) => save.mutate(form)} />)}
       </div>

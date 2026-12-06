@@ -7,7 +7,7 @@ import { shapeProduct } from "./products/shape.js";
 const MOCK_KEY = "epicmkt.season";
 const SEASONS = {
   christmas: { id: "christmas", name: "Christmas & New Year", theme: "christmas", headline: "Make this Christmas count", subline: "Gifts, food and party picks from shops near you.", endsOn: "2027-01-05" },
-  blackfriday: { id: "blackfriday", name: "Black Friday", theme: "blackfriday", headline: "Black Friday. Biggest prices of the year", subline: "One weekend of real discounts from verified shops.", endsOn: "2026-11-30" },
+  blackfriday: { id: "blackfriday", name: "Black Friday", theme: "blackfriday", headline: "Black Friday. Biggest prices of the year", subline: "One weekend of real discounts from verified shops.", endsOn: "2027-11-30" },
   easter: { id: "easter", name: "Easter", theme: "easter", headline: "A happy Easter, shop by shop", subline: "Family meals, outfits and gifts for the long weekend.", endsOn: "2027-04-06" },
   ramadhan: { id: "ramadhan", name: "Ramadhan & Eid", theme: "ramadhan", headline: "Ramadhan Kareem", subline: "Iftar and suhoor essentials, dates, modest wear and Eid gifts.", endsOn: "2027-03-20" }
 };

@@ -233,7 +233,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const seasonLive = useQuery({ queryKey: ["season-live"], queryFn: api.getLiveSeason, staleTime: 60000 });
   const seasonSaved = useQuery({ queryKey: ["item-season", item?.id ?? null], queryFn: () => api.getItemSeason(item.id), enabled: Boolean(item?.id && seasonLive.data), staleTime: 30000 });
   const [seasonDraft, setSeasonDraft] = useState(null);
-  const seasonBase = { ...SEASON_EMPTY, ...(seasonSaved.data ? { tagged: Boolean(seasonSaved.data.tagged), giftTitle: seasonSaved.data.giftTitle ?? "", giftNote: seasonSaved.data.giftNote ?? "" } : {}) };
+  const seasonBase = { ...SEASON_EMPTY, ...(seasonSaved.data ? { tagged: Boolean(seasonSaved.data.tagged), giftTitle: seasonSaved.data.giftTitle ?? "", giftNote: seasonSaved.data.giftNote ?? "", from: seasonSaved.data.from ?? "", until: seasonSaved.data.until ?? "" } : {}) };
   const seasonValue = seasonDraft ?? seasonBase;
   const seasonChanged = seasonDraft !== null && JSON.stringify(seasonDraft) !== JSON.stringify(seasonBase);
   const formDirty = JSON.stringify(form) !== baseRef.current || shipChanged || seasonChanged;

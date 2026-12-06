@@ -94,3 +94,5 @@
 .seasonSwitch { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 700; }
 .seasonSwitch input { width: 1.25rem; height: 1.25rem; }
 .seasonGift { display: grid; gap: var(--space-2); max-width: 32rem; }
+.seasonDates { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
+.seasonDates label { display: grid; gap: var(--space-1); }

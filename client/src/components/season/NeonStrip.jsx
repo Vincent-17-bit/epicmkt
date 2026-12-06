@@ -16,11 +16,11 @@ export default function NeonStrip() {
       <svg className={styles.neonSvg} viewBox="0 0 1480 36" preserveAspectRatio="none" focusable="false">
         <defs>
           <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="740" y2="0" spreadMethod="reflect">
-            <stop offset="0" style={{ stopColor: "var(--season-a)" }} />
-            <stop offset=".3" style={{ stopColor: "var(--season-b)" }} />
-            <stop offset=".55" style={{ stopColor: "var(--season-c)" }} />
-            <stop offset=".8" style={{ stopColor: "var(--season-d)" }} />
-            <stop offset="1" style={{ stopColor: "var(--season-a)" }} />
+            <stop offset="0" style={{ stopColor: "var(--neon-1, var(--season-a))" }} />
+            <stop offset=".3" style={{ stopColor: "var(--neon-2, var(--season-b))" }} />
+            <stop offset=".55" style={{ stopColor: "var(--neon-3, var(--season-c))" }} />
+            <stop offset=".8" style={{ stopColor: "var(--neon-4, var(--season-d))" }} />
+            <stop offset="1" style={{ stopColor: "var(--neon-1, var(--season-a))" }} />
             {!still && <animate attributeName="x1" values="0;740" dur="14s" repeatCount="indefinite" />}
             {!still && <animate attributeName="x2" values="740;1480" dur="14s" repeatCount="indefinite" />}
           </linearGradient>

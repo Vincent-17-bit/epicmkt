@@ -1,16 +1,19 @@
 import { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGift } from "@fortawesome/free-solid-svg-icons";
-import { SEASON_LIMITS, checkGift } from "@epicmkt/shared";
+import { SEASON_LIMITS, businessDay, checkGift, checkItemWindow } from "@epicmkt/shared";
 import styles from "./sections.module.css";
 import editorStyles from "./editor.module.css";
 
-export const SEASON_EMPTY = { tagged: false, giftTitle: "", giftNote: "" };
+export const SEASON_EMPTY = { tagged: false, giftTitle: "", giftNote: "", from: "", until: "" };
 
 /** Part of the live season (Christmas and the like), with an optional free gift. Free for every shop; it drops by itself when the season ends. */
 export default function ItemSeason({ season, value, onChange }) {
   const uid = useId();
   const problem = checkGift(value.giftTitle, value.giftNote);
+  const today = businessDay();
+  const windowProblem = value.tagged ? checkItemWindow(season, value.from, value.until, today) : null;
+  const first = season.startsOn && season.startsOn > today ? season.startsOn : today;
   const set = (key) => (e) => onChange({ ...value, [key]: e.target.value });
   return (
     <div className={styles.seasonBox} data-area="season">
@@ -21,6 +24,17 @@ export default function ItemSeason({ season, value, onChange }) {
       <p className={editorStyles.hint}>Buyers see this item in the {season.name} picks until {season.endsOn}. After that the tick drops by itself and the item is back to normal.</p>
       {value.tagged && (
         <div className={styles.seasonGift}>
+          <div className={styles.seasonDates} data-area="season-dates">
+            <label className={styles.shipLabel}>
+              Show from
+              <input type="date" className={styles.shipSelect} value={value.from} min={first} max={season.endsOn} onChange={set("from")} />
+            </label>
+            <label className={styles.shipLabel}>
+              Show until
+              <input type="date" className={styles.shipSelect} value={value.until} min={value.from || first} max={season.endsOn} onChange={set("until")} />
+            </label>
+          </div>
+          <p className={editorStyles.hint}>{value.from && value.until ? `Buyers see it from ${value.from} to ${value.until}, then it drops by itself.` : `Leave both empty to show it for the whole season (${season.startsOn ? `${season.startsOn} to ` : "until "}${season.endsOn}).`}</p>
           <label htmlFor={`${uid}-gift`} className={styles.shipLabel}>Free gift with this item (optional)</label>
           <input id={`${uid}-gift`} className={styles.shipSelect} type="text" maxLength={SEASON_LIMITS.giftTitle} placeholder="A free Christmas tree" value={value.giftTitle} onChange={set("giftTitle")} />
           <label htmlFor={`${uid}-note`} className={styles.shipLabel}>When the gift applies</label>
@@ -32,6 +46,7 @@ export default function ItemSeason({ season, value, onChange }) {
           )}
         </div>
       )}
+      {windowProblem && <p className={editorStyles.error} role="alert">Pick a start and an end day inside the season, in order.</p>}
       {problem && <p className={editorStyles.error} role="alert">{problem === "invalid_gift_title" ? "Name the gift in 2 to 60 characters." : "Keep the note under 160 characters."}</p>}
     </div>
   );

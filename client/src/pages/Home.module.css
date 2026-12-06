@@ -4,6 +4,11 @@
   color: var(--on-primary);
 }
 
+.hero[data-season] {
+  background: var(--season-hero);
+  color: var(--season-ink);
+}
+
 .heroInner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

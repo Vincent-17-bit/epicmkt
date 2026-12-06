@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { checkGift, checkSeason, cleanGift, seasonDaysLeft, seasonIsLive } from "./seasons.js";
+import { checkGift, checkItemWindow, checkSeason, cleanGift, seasonDaysLeft, seasonIsLive } from "./seasons.js";
 
 const s = { name: "Christmas", startsOn: "2026-12-01", endsOn: "2027-01-05", enabled: true, headline: "h", subline: "s" };
 describe("seasons", () => {
@@ -27,4 +27,16 @@ describe("seasons", () => {
     assert.equal(checkGift("Free tree", "n".repeat(161)), "invalid_gift_note");
     assert.equal(checkGift("", ""), null);
   });
+});
+
+describe("checkItemWindow", () => {
+ it("is both empty, or both set in order inside the season and not over", () => {
+  const season = { startsOn: "2026-12-01", endsOn: "2027-01-05" };
+  assert.equal(checkItemWindow(season, "", "", "2026-12-06"), null);
+  assert.equal(checkItemWindow(season, "2026-12-10", "2026-12-20", "2026-12-06"), null);
+  assert.equal(checkItemWindow(season, "2026-12-10", "", "2026-12-06"), "invalid_item_window");
+  assert.equal(checkItemWindow(season, "2026-12-20", "2026-12-10", "2026-12-06"), "invalid_item_window");
+  assert.equal(checkItemWindow(season, "2026-11-20", "2026-12-10", "2026-12-06"), "invalid_item_window");
+  assert.equal(checkItemWindow(season, "2026-12-02", "2026-12-04", "2026-12-06"), "invalid_item_window");
+ });
 });

@@ -21,6 +21,14 @@ export const checkSeason = (s) => {
   return null;
 };
 
+/** A shop's own start and end day for an item inside the season: both empty (the whole season) or both set, in order and inside the season, not already over. */
+export const checkItemWindow = (season, from, until, today) => {
+  if (!from && !until) return null;
+  if (!isDay(from) || !isDay(until) || until < from) return "invalid_item_window";
+  if (from < season.startsOn || until > season.endsOn || (isDay(today) && until < today)) return "invalid_item_window";
+  return null;
+};
+
 /** A shop's free gift on a tied item: both optional, the note only counts with a title. */
 export const cleanGift = (title, note) => {
   const t = text(title);

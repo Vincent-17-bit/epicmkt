@@ -78,7 +78,7 @@ export const getItemShipping = (id) => rpc("seller_item_shipping", { p_item: id 
 export const setItemShipping = (id, { localOnly, blocked }) => rpc("seller_set_item_shipping", { p_item: id, p_local_only: localOnly, p_blocked: blocked });
 export const getLiveSeason = () => rpc("season_live");
 export const getItemSeason = (id) => rpc("seller_item_season", { p_item: id });
-export const setItemSeason = (id, { tagged, giftTitle, giftNote }) => rpc("seller_set_item_season", { p_item: id, p_tagged: tagged, p_gift_title: giftTitle || null, p_gift_note: giftNote || null });
+export const setItemSeason = (id, { tagged, giftTitle, giftNote, from, until }) => rpc("seller_set_item_season", { p_item: id, p_tagged: tagged, p_gift_title: giftTitle || null, p_gift_note: giftNote || null, p_from: from || null, p_until: until || null });
 // Whether the shop delivers (migration 0181).
 export const setDelivery = ({ offers } = {}) => rpc("seller_set_delivery", { p_offers: offers });
 // What shoppers asked for and did not find, for this shop only (migration 0115). period is 7 or 30 days.

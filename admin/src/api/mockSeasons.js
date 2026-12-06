@@ -25,7 +25,8 @@ export async function saveSeason(next, reason) {
   if (!found) throw new ApiError("unknown_season");
   const problem = checkSeason(next);
   if (problem) throw new ApiError(problem);
-  seasons = seasons.map((s) => (s.id === next.id ? { ...s, name: next.name.trim(), headline: next.headline.trim(), subline: next.subline.trim(), startsOn: next.startsOn, endsOn: next.endsOn, enabled: Boolean(next.enabled) } : next.enabled ? { ...s, enabled: false } : s));
+  if (next.enabled && seasons.some((s) => s.enabled && s.id !== next.id && s.startsOn <= next.endsOn && s.endsOn >= next.startsOn)) throw new ApiError("season_overlap");
+  seasons = seasons.map((s) => (s.id === next.id ? { ...s, name: next.name.trim(), headline: next.headline.trim(), subline: next.subline.trim(), startsOn: next.startsOn, endsOn: next.endsOn, enabled: Boolean(next.enabled) } : s));
   return view();
 }
 

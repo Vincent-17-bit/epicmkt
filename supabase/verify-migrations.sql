@@ -965,6 +965,7 @@ values
   ('0182', 'table', 'season_items', ''),
   ('0182', 'function', 'season_today', ''),
   ('0182', 'function', 'season_live', ''),
+  ('0182', 'function', 'season_open', ''),
   ('0182', 'function', 'season_picks', ''),
   ('0182', 'function', 'season_item', ''),
   ('0182', 'function', 'season_tied_shop', ''),
