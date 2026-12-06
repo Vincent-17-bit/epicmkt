@@ -3,7 +3,8 @@
 .heroArt .scene { filter: drop-shadow(0 0.5rem 1.4rem rgb(0 0 0 / 0.28)); }
 .heroArt[data-season="easter"] .scene { max-height: 106%; }
 @media (min-width: 48rem) { .heroArt { bottom: -0.25rem; } .heroArt .scene { max-height: 118%; } .heroArt[data-season="easter"] .scene { max-height: 106%; } }
-@media (max-width: 47.99rem) { .heroArt { top: auto; height: 6.5rem; right: 0.6rem; bottom: 0.4rem; width: 5.5rem; opacity: 0.95; } }
+@media (max-width: 47.99rem) { .heroArt { top: auto; height: 7.2rem; right: 0.5rem; bottom: 0.3rem; width: 7.2rem; } .heroArt .scene, .heroArt[data-season="easter"] .scene { max-height: 100%; max-width: 100%; } }
+@media (max-width: 23.5rem) { .heroArt { height: 6.4rem; width: 6.4rem; } }
 
 .halo { transform-origin: center; transform-box: fill-box; animation: halo 4.8s ease-in-out infinite; }
 @keyframes halo { 0%, 100% { opacity: 0.75; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.04); } }

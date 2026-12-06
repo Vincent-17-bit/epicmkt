@@ -8,7 +8,7 @@
   position: relative;
   overflow: hidden;
   background: var(--season-hero);
-  color: var(--season-ink);
+  color: var(--season-hero-ink, var(--season-ink));
 }
 
 .hero[data-season="easter"]::after {
@@ -297,4 +297,11 @@ a.card:active {
 
 .ctaSection {
   padding-block: var(--space-2);
+}
+
+/* On a phone the season artwork gets its own room beside the Browse button instead of hiding behind the search field. */
+@media (max-width: 47.99rem) {
+  .hero[data-season] {
+    padding-bottom: 3.9rem;
+  }
 }

@@ -5,6 +5,7 @@
 /* Ribbon under the header */
 .ribbonBar { background: linear-gradient(90deg, var(--season-a), var(--season-end)); color: var(--season-ink); font-weight: 700; font-size: var(--text-sm); }
 .ribbonInner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.5rem; padding-block: var(--space-2); }
+@media (max-width: 47.99rem) { .ribbonInner { min-height: 2rem; padding-block: 0.25rem; } .ribbonBar { font-size: var(--text-xs); } }
 .ribbonEnd { background: var(--season-white); color: var(--season-a); border-radius: 99px; padding: 0.125rem 0.75rem; font-size: var(--text-xs); font-weight: 800; white-space: nowrap; }
 [data-season="blackfriday"].ribbonBar { background: linear-gradient(90deg, var(--season-deep), var(--season-end)); border-bottom: 3px solid var(--season-b); }
 [data-season="blackfriday"] .baubleBig { background: var(--season-b); color: #111; box-shadow: inset -6px -8px 12px rgb(0 0 0 / 0.18), inset 5px 6px 10px rgb(255 255 255 / 0.4); }

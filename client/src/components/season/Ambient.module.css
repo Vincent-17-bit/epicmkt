@@ -32,5 +32,11 @@
 .chipIcon { color: var(--neon-3); font-size: 1.1rem; }
 .chipName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chipDays { padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--season-white); color: var(--season-deep); font-size: 0.75rem; white-space: nowrap; }
-@media (max-width: 47.99rem) { .chipName { display: none; } .edgeL, .edgeR { width: 3px; } }
+@media (max-width: 47.99rem) {
+  .edgeL, .edgeR { width: 3px; }
+  .chip { width: 2.9rem; height: 2.9rem; padding: 0; justify-content: center; left: 0.6rem; bottom: 0.6rem; }
+  .chipName { display: none; }
+  .chipIcon { font-size: 1.15rem; }
+  .chipDays { position: absolute; top: -0.45rem; right: -0.55rem; padding: 0.05rem 0.35rem; font-size: 0.65rem; line-height: 1.1; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+}
 @media (prefers-reduced-motion: reduce) { .rail, .edgeL, .edgeR, .p, .shoot, .chip { animation: none; } .p { opacity: 0.6; } .shoot { display: none; } }
