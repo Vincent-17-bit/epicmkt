@@ -18,7 +18,7 @@ import TemplateDetails from "../components/TemplateDetails.jsx";
 import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
 import ItemDetail from "../components/ItemDetail.jsx";
 import Pagination from "../components/Pagination.jsx";
-import Delivery from "../components/item/Delivery.jsx";
+import Delivery, { FulfilmentChips } from "../components/item/Delivery.jsx";
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import FlashStrip from "../components/FlashStrip.jsx";
 import QrCode from "../components/QrCode.jsx";
@@ -145,8 +145,8 @@ export default function Business() {
       details={hasDetails ? <TemplateDetails fields={data.category.fields} attributes={data.attributes} /> : null}
       detailsTitle={`${data.category?.singular} details`}
       Pager={Pagination}
-      fulfilment={<Delivery ctx={{ seller: data }} flush />}
-      searchLabel={t("shop.search")}
+      fulfilment={<Delivery ctx={{ seller: data, store: true }} flush />}
+      highlights={<FulfilmentChips ctx={{ seller: data, store: true }} />}
       flash={
         <>
           <SeasonPicks businessId={data.id} wrap={false} />

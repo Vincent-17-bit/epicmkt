@@ -13,6 +13,7 @@ import { announce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { buildView, fill } from "./model.js";
 import ShopGroup from "./ShopGroup.jsx";
+import UnavailableSection from "./UnavailableSection.jsx";
 import { SAVED_ID, useSavedDrawer } from "./useSavedDrawer.js";
 import { useSwipeClose } from "./useSwipeClose.js";
 import styles from "./SavedDrawer.module.css";
@@ -108,9 +109,15 @@ export default function SavedDrawer() {
   };
 
   const empty = view.count === 0;
-  const totalText = view.unpriced
-    ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: fill("saved.total", { total: formatKes(view.total) }), n: String(view.unpriced) })
-    : fill(view.mayChange ? "saved.totalMayChange" : "saved.total", { total: formatKes(view.total) });
+  // Never "Estimated total KES 0": when nothing in the list has a price (everything is gone, or waiting for an option) there is no total to show.
+  const anyPriced = view.groups.some((g) => g.priced > 0);
+  const totalText = !anyPriced
+    ? view.unpriced
+      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: t("saved.totalNone"), n: String(view.unpriced) })
+      : t("saved.totalNothing")
+    : view.unpriced
+      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: fill("saved.total", { total: formatKes(view.total) }), n: String(view.unpriced) })
+      : fill(view.mayChange ? "saved.totalMayChange" : "saved.total", { total: formatKes(view.total) });
 
   return (
     <div className={styles.root}>
@@ -124,7 +131,7 @@ export default function SavedDrawer() {
               </span>
               {t("saved.heading")}
             </h2>
-            {!empty && <p className={styles.counts}>{counts(view.count, view.shops)}</p>}
+            {!empty && view.liveCount > 0 && <p className={styles.counts}>{counts(view.liveCount, view.live.length)}</p>}
           </div>
           <button type="button" className={styles.close} onClick={close} aria-label={t("saved.close")}>
             <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
@@ -160,16 +167,16 @@ export default function SavedDrawer() {
                 <Heart size={34} />
               </span>
               <p className={styles.emptyTitle}>{t("saved.emptyTitle")}</p>
-              <p className={styles.emptyBody}>{t("saved.emptyBody")}</p>
               <button type="button" className={styles.browse} onClick={() => goTo("/")}>
                 {t("saved.browse")}
               </button>
             </div>
           ) : (
             <div className={styles.groups}>
-              {view.groups.map((group, i) => (
+              {view.live.map((group, i) => (
                 <ShopGroup key={group.businessId} group={group} index={i} loading={loading} goTo={goTo} />
               ))}
+              <UnavailableSection lines={view.unavailable} startOpen={view.live.length === 0} goTo={goTo} />
             </div>
           )}
         </div>

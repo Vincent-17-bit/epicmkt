@@ -47,11 +47,12 @@ export default function Pricing() {
       </Container>
 
       <section className={styles.band} aria-labelledby="pricing-faq-title">
-        <Container className={`${styles.section} ${styles.narrow}`}>
+        <Container className={`${styles.section} ${styles.faq}`}>
           <div className={styles.head}>
             <h2 id="pricing-faq-title" className={styles.h2}>
               Questions about pricing
             </h2>
+            <p className={styles.lead}>Straight answers on fees, billing and what is included.</p>
           </div>
           <Accordion items={pricingFaqs} idPrefix="pricing-faq" level={3} />
         </Container>

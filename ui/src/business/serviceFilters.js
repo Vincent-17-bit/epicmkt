@@ -23,29 +23,36 @@ export const SORTS = [
   { value: "name", label: "Name: A to Z" }
 ];
 
-export const EMPTY_FILTERS = { section: "", availability: "", min: "", max: "", sort: "default" };
+export const EMPTY_FILTERS = { section: "", availability: "", brand: "", offer: false, min: "", max: "", sort: "default" };
 
 export const availabilityLabel = (svc) => AVAILABILITY_LABELS[svc.availability ?? "available"] ?? "Available";
 
 export function buildFacets(services) {
   const sections = [];
   const availability = [];
+  const brands = [];
   const prices = [];
+  let offers = false;
   for (const svc of services) {
     if (svc.section && !sections.includes(svc.section)) sections.push(svc.section);
+    if (typeof svc.brand === "string" && svc.brand.trim() && !brands.includes(svc.brand)) brands.push(svc.brand);
+    if (svc.offer) offers = true;
     const label = availabilityLabel(svc);
     if (!availability.includes(label)) availability.push(label);
     if (Number.isFinite(svc.priceKes)) prices.push(svc.priceKes);
   }
   return {
     sections,
+    sectionCounts: Object.fromEntries(sections.map((name) => [name, services.filter((svc) => svc.section === name).length])),
+    brands: brands.length > 1 ? brands.sort((a, b) => a.localeCompare(b)) : [],
+    offers,
     availability: availability.length > 1 ? availability : [],
     price: prices.length > 1 && Math.min(...prices) !== Math.max(...prices) ? { min: Math.min(...prices), max: Math.max(...prices) } : null
   };
 }
 
 export const countActive = (f) =>
-  [f.section, f.availability, f.min !== "", f.max !== "", f.sort !== "default"].filter(Boolean).length;
+  [f.availability, f.brand, f.offer, f.min !== "", f.max !== ""].filter(Boolean).length;
 
 const haystack = (svc) =>
   [svc.name, svc.brand, svc.section, ...(Array.isArray(svc.tags) ? svc.tags : [])]
@@ -70,6 +77,8 @@ export function applyServiceFilters(services, f) {
   const out = services.filter((svc) => {
     if (f.section && svc.section !== f.section) return false;
     if (f.availability && availabilityLabel(svc) !== f.availability) return false;
+    if (f.brand && svc.brand !== f.brand) return false;
+    if (f.offer && !svc.offer) return false;
     if (lo != null || hi != null) {
       if (!Number.isFinite(svc.priceKes)) return false;
       if (lo != null && svc.priceKes < lo) return false;

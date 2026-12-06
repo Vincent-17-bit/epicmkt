@@ -14,10 +14,10 @@ export const directionsHref = (seller) =>
     ? `https://www.google.com/maps/dir/?api=1&destination=${seller.lat},${seller.lng}`
     : null;
 
-export function deliveryRows({ seller, item }) {
+export function deliveryRows({ seller, item, store = false }) {
   const own = item?.deliveryOverride ?? null;
   const rows = [];
-  if (own || (seller.delivery && typeof seller.delivery === "object")) {
+  if (store || own || (seller.delivery && typeof seller.delivery === "object")) {
     const info = itemDeliveryInfo(own, deliveryInfo(seller));
     const area = seller.area || seller.townName || seller.town || "";
     rows.push({ key: "delivery", icon: faTruckFast, label: t("delivery.local"), value: info.offers ? t("delivery.yes") : t("ship.none"), none: !info.offers });
@@ -66,7 +66,7 @@ function Where({ seller, business, distanceKm }) {
 export default function Delivery({ ctx, flush = false }) {
   const seller = ctx?.seller;
   if (!seller) return null;
-  const rows = deliveryRows({ seller, item: ctx.item });
+  const rows = deliveryRows({ seller, item: ctx.item, store: ctx.store === true });
 
   return (
     <section className={styles.root} data-card={flush ? undefined : ""} data-flush={flush ? "" : undefined} {...(flush ? { "aria-label": t("delivery.heading") } : { "aria-labelledby": "delivery-title" })}>
@@ -94,5 +94,29 @@ export default function Delivery({ ctx, flush = false }) {
       </dl>
       {!flush && <Where seller={seller} business={ctx.business} distanceKm={ctx.distanceKm} />}
     </section>
+  );
+}
+
+const chipText = (r) => {
+  if (r.key === "delivery") return r.none ? t("delivery.noneChip") : t("delivery.availableChip");
+  if (r.key === "pickup") return `${t("delivery.pickup")} · ${r.value}`;
+  if (r.none) return t("ship.noneChip");
+  if (r.countries) return `${t("ship.overseas")} · ${r.countries.length === 1 ? countryName(r.countries[0]) : `${r.countries.length} ${t("ship.countries")}`}`;
+  return `${t("ship.overseas")} · ${r.value}`;
+};
+
+export function FulfilmentChips({ ctx }) {
+  const seller = ctx?.seller;
+  if (!seller) return null;
+  const rows = deliveryRows({ seller, item: ctx.item, store: ctx.store === true });
+  return (
+    <ul className={styles.chips} aria-label={t("delivery.heading")}>
+      {rows.map((r) => (
+        <li key={r.key} className={styles.chip} data-row={r.key} data-none={r.none ? "" : undefined}>
+          <FontAwesomeIcon icon={r.icon ?? r.ring} className={styles.chipIcon} aria-hidden="true" />
+          {chipText(r)}
+        </li>
+      ))}
+    </ul>
   );
 }

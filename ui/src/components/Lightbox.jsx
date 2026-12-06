@@ -28,6 +28,7 @@ function ZoomImage({ url, alt }) {
 
 export default function Lightbox({ items, index, onIndex, onClose }) {
   const ref = useRef(null);
+  const start = useRef(null);
   const open = index != null;
   const item = open ? items[index] : null;
 
@@ -57,6 +58,18 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
 
   const step = (dir) => () => onIndex((index + dir + items.length) % items.length);
 
+  const swipe = {
+    onPointerDown: (e) => {
+      start.current = e.pointerType === "touch" ? e.clientX : null;
+    },
+    onPointerUp: (e) => {
+      if (start.current == null || items.length < 2) return;
+      const dx = e.clientX - start.current;
+      start.current = null;
+      if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1)();
+    }
+  };
+
   return (
     <dialog
       ref={ref}
@@ -66,7 +79,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
       onClick={(event) => event.target === ref.current && onClose()}
     >
       {item && (
-        <figure className={styles.figure}>
+        <figure className={styles.figure} {...swipe}>
           <ZoomImage key={item.url} url={item.url} alt={item.caption} />
           <figcaption className={styles.caption}>
             {item.caption} · {index + 1} / {items.length}

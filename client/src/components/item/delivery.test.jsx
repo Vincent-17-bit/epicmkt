@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { cleanup, render, screen } from "@testing-library/react";
 import { configureAxe } from "vitest-axe";
-import Delivery, { directionsHref } from "./Delivery.jsx";
+import Delivery, { FulfilmentChips, directionsHref } from "./Delivery.jsx";
 
 const axe = configureAxe({ rules: { "color-contrast": { enabled: false } } });
 const shop = { id: "b1", name: "Aqua Fresh", area: "Milimani", lat: -0.1021, lng: 34.7523 };
@@ -103,5 +103,29 @@ describe("delivery and overseas share one block", () => {
   it("an item limited to Kenya says so", () => {
     mount(abroad, { localOnly: true });
     expect(screen.getByText("Kenya only")).toBeInTheDocument();
+  });
+});
+
+describe("fulfilment chips", () => {
+  const abroad = { ...shop, delivery: { offers: true, overseas: { ships: true, countries: ["IN", "AE", "GB"] } } };
+
+  it("show delivery, pickup and overseas at a glance", () => {
+    render(<FulfilmentChips ctx={{ seller: abroad }} />);
+    expect(screen.getByText("Local dispatch")).toBeInTheDocument();
+    expect(screen.getByText("Pickup · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("Overseas shipment · 3 countries")).toBeInTheDocument();
+  });
+
+  it("the store shows dispatch and pickup even when the seller set nothing", () => {
+    render(<FulfilmentChips ctx={{ seller: shop, store: true }} />);
+    expect(screen.getByText("No local dispatch")).toBeInTheDocument();
+    expect(screen.getByText("Pickup · Milimani")).toBeInTheDocument();
+    expect(screen.getByText("No overseas shipment")).toBeInTheDocument();
+  });
+
+  it("say so plainly when nothing is offered", () => {
+    render(<FulfilmentChips ctx={{ seller: { ...shop, delivery: { offers: false } } }} />);
+    expect(screen.getByText("No local dispatch")).toBeInTheDocument();
+    expect(screen.getByText("No overseas shipment")).toBeInTheDocument();
   });
 });

@@ -65,7 +65,7 @@
 .switchHint { color: var(--text-muted); font-size: var(--text-xs); font-weight: 400; }
 .depSwitch[data-on] .switchHint { color: inherit; opacity: 0.85; }
 .switchInput { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
-.track { position: relative; flex: none; inline-size: 3rem; block-size: 1.75rem; border: 2px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-3); transition: background-color 160ms ease, border-color 160ms ease; }
+.track { position: relative; flex: none; inline-size: 3rem; block-size: 1.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-3); transition: background-color 160ms ease, border-color 160ms ease; }
 .track::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 160ms ease; }
 .switchInput:checked + .track { background: var(--primary); border-color: var(--primary-pressed); }
 .switchInput:checked + .track::after { transform: translateX(1.25rem); }

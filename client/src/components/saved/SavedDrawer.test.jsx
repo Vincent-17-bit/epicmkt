@@ -63,7 +63,6 @@ describe("SavedDrawer", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAttribute("id", "saved-drawer");
     expect(screen.getByText("Nothing saved yet")).toBeInTheDocument();
-    expect(screen.getByText("Tap the heart on any product or service to keep it here.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Browse products" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/|");
     expect(mocks.getSaved).not.toHaveBeenCalled();
@@ -84,7 +83,7 @@ describe("SavedDrawer", () => {
     expect(within(shops[0]).getByText("Service")).toBeInTheDocument();
     expect(screen.getByText("2 items · 2 shops")).toBeInTheDocument();
     expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 11,500");
-    expect(screen.getByText("Each shop confirms final prices.")).toBeInTheDocument();
+    expect(screen.getByText("Shops confirm final prices.")).toBeInTheDocument();
     expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"]);
   });
 
@@ -106,8 +105,13 @@ describe("SavedDrawer", () => {
     await screen.findByText("Lamp");
     expect(screen.getByText("Ask for the price")).toBeInTheDocument();
     expect(screen.getAllByText(/From KES 24,000 · Choose options/).length).toBeGreaterThan(0);
-    expect(screen.getByText("No longer available")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Find similar" }).getAttribute("href")).toBe("/products?q=gone");
+    // The line that is gone is not in the shop's box: it waits, collapsed, in the Unavailable section.
+    expect(screen.getAllByTestId("saved-line")).toHaveLength(3);
+    const section = screen.getByTestId("saved-unavailable");
+    expect(section).toHaveTextContent("Unavailable");
+    expect(section).toHaveTextContent("1");
+    await userEvent.click(within(section).getByRole("button", { name: /^Unavailable/ }));
+    expect(within(section).getByRole("link", { name: "Find similar" }).getAttribute("href")).toBe("/products?q=gone");
     expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 900 · 2 items without a price");
   });
 
@@ -290,11 +294,30 @@ describe("SavedDrawer", () => {
     expect(screen.getAllByText(/Sent \d/)).toHaveLength(1);
   });
 
-  it("a shop that is no longer live keeps its lines and says so", async () => {
+  it("never says 'Estimated total KES 0': with nothing to buy the footer says so, and with only unpriced lines it says there is no total yet", async () => {
+    seed([entry("a", shopA)]);
+    mocks.getSaved.mockResolvedValue({ items: { a: null }, redirects: {}, shops: {}, now: 1, fetchedAt: 1 });
+    const { unmount } = mount();
+    expect(await screen.findByTestId("saved-unavailable")).toBeInTheDocument();
+    expect(screen.getByTestId("saved-total")).toHaveTextContent("Nothing here can be ordered right now");
+    expect(screen.getByTestId("saved-total")).not.toHaveTextContent("KES 0");
+    unmount();
+
+    seed([entry("c", shopA)]);
+    mocks.getSaved.mockResolvedValue(answer([product("c", "Sofa", 1, shopA, { pricing: pricing(24000), options: phone().options, optionVariants: phone().optionVariants })]));
+    mount();
+    await screen.findByText("Sofa");
+    expect(screen.getByTestId("saved-total")).toHaveTextContent("No total yet · 1 item without a price");
+  });
+
+  it("a shop that is no longer live keeps its lines, open in the Unavailable section when nothing else is left, and nothing is removed by itself", async () => {
     seed([entry("a", shopA)]);
     mocks.getSaved.mockResolvedValue({ items: { a: null }, redirects: {}, shops: {}, now: 1, fetchedAt: 1 });
     mount();
-    expect(await screen.findByText("This shop isn't on EpicMKT right now")).toBeInTheDocument();
+    const section = await screen.findByTestId("saved-unavailable");
+    expect(within(section).getAllByTestId("saved-line")).toHaveLength(1);
+    expect(screen.queryByTestId("saved-shop")).toBeNull();
+    expect(screen.queryByText(/items? ·/)).toBeNull();
     expect(savedList().count()).toBe(1);
   });
 
@@ -324,6 +347,8 @@ describe("SavedDrawer", () => {
     mocks.getSaved.mockResolvedValue({ ...answer([product("a", "Lamp", 900), product("b", "Braids", 3000, shopB, { kind: "service" })]), items: { a: product("a", "Lamp", 900), b: product("b", "Braids", 3000, shopB, { kind: "service" }), gone: null } });
     const full = mount();
     await screen.findByText("Lamp");
+    expect((await axe(full.container)).violations).toEqual([]);
+    await userEvent.click(within(screen.getByTestId("saved-unavailable")).getByRole("button", { name: /^Unavailable/ }));
     expect((await axe(full.container)).violations).toEqual([]);
   });
 });

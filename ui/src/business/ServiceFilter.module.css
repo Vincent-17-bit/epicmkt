@@ -83,7 +83,7 @@
   padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 2px solid var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
@@ -168,4 +168,21 @@
     left: auto;
     width: 20rem;
   }
+}
+
+.inline { display: grid; gap: var(--space-3); }
+.inline .clear { justify-self: start; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
 }

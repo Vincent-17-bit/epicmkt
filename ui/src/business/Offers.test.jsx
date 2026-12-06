@@ -2,11 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import Offers, { expiryText } from "./Offers.jsx";
 
-const show = (ui) => {
-  const out = render(ui);
-  fireEvent.click(screen.getByRole("button", { name: /Claim now/ }));
-  return out;
-};
+const show = (ui) => render(ui);
 
 const deal = (over = {}) => ({
   id: "o1",
@@ -100,21 +96,19 @@ describe("store page offers", () => {
     expect(screen.queryByRole("button", { name: /Open/ })).toBeNull();
   });
 
-  it("starts closed with a tag per offer, and opens the cards on Claim now", () => {
-    render(<Offers offers={[deal({ id: "a", label: "Tag a" }), deal({ id: "b", label: "Tag b" })]} />);
-    expect(screen.getByText("Tag a")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Bread deal" })).toBeNull();
-    const bar = screen.getByRole("button", { name: /Claim now/ });
-    expect(bar).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(bar);
-    expect(bar).toHaveAttribute("aria-expanded", "true");
+  it("lists every offer open at once, with no Claim now bar to tap", () => {
+    render(<Offers offers={[deal({ id: "a" }), deal({ id: "b" })]} />);
+    expect(screen.queryByRole("button", { name: /Claim now/ })).toBeNull();
     expect(screen.getAllByRole("heading", { name: "Bread deal" })).toHaveLength(2);
   });
 
-  it("shows three tags and counts the rest", () => {
-    render(<Offers offers={["a", "b", "c", "d", "e"].map((id) => deal({ id, label: `Tag ${id}` }))} />);
-    expect(screen.queryByText("Tag d")).toBeNull();
-    expect(screen.getByText("+2")).toBeInTheDocument();
+  it("shows four offers and reveals the rest on request", () => {
+    render(<Offers offers={["a", "b", "c", "d", "e", "f"].map((id) => deal({ id, title: `Deal ${id}` }))} />);
+    expect(screen.getByRole("heading", { name: "Deal d" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Deal e" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 2 more offers" }));
+    expect(screen.getByRole("heading", { name: "Deal f" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show 2 more/ })).toBeNull();
   });
 
   it("prints the valid-from to valid-to dates", () => {

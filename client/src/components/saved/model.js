@@ -27,6 +27,10 @@ function resolve(entry, data) {
 
 const chip = (tone, text) => ({ tone, text });
 
+// Can the buyer choose this line's option from the list? The item has options to choose from, and the line is not one that follows a merge
+// (the stored line belongs to the old item, so a choice made here would not mean what it says).
+const hasChoices = (item) => Array.isArray(item?.options) && item.options.length > 0 && Array.isArray(item?.optionVariants) && item.optionVariants.length > 0;
+
 // Has today's data said anything about this line yet? A line saved a moment ago may not be in an older answer: it draws from its snapshot
 // until the next refresh, and is never called "unavailable" just because it was not asked about.
 const known = (entry, data) => Boolean(data) && (entry.itemId in (data.items ?? {}) || Boolean(data.redirects?.[entry.itemId]));
@@ -53,7 +57,9 @@ export function lineView(entry, data, { shopGone = false } = {}) {
     chip: null,
     note: "",
     link: true,
-    redirected: false
+    redirected: false,
+    // The fresh item, when the buyer can choose this line's option from the list (see hasChoices); null otherwise.
+    picker: null
   };
 
   // Offline, or the first load has not come back: draw from the snapshot, with its own price.
@@ -72,13 +78,28 @@ export function lineView(entry, data, { shopGone = false } = {}) {
 
   const { item, optionParam, itemId, redirected } = resolve(entry, data);
   if (!item || shopGone || item.availability === "out_of_stock") {
-    return { ...base, status: "unavailable", link: false, chip: chip("bad", t("saved.unavailable")), note: "", qty: entry.qty };
+    // Three different things, said differently: the shop is not on EpicMKT (the box says so once, the line stays quiet), the item is gone
+    // from a live shop, or the item is only sold out and may be back (its page still opens). The last price the buyer saw is kept to read.
+    const reason = shopGone ? "shop" : !item ? "gone" : "soldout";
+    const unit = finite(snap.unit) ? snap.unit : null;
+    const back = reason === "soldout";
+    return {
+      ...base,
+      ...(back ? { name: item.name || base.name, image: coverUrl(item) || base.image, href: `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(entry.itemId)}${entry.optionParam ? `?v=${encodeURIComponent(entry.optionParam)}` : ""}` } : {}),
+      status: "unavailable",
+      reason,
+      link: back,
+      chip: back ? chip("warn", t("saved.chipSoldOut")) : null,
+      was: unit !== null ? formatKes(lineTotal(unit, entry.qty)) : null,
+      note: "",
+      qty: entry.qty
+    };
   }
   const sl = savedLine({ entry: { ...entry, optionParam }, item });
   const name = item.name || base.name;
   const image = coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
-  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
+  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 
   if (sl.status === "choose_options") {
     return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatKes(sl.from) }) : t("saved.chooseOptions"), rules: null };
@@ -120,22 +141,36 @@ export function buildView(entries, data, { stale = false } = {}) {
     let priced = 0;
     for (const l of lines) if (finite(l.total)) priced += 1;
     const subtotal = sumTotals(lines.filter((l) => finite(l.total)).map((l) => l.total));
+    const name = shop?.name || first.snap?.businessName || t("saved.notListedShop");
+    const slug = shop?.slug || first.businessSlug || "";
+    // The lines a buyer can act on stay in the shop's box; the ones that cannot be bought are gathered in one quiet section at the bottom
+    // of the list (each remembers its shop's name), so a box never carries a dead line and its subtotal is only what can be ordered.
+    const buyable = lines.filter((l) => l.status !== "unavailable");
+    for (const l of lines) if (l.status === "unavailable") { l.shopName = name; l.shopSlug = slug; }
     groups.push({
       businessId,
-      slug: shop?.slug || first.businessSlug || "",
-      name: shop?.name || first.snap?.businessName || t("saved.notListedShop"),
+      slug,
+      name,
       shop,
       shopGone,
       lines,
+      buyable,
       activity: Math.max(...list.map(ts)),
       subtotal,
       priced,
       unpriced: lines.filter((l) => ["no_price", "choose_options", "option_gone"].includes(l.status)).length
     });
   }
-  groups.sort((a, b) => b.activity - a.activity);
+  // Shops that are live come first, newest activity on top; a shop that is not on EpicMKT right now sinks to the bottom, still there but out of the way.
+  groups.sort((a, b) => Number(a.shopGone) - Number(b.shopGone) || b.activity - a.activity);
+  const unavailable = groups.flatMap((g) => g.lines.filter((l) => l.status === "unavailable"));
+  const live = groups.filter((g) => g.buyable.length > 0);
   return {
     groups,
+    // The part of the list that can be ordered, and the part that cannot (see above).
+    live,
+    unavailable,
+    liveCount: live.reduce((n, g) => n + g.buyable.length, 0),
     count: entries.length,
     shops: groups.length,
     total: sumTotals(groups.map((g) => g.subtotal)),

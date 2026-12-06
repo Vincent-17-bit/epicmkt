@@ -85,10 +85,9 @@
 .shipSelect:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .shipPill { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text); }
 .shipPill[data-key="none"] { color: var(--text-muted); }
-.shipIcon { color: #7c3aed; }
+.shipIcon { color: var(--ship); }
 .shipPill[data-key="none"] .shipIcon { color: var(--text-muted); }
 .shipPill[data-key="except"] .shipIcon { color: var(--danger-text); }
-:global([data-theme="dark"]) .shipPill[data-key]:not([data-key="none"]):not([data-key="except"]) .shipIcon { color: #c4b5fd; }
 
 .seasonBox { display: grid; gap: var(--space-2); }
 .seasonSwitch { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 700; }
