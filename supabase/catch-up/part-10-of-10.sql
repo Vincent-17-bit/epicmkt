@@ -2521,6 +2521,10 @@ update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_
 update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', '{"enabled": true, "partners": ["Smart TV", "Soundbar", "Streaming stick"]}'::jsonb)
  where id in ('tv') and not (coalesce(extras, '{}'::jsonb) ? 'worksWith');
 
+-- One type for strip and neon lights
+update public.product_types set name = 'LED strip & neon light' where id = 'led-strip' and name = 'LED strip light';
+update public.product_type_versions set body = jsonb_set(body, '{name}', '"LED strip & neon light"'::jsonb) where type_id = 'led-strip' and body->>'name' = 'LED strip light';
+
 $m_0183_works_with$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
