@@ -286,7 +286,7 @@ export const setItemSeason = async (id, { tagged, giftTitle = "", giftNote = "",
   await wait();
   const season = mockSeason();
   if (!season) throw new ApiError("no_live_season");
-  const badWindow = checkItemWindow(season, from, until, businessDay());
+  const badWindow = checkItemWindow(season, from, until, businessDay(Date.now()));
   if (badWindow) throw new ApiError(badWindow);
   const gift = cleanGift(giftTitle, giftNote);
   const errors = checkGift(giftTitle, giftNote);

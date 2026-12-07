@@ -94,9 +94,9 @@ const live = { staleTime: 30 * 1000, refetchInterval: SEASON_REFRESH_MS, refetch
 
 /** The business day, re-read every minute, so "ends in N days" is right after midnight in a tab left open. */
 export function useToday() {
-  const [day, setDay] = useState(() => businessDay());
+  const [day, setDay] = useState(() => businessDay(Date.now()));
   useEffect(() => {
-    const tick = () => setDay((d) => { const now = businessDay(); return now === d ? d : now; });
+    const tick = () => setDay((d) => { const now = businessDay(Date.now()); return now === d ? d : now; });
     const timer = setInterval(tick, SEASON_REFRESH_MS);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };

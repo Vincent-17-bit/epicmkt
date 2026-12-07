@@ -19,7 +19,7 @@ export default function PriceStep({ form, patch, errors, focusOn, goTo, type = n
         </SectionCard>
       )}
       {season?.live ? (
-        <SectionCard id="season" title={season.live.name} why="Free for every shop. Add this item to the season and, if you like, a free gift.">
+        <SectionCard id="season" title="Seasons" why="Free for every shop. Add this item to the running season and, if you like, a free gift. Skip it and nothing changes.">
           <ItemSeason season={season.live} value={season.value} onChange={season.onChange} />
         </SectionCard>
       ) : season?.state === "loading" ? (
