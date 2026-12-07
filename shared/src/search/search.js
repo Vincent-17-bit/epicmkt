@@ -154,21 +154,37 @@ const priceOf = (p) => {
 // Words that say "this is work done for you", whatever the shop: "dress making", "phone repair", "tent hire".
 const SERVICE_WORDS = /\b(?:making|made[- ]to[- ]measure|custom[- ]made|alterations?|repairs?|servic(?:e|ing)|install(?:ation)?|hire|lessons?|tuition|treatments?|consultation|appointment|per session|wash(?:ing)?|cleaning|refill|rides?|courier|transport(?:ation)?|relocation|movers|lodging|accommodation|per night|to let|for rent)\b/i;
 
+// "<device> + accessory word": "iPhone 13 silicone case", "Galaxy A15 back cover", "Silicone case for Samsung A10". The device word
+// names what it fits, the accessory word is what it is, so it is an accessory even without the words "phone case". A phone sold
+// WITH its charger ("iPhone 13 128GB with charger") is still a phone: a joiner between the two breaks the pattern.
+const DEVICE = "(?:iphone|ipad|phone|smartphone|galaxy|samsung|tecno|infinix|itel|redmi|xiaomi|oppo|realme|nokia|pixel|vivo|poco|oneplus|huawei)";
+const ACCESSORY = "(?:case|cover|protector|charger|cable|pouch|holder|bumper)(?:s|es)?";
+const BUNDLE_JOINER = "(?:with|and|plus|includes?|including|free|bundle|\\+|&)";
+const ACCESSORY_AFTER_DEVICE = new RegExp(`\\b${DEVICE}\\b(?:(?!\\b${BUNDLE_JOINER}\\b|[+&]).)*?\\b${ACCESSORY}\\b`, "i");
+const ACCESSORY_FOR_DEVICE = new RegExp(`\\b${ACCESSORY}\\b.*?\\bfor\\b.*?\\b${DEVICE}\\b`, "i");
+const NOT_A_PHONE_ACCESSORY = /\b(?:tv|television|laptop|computer|monitor|fridge|freezer|microwave|washing machine|printer|camera)\b/i;
+const DEVICE_WITH_EXTRAS = new RegExp(`\\b${DEVICE}\\b.*?(?:\\b${BUNDLE_JOINER}\\b|[+&]).*?\\b${ACCESSORY}\\b`, "i");
+export const isPhoneAccessoryName = (text) => !NOT_A_PHONE_ACCESSORY.test(text) && (ACCESSORY_AFTER_DEVICE.test(text) || ACCESSORY_FOR_DEVICE.test(text));
+
 /**
  * The kind of a product, used for its department and its filters. In order:
  *   1. its product type: every seeded type belongs to exactly one kind;
- *   2. the words in its name and section: among the kinds that match, one its shop's category sells wins, else the first;
+ *   2. a device name followed by an accessory word ("iPhone 13 case") is a phone accessory;
+ *   3. the words in its name and section: among the kinds that match, one its shop's category sells wins, else the first;
  *      a service (or anything in a service shop) looks at service kinds first;
- *   3. its shop's category.
+ *   4. its shop's category.
  */
 export function kindOf(p) {
   const typed = p.productTypeId ? KIND_BY_TYPE[p.productTypeId] : null;
   if (typed) return typed;
   const head = `${p.name ?? ""} ${p.section ?? ""}`;
+  if (p.kind !== "service" && isPhoneAccessoryName(p.name ?? "")) return KIND_BY_ID["phone-accessories"];
   const cat = p.business?.categoryId ?? null;
   const serviceFirst = p.kind === "service" || (p.kind !== "product" && (SERVICE_CATEGORIES.has(cat) || SERVICE_WORDS.test(head)));
   const pools = p.kind === "service" ? [SERVICE_KINDS] : p.kind === "product" ? [GOODS_KINDS] : serviceFirst ? [SERVICE_KINDS, GOODS_KINDS] : [GOODS_KINDS, SERVICE_KINDS];
-  const hits = pools.flatMap((pool) => pool.filter((k) => k.id !== "services" && k.re.test(head)));
+  // "iPhone 13 128GB with charger and case" names accessories only as extras: it stays a phone.
+  const withExtras = DEVICE_WITH_EXTRAS.test(p.name ?? "");
+  const hits = pools.flatMap((pool) => pool.filter((k) => k.id !== "services" && !(withExtras && k.id === "phone-accessories") && k.re.test(head)));
   const pick = hits.find((k) => k.cats.includes(cat)) ?? hits[0];
   if (pick) return pick;
   for (const pool of pools) {
@@ -460,6 +476,23 @@ const isStrong = (d, tokens) =>
     const options = [t, ...(SYNONYMS[t] ?? []).map(stem)];
     return options.some((o) => [...d.name].some((w) => wordMatches(w, o)) || kindWords(d.kind).some((w) => wordMatches(w, o)));
   });
+
+// What kind of thing the words ask for, read with the very rules a listing's kind is read with, so "iphone" is Phones and "iphone case"
+// is Phone accessories on both sides. A group of words whose last word is a kind's own noun ("earbuds") names that kind too. Returns
+// the set of kinds (one per group of alternatives), or null when any group does not name one ("samsung" is a brand, not a kind).
+const nounKinds = new Map();
+for (const k of KINDS) if (!k.service) nounKinds.set(stem(k.noun.split(" ").pop()), k);
+function queryKinds(groups, intent) {
+  const kinds = new Set();
+  for (const g of groups) {
+    if (!g.length) return null;
+    const probe = { name: g.join(" "), ...(intent ? { kind: intent } : {}) };
+    const k = kindOf(probe) ?? nounKinds.get(g[g.length - 1]);
+    if (!k || k.id === "services") return null;
+    kinds.add(k);
+  }
+  return kinds.size ? kinds : null;
+}
 
 function dominantKinds(all, search) {
   if (search.kind) return [KIND_BY_ID[search.kind]];
@@ -918,14 +951,18 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
     matched = rank(products, read.literal, options);
     if (!matched.length) matched = rank(products, [], options);   // "best": no listing says it, so show everything, best first
   }
+  let askedKinds = queryKinds(read.groups, intent);
   const run = (search) => {
     const [first, second] = dominantKinds(matched, { ...search, kind: "" });
     for (const r of matched) {
-      r.boosted ??= (r.score += r.d.kind && r.d.kind === first ? 1.5 : r.d.kind && r.d.kind === second ? 0.75 : 0);
-      // What the words ask for ranks before everything: the repair for "broken screen", the thing for "screen protector"; otherwise the
-      // kind most results belong to ("phone" puts phones before the cases).
-      r.primary = intent ? r.d.listing === intent : Boolean(read.groups[0]?.length && r.d.kind && r.d.kind === first);
-      if (intent && r.d.listing === intent) r.score += 6;
+      // The kind most results belong to is only a weak tie-break (it can never outweigh a word in the name or the kind asked for).
+      r.boosted ??= (r.score += r.d.kind && r.d.kind === first ? 0.2 : r.d.kind && r.d.kind === second ? 0.1 : 0);
+      // What the words ask for ranks before everything: the repair for "broken screen", the thing for "screen protector"; then the
+      // kind the words name ("iphone" is Phones, "iphone case" is Phone accessories), whatever the shop has more of.
+      r.intentOk = Boolean(intent) && r.d.listing === intent;
+      r.typeOk = Boolean(askedKinds) && Boolean(r.d.kind) && askedKinds.has(r.d.kind);
+      r.dominant = Boolean(r.d.kind) && r.d.kind === first;
+      if (r.intentOk) r.score += 6;
     }
     return matched.filter((r) => passes(r.p, r.d, search) && (!search.__places || inPlaces(r)));
   };
@@ -954,6 +991,7 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
       if (!again.length) continue;
       matched = again;
       read.groups = groups;
+      askedKinds = queryKinds(read.groups, intent);
       kept = run(search1);
       if (kept.length) break;
     }
@@ -968,8 +1006,11 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
   if (s.__places) matched = matched.filter(inPlaces);   // the filters beside the results count what the results show
   // Whatever the order asked for, listings that are about the words come before listings that only mention them (a shop called
   // "Phones" selling a sack of sugar): "cheapest phone" must not start with the cheapest thing in that shop.
+  // Order of precedence: the words name it (strong), hard intent, the kind named, then (only when the shopper sorted by something
+  // other than relevance, where no text score is left to break ties) the biggest kind, then the sort itself.
   const sorter = SORTERS[s.sort] ?? SORTERS.featured;
-  kept.sort((a, b) => Number(b.strong) - Number(a.strong) || Number(b.primary) - Number(a.primary) || sorter(a, b));
+  const byDominance = s.sort === "featured" ? 0 : 1;
+  kept.sort((a, b) => Number(b.strong) - Number(a.strong) || Number(b.intentOk) - Number(a.intentOk) || Number(b.typeOk) - Number(a.typeOk) || byDominance * (Number(b.dominant) - Number(a.dominant)) || sorter(a, b));
   const pages = Math.max(1, Math.ceil(kept.length / pageSize));
   const page = Math.min(s.page, pages);
   const items = kept.slice((page - 1) * pageSize, page * pageSize).map(({ p, d }) => ({ ...p, search: rowFacts(p, d) }));
