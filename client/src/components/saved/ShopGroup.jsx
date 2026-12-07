@@ -29,6 +29,16 @@ const sentText = (at) => {
 
 // One shop's box: its head, the lines that can be ordered (the first four, then "Show N more"), its subtotal and the one button that sends the whole
 // list. A line that cannot be bought is not here: the Unavailable section at the bottom of the list holds it.
+// The item's page as a full address, so the shop can open the exact product and option. Without one (an item that has no page) there is no link.
+const pageLink = (href) => {
+  if (!href) return null;
+  try {
+    return new URL(href, import.meta.env?.VITE_SITE_URL || window.location.origin).href;
+  } catch {
+    return null;
+  }
+};
+
 export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const uid = useId();
   const { removeLines } = useSaveActions();
@@ -45,7 +55,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
   const whatsapp = shop?.whatsapp;
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, link: pageLink(l.href), measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status })) })) : null;
 
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;

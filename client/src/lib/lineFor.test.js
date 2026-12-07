@@ -88,7 +88,7 @@ describe("lineFor parity: page, drawer and message agree", () => {
     });
     expect(rows.map((r) => r.total)).toEqual([14000, 1447.5]);
     const text = listMessage({ business: shop, lines: rows });
-    expect(text).toContain("x5 · KES 14,000");
+    expect(text).toContain("Qty 5 · KES 14,000");
     expect(text).toContain("9.75 kg · KES 1,447.50");
     expect(text).toContain("Total: KES 15,447.50");
   });

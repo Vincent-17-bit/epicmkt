@@ -236,55 +236,119 @@ describe("choiceLines and orderMessage", () => {
 
 describe("listMessage", () => {
   const shop = { name: "Nyumbani Home Store" };
-  const line = (over = {}) => ({ name: "Wooden coffee table", optionLabel: "Walnut", qty: 1, measure: false, unitLabel: null, total: 8500, service: false, status: "ok", ...over });
+  const line = (over = {}) => ({ name: "Wooden coffee table", optionLabel: "Walnut", qty: 1, unit: 8500, measure: false, unitLabel: null, total: 8500, service: false, status: "ok", ...over });
+  const rows = (text) => text.split("\n");
 
-  it("writes a products list the way buyers already message shops", () => {
-    const text = listMessage({ business: shop, lines: [line(), line({ name: "Cushion covers", optionLabel: "Grey", qty: 2, total: 1600 })] });
-    expect(text).toBe(
-      [
-        "Hi Nyumbani Home Store, I found these on EpicMKT:",
-        "1. *Wooden coffee table* (Walnut) x1 · KES 8,500",
-        "2. *Cushion covers* (Grey) x2 · KES 1,600",
-        "Total: KES 10,100",
-        "Are they available?"
-      ].join("\n")
-    );
+  it("writes an order like the one-item message: greeting, a block per item, the total, what to confirm, who it is from", () => {
+    const text = listMessage({ business: shop, lines: [line(), line({ name: "Cushion covers", optionLabel: "Grey", qty: 2, unit: 800, total: 1600 })] });
+    expect(rows(text)).toEqual([
+      "Hi Nyumbani Home Store, I'd like to order:",
+      "",
+      "1. *Wooden coffee table* (Walnut)",
+      "   KES 8,500",
+      "2. *Cushion covers* (Grey)",
+      "   Qty 2 · KES 1,600",
+      "",
+      "Total: KES 10,100",
+      "",
+      "Please confirm they are available and how I can pay and receive them.",
+      "Sent from EpicMKT"
+    ]);
+  });
+
+  it("puts the item's page under each line, so the shop sees which product and option is meant", () => {
+    const text = listMessage({ business: shop, lines: [line({ link: "https://epicmkt.example/b/nyumbani/i/table?v=walnut" })] });
+    expect(rows(text).slice(2, 5)).toEqual(["1. *Wooden coffee table* (Walnut)", "   KES 8,500", "   https://epicmkt.example/b/nyumbani/i/table?v=walnut"]);
+  });
+
+  it("says it/it for one item and they/them for several", () => {
+    expect(listMessage({ business: shop, lines: [line()] })).toContain("Please confirm it is available and how I can pay and receive it.");
+    expect(listMessage({ business: shop, lines: [line(), line({ name: "Lamp", optionLabel: "" })] })).toContain("Please confirm they are available and how I can pay and receive them.");
+  });
+
+  it("says how many and what they cost together, and never shows a calculation", () => {
+    const flat = listMessage({ business: shop, lines: [line({ qty: 3, unit: 300, total: 900, optionLabel: "" })] });
+    expect(flat).toContain("   Qty 3 · KES 900");
+    const bulk = listMessage({ business: shop, lines: [line({ qty: 5, unit: 3000, total: 14000, optionLabel: "" })] });
+    expect(bulk).toContain("   Qty 5 · KES 14,000");
+    for (const text of [flat, bulk]) {
+      expect(text).not.toMatch(/×|=| each/);
+    }
+  });
+
+  it("a product the shop prices by a unit says it in that unit; a plain product says Qty, and nothing for one", () => {
+    const text = listMessage({ business: shop, lines: [line({ name: "Flour", optionLabel: "", qty: 5, total: 14000, counted: true, countWord: "per bag" }), line({ name: "Lamp", optionLabel: "", qty: 2, total: 1800, counted: true }), line({ name: "Mug", optionLabel: "", qty: 1, total: 300, counted: true })] });
+    expect(rows(text).filter((r) => r.startsWith("   "))).toEqual(["   5 bags · KES 14,000", "   Qty 2 · KES 1,800", "   KES 300"]);
   });
 
   it("services only: to book, no quantity, no total, and a question about time", () => {
     const text = listMessage({ business: { name: "Glow Salon Kilimani" }, lines: [line({ name: "Braids", optionLabel: "", total: 3000, service: true }), line({ name: "Wash", optionLabel: "", total: 500, service: true })] });
-    expect(text).toBe(["Hi Glow Salon Kilimani, I'd like to book on EpicMKT:", "1. *Braids* · KES 3,000", "2. *Wash* · KES 500", "When are you free?"].join("\n"));
+    expect(rows(text)).toEqual(["Hi Glow Salon Kilimani, I'd like to book:", "", "1. *Braids*", "   KES 3,000", "2. *Wash*", "   KES 500", "", "Please confirm when you are free.", "Sent from EpicMKT"]);
   });
 
   it("a counted service writes its amount and the total", () => {
     const text = listMessage({ business: { name: "Cyber Hub" }, lines: [line({ name: "Printing, black and white", optionLabel: "", qty: 50, total: 500, service: true, counted: true }), line({ name: "Computer use", optionLabel: "", qty: 2.5, measure: true, unitLabel: "hour", total: 300, service: true, counted: true })] });
-    expect(text).toBe(["Hi Cyber Hub, I'd like to book on EpicMKT:", "1. *Printing, black and white* x50 · KES 500", "2. *Computer use* 2.5 hours · KES 300", "Total: KES 800", "When are you free?"].join("\n"));
+    expect(rows(text)).toEqual([
+      "Hi Cyber Hub, I'd like to book:",
+      "",
+      "1. *Printing, black and white*",
+      "   x50 · KES 500",
+      "2. *Computer use*",
+      "   2.5 hours · KES 300",
+      "",
+      "Total: KES 800",
+      "",
+      "Please confirm when you are free.",
+      "Sent from EpicMKT"
+    ]);
   });
 
   it("a counted service in whole units uses the price unit as its word", () => {
     const text = listMessage({ business: { name: "Cyber Hub" }, lines: [line({ name: "Printing", optionLabel: "", qty: 50, total: 500, service: true, counted: true, countWord: "per page" }), line({ name: "Scan", optionLabel: "", qty: 1, total: 20, service: true, counted: true, countWord: "page" }), line({ name: "Lamination", optionLabel: "", qty: 3, total: 150, service: true, counted: true })] });
-    expect(text.split("\n").slice(1, 4)).toEqual(["1. *Printing* 50 pages · KES 500", "2. *Scan* 1 page · KES 20", "3. *Lamination* x3 · KES 150"]);
+    expect(rows(text).filter((r) => r.startsWith("   "))).toEqual(["   50 pages · KES 500", "   1 page · KES 20", "   x3 · KES 150"]);
   });
 
   it("products and services together: products first, then To book:, one total", () => {
     const text = listMessage({ business: shop, lines: [line({ name: "Haircut", optionLabel: "", total: 500, service: true }), line()] });
-    expect(text.split("\n")).toEqual(["Hi Nyumbani Home Store, I found these on EpicMKT:", "1. *Wooden coffee table* (Walnut) x1 · KES 8,500", "To book:", "2. *Haircut* · KES 500", "Total: KES 9,000", "Are they available? When are you free?"]);
+    expect(rows(text)).toEqual([
+      "Hi Nyumbani Home Store, I'd like to order and book:",
+      "",
+      "1. *Wooden coffee table* (Walnut)",
+      "   KES 8,500",
+      "To book:",
+      "2. *Haircut*",
+      "   KES 500",
+      "",
+      "Total: KES 9,000",
+      "",
+      "Please confirm availability and when you are free.",
+      "Sent from EpicMKT"
+    ]);
   });
 
   it("asks about a missing price and about options not chosen; the total covers only what has a price", () => {
-    const text = listMessage({ business: shop, lines: [line({ total: null, status: "no_price", optionLabel: "" }), line({ name: "Sofa", total: null, status: "choose_options", optionLabel: "" }), line({ name: "Lamp", optionLabel: "", total: 900 })] });
-    expect(text).toContain("1. *Wooden coffee table* x1 · price?");
-    expect(text).toContain("2. *Sofa* x1 · which option?");
+    const text = listMessage({ business: shop, lines: [line({ total: null, unit: null, status: "no_price", optionLabel: "" }), line({ name: "Sofa", total: null, unit: null, status: "choose_options", optionLabel: "" }), line({ name: "Lamp", optionLabel: "", total: 900, unit: 900 })] });
+    expect(text).toContain("1. *Wooden coffee table*\n   Price?");
+    expect(text).toContain("2. *Sofa*\n   Which option?");
     expect(text).toContain("Total: KES 900");
   });
 
   it("a measured line says the amount, not x", () => {
     const text = listMessage({ business: shop, lines: [line({ name: "Beef", optionLabel: "", qty: 1.5, measure: true, unitLabel: "kg", total: 1200 })] });
-    expect(text).toContain("1. *Beef* 1.5 kg · KES 1,200");
+    expect(text).toContain("1. *Beef*\n   1.5 kg · KES 1,200");
+  });
+
+  it("a long list loses the links first and still names every item", () => {
+    const lines = Array.from({ length: 20 }, (_, i) => line({ name: `Product number ${i + 1}`, optionLabel: "", total: 100, unit: 100, link: `https://epicmkt.example/b/nyumbani/i/${"x".repeat(120)}-${i}` }));
+    const text = listMessage({ business: shop, lines });
+    expect(encodeURIComponent(text).length).toBeLessThanOrEqual(3000);
+    expect(text).not.toContain("https://");
+    expect(text).toContain("20. *Product number 20*");
+    expect(text).not.toMatch(/more items?/);
   });
 
   it("a very long list ends with +N more items and stays under the limit when encoded", () => {
-    const lines = Array.from({ length: 120 }, (_, i) => line({ name: `Product number ${i + 1} with a rather long name`, total: 100 }));
+    const lines = Array.from({ length: 120 }, (_, i) => line({ name: `Product number ${i + 1} with a rather long name`, total: 100, unit: 100, link: "https://epicmkt.example/b/nyumbani/i/some-item" }));
     const text = listMessage({ business: shop, lines });
     expect(encodeURIComponent(text).length).toBeLessThanOrEqual(3000);
     expect(text).toMatch(/\n\+\d+ more items\n/);
