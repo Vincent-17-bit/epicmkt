@@ -121,6 +121,18 @@ export const ELECTRONICS = [
       capacityByStyle: { "old-version": ["32-gb", "128-gb", "256-gb", "512-gb", "1-tb"], "new-version": ["64-gb", "128-gb", "256-gb", "512-gb", "1-tb", "2-tb"] }
     }
   }),
+  type("camera-lens-gear", "Cameras, lenses and tripods", {
+    dept: "cameras-photo", cats: ["electronics-appliances", "electronics-computers"],
+    axes: [colour()],
+    rows: [brand(), req(c("kind", "Type", ["Camera body", "Lens", "Tripod", "Flash", "Camera bag", "Other"])), req(t("model", "Model")), condition(), rec(t("mount", "Lens mount")), rec(t("focal-length", "Focal length")), rec(t("warranty", "Warranty"))],
+    x: OPEN_BRAND_COLOUR
+  }),
+  type("gaming-accessories", "Gaming consoles, controllers and accessories", {
+    dept: "gaming", cats: ["electronics-appliances", "electronics-computers"],
+    axes: [colour()],
+    rows: [brand(), req(c("kind", "Type", ["Console", "Controller", "Game", "Headset", "Gaming chair", "Charging dock", "Other"])), req(c("platform", "Platform", ["PlayStation", "Xbox", "Nintendo", "PC", "Mobile"])), condition(), rec(t("model", "Model")), rec(t("warranty", "Warranty"))],
+    x: OPEN_BRAND_COLOUR
+  }),
   type("led-bulb", "Bulb", {
     dept: "lighting", cats: ELECTRICAL_SHOPS,
     axes: [ax("wattage", "Wattage", { scale: "power", values: ["5 W", "9 W", "12 W", "15 W"] }), ax("temperature", "Colour temperature", { scale: "color-temperature", values: ["2700 K", "4000 K", "6500 K"] }), ax("pack", "Pack count", { scale: "count", values: ["1", "2", "4", "6"] })],
