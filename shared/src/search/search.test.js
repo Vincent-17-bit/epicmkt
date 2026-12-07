@@ -325,3 +325,11 @@ test("\"samsung\" still lists the phone, the TV and the charger before accessori
   const r = searchProducts(catalogue, { ...EMPTY_SEARCH, q: "samsung" });
   assert.deepEqual(topIds(r, 3).sort(), ["chg", "galaxy", "tv"]);
 });
+
+test("a sofa described as fabric is still furniture, so a \"sofa\" search does not rank it below other furniture", () => {
+  assert.equal(kindOf(mk("fs", "3 seater fabric Sofa")).id, "furniture");
+  assert.equal(kindOf(mk("fm", "Kitenge fabric 6 yards")).id, "fabric");
+  const catalogue = [mk("a", "3 seater fabric Sofa"), mk("b", "L-shaped corner sofa grey"), mk("c", "Wooden coffee table")];
+  assert.deepEqual(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" })).sort(), ["a", "b"]);
+  assert.ok(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" }), 2).includes("a"));
+});
