@@ -5,6 +5,7 @@ import { SPEC_DEFAULT_GROUP, SPEC_GROUPS, SPEC_LIMITS, PLAIN_SPEC_ROWS, isInfoGr
 import { LIMITS } from "./model.js";
 import { Field, RowList, SectionCard } from "./parts.jsx";
 import BrandEditor from "./BrandEditor.jsx";
+import WorksWithEditor from "./WorksWithEditor.jsx";
 import NoticesEditor from "./NoticesEditor.jsx";
 import { emptyPage, rawDetails, rawJoin, rawName } from "./page.js";
 import FaqEditor from "./FaqEditor.jsx";
@@ -129,6 +130,10 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
               )}
             />
           </div>
+
+          {(type?.worksWith || (page.worksWith && (page.worksWith.partner || page.worksWith.fits?.length))) && (
+            <WorksWithEditor value={page.worksWith} onChange={(v) => setPage("worksWith", v)} partners={type?.worksWith?.partners ?? []} errors={errors.worksWith} focusOn={focusOn} />
+          )}
 
           <NoticesEditor notices={page.notices} onChange={(v) => setPage("notices", v)} errors={errors.notices} focusOn={focusOn} />
 

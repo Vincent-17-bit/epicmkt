@@ -683,6 +683,8 @@ export const raiseFlag = ({ businessId, itemId = null, reason, message, dueDays 
 
 export const listCatalog = ({ search = "", state = "all", category = "", ...paging } = {}) =>
   detailRpc("admin_catalog_query", { p_search: search.trim() || null, p_state: state, p_category: category || null, ...pageArgs(paging) });
+export const clearItemWorksWith = ({ id, reason }) =>
+  detailRpc("admin_clear_item_works_with", { p_item: id, p_reason: reason });
 export const bulkSetItemsHidden = ({ ids, hidden, reason = null }) =>
   detailRpc("admin_bulk_set_items_hidden", { p_ids: ids, p_hidden: hidden, p_reason: reason });
 

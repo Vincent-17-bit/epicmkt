@@ -167,6 +167,18 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
           <p className="muted" aria-live="polite">{M.measureMeaning({ unit: draft.measureUnit, min: Number(draft.measureMin), step: Number(draft.measureStep) })}</p>
         </div>
       ) : null}
+      <fieldset className="sc-card" disabled={!canEdit}>
+        <legend className="heading-sm">Works with and Compatible with</legend>
+        <p className="muted">For types where buyers must check the item fits something, like smart lights, phone cases, chargers, printer ink or car parts. Sellers then see these two sections on the item page editor.</p>
+        <label className="field pt-check">
+          <span><input type="checkbox" checked={draft.worksWith} onChange={(e) => set({ worksWith: e.target.checked })} /> Offer Works with and Compatible with for this type</span>
+        </label>
+        {draft.worksWith && (
+          <label className="field">Suggested devices or products, comma separated
+            <input value={draft.worksWithPartners} onChange={(e) => set({ worksWithPartners: e.target.value })} placeholder="Alexa device, Google Home, Smart hub" />
+          </label>
+        )}
+      </fieldset>
       <div className="sc-row">
         <label className="field">Size chart
           <select value={draft.sizeChartId} disabled={!canEdit} onChange={(e) => set({ sizeChartId: e.target.value })}>

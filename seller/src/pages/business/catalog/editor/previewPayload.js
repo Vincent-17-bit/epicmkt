@@ -1,4 +1,4 @@
-import { checkItemDelivery, cleanNotices, comboKey, guidePayload, liveRows, publicOptions, resolveMeasure } from "@epicmkt/shared";
+import { checkItemDelivery, checkWorksWith, cleanNotices, comboKey, emptyWorksWith, guidePayload, liveRows, publicOptions, resolveMeasure } from "@epicmkt/shared";
 import { emptyPage } from "./page.js";
 import { parseKes, stockLeftOf, stockStatusOf } from "./model.js";
 import { tiersPayload } from "./model/tiers.js";
@@ -94,6 +94,7 @@ export function previewPayload({ form, item = null, business = null, shop = null
       created_at: item?.createdAt ?? new Date().toISOString(),
       delivery: delivery.ok ? delivery.value : null,
       notices: cleanNotices(page.notices),
+      works_with: checkWorksWith(page.worksWith ?? emptyWorksWith()).value,
       gallery,
       brand_page: banner || cards.length ? { banner, cards } : null,
     },

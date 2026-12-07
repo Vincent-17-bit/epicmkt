@@ -973,7 +973,10 @@ values
   ('0182', 'function', 'seller_set_item_season', ''),
   ('0182', 'function', 'admin_seasons', ''),
   ('0182', 'function', 'admin_season_save', ''),
-  ('0182', 'function', 'admin_season_default', '')
+  ('0182', 'function', 'admin_season_default', ''),
+  ('0183', 'column', 'works_with', 'items'),
+  ('0183', 'function', 'item_works_with_valid', ''),
+  ('0183', 'function', 'admin_clear_item_works_with', '')
 ), present as (
   select 'table' as kind, c.relname::text as name, '' as extra from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
   union all select 'view', c.relname, '' from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v','m')

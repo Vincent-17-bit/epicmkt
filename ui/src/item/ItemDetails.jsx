@@ -2,7 +2,8 @@ import { useState } from "react";
 import { dedupeDescription } from "../lib/media.js";
 import ItemDescription from "./ItemDescription.jsx";
 import ItemNotices from "./ItemNotices.jsx";
-import { cleanNotices } from "@epicmkt/shared";
+import ItemWorksWith from "./ItemWorksWith.jsx";
+import { cleanNotices, cleanWorksWith } from "@epicmkt/shared";
 import { HIGHLIGHT_LIMIT, normalizeHighlights } from "./itemView.js";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
@@ -48,11 +49,13 @@ export default function ItemDetails({ item, t = itemT, onMoreSpecs, marks }) {
   const fullDescription = dedupeDescription(item.shortDescription, item.description);
   // Notes buyers must see (migration 0138) sit right under "About this item", before the description.
   const notices = cleanNotices(item.notices);
-  if (highlights.length === 0 && !fullDescription && notices.length === 0) return null;
+  const works = cleanWorksWith(item.worksWith);
+  if (highlights.length === 0 && !fullDescription && notices.length === 0 && !works) return null;
   return (
     <>
       {highlights.length > 0 && <Highlights key={`highlights-${item.id}`} dataHl={mark("highlights")} items={highlights} onMore={onMoreSpecs} t={t} />}
       {notices.length > 0 && <ItemNotices notices={notices} />}
+      {works && <ItemWorksWith worksWith={works} picture={item.imageUrl} />}
       {fullDescription && <ItemDescription key={`description-${item.id}`} text={fullDescription} t={t} dataHl={mark("description")} />}
     </>
   );

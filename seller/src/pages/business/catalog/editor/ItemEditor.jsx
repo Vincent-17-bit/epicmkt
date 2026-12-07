@@ -355,7 +355,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
     if (!check.ok || Object.keys(optionErrors).length || Object.keys(guideCheck.errors).length || tierProblems.length || Object.keys(sectionProblems).length) {
       const base = check.ok ? {} : check.errors;
       const found = { ...base, ...(Object.keys(optionErrors).length ? { options: optionErrors } : {}), ...(Object.keys(guideCheck.errors).length ? { sizeGuide: guideCheck.errors } : {}), ...(tierProblems.length ? { tiers: tierProblems[0] } : {}),
-        ...(sectionProblems.delivery ? { delivery: sectionProblems.delivery } : {}), ...(sectionProblems.notices ? { notices: sectionProblems.notices } : {}),
+        ...(sectionProblems.delivery ? { delivery: sectionProblems.delivery } : {}), ...(sectionProblems.notices ? { notices: sectionProblems.notices } : {}), ...(sectionProblems.worksWith ? { worksWith: sectionProblems.worksWith } : {}),
         ...(sectionProblems.includes ? { includes: { ...sectionProblems.includes, ...(typeof base.includes === "object" ? base.includes : {}) } } : {}) };
       setErrors(found);
       setNotice(null);

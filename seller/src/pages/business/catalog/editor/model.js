@@ -13,14 +13,14 @@ export const STEP_OF = {
   name: "basics", brand: "basics", section: "basics", shortDescription: "basics", description: "basics", options: "options", sizeGuide: "sizeguide",
   priceType: "price", price: "price", priceMax: "price", salePrice: "price", unit: "price", measureMin: "price", measureStep: "price", tiers: "price", availability: "price", stockCount: "price", lowStockThreshold: "price", variants: "price", variantsCount: "price",
   highlights: "details", highlightsCount: "details", specs: "details", specsCount: "details", includes: "details", includesCount: "details", packSize: "details", terms: "details",
-  delivery: "price", notices: "details",
+  delivery: "price", notices: "details", worksWith: "details",
 };
 
 // The order errors are looked for in, the same order the fields appear on screen.
 const ERROR_ORDER = [
   "name", "brand", "section", "shortDescription", "description", "options", "sizeGuide",
   "priceType", "price", "priceMax", "salePrice", "unit", "measureMin", "measureStep", "availability", "stockCount", "lowStockThreshold", "variantsCount", "variants", "tiers", "delivery",
-  "highlightsCount", "highlights", "notices", "specsCount", "specs", "includesCount", "includes", "packSize", "terms",
+  "highlightsCount", "highlights", "notices", "worksWith", "specsCount", "specs", "includesCount", "includes", "packSize", "terms",
 ];
 
 const firstIndex = (obj) => Object.keys(obj).map(Number).sort((a, b) => a - b)[0];
@@ -46,6 +46,7 @@ export const firstErrorTarget = (errors) => {
   }
   if (key === "includes") return { key, step, focus: `inc-${firstIndex(errors.includes)}` };
   if (key === "delivery") return { key, step, focus: `dl-${Object.keys(errors.delivery)[0]}` };
+  if (key === "worksWith") return { key, step, focus: `ww-${Object.keys(errors.worksWith)[0]}` };
   if (key === "notices") {
     const i = firstIndex(errors.notices);
     return { key, step, focus: `nt-${i}-${errors.notices[i].title ? "title" : "text"}` };
@@ -83,6 +84,8 @@ export const errorList = (errors) => {
       Object.entries(value).forEach(([path, message]) => out.push({ key: `opt-${path}`, step: "options", focus: `opt-${path}`, label: path.startsWith("row:") ? "Combination" : "Options", message }));
     } else if (key === "delivery") {
       Object.entries(value).forEach(([f, message]) => out.push({ key: `dl-${f}`, step: "price", focus: `dl-${f}`, label: "Delivery for this item", message }));
+    } else if (key === "worksWith") {
+      Object.entries(value).forEach(([f, message]) => out.push({ key: `ww-${f}`, step: "details", focus: `ww-${f}`, label: "Works with", message }));
     } else if (key === "notices") {
       Object.keys(value).map(Number).sort((a, b) => a - b).forEach((i) => Object.entries(value[i]).forEach(([f, message]) => out.push({ key: `nt-${i}-${f}`, step: "details", focus: `nt-${i}-${f}`, label: `Note ${i + 1}`, message })));
     } else if (key === "includes") {

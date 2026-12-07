@@ -99,6 +99,7 @@ function check(id, input) {
   if (problems.length) throw new ApiError(given.priceRule && problems[0].includes("price rule") ? "invalid_price_rule" : given.measureUnit && !problems[0].includes("unit") ? "invalid_measure_step" : "invalid_measure_unit");
   const extras = {
     ...(given.priceRule ? { priceRule: given.priceRule } : {}),
+    ...(given.worksWith?.enabled === true ? { worksWith: { enabled: true, partners: [...(given.worksWith.partners ?? [])] } } : {}),
     ...(measured ? { measureUnit: given.measureUnit, measureMin: given.measureMin, measureStep: given.measureStep } : {}),
   };
   return {

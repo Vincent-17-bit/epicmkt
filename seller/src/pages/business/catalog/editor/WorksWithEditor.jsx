@@ -1,0 +1,73 @@
+import { useState } from "react";
+import { WORKS_WITH_LIMITS as L, checkWorksWith, worksWithTitle } from "@epicmkt/shared";
+import { Field } from "./parts.jsx";
+import editorStyles from "./editor.module.css";
+import styles from "./WorksWithEditor.module.css";
+
+export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn }) {
+  const [draft, setDraft] = useState("");
+  const set = (patch) => onChange({ ...value, ...patch });
+  const preview = checkWorksWith(value).value;
+  const fits = value.fits ?? [];
+  const addFit = (raw) => {
+    const parts = String(raw).split(/[,\n]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (!parts.length) return;
+    const have = new Set(fits.map((x) => x.toLowerCase()));
+    const next = [...fits];
+    parts.forEach((p) => {
+      if (!have.has(p.toLowerCase()) && next.length < L.fits) {
+        have.add(p.toLowerCase());
+        next.push(p);
+      }
+    });
+    set({ fits: next });
+    setDraft("");
+  };
+
+  return (
+    <div className={editorStyles.subBlock} data-area="worksWith">
+      <h3 className={editorStyles.subTitle}>Works with (optional)</h3>
+      <p className={editorStyles.hint}>
+        Tell buyers what this item needs or fits, so they buy the right one. Shown as "Works with" and "Compatible with" on the item page.
+      </p>
+      {partners.length > 0 && (
+        <div className={styles.quick} role="group" aria-label="Quick picks">
+          {partners.map((p) => (
+            <button key={p} type="button" className={styles.pick} data-on={value.partner === p ? "" : undefined} onClick={() => set({ partner: p, label: value.label || p.replace(/\s+(device|devices)$/i, "") })}>
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+      <Field name="ww-partner" label="Works with (device or product)" area="worksWith" max={L.partner} value={value.partner} error={errors?.partner} placeholder="Alexa device" onChange={(e) => set({ partner: e.target.value })} />
+      <fieldset className={styles.req}>
+        <legend className={editorStyles.hint}>Does the buyer need it?</legend>
+        <label><input type="radio" name="ww-required" checked={value.required} onChange={() => set({ required: true })} /> Required</label>
+        <label><input type="radio" name="ww-required" checked={!value.required} onChange={() => set({ required: false })} /> Optional</label>
+      </fieldset>
+      <Field name="ww-label" label="Heading name" area="worksWith" max={L.label} value={value.label} error={errors?.label} placeholder="Alexa" onChange={(e) => set({ label: e.target.value })} />
+      <Field name="ww-note" label="One line about it" area="worksWith" max={L.note} value={value.note} error={errors?.note} placeholder="Add voice control by combining with an Alexa device" onChange={(e) => set({ note: e.target.value })} />
+      <Field name="ww-result" label="What it gives the buyer" area="worksWith" max={L.result} value={value.result} error={errors?.result} placeholder="Alexa, turn on the living room lights." onChange={(e) => set({ result: e.target.value })} />
+      <div className={styles.fits}>
+        <label htmlFor="ww-fit" className={editorStyles.hint}>Compatible with (models, brands or vehicles), up to {L.fits}</label>
+        <div className={styles.fitRow}>
+          <input id="ww-fit" data-focus="ww-fits" className={styles.fitInput} value={draft} maxLength={L.fit * 4} placeholder="Toyota Fielder 2012, iPhone 15" onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addFit(draft); } }} />
+          <button type="button" className={styles.add} onClick={() => addFit(draft)} disabled={!draft.trim() || fits.length >= L.fits}>Add</button>
+        </div>
+        {errors?.fits && <p className={editorStyles.error} role="alert">{errors.fits}</p>}
+        {fits.length > 0 && (
+          <ul className={styles.chips}>
+            {fits.map((f) => (
+              <li key={f} className={styles.chip}>
+                <span>{f}</span>
+                <button type="button" aria-label={`Remove ${f}`} onClick={() => set({ fits: fits.filter((x) => x !== f) })}>×</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {preview && <p className={styles.seen} role="status"><span>Buyers see:</span> {worksWithTitle(preview)}{preview.partner ? `, ${preview.partner.required ? "needs" : "optional"} ${preview.partner.name}` : ""}{preview.fits?.length ? `, fits ${preview.fits.length}` : ""}.</p>}
+    </div>
+  );
+}

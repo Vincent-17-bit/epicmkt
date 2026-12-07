@@ -1,4 +1,4 @@
-import { lowestTier, orderStoreItems, rankRelated } from "@epicmkt/shared";
+import { cleanWorksWith, lowestTier, orderStoreItems, rankRelated } from "@epicmkt/shared";
 import { BUSINESS_STATUS, PLAN_FEATURES, distanceKm, isListed, isOpenAllDay, comboKey, legacyVariantsToOptions, publicOptions, rankSimilar, statusOf, getFixture, getFixtures, itemPriceBounds, productTypeById, cleanShoeConversion } from "@epicmkt/shared";
 import { store } from "../store.js";
 import { delay } from "../latency.js";
@@ -107,6 +107,7 @@ const toItem = (business, svc, index) => {
     notices: Array.isArray(svc.notices) ? svc.notices : [],
     galleryImages: Array.isArray(svc.galleryImages) ? svc.galleryImages : [],
     brandPage: svc.brandPage ?? null,
+    worksWith: cleanWorksWith(svc.worksWith),
     createdAt: new Date(Date.parse(business.createdAt) + index * 60000).toISOString()
   };
 };

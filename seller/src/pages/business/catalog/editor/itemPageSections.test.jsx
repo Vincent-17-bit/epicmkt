@@ -37,9 +37,10 @@ describe("the page sections in the form", () => {
       notices: [{ tone: "caution", title: "Product voltage: 240 V", text: "Use a converter on 110 V." }],
       gallery: [{ id: ids.extra.g1, label: "Film mode", caption: null }],
       brand: { banner: ids.extra.b1, cards: [{ id: ids.extra.c1, caption: "Reddot winner 2026" }] },
+      worksWith: null,
       includeMedia: [ids.extra.p1, "0b8c3d3e-6c7a-4b5e-9a1c-2f3d4e5f6a7b"]
     });
-    expect(pagePayload({ ...emptyItemForm(), page: emptyPage() })).toEqual({ delivery: null, notices: [], gallery: [], brand: null });
+    expect(pagePayload({ ...emptyItemForm(), page: emptyPage() })).toEqual({ delivery: null, notices: [], gallery: [], brand: null, worksWith: null });
   });
 
   it("a picture needs a name, details need a name, and a half-filled note or a bad delivery mode are caught before saving", () => {

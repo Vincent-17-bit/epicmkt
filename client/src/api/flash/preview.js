@@ -47,6 +47,7 @@ export function previewDetail(payload) {
     notices: row.notices,
     gallery: row.gallery,
     brandPage: row.brand_page,
+    worksWith: row.works_with,
     pictureUrl: (p) => urlOf(p),
     terms: row.terms,
     packSize: row.pack_size,

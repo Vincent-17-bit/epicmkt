@@ -854,3 +854,16 @@ Entry format:
 - Why: the seller only needs to say whether they deliver.
 - Who must act: deploy the apps, then run 0181. It deletes the stored fees, radii, minimum orders, notes and bands.
 - Request files: none
+
+## 2026-12-06 "Works with" and "Fits" on the item page (migration 0183)
+
+- Contract: v1 (additive)
+- Lane / author: database, seller, admin and client
+- What changed:
+  - `items.works_with` is `null` or `{ label?, note?, partner?: { name, required }, result?, fits?: [text] }` (label 40, note 140, partner name 60, result 120, at most 30 fits of 40 characters; a partner or a fit is needed). `public_items.works_with` is appended at the end.
+  - `seller_set_item_page` takes `worksWith` (`null` clears) and returns it. Errors: `invalid_works_with`, and `feature_off` (detail `works_with`) when the item's product type is not switched on.
+  - A type is switched on by `product_types.extras.worksWith = { enabled, partners: [text] }` (at most 12 partners). The admin saves it with `admin_save_product_type` (`extras.worksWith`); `seller_product_types` returns `worksWith: { partners }` for switched-on types. Smart home, phone, computer, printer, auto and TV types start switched on.
+  - `admin_clear_item_works_with(p_item, p_reason)` (owner, reviewer, support) empties an item's block with a reason of 5 or more characters, audited as `item.works_with_clear`.
+- Why: compatibility-driven products (smart home, accessories, ink, auto parts) need to say what they work with and what is required.
+- Who must act: run 0183 (after 0182 seasons; or the regenerated catch-up) after deploying the apps. Switching a type off later does not erase items' blocks; they keep showing but cannot be edited.
+- Request files: none
