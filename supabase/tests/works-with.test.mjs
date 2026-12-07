@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { WORKS_WITH_TYPES } from "../../shared/src/item/worksWithTypes.js";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, asA, asB, asAdmin, ids } from "./db.mjs";
 
 let c;
@@ -111,4 +112,12 @@ test("admin_clear_item_works_with: staff only, needs a reason, clears and audits
   assert.deepEqual(log.before.works_with, ww);
   const again = await mine(asAdmin, `select admin_clear_item_works_with($1, 'Misleading claim') as r`, [id]).then((x) => x[0].r);
   assert.equal(again.cleared, false);
+});
+
+test("every type in the shared map is switched on with its own suggestions", async () => {
+  const rows = await sql(c, `select id, extras -> 'worksWith' as w from product_types where id = any($1)`, [Object.keys(WORKS_WITH_TYPES)]);
+  assert.ok(rows.length >= 1);
+  for (const r of rows) assert.deepEqual(r.w, { enabled: true, partners: WORKS_WITH_TYPES[r.id] }, r.id);
+  const v = await sql(c, `select type_id, body -> 'extras' -> 'worksWith' as w from product_type_versions where type_id = any($1)`, [Object.keys(WORKS_WITH_TYPES)]);
+  for (const r of v) assert.deepEqual(r.w, { enabled: true, partners: WORKS_WITH_TYPES[r.type_id] }, r.type_id);
 });

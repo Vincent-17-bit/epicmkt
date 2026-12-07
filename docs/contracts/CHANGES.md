@@ -867,3 +867,14 @@ Entry format:
 - Why: compatibility-driven products (smart home, accessories, ink, auto parts) need to say what they work with and what is required.
 - Who must act: run 0183 (after 0182 seasons; or the regenerated catch-up) after deploying the apps. Switching a type off later does not erase items' blocks; they keep showing but cannot be edited.
 - Request files: none
+
+## 2026-12-07 "Works with" switched on for every compatibility-driven goods type (migration 0184)
+
+- Contract: v1 (additive)
+- Lane / author: database, shared, seller
+- What changed:
+  - `shared/src/item/worksWithTypes.js` (`WORKS_WITH_TYPES`, `worksWithPartners`) lists the goods types that need it and their suggested partners; 0184 writes the same list to `product_types.extras.worksWith` and the stored type versions, only where a type has no setting yet or still has the 0183 default (admin edits are kept).
+  - New types switched on: socket-switch, alarm-electric-fence, engine-oil, motorbike-parts-gear, large-battery, small-battery, solar-battery-inverter, solar-panel, circuit-breaker, water-dispenser-filter, lpg-accessories, hand-power-tools, appliance, watch. Existing ones get more precise partners.
+- Why: seller and buyer needs differ by product (a bulb pairs with a smart hub, a tyre fits a vehicle, ink fits a printer model).
+- Who must act: run 0184 after 0183 (or the regenerated catch-up).
+- Request files: none

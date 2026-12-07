@@ -143,6 +143,7 @@ const MADE_OF = /^\s*(?:ingredients?|contains|allergens?|made (?:from|with|of)|c
 const NEGATED = /\b(?:no|non|without|zero|free from|free of|never any)\s+(?:added\s+|any\s+)?[a-z]+|\b[a-z]+[- ]free\b/gi;
 export const withoutNegations = (text) => String(text ?? "").replace(NEGATED, " ");
 const specText = (p) => (p.specs ?? []).filter((s) => !MADE_OF.test(s.label ?? "")).map((s) => `${s.label ?? ""}: ${s.value ?? ""}`).join(" · ");
+const worksWithText = (p) => (p.worksWith ? [p.worksWith.partner?.name, ...(p.worksWith.fits ?? [])].filter(Boolean).join(" · ") : "");
 const madeOfText = (p) => (p.specs ?? []).filter((s) => MADE_OF.test(s.label ?? "")).map((s) => String(s.value ?? "")).join(" · ");
 const priceOf = (p) => {
   if (p.priceRange && Number.isFinite(p.priceRange.min)) return p.priceRange.min;
@@ -216,7 +217,7 @@ function conditionOf(p, text, k) {
 export function describe(p) {
   const hit = cache.get(p);
   if (hit) return hit;
-  const text = `${p.name ?? ""} · ${p.brand ?? ""} · ${p.section ?? ""} · ${p.shortDescription ?? ""} · ${p.description ?? ""} · ${specText(p)} · ${(p.optionValues ?? []).join(" · ")} · ${(p.highlights ?? []).map((h) => (typeof h === "string" ? h : `${h.label ?? ""} ${h.value ?? ""}`)).join(" · ")} · ${p.hay ?? ""}`;
+  const text = `${p.name ?? ""} · ${p.brand ?? ""} · ${p.section ?? ""} · ${p.shortDescription ?? ""} · ${p.description ?? ""} · ${specText(p)} · ${worksWithText(p)} · ${(p.optionValues ?? []).join(" · ")} · ${(p.highlights ?? []).map((h) => (typeof h === "string" ? h : `${h.label ?? ""} ${h.value ?? ""}`)).join(" · ")} · ${p.hay ?? ""}`;
   const k = kindOf(p);
   const facetValues = {};
   // A number filter keeps the number itself too ("0.5" kg), so a shopper's own min and max work, not only the ranges.
@@ -245,7 +246,7 @@ export function describe(p) {
     text,
     name: new Set([...tokensOf(p.name), ...measureTokens(p.name)]),
     ing: new Set(tokensOf(madeOfText(p))),
-    hay: new Set([...tokensOf(`${p.name} ${brand ?? ""} ${p.section ?? ""} ${withoutNegations(`${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)}`)} ${(p.optionValues ?? []).join(" ")} ${p.business?.name ?? ""} ${p.business?.town ?? ""} ${k ? `${k.label} ${k.noun}` : ""}`), ...measureTokens(`${p.name} ${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)} ${(p.optionValues ?? []).join(" ; ")}`)]),
+    hay: new Set([...tokensOf(`${p.name} ${brand ?? ""} ${p.section ?? ""} ${withoutNegations(`${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)}`)} ${worksWithText(p)} ${(p.optionValues ?? []).join(" ")} ${p.business?.name ?? ""} ${p.business?.town ?? ""} ${k ? `${k.label} ${k.noun}` : ""}`), ...measureTokens(`${p.name} ${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)} ${(p.optionValues ?? []).join(" ; ")}`)]),
     brandKey: normalizeValueKey(brand) || null,
     brand,
     price: priceOf(p),

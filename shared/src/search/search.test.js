@@ -269,3 +269,12 @@ test("a name is found however it is spaced", () => {
 test("a search with a word no listing has finds nothing", () => {
   assert.equal(searchProducts(spaced, { q: "samsung tv" }).total, 0);
 });
+
+test("a phone case is found by the phone it fits", () => {
+  const items = [
+    p("case", "Silicone case", { worksWith: { fits: ["iPhone 15 Pro"] } }),
+    p("other", "Leather wallet")
+  ];
+  const r = searchProducts(items, { ...EMPTY_SEARCH, q: "iphone 15 pro" });
+  assert.deepEqual((r.items ?? r.results ?? []).map((x) => x.id), ["case"]);
+});

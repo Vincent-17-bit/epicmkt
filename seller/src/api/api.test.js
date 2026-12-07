@@ -487,3 +487,15 @@ test("the seller's type list carries the measure of a measured type", async () =
   assert.deepEqual(types.find((t) => t.id === "meat-by-weight").measure, { unit: "kg", min: 0.25, step: 0.25 });
   assert.equal(types.find((t) => t.id === "other").measure, undefined);
 });
+
+test("works with saves on a switched-on type and says feature_off on any other", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  const base = { name: "Neon strip", priceType: "fixed", price: 900, availability: "available" };
+  const on = await mock.saveItem(null, { ...base, productTypeId: "led-strip" });
+  const w = { partner: { name: "Alexa device", required: false }, fits: ["Echo Dot"] };
+  assert.deepEqual((await mock.saveItemPage(on, { worksWith: w })).worksWith, w);
+  assert.equal((await mock.saveItemPage(on, { worksWith: null })).worksWith, null);
+  const off = await mock.saveItem(null, { ...base, name: "Plain bread", productTypeId: "other" });
+  await assert.rejects(() => mock.saveItemPage(off, { worksWith: w }), { code: "feature_off" });
+});

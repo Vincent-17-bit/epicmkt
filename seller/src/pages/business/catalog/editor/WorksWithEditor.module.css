@@ -14,3 +14,12 @@
 .chip button { width: 1.75rem; height: 1.75rem; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: inherit; cursor: pointer; }
 .seen { margin: 0; font-size: var(--text-sm); }
 .seen span { font-weight: 700; }
+.help { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-sm); }
+.help summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.help summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.examples { display: grid; gap: var(--space-4); padding-top: var(--space-2); }
+.examples h4 { margin: 0 0 var(--space-1); font-size: var(--text-sm); }
+.examples dl { display: grid; gap: var(--space-1); margin: 0; }
+.examples dl div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.examples dt { font-weight: 700; }
+.examples dd { margin: 0; }

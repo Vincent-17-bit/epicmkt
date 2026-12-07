@@ -4,6 +4,11 @@ import { Field } from "./parts.jsx";
 import editorStyles from "./editor.module.css";
 import styles from "./WorksWithEditor.module.css";
 
+const EXAMPLES = [
+  { title: "Smart light strip", rows: [["Needs or works with", "Alexa device, Optional"], ["Heading name", "Alexa"], ["One line", "Add voice control with an Alexa device"], ["Together", "Alexa, turn on the lights"]] },
+  { title: "Phone case", rows: [["Compatible with", "iPhone 15, iPhone 15 Pro, Samsung S24"], ["One line", "Snap-fit, all buttons covered"]] }
+];
+
 export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn }) {
   const [draft, setDraft] = useState("");
   const set = (patch) => onChange({ ...value, ...patch });
@@ -30,6 +35,21 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
       <p className={editorStyles.hint}>
         Help buyers pick the right one. Use "Works with" when this item needs another product to do its job, like a light strip that needs an Alexa device for voice control. Use "Compatible with" for the models it fits, like phones, printers or cars.
       </p>
+      <details className={styles.help}>
+        <summary>How to fill this in</summary>
+        <div className={styles.examples}>
+          {EXAMPLES.map((ex) => (
+            <div key={ex.title}>
+              <h4>{ex.title}</h4>
+              <dl>
+                {ex.rows.map(([k, v]) => (
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </details>
       {partners.length > 0 && (
         <div className={styles.quick} role="group" aria-label="Quick picks">
           {partners.map((p) => (
