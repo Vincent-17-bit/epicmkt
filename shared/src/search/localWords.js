@@ -32,11 +32,13 @@ const merge = (a, b) => {
   return out;
 };
 
-const DIRECTIONAL = merge(FIRST, MORE);
+// FIRST and MORE are one-way already: "simu" finds phones, "phone" does not find "simu". synonyms.js gives each a weight.
+export const DIRECTIONAL = merge(FIRST, MORE);
 
-// Words a shopper treats as the same thing. Each set is symmetrical: any word finds the others. One word each (the matcher compares
-// word by word), spelled the way people type them in Kenya: English, Swahili, sheng and the names of trades and shops.
-const SETS = [
+// Loose sets of words that sit near each other, one word each (the matcher compares word by word), spelled the way people type
+// them in Kenya: English, Swahili, sheng and the names of trades and shops. synonyms.js reads every pair in a set at a LOW weight,
+// and drops the sets it replaces with hand-written one-way entries (tv, phone, sofa, ...). Nothing reads this list directly.
+export const LEGACY_SETS = [
   // repairs and trades
   ["fix", "repair", "mend", "fundi"], ["broken", "faulty", "damaged", "cracked", "spoilt"], ["screen", "display", "lcd"],
   ["plumber", "plumbing"], ["electrician", "wiring", "electrical", "socket"], ["welder", "welding", "fabrication", "fabricator", "grill", "gate"],
@@ -104,24 +106,3 @@ const SETS = [
   ["book", "books", "novel", "textbook", "stationery", "kitabu", "notebook"], ["pen", "biro"], ["marker", "highlighter"], ["toy", "toys", "doll", "puzzle", "lego"],
   ["baby", "infant", "newborn", "toddler", "mtoto", "pram", "stroller", "pushchair", "cot", "crib"], ["wifi", "cyber", "cybercafe", "browsing", "typing", "online"], ["bet", "betting", "sportpesa"]
 ];
-
-const SYMMETRIC = (() => {
-  const out = {};
-  for (const set of SETS) {
-    for (const word of set) {
-      const key = word.toLowerCase();
-      if (!/^[a-z0-9]+$/.test(key)) continue;
-      const mates = set.map((w) => w.toLowerCase()).filter((w) => w !== key && /^[a-z0-9]+$/.test(w));
-      out[key] = [...new Set([...(out[key] ?? []), ...mates])];
-    }
-  }
-  return out;
-})();
-
-// The hand-written one-way entries stay as they were; the symmetrical sets add to them.
-export const LOCAL_SYNONYMS = (() => {
-  const merged = { ...SYMMETRIC };
-  for (const [word, more] of Object.entries(DIRECTIONAL)) merged[word] = [...new Set([...(merged[word] ?? []), ...more])];
-  return merged;
-})();
-

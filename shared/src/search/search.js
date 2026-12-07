@@ -5,7 +5,7 @@ import { understandQuery, placePhrases } from "./understand.js";
 import { closestWords } from "./fuzzy.js";
 import { normalizeText } from "../utils.js";
 import { measureTokens, splitMeasures } from "./measure.js";
-import { LOCAL_SYNONYMS } from "./localWords.js";
+import { STRONG_MIN_WEIGHT, hasSynonyms, synonymApplies, synonymFactor, synonymsOf } from "./synonyms.js";
 import { normalizeValueKey } from "../openValues.js";
 import { deliveryInfo } from "../delivery.js";
 import { COLOURS, COMMON_FACETS, FACETS, KINDS, KIND_BY_ID, KIND_BY_TYPE, SERVICE_CATEGORIES, readNumber, readers } from "./data/facetCatalog.js";
@@ -35,21 +35,6 @@ const CONDITIONS = [
   { id: "refurbished", label: "Renewed / refurbished" },
   { id: "used", label: "Used" }
 ];
-
-const BASE_SYNONYMS = {
-  tv: ["television"], television: ["tv"], phone: ["smartphone"], smartphone: ["phone"], fridge: ["refrigerator"], soda: ["soft drink"],
-  sofa: ["couch", "seater"], couch: ["sofa"], perfume: ["fragrance", "cologne", "parfum"], earphone: ["earbud", "headphone"],
-  earbud: ["earphone"], laptop: ["notebook"], speaker: ["soundbar", "sound"], soundbar: ["speaker"], shoe: ["sneaker", "sandal"],
-  trouser: ["pant", "jean"], jean: ["denim", "trouser"], cooker: ["jiko"], jiko: ["cooker"], mabati: ["iron sheet"], tyre: ["tire"],
-  usb: ["flash"], flash: ["usb"], carpet: ["rug"], rug: ["carpet"], massage: ["spa"], cyber: ["printing", "photocopy"], chocolate: ["sweet"],
-  wood: ["timber"], timber: ["wood"], bulb: ["light"]
-};
-
-const SYNONYMS = (() => {
-  const merged = { ...BASE_SYNONYMS };
-  for (const [word, more] of Object.entries(LOCAL_SYNONYMS)) merged[word] = [...new Set([...(merged[word] ?? []), ...more])];
-  return merged;
-})();
 
 // "speakers" -> "speaker", "batteries" -> "battery", "shoes" -> "shoe"; short words stay as they are.
 export const stem = (word) => {
@@ -361,26 +346,44 @@ export function writeSearch(search) {
 // "pen" is not "pencil" or "pendant", "cup" is not "cupcake", "bed" is not "bedsheet".
 const ENDING = /^(?:e?s|ing|ed|er|ers|y|ies|ly)$/;
 const wordMatches = (word, wanted) => word === wanted || (word.startsWith(wanted) && ENDING.test(word.slice(wanted.length)));
+// Looks for a word in the name, then anywhere: the word itself first, then each direct synonym (one hop, see synonyms.js) that
+// applies to this product's kind. A synonym earns its weight's share of what the exact word would have earned, never all of it.
+const inWords = (words, w) => {
+  for (const x of words) if (wordMatches(x, w)) return true;
+  return false;
+};
 function textScore(d, tokens) {
   if (!tokens.length) return 1;
+  const kindId = d.kind?.id ?? null;
   let score = 0;
   for (const t of tokens) {
-    const options = [t, ...(SYNONYMS[t] ?? []).map(stem)];
-    // The word itself in the name counts most; a synonym in the name ("light" for "bulb") less; anywhere else least.
-    const exactName = [...d.name].some((w) => wordMatches(w, t));
-    const inName = exactName || options.some((o) => [...d.name].some((w) => wordMatches(w, o)));
-    const inHay = inName || options.some((o) => [...d.hay].some((w) => wordMatches(w, o)));
-    if (!inHay) {
-      if (d.ing?.size && options.some((o) => [...d.ing].some((w) => wordMatches(w, o)))) { score += 0.3; continue; }
+    const exactName = inWords(d.name, t);
+    // The word itself in the name counts most (3); in the rest of the listing least (1); a synonym earns its share of either.
+    let exactScore = exactName ? 3 : inWords(d.hay, t) ? 1 : 0;
+    let word = exactScore;
+    if (exactScore < 3) {
+      for (const syn of synonymsOf(t)) {
+        if (!synonymApplies(syn, kindId)) continue;
+        const factor = synonymFactor(syn.weight);
+        const earned = inWords(d.name, syn.word) ? 3 * factor : inWords(d.hay, syn.word) ? factor : 0;
+        if (earned > word) word = earned;
+      }
+    }
+    if (word === 0) {
+      if (d.ing?.size && (inWords(d.ing, t) || synonymsOf(t).some((s) => synonymApplies(s, kindId) && inWords(d.ing, s.word)))) { score += 0.3; continue; }
       return 0;
     }
-    score += exactName ? 3 : inName ? 2 : 1;
-    if (d.brandKey && options.some((o) => d.brandKey.startsWith(o))) score += 2;
+    score += word;
+    if (d.brandKey && d.brandKey.startsWith(t)) score += 2;
   }
   return score;
 }
 
-const textHasWord = (d, t) => [t, ...(SYNONYMS[t] ?? []).map(stem)].some((o) => [...d.name, ...d.hay].some((w) => wordMatches(w, o)));
+const textHasWord = (d, t) => {
+  if (inWords(d.name, t) || inWords(d.hay, t)) return true;
+  const kindId = d.kind?.id ?? null;
+  return synonymsOf(t).some((syn) => synonymApplies(syn, kindId) && (inWords(d.name, syn.word) || inWords(d.hay, syn.word)));
+};
 
 const priceWindow = (search) => {
   const preset = PRICE_PRESETS.find((p) => p.id === search.price);
@@ -470,12 +473,14 @@ function valueBonus(d, tokens) {
   return bonus;
 }
 
-const isStrong = (d, tokens) =>
-  !tokens.length ||
-  tokens.some((t) => {
-    const options = [t, ...(SYNONYMS[t] ?? []).map(stem)];
-    return options.some((o) => [...d.name].some((w) => wordMatches(w, o)) || kindWords(d.kind).some((w) => wordMatches(w, o)));
-  });
+// A word that names the product: in its name, or its kind is called that. A direct synonym counts too (weight at least
+// STRONG_MIN_WEIGHT), so "couch" is a strong match for a sofa and "screen" for a monitor.
+const isStrong = (d, tokens) => {
+  if (!tokens.length) return true;
+  const kindId = d.kind?.id ?? null;
+  const kw = kindWords(d.kind);
+  return tokens.some((t) => inWords(d.name, t) || inWords(kw, t) || synonymsOf(t).some((syn) => syn.weight >= STRONG_MIN_WEIGHT && synonymApplies(syn, kindId) && (inWords(d.name, syn.word) || inWords(kw, syn.word))));
+};
 
 // What kind of thing the words ask for, read with the very rules a listing's kind is read with, so "iphone" is Phones and "iphone case"
 // is Phone accessories on both sides. A group of words whose last word is a kind's own noun ("earbuds") names that kind too. Returns
@@ -796,7 +801,7 @@ function lexiconOf(products) {
   return lex;
 }
 // Would this word find anything as typed? Itself, an ending on it, or one of its synonyms.
-const isKnown = (lex, t) => (lex.byFirst.get(t[0]) ?? []).some((w) => wordMatches(w, t)) || (SYNONYMS[t] ?? []).some((o) => lex.words.has(stem(o)));
+const isKnown = (lex, t) => (lex.byFirst.get(t[0]) ?? []).some((w) => wordMatches(w, t)) || synonymsOf(t).some((syn) => lex.words.has(syn.word));
 
 /**
  * Fixes what was mistyped: "iphon" -> "iphone" (an unfinished last word), "harcut" -> "haircut" (a slip). Works on the words as typed,
@@ -809,7 +814,7 @@ function mend(rawWords, lex, products) {
   const alternatives = [];
   const words = rawWords.map((w, i) => {
     const t = stem(w);
-    if (w.length < 3 || /[^a-z]/.test(w) || SYNONYMS[t] || isKnown(lex, t) || pairs.has(t)) return w;   // a word we know as a real thing is never "fixed" into another
+    if (w.length < 3 || /[^a-z]/.test(w) || hasSynonyms(t) || isKnown(lex, t) || pairs.has(t)) return w;   // a word we know as a real thing is never "fixed" into another
     let options = [];
     if (i === rawWords.length - 1) {
       options = (lex.rawFirst.get(w[0]) ?? []).filter((c) => c.length > w.length && c.startsWith(w)).sort((a, b) => (lex.raw.get(b) ?? 0) - (lex.raw.get(a) ?? 0) || a.length - b.length).slice(0, 4);
