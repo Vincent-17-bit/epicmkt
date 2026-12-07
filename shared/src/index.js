@@ -98,5 +98,7 @@ export * from "./browse.js";   // A23
 export * from "./search/index.js";
 export * from "./productInfo/index.js";
 export * from "./zoomSettings.js";
+export * from "./seasons.js";
 export * from "./productType/registry.js";
 export * from "./shareLinks.js";
+export * from "./item/worksWith.js";

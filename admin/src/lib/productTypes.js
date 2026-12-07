@@ -62,6 +62,8 @@ export const toDraft = (given) => {
     measureMin: type?.extras?.measureMin ?? "",
     measureStep: type?.extras?.measureStep ?? "",
     priceRule: type?.extras?.priceRule ?? "",
+    worksWith: type?.extras?.worksWith?.enabled === true,
+    worksWithPartners: (type?.extras?.worksWith?.partners ?? []).join(", "),
     sizeChartId: type?.sizeChartId ?? "",
     departmentId: type?.departmentId ?? "",
     categoryIds: [...(type?.categoryIds ?? [])],
@@ -93,6 +95,11 @@ const labels = (text) => [...new Set(String(text).split(",").map((s) => s.trim()
 // so a type that never used them saves exactly as before.
 const numberOrNull = (v) => (v === "" || v == null ? null : Number(v));
 
+export const parsePartners = (text) => {
+  const seen = new Set();
+  return String(text ?? "").split(/[,\n]/).map((x) => x.replace(/\s+/g, " ").trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+};
+
 const extrasOf = (d) => {
   const measured = (d.quantityMode ?? "units") === "measure";
   return {
@@ -100,6 +107,7 @@ const extrasOf = (d) => {
     ...(measured && numberOrNull(d.measureMin) !== null ? { measureMin: numberOrNull(d.measureMin) } : {}),
     ...(measured && numberOrNull(d.measureStep) !== null ? { measureStep: numberOrNull(d.measureStep) } : {}),
     ...(d.priceRule ? { priceRule: d.priceRule } : {}),
+    ...(d.worksWith ? { worksWith: { enabled: true, partners: parsePartners(d.worksWithPartners) } } : {}),
   };
 };
 
@@ -145,6 +153,11 @@ export function validate(d) {
   if (d.axes.length > MAX_AXES) errors.push(`A type can have at most ${MAX_AXES} options.`);
   if (d.kind && !KINDS.some(([id]) => id === d.kind)) errors.push("Pick what kind of thing this type is.");
   if (d.quantityMode && !QUANTITY_MODES.some(([id]) => id === d.quantityMode)) errors.push("Pick how buyers choose a quantity.");
+  if (d.worksWith) {
+    const partners = parsePartners(d.worksWithPartners);
+    if (partners.length > 12) errors.push("Works with can suggest at most 12 devices or products.");
+    if (partners.some((x) => x.length > 40)) errors.push("Each Works with suggestion must be 40 characters or fewer.");
+  }
   errors.push(...checkMeasureSettings({ quantityMode: d.quantityMode ?? "units", unit: d.measureUnit, min: numberOrNull(d.measureMin) ?? NaN, step: numberOrNull(d.measureStep) ?? NaN, priceRule: d.priceRule }));
   return { ok: errors.length === 0, errors, type: toType(d) };
 }

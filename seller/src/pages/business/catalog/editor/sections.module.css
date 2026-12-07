@@ -88,3 +88,4 @@
 .shipIcon { color: var(--ship); }
 .shipPill[data-key="none"] .shipIcon { color: var(--text-muted); }
 .shipPill[data-key="except"] .shipIcon { color: var(--danger-text); }
+

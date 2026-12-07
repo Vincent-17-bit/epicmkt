@@ -1,11 +1,12 @@
 import { nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
+import { cleanGift, checkGift, checkItemWindow, businessDay } from "@epicmkt/shared";
 import { normalizeSocials, validateCustomSize } from "@epicmkt/shared";
 import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, view3dIssues } from "@epicmkt/shared";
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
 import { checkItemShipping, checkShipping, cleanCountries, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
-import { PAGE_LIMITS, checkItemDelivery, checkNotices, isMediaId } from "@epicmkt/shared";
+import { PAGE_LIMITS, checkItemDelivery, checkNotices, checkWorksWith, isMediaId, worksWithForm } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
 import { BULK_ACTIONS, EXCEPTION_LIMIT, lastDayOf, FLASH_MAX_MS, checkProofBatch, checkReply, flashQuota, inspectProof, validateException, validateFlashSale, validateOffer, offerPhase, offerQuota } from "@epicmkt/shared";
@@ -265,6 +266,33 @@ export const setItemShipping = async (id, { localOnly, blocked = [] } = {}) => {
   if (errors.length) throw new ApiError(errors[0]);
   bill.itemShipping = { ...(bill.itemShipping ?? {}), [id]: { localOnly, blocked: localOnly ? [] : cleanCountries(blocked) } };
   return copy(bill.itemShipping[id]);
+};
+const mockSeason = () => {
+  const on = typeof localStorage !== "undefined" && localStorage.getItem("epicmkt.season") === "off" ? false : true;
+  return on ? { id: "christmas", name: "Christmas & New Year", theme: "christmas", startsOn: "2026-12-01", endsOn: "2027-01-05", upcoming: false } : null;
+};
+export const getLiveSeason = async () => {
+  await wait();
+  return mockSeason();
+};
+export const getItemSeason = async (id) => {
+  signedIn();
+  await wait();
+  const season = mockSeason();
+  return copy({ season, ...(season ? { tagged: false, giftTitle: "", giftNote: "", from: null, until: null, ...(bill.itemSeason?.[id] ?? {}) } : { tagged: false }) });
+};
+export const setItemSeason = async (id, { tagged, giftTitle = "", giftNote = "", from = "", until = "" } = {}) => {
+  writer();
+  await wait();
+  const season = mockSeason();
+  if (!season) throw new ApiError("no_live_season");
+  const badWindow = checkItemWindow(season, from, until, businessDay(Date.now()));
+  if (badWindow) throw new ApiError(badWindow);
+  const gift = cleanGift(giftTitle, giftNote);
+  const errors = checkGift(giftTitle, giftNote);
+  if (errors) throw new ApiError(errors);
+  bill.itemSeason = { ...(bill.itemSeason ?? {}), [id]: { tagged: Boolean(tagged), ...gift, from: from || null, until: until || null } };
+  return getItemSeason(id);
 };
 // Demo twin of seller_unmet_demand: a few shoppers' asks on the demo items, so the page has something to show.
 export const getUnmetDemand = async (period = 7) => {
@@ -557,8 +585,20 @@ export const getItemMedia = async (itemId) => {
   return { media: seq.map((m) => ({ id: mediaUuid(m.path), path: m.path, kind: m.kind, sort: m.sort, ...(demoDurations.has(m.path) ? { duration: demoDurations.get(m.path) } : {}) })), cover: seq.find((m) => m.kind === "image")?.path ?? null, limits: mediaLimitsFor(item, seq) };
 };
 // The server also lists the explicit "Other" type (migration 0141): a real type that means none of the others fits.
+const WORKS_WITH_DEMO = {
+  "speaker-soundbar": ["Alexa device", "Google Home", "Bluetooth device"], "led-bulb": ["Alexa device", "Google Home", "Smart hub"], "led-strip": ["Alexa device", "Google Home", "Smart hub"],
+  phone: ["SIM card", "Charger"], "phone-case": ["iPhone", "Samsung Galaxy", "Tecno", "Infinix"], "screen-protector": ["iPhone", "Samsung Galaxy", "Tecno", "Infinix"], "phone-charger": ["USB-C phone", "iPhone"],
+  "power-bank": ["USB-C phone", "iPhone"], cable: ["USB-C device", "Lightning device"], laptop: ["Charger", "Docking station"], "laptop-charger": ["Laptop"], printer: ["Ink cartridge", "Toner"],
+  "ink-toner": ["Printer"], "car-battery": ["Vehicle"], "spare-part": ["Vehicle"], tyre: ["Vehicle"], "wiper-blade": ["Vehicle"], tv: ["Streaming stick", "Soundbar"]
+};
+const withWorksWith = (payload) => {
+  payload.types.forEach((t) => {
+    if (WORKS_WITH_DEMO[t.id]) t.worksWith = { partners: WORKS_WITH_DEMO[t.id] };
+  });
+  return payload;
+};
 export const sellerProductTypes = async () => {
-  const payload = structuredClone(sellerProductTypesPayload());
+  const payload = withWorksWith(structuredClone(sellerProductTypesPayload()));
   payload.types.push({ id: OTHER_TYPE_ID, slug: OTHER_TYPE_ID, name: "Other", kind: "good", departmentId: null, categoryIds: [], quantityMode: "units", axes: [], specRows: [] });
   return payload;
 };
@@ -1326,6 +1366,12 @@ export const saveItemPage = async (id, page) => {
     if (!r.ok || r.value.length !== list.length) throw new ApiError("invalid_notices");
     item.notices = r.value;
   }
+  if ("worksWith" in page) {
+    const r = checkWorksWith(worksWithForm(page.worksWith));
+    if (!r.ok) throw new ApiError("invalid_works_with");
+    if (r.value && !WORKS_WITH_DEMO[item.productTypeId]) throw new ApiError("feature_off");
+    item.worksWith = r.value;
+  }
   if ("gallery" in page) {
     const list = page.gallery ?? [];
     const L = PAGE_LIMITS.gallery;
@@ -1349,7 +1395,7 @@ export const saveItemPage = async (id, page) => {
   const used = new Set([...(item.includeMedia ?? []), ...(item.gallery ?? []).map((g) => g.id), item.brandPage?.banner, ...(item.brandPage?.cards ?? []).map((c) => c.id)].filter(Boolean));
   const before = extrasOf(id);
   demoExtras.set(id, before.filter((x) => used.has(x.id)));
-  return { delivery: copy(item.delivery ?? null), notices: copy(item.notices ?? []), gallery: copy(item.gallery ?? []), brand: copy(item.brandPage ?? null), includeMedia: copy(item.includeMedia ?? []), removed: before.length - extrasOf(id).length };
+  return { delivery: copy(item.delivery ?? null), notices: copy(item.notices ?? []), worksWith: copy(item.worksWith ?? null), gallery: copy(item.gallery ?? []), brand: copy(item.brandPage ?? null), includeMedia: copy(item.includeMedia ?? []), removed: before.length - extrasOf(id).length };
 };
 export const getItemCustomSize = async (id) => {
   signedIn();

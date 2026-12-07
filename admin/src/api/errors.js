@@ -14,6 +14,11 @@ const KNOWN = ["forbidden", "not_found", "invalid_status", "unauthorized", "rate
 
 // Errors the message and bulk-action functions raise, with text an admin can act on.
 export const ACTION_TEXT = {
+  invalid_dates: "The last day must be on or after the first day.",
+  invalid_season_name: "Give the season a name of 2 to 60 characters.",
+  season_text_too_long: "The headline can be 80 characters and the line under it 200.",
+  season_overlap: "Another scheduled season already covers some of these days. Change its dates or switch it off first.",
+  unknown_season: "That season no longer exists. Reload the page.",
   invalid_name: "Give it a name of 2 to 60 characters.",
   name_taken: "Another department already has that name.",
   invalid_sort: "The order must be a whole number.",

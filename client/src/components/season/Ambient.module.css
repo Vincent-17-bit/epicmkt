@@ -1,0 +1,42 @@
+.ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: calc(var(--z-header) - 1); }
+
+/* A light line that stays under the header all the way down the page */
+.rail { position: absolute; left: 0; right: 0; top: var(--header-h); height: 3px; background: linear-gradient(90deg, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-4), var(--neon-1)); background-size: 300% 100%; box-shadow: 0 0 0.5rem var(--neon-2), 0 0 1.4rem var(--neon-1); animation: railFlow 7s linear infinite, railFlick 6s linear infinite; }
+@keyframes railFlow { to { background-position-x: -300%; } }
+@keyframes railFlick { 0%, 30%, 34%, 100% { opacity: 1; } 31% { opacity: 0.55; } 32% { opacity: 1; } 33% { opacity: 0.4; } 70% { opacity: 0.85; } 72% { opacity: 1; } }
+
+/* Light tubes down both edges */
+.edgeL, .edgeR { position: absolute; top: var(--header-h); bottom: 0; width: 4px; background: linear-gradient(180deg, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-4), var(--neon-1)); background-size: 100% 300%; box-shadow: 0 0 0.5rem var(--neon-3), 0 0 1.2rem var(--neon-2); opacity: 0.85; animation: edgeFlow 9s linear infinite; }
+.edgeL { left: 0; }
+.edgeR { right: 0; animation-direction: reverse; }
+@keyframes edgeFlow { to { background-position-y: -300%; } }
+
+/* Drifting things */
+.p { position: absolute; display: block; opacity: 0; will-change: transform, opacity; }
+[data-season="christmas"] .p { border-radius: 50%; background: var(--season-white); box-shadow: 0 0 6px var(--season-white); animation: fall var(--t) linear infinite; animation-delay: var(--d); }
+[data-season="christmas"] .p[data-gold] { border-radius: 0; background: var(--art-gold); box-shadow: none; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 4px var(--art-gold)); }
+[data-season="easter"] .p { width: 6px; border-radius: 50%; background: var(--c); animation: fall var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes fall { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 8% { opacity: 0.9; } 92% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(var(--x), 112vh, 0) rotate(360deg); } }
+[data-season="ramadhan"] .p { background: var(--season-c); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px var(--art-gold)); animation: starTw var(--t) ease-in-out infinite; animation-delay: var(--d); }
+@keyframes starTw { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
+[data-season="blackfriday"] .p { background: var(--season-b); clip-path: polygon(60% 0, 20% 55%, 48% 55%, 36% 100%, 82% 40%, 54% 40%); filter: drop-shadow(0 0 6px var(--season-b)); animation: sparkFlash var(--t) steps(1, end) infinite; animation-delay: var(--d); }
+@keyframes sparkFlash { 0%, 100% { opacity: 0; } 6% { opacity: 0.95; } 9% { opacity: 0.1; } 12% { opacity: 0.9; } 18% { opacity: 0; } }
+.shoot { position: absolute; top: 14%; left: 70%; width: 7rem; height: 2px; background: linear-gradient(90deg, transparent, var(--season-c)); transform: rotate(-24deg); opacity: 0; animation: shoot 11s linear infinite 3s; }
+@keyframes shoot { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-24deg); } 2% { opacity: 1; } 8% { opacity: 0; transform: translate3d(-34vw, 16vw, 0) rotate(-24deg); } 100% { opacity: 0; } }
+
+/* The chip: always in reach, back to the picks */
+.chip { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: calc(var(--z-header) - 1); display: inline-flex; align-items: center; gap: 0.5rem; max-width: calc(100vw - 5.5rem); padding: 0.5rem 0.9rem 0.5rem 0.6rem; border-radius: 99px; background: var(--season-deep); color: var(--season-ink); font-weight: 700; font-size: var(--text-sm); text-decoration: none; border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.3), 0 0 0 2px var(--neon-2), 0 0 1rem var(--neon-1); animation: chipGlow 3.6s ease-in-out infinite; }
+.chip:hover { transform: translateY(-2px); }
+.chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+@keyframes chipGlow { 0%, 100% { box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.3), 0 0 0 2px var(--neon-2), 0 0 0.8rem var(--neon-1); } 50% { box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.3), 0 0 0 2px var(--neon-4), 0 0 1.5rem var(--neon-3); } }
+.chipIcon { color: var(--neon-3); font-size: 1.1rem; }
+.chipName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chipDays { padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--season-white); color: var(--season-deep); font-size: 0.75rem; white-space: nowrap; }
+@media (max-width: 47.99rem) {
+  .edgeL, .edgeR { width: 3px; }
+  .chip { width: 2.9rem; height: 2.9rem; padding: 0; justify-content: center; left: 0.6rem; bottom: 0.6rem; }
+  .chipName { display: none; }
+  .chipIcon { font-size: 1.15rem; }
+  .chipDays { position: absolute; top: -0.45rem; right: -0.55rem; padding: 0.05rem 0.35rem; font-size: 0.65rem; line-height: 1.1; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+}
+@media (prefers-reduced-motion: reduce) { .rail, .edgeL, .edgeR, .p, .shoot, .chip { animation: none; } .p { opacity: 0.6; } .shoot { display: none; } }

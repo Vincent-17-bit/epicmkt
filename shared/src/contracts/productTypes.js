@@ -86,7 +86,7 @@ export const PRODUCT_TYPES = [
     ]
   },
   {
-    id: "led-strip", name: "LED strip light", group: "lighting", priceType: "from", unit: null,
+    id: "led-strip", name: "LED strip & neon light", group: "lighting", priceType: "from", unit: null,
     axes: [
       { key: "length", label: "Length", display: "button", suggested: sizes("2 m", "5 m", "10 m") },
       { key: "colour", label: "Light colour", display: "swatch" }

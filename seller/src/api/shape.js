@@ -110,6 +110,7 @@ export const catalogItem = (i) => ({
   // Page sections (migration 0138): delivery for this item (null = the shop's), notes, the 5-picture gallery and From the brand.
   delivery: i.delivery && typeof i.delivery === "object" ? i.delivery : null,
   notices: Array.isArray(i.notices) ? i.notices : [],
+  worksWith: i.works_with && typeof i.works_with === "object" ? i.works_with : i.worksWith ?? null,
   gallery: Array.isArray(i.gallery) ? i.gallery : [],
   brandPage: i.brand_page && typeof i.brand_page === "object" ? i.brand_page : i.brandPage ?? null,
 });

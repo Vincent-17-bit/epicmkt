@@ -24,7 +24,7 @@ let reports = [
 ];
 let items = [
   { id: "i1", name: "Dairy meal 70kg", section: "Feeds", price: 2600, price_type: "fixed", sale_price: null, availability: "available", visible: true, draft: false, hidden_by_admin: false, admin_hide_reason: null, created_at: at(-30 * DAY), business_id: "b1", business_name: "Lakeside Provisions", category_id: "agrovet" },
-  { id: "i2", name: "Fade and beard", section: "Services", price: 500, price_type: "fixed", sale_price: 400, availability: "available", visible: true, draft: false, hidden_by_admin: false, admin_hide_reason: null, created_at: at(-20 * DAY), business_id: "b2", business_name: "Fade Kings", category_id: "barber" },
+  { id: "i2", name: "Fade and beard", section: "Services", price: 500, price_type: "fixed", sale_price: 400, availability: "available", visible: true, draft: false, hidden_by_admin: false, admin_hide_reason: null, created_at: at(-20 * DAY), business_id: "b2", business_name: "Fade Kings", category_id: "barber", has_works_with: true },
   { id: "i3", name: "1 kg vanilla cake", section: "Cakes", price: 1800, price_type: "fixed", sale_price: null, availability: "limited_stock", visible: true, draft: false, hidden_by_admin: true, admin_hide_reason: "Misleading photo", created_at: at(-12 * DAY), business_id: "b3", business_name: "Bustani Foods", category_id: "bakery" },
   { id: "i4", name: "Wedding cake (draft)", section: "Cakes", price: null, price_type: "contact", sale_price: null, availability: "available", visible: false, draft: true, hidden_by_admin: false, admin_hide_reason: null, created_at: at(-DAY), business_id: "b3", business_name: "Bustani Foods", category_id: "bakery" },
 ];
@@ -113,6 +113,16 @@ export async function listCatalog({ search = "", state = "all", category = "", .
       open_reports: reports.filter((r) => r.item_id === i.id && r.status === "open").length,
     }));
   return page(rows, paging);
+}
+
+export async function clearItemWorksWith({ id, reason }) {
+  await latency();
+  needReason(reason);
+  const item = items.find((i) => i.id === id);
+  if (!item) throw new ApiError("not_found");
+  const cleared = item.has_works_with === true;
+  items = items.map((i) => (i.id === id ? { ...i, has_works_with: false } : i));
+  return { id, cleared };
 }
 
 export async function bulkSetItemsHidden({ ids, hidden, reason = null }) {

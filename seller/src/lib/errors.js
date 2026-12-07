@@ -118,6 +118,7 @@ const MESSAGES = {
   extras_limit: "This item already has 80 pictures for What's included, Images and From the brand. Remove some first.",
   invalid_delivery: "Check the delivery for this item: the fee must be a number of shillings (0 for free), and keep the area, time and notes short.",
   invalid_notices: "Check the notes for buyers: each needs a title (up to 60 characters) and a text (up to 300), and an item can have 3.",
+  invalid_works_with: "Check Works with: name the device or product, and keep each line short.",
   invalid_gallery: "Check the Images section: up to 5 pictures, each used once, with a label of up to 30 characters and a caption of up to 140.",
   invalid_brand: "Check From the brand: one banner and up to 8 cards, each caption up to 80 characters.",
   invalid_page: "The page sections could not be saved. Reload the editor and try again.",

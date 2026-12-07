@@ -4,7 +4,28 @@
   color: var(--on-primary);
 }
 
+.hero[data-season] {
+  position: relative;
+  overflow: hidden;
+  background: var(--season-hero);
+  color: var(--season-hero-ink, var(--season-ink));
+}
+
+.hero[data-season="easter"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(1.6rem, 4vw, 3rem);
+  background: radial-gradient(ellipse 26% 100% at 10% 100%, var(--season-d) 0 97%, transparent 100%), radial-gradient(ellipse 34% 80% at 42% 100%, var(--neon-4) 0 97%, transparent 100%), radial-gradient(ellipse 30% 100% at 72% 100%, var(--season-d) 0 97%, transparent 100%), radial-gradient(ellipse 22% 80% at 100% 100%, var(--neon-4) 0 97%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .heroInner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -276,4 +297,11 @@ a.card:active {
 
 .ctaSection {
   padding-block: var(--space-2);
+}
+
+/* On a phone the season artwork gets its own room beside the Browse button instead of hiding behind the search field. */
+@media (max-width: 47.99rem) {
+  .hero[data-season] {
+    padding-bottom: 3.9rem;
+  }
 }

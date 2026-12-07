@@ -1,14 +1,15 @@
-import { brandPayload, checkItemDelivery, checkNotices, deliveryForm, galleryPayload, PAGE_LIMITS, splitInclude } from "@epicmkt/shared";
+import { brandPayload, checkItemDelivery, checkNotices, checkWorksWith, deliveryForm, emptyWorksWith, galleryPayload, PAGE_LIMITS, splitInclude, worksWithForm } from "@epicmkt/shared";
 
 // The page sections of the editor (migration 0138): delivery for this item, notes buyers must see, the 5-picture gallery and From the brand.
 // The form keeps them under `page`. A picture is { mediaId } (saved) or { pending: key } (chosen on this device, uploaded on Save):
 // see useExtras.js. "What's included" photos stay in `includeMedia` (one per line) and may be either as well, or { tile } (a photo still
 // uploading among the item's photos).
 
-export const emptyPage = () => ({ delivery: deliveryForm(null), notices: [], gallery: [], brand: { banner: null, cards: [] } });
+export const emptyPage = () => ({ delivery: deliveryForm(null), notices: [], gallery: [], brand: { banner: null, cards: [] }, worksWith: emptyWorksWith() });
 
 export const pageOf = (item) => ({
   delivery: deliveryForm(item?.delivery ?? null),
+  worksWith: worksWithForm(item?.worksWith ?? null),
   notices: (item?.notices ?? []).map((n) => ({ tone: n.tone ?? "info", title: n.title ?? "", text: n.text ?? "" })),
   gallery: (item?.gallery ?? []).map((g) => ({ mediaId: g.id, label: g.label ?? "", caption: g.caption ?? "" })),
   brand: {
@@ -41,6 +42,7 @@ export function pagePayload(form, ids = {}, { includes = false } = {}) {
   const out = {
     delivery: delivery.ok ? delivery.value : null,
     notices: notices.value,
+    worksWith: checkWorksWith(p.worksWith ?? emptyWorksWith()).value,
     gallery: galleryPayload(p.gallery.map((g) => ({ ...g, mediaId: resolve(g, ids) }))),
     brand: brandPayload({
       banner: p.brand?.banner ? { mediaId: resolve(p.brand.banner, ids) } : null,
@@ -54,6 +56,7 @@ export function pagePayload(form, ids = {}, { includes = false } = {}) {
 }
 
 const NOTICE_TEXT = { required: "Fill this in", too_long: "Too long" };
+const WORKS_TEXT = { required: "Name the device or product it works with", too_long: "Too long", too_many: "Too many" };
 const DELIVERY_TEXT = { invalid_mode: "Choose how this item reaches the buyer." };
 
 /** Problems in the page sections and in the "What's included" names, in the shape the editor's error list reads. */
@@ -68,6 +71,8 @@ export function pageErrors(form) {
     notices.errors.forEach((e, i) => { if (e) rows[i] = Object.fromEntries(Object.entries(e).map(([k, code]) => [k, NOTICE_TEXT[code] ?? code])); });
     if (Object.keys(rows).length) out.notices = rows;
   }
+  const works = checkWorksWith(p.worksWith ?? emptyWorksWith());
+  if (!works.ok) out.worksWith = Object.fromEntries(Object.entries(works.errors).map(([k, code]) => [k, WORKS_TEXT[code] ?? "Check this"]));
   // A picture or details without a name: the name is what buyers read in bold, so it is required.
   const inc = {};
   form.includes.forEach((line, i) => {

@@ -1,3 +1,4 @@
+import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
@@ -72,6 +73,8 @@ export default function FlashSales() {
   const categoryName = (id) => categories?.find((c) => c.id === id)?.name ?? id;
 
   return (
+    <>
+    <SeasonPicks />
     <ListingPage
       tone="flash"
       icon={faBolt}
@@ -152,5 +155,6 @@ export default function FlashSales() {
       noMatchText={t("flash.noMatch")}
       emptyText={t("flash.empty")}
     />
+    </>
   );
 }

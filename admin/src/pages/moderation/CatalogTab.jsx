@@ -67,6 +67,7 @@ export default function CatalogTab() {
   const [selected, setSelected] = useState([]);
   const [hideTarget, setHideTarget] = useState(null); // array of ids to hide
   const [askItem, setAskItem] = useState(null);
+  const [clearTarget, setClearTarget] = useState(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin-moderation", "catalog", state, search, page],
@@ -84,6 +85,13 @@ export default function CatalogTab() {
   const hide = useMutation({
     mutationFn: ({ ids, reason }) => api.bulkSetItemsHidden({ ids, hidden: true, reason }),
     onSuccess: (n) => done(`${n} ${n === 1 ? "item" : "items"} hidden. Sellers are notified.`),
+  });
+  const clearWorks = useMutation({
+    mutationFn: ({ id, reason }) => api.clearItemWorksWith({ id, reason }),
+    onSuccess: () => {
+      setClearTarget(null);
+      done("Works with removed from the item. The seller is not notified.");
+    },
   });
   const show = useMutation({
     mutationFn: (ids) => api.bulkSetItemsHidden({ ids, hidden: false }),
@@ -144,6 +152,7 @@ export default function CatalogTab() {
                     <td>{row.open_flags + row.open_reports > 0 ? `${row.open_flags} flag${row.open_flags === 1 ? "" : "s"}, ${row.open_reports} report${row.open_reports === 1 ? "" : "s"}` : "–"}</td>
                     <td className="row-actions">
                       <Button size="sm" disabled={!can("moderation.resolve")} title={why("moderation.resolve")} onClick={() => setAskItem(row)} aria-label={`Ask seller about ${row.name}`}>Ask seller</Button>
+                      {row.has_works_with && <Button size="sm" disabled={!canHide} title={why("moderation.resolve")} onClick={() => setClearTarget(row)} aria-label={`Clear Works with on ${row.name}`}>Clear Works with</Button>}
                       {row.hidden_by_admin
                         ? <Button size="sm" disabled={!canHide || show.isPending} title={why("moderation.resolve")} onClick={() => show.mutate([row.id])} aria-label={`Show ${row.name}`}>Show</Button>
                         : <Button size="sm" disabled={!canHide} title={why("moderation.resolve")} onClick={() => setHideTarget([row.id])} aria-label={`Hide ${row.name}`}>Hide</Button>}
@@ -156,6 +165,17 @@ export default function CatalogTab() {
       )}
       <Pager page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPage={setPage} />
 
+      {clearTarget && (
+        <ConfirmDialog
+          title="Clear Works with"
+          summary={`The Works with and Compatible with block on “${clearTarget.name}” will be removed. The seller can add it again.`}
+          confirmLabel="Clear"
+          busy={clearWorks.isPending}
+          error={clearWorks.isError ? clearWorks.error.message : ""}
+          onConfirm={(reason) => clearWorks.mutate({ id: clearTarget.id, reason })}
+          onCancel={() => { clearWorks.reset(); setClearTarget(null); }}
+        />
+      )}
       {hideTarget && (
         <ConfirmDialog
           title="Hide from customers"

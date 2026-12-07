@@ -139,6 +139,7 @@ const itemRow = (row, business) =>
     notices: row.notices,
     gallery: row.gallery,
     brandPage: row.brand_page,
+    worksWith: row.works_with,
     terms: row.terms,
     packSize: row.pack_size,
     variants: row.variants,

@@ -1,0 +1,16 @@
+.quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pick { min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.pick[data-on] { border-color: var(--primary-pressed); background: var(--primary-tint); font-weight: 700; }
+.pick:focus-visible, .add:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.req { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: 0; padding: 0; border: 0; }
+.req label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
+.fits { display: grid; gap: var(--space-2); }
+.fitRow { display: flex; gap: var(--space-2); }
+.fitInput { flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid var(--input-border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
+.add { flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.add:disabled { opacity: 0.5; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-size: var(--text-sm); }
+.chip button { width: 1.75rem; height: 1.75rem; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: inherit; cursor: pointer; }
+.seen { margin: 0; font-size: var(--text-sm); }
+.seen span { font-weight: 700; }

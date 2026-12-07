@@ -960,7 +960,23 @@ values
   ('0179', 'function', 'seller_item_shipping', ''),
   ('0179', 'function', 'seller_set_item_shipping', ''),
   ('0179', 'column', 'local_only', 'items'),
-  ('0179', 'column', 'blocked_countries', 'items')
+  ('0179', 'column', 'blocked_countries', 'items'),
+  ('0182', 'table', 'seasons', ''),
+  ('0182', 'table', 'season_items', ''),
+  ('0182', 'function', 'season_today', ''),
+  ('0182', 'function', 'season_live', ''),
+  ('0182', 'function', 'season_open', ''),
+  ('0182', 'function', 'season_picks', ''),
+  ('0182', 'function', 'season_item', ''),
+  ('0182', 'function', 'season_tied_shop', ''),
+  ('0182', 'function', 'seller_item_season', ''),
+  ('0182', 'function', 'seller_set_item_season', ''),
+  ('0182', 'function', 'admin_seasons', ''),
+  ('0182', 'function', 'admin_season_save', ''),
+  ('0182', 'function', 'admin_season_default', ''),
+  ('0183', 'column', 'works_with', 'items'),
+  ('0183', 'function', 'item_works_with_valid', ''),
+  ('0183', 'function', 'admin_clear_item_works_with', '')
 ), present as (
   select 'table' as kind, c.relname::text as name, '' as extra from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
   union all select 'view', c.relname, '' from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('v','m')
