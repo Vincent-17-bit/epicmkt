@@ -42,6 +42,7 @@
     "search:golden": "node tests/search-golden/run.mjs",
     "test:search-golden": "node tests/search-golden/run.mjs --check",
     "search:golden:baseline": "node tests/search-golden/run.mjs --update-baseline",
+    "search:bench": "node tests/search-golden/bench.mjs --save",
     "search:golden:fixture": "node tests/search-golden/build-fixture.mjs",
     "test:conformance": "node scripts/conformance.mjs",
     "conformance:write": "node scripts/conformance.mjs --write"

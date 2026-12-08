@@ -1,0 +1,12 @@
+{
+ "products": 10000,
+ "queries": 50,
+ "coldMs": {
+  "median": 309.11,
+  "p95": 363.65
+ },
+ "warmMs": {
+  "median": 14.73,
+  "p95": 25.18
+ }
+}
