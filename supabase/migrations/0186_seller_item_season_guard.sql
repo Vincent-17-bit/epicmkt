@@ -1,4 +1,4 @@
--- 0185: seller_item_season refuses a suspended seller, like every other seller function.
+-- 0186: seller_item_season refuses a suspended seller, like every other seller function.
 --
 -- 0182 added seller_item_season without assert_seller_active(), so a seller whose account is suspended could still read an item's season tag.
 -- The rule "every plpgsql seller_* function calls assert_seller_active(), except notices, replies, payments and login codes" is enforced by

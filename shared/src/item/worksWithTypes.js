@@ -48,6 +48,8 @@ export const WORKS_WITH_TYPES = Object.freeze({
   "lpg-accessories": ["6 kg cylinder", "13 kg cylinder", "Gas cooker"],
   "hand-power-tools": ["Battery pack", "Charger", "Drill bits", "Saw blades"],
   appliance: ["Washing machine", "Fridge", "Cooker", "Water dispenser"],
+  "camera-lens-gear": ["Canon camera", "Nikon camera", "Sony camera", "Tripod", "Memory card"],
+  "gaming-accessories": ["PlayStation", "Xbox", "Nintendo Switch", "Gaming PC", "TV with HDMI"],
   watch: ["Watch strap", "Phone app", "Charger"]
 });
 

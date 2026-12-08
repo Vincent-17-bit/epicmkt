@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildMigration, buildMore, buildLocal, buildMeasured, buildExtras, MIGRATION_FILE, MORE_FILE, LOCAL_FILE, MEASURED_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
+import { buildMigration, buildMore, buildLocal, buildMeasured, buildCameraGaming, buildExtras, MIGRATION_FILE, MORE_FILE, LOCAL_FILE, MEASURED_FILE, CAMERA_GAMING_FILE, EXTRAS_FILE } from "./gen-catalogue-migration.mjs";
 import { ALL_TYPES, COVERAGE_FOOD, COVERAGE_HEALTH, COVERAGE_HOME, COVERAGE_MORE, COVERAGE_LOCAL } from "./seeds/index.mjs";
 import { COVERAGE_OPEN_VALUES } from "./seeds/openValues.mjs";
 import { COVERAGE_SIZE_CHARTS } from "./seeds/sizeCharts.mjs";
@@ -21,6 +21,7 @@ test("0134_catalogue_coverage_more.sql is exactly what the generator writes", ()
 
 test("0167_catalogue_local_shops.sql is exactly what the generator writes", () => {
   assert.equal(readFileSync(LOCAL_FILE, "utf8"), buildLocal());
+  assert.equal(readFileSync(CAMERA_GAMING_FILE, "utf8"), buildCameraGaming());
 });
 
 test("supabase/data/catalogue_coverage_extras.sql is exactly what the generator writes", () => {

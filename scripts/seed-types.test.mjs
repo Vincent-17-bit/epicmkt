@@ -23,7 +23,7 @@ test("every seeded type loads and passes validateProductType", () => {
 
 test("the five batches cover the tables (counts) and ids are unique", () => {
   assert.equal(FASHION.length, 17);
-  assert.equal(ELECTRONICS.length, 26);
+  assert.equal(ELECTRONICS.length, 28);
   assert.equal(CYBER.length, 14);
   assert.ok(FOOD_HEALTH.length >= 15);
   assert.ok(HOME_AUTO.length >= 30);
