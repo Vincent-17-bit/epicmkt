@@ -45,7 +45,7 @@ const BASE_SYNONYMS = {
   wood: ["timber"], timber: ["wood"], bulb: ["light"]
 };
 
-const SYNONYMS = (() => {
+export const SYNONYMS = (() => {
   const merged = { ...BASE_SYNONYMS };
   for (const [word, more] of Object.entries(LOCAL_SYNONYMS)) merged[word] = [...new Set([...(merged[word] ?? []), ...more])];
   return merged;
