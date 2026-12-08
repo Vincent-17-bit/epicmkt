@@ -1,24 +1,24 @@
 {
  "summary": {
   "tune": {
-   "queries": 160,
-   "ndcg10": 72.3,
-   "irrelevance16": 28.2,
-   "zeroResult": 4.5,
+   "queries": 180,
+   "ndcg10": 70.7,
+   "irrelevance16": 25.8,
+   "zeroResult": 4.6,
    "honestEmpty": 100
   },
   "heldout": {
-   "queries": 69,
-   "ndcg10": 67.4,
-   "irrelevance16": 29.6,
-   "zeroResult": 1.5,
+   "queries": 74,
+   "ndcg10": 67.7,
+   "irrelevance16": 27.6,
+   "zeroResult": 1.4,
    "honestEmpty": 50
   },
   "all": {
-   "queries": 229,
-   "ndcg10": 70.9,
-   "irrelevance16": 28.7,
-   "zeroResult": 3.6,
+   "queries": 254,
+   "ndcg10": 69.8,
+   "irrelevance16": 26.3,
+   "zeroResult": 3.7,
    "honestEmpty": 87.5
   }
  }
