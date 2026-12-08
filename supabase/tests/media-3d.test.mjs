@@ -17,7 +17,7 @@ const mine = (who, text, params) => tx(c, who, (k) => sql(k, text, params), { co
 const anon = (text, params) => tx(c, { role: "anon" }, (k) => sql(k, text, params));
 const AXES = JSON.stringify([{ key: "colour", label: "Colour", display: "swatch", values: [{ id: "grey", label: "Grey" }, { id: "black", label: "Black" }] }]);
 const newItem = async ({ biz = ids.bizA, axes = true, pub = true } = {}) => {
-  const id = (await sql(c, `insert into items (business_id, name, price) values ($1, 'Thing', 100) returning id`, [biz]))[0].id;
+  const id = (await sql(c, `insert into items (business_id, name, price, product_type_id) values ($1, 'Thing', 100, 'other') returning id`, [biz]))[0].id;
   if (axes) await sql(c, `update items set option_axes = $2::jsonb where id = $1`, [id, AXES]);
   if (pub) await sql(c, `update items set draft = false, visible = true where id = $1`, [id]);
   return id;

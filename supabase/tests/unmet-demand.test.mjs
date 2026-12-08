@@ -10,8 +10,8 @@ after(async () => { await c.end(); });
 beforeEach(async () => {
   await sql(c, `delete from unmet_demand; delete from items`);
   await sql(c, `update businesses set status = 'live', paid_until = now() + interval '30 days'`);
-  itemA = (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, 'Galaxy S26', 25000, 'fixed', true, false) returning id`, [ids.bizA]))[0].id;
-  itemB = (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, 'Other', 90, 'fixed', true, false) returning id`, [ids.bizB]))[0].id;
+  itemA = (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, 'Galaxy S26', 25000, 'fixed', true, false, 'other') returning id`, [ids.bizA]))[0].id;
+  itemB = (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, 'Other', 90, 'fixed', true, false, 'other') returning id`, [ids.bizB]))[0].id;
 });
 
 const from = async (ip, shop, item, filters) => {

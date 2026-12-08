@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   IMPORT_FIELDS, IMPORT_LABELS, IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, IMPORT_SPEC_HINT, IMPORT_TEMPLATE, checkImportFile, detectMapping, errorReportCsv,
-  importRowsToFinish, parseDelimited, positionalMapping, toImportPayload, typeTemplateCsv, validateImport,
+  OTHER_TYPE_ID, importRowsToFinish, parseDelimited, positionalMapping, resolveImportTypes, toImportPayload, typeTemplateCsv, validateImport,
 } from "@epicmkt/shared";
 import { useProductTypes } from "./editor/steps/useProductTypes.js";
 import Modal from "./Modal.jsx";
@@ -84,7 +84,7 @@ export default function ImportDialog({ open, premium, remaining, onClose, onImpo
     setBusy(true);
     setError("");
     try {
-      await onImport(toImportPayload(result.valid).map((row) => (chosen ? { ...row, product_type_id: chosen.id } : row)));
+      await onImport(toImportPayload(result.valid).map((row) => (chosen ? { ...row, product_type_id: chosen.id } : row)));   // rows with no type still import, as drafts (see needsType)
       setText("");
       reset();
     } catch (e) {
@@ -111,6 +111,11 @@ export default function ImportDialog({ open, premium, remaining, onClose, onImpo
     );
   }
 
+  // Rows with no product type import as drafts and cannot be made visible until the seller chooses one (migration 0186). A guess is shown, not applied.
+  const needsType = useMemo(
+    () => (result && !result.message ? resolveImportTypes(result.valid, [...types, { id: OTHER_TYPE_ID, name: "Other" }], { templateTypeId: chosen?.id ?? null, suggest: false }).needsType : []),
+    [result, types, chosen]
+  );
   const unfinished = useMemo(() => (result && !result.message ? importRowsToFinish(result.valid, chosen) : []), [result, chosen]);
   const canImport = result && !result.locked && !result.tooMany && result.valid.length > 0 && !busy;
 
@@ -193,6 +198,14 @@ export default function ImportDialog({ open, premium, remaining, onClose, onImpo
             <p data-testid="import-summary" className={styles.summaryText}>
               {result.valid.length} ready to import, {result.rejected.length} rejected, {result.total} rows in total.
             </p>
+          )}
+          {needsType.length > 0 && (
+            <div data-testid="import-needs-type">
+              <p className={styles.summaryText}>{needsType.length} {needsType.length === 1 ? "row has" : "rows have"} no product type. {needsType.length === 1 ? "It is" : "They are"} imported as drafts, and cannot be made visible until you choose a type. Pick one in "Template for" above to give every row a type, or choose it per item afterwards.</p>
+              <ul className={styles.hint}>
+                {needsType.slice(0, 10).map((n) => <li key={n.row}>Row {n.row}: {n.name}{n.candidates[0] ? ` (looks like ${types.find((t) => t.id === n.candidates[0])?.name ?? n.candidates[0]})` : ""}</li>)}
+              </ul>
+            </div>
           )}
           {unfinished.length > 0 && (
             <div data-testid="import-unfinished">
