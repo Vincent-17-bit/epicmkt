@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 11 OF 11 (migrations 0184 to 0184). Run the parts in order in the Supabase SQL editor: 1, 2, ... 11.
+-- EpicMKT catch-up, PART 11 OF 11 (migrations 0184 to 0185). Run the parts in order in the Supabase SQL editor: 1, 2, ... 11.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -121,7 +121,27 @@ update public.product_type_versions set body = jsonb_set(body, '{extras}', coale
 update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Watch strap","Phone app","Charger"]'::jsonb)) where id = 'watch' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
 update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Watch strap","Phone app","Charger"]'::jsonb))) where type_id = 'watch' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
 
-$m_0184_works_with_types$)
+$m_0184_works_with_types$),
+    ('0185_seller_item_season_guard', $m_0185_seller_item_season_guard$
+-- 0185: seller_item_season refuses a suspended seller, like every other seller function.
+--
+-- 0182 added seller_item_season without assert_seller_active(), so a seller whose account is suspended could still read an item's season tag.
+-- The rule "every plpgsql seller_* function calls assert_seller_active(), except notices, replies, payments and login codes" is enforced by
+-- supabase/tests/conversations.test.mjs. The body is 0182's, with that one call added first. Grants are unchanged (create or replace keeps them).
+
+create or replace function public.seller_item_season(p_item uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_biz uuid := public.my_business_id(); v_season jsonb := public.season_open(); r record;
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if not exists (select 1 from public.items where id = p_item and business_id = v_biz) then raise exception 'item_not_found' using errcode = 'P0001'; end if;
+  if v_season is null then return jsonb_build_object('season', null, 'tagged', false); end if;
+  select gift_title, gift_note, starts_on, ends_on into r from public.season_items where season_id = v_season ->> 'id' and item_id = p_item;
+  return jsonb_build_object('season', v_season, 'tagged', found, 'giftTitle', r.gift_title, 'giftNote', r.gift_note, 'from', r.starts_on, 'until', r.ends_on);
+end $$;
+
+$m_0185_seller_item_season_guard$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then
