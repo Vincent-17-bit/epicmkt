@@ -30,6 +30,8 @@ jobs:
         run: npm run test:conformance
       - name: Shared, scripts, seller api and backend tests
         run: npm run test:shared
+      - name: Search golden set (held-out NDCG and irrelevance against the committed baseline)
+        run: npm run test:search-golden
 
   workspaces:
     name: App tests (client, seller, admin, ui)

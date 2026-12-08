@@ -4,3 +4,4 @@ dev-dist
 .env
 .DS_Store
 .visual
+tests/search-golden/out/

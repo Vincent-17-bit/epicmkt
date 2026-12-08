@@ -1,0 +1,25 @@
+{
+ "summary": {
+  "tune": {
+   "queries": 160,
+   "ndcg10": 72.3,
+   "irrelevance16": 28.2,
+   "zeroResult": 4.5,
+   "honestEmpty": 100
+  },
+  "heldout": {
+   "queries": 69,
+   "ndcg10": 67.4,
+   "irrelevance16": 29.6,
+   "zeroResult": 1.5,
+   "honestEmpty": 50
+  },
+  "all": {
+   "queries": 229,
+   "ndcg10": 70.9,
+   "irrelevance16": 28.7,
+   "zeroResult": 3.6,
+   "honestEmpty": 87.5
+  }
+ }
+}
