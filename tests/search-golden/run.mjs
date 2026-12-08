@@ -5,13 +5,13 @@ const here = (f) => new URL(f, import.meta.url);
 const read = (f) => JSON.parse(readFileSync(here(f), "utf8"));
 const RULE = /^([a-z0-9-]+)(?:~([^<@=]+))?(?:<(\d+))?(?:@([a-z]+))?=([012])$/;
 
-const parse = (rules) => rules.map((r) => {
+export const parse = (rules) => rules.map((r) => {
   const m = RULE.exec(r);
   if (!m) throw new Error(`bad rule: ${r}`);
   return { type: m[1], name: m[2] ? new RegExp(m[2], "i") : null, max: m[3] ? Number(m[3]) : null, town: m[4] ?? null, grade: Number(m[5]) };
 });
 
-const gradeOf = (rules, p) => {
+export const gradeOf = (rules, p) => {
   for (const r of rules) {
     if (p.productTypeId !== r.type) continue;
     if (r.name && !r.name.test(p.name)) continue;
