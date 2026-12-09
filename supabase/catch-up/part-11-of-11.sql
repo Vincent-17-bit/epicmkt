@@ -1208,7 +1208,48 @@ grant execute on function public.search_facets(p_query text, p_category text, p_
 --    be in this list). It is an HTTP job, so "Run now" needs nothing special.
 -- ---------------------------------------------------------------------------------------------------------------------
 create or replace function public.admin_job_names() returns text[]
-language sql immutable as $$ select array['dispatch-messages', 'daily-lifecycle', 'proofs-purge', 'media-gc', 'search-rollups', 'pay-reconcile', 'trending', 'fx-rates'] $$;
+language sql immutable as $$ select array['dispatch-messages', 'daily-lifecycle', 'proofs-purge', 'media-gc', 'search-rollups', 'pay-reconcile', 'trending', 'deletion-expiry', 'fx-rates'] $$;
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- 8. A shop outside Kenya can place its pin: the Kenya box applies to Kenyan shops only
+-- ---------------------------------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.seller_set_location(p_lat double precision, p_lng double precision, p_address text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_biz uuid := public.my_business_id();
+  v_row public.businesses;
+  v_country text;
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  -- A position on Earth (and not 0, 0, which is what "not set" looks like). A Kenyan shop must also sit inside Kenya's box, exactly as before; a shop
+  -- in another country has no outline to check against, so any real position is accepted (shared/src/places.js says the same).
+  select b.country into v_country from public.businesses b where b.id = v_biz;
+  if p_lat is null or p_lng is null
+     or p_lat <> p_lat or p_lng <> p_lng
+     or p_lat not between -90 and 90 or p_lng not between -180 and 180
+     or (p_lat = 0 and p_lng = 0)
+     or (v_country = 'KE' and (p_lat not between -5 and 5.5 or p_lng not between 33.5 and 42)) then
+    raise exception 'invalid_location' using errcode = 'P0001';
+  end if;
+  if p_address is not null and char_length(p_address) > 200 then raise exception 'invalid_address' using errcode = 'P0001'; end if;
+
+  perform 1 from public.businesses b where b.id = v_biz for update;
+  update public.businesses b set
+    lat = round(p_lat::numeric, 6)::double precision,
+    lng = round(p_lng::numeric, 6)::double precision,
+    address = case when p_address is null then b.address else nullif(btrim(p_address), '') end
+  where b.id = v_biz
+  returning * into v_row;
+
+  perform public.write_audit(v_biz, 'location_updated', 'business', v_biz::text,
+    jsonb_build_object('lat', v_row.lat, 'lng', v_row.lng));
+  return jsonb_build_object('lat', v_row.lat, 'lng', v_row.lng, 'address', v_row.address);
+end $function$;
 
 $m_0187_multi_currency$)
     ) as t(f, body) order by t.f loop

@@ -84,7 +84,7 @@ describe("a dollar shop's catalogue", () => {
       M.state.items[0].price = 12950;
       M.state.items[0].salePrice = null;
     });
-    expect((await screen.findAllByText(/USD 129\.50/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/\$129\.50/)).length).toBeGreaterThan(0);
     expect(screen.queryByText(/KES/)).toBeNull();
   });
 
@@ -127,10 +127,10 @@ describe("the price step for a dollar shop", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Options" })).toBeNull();
   });
 
-  it("a Kenyan shop keeps its Options step and whole-shilling labels", async () => {
+  it("a Kenyan shop keeps its Options step and shilling labels", async () => {
     await signedInApp({ pathname: "/business/catalog/new", state: { productTypeId: "other" } });
     expect(await screen.findByRole("heading", { level: 2, name: "Options" })).toBeInTheDocument();
-    expect(await screen.findByLabelText("Price (KES)")).toHaveAttribute("inputmode", "numeric");
+    expect(await screen.findByLabelText("Price (KES)")).toHaveAttribute("inputmode", "decimal");
     expect(screen.queryByTestId("not-yet-for-currency")).toBeNull();
   });
 });

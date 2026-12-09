@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { formatKes, formatValue, visibleFields } from "@epicmkt/shared";
+import { formatMoney, formatValue, visibleFields } from "@epicmkt/shared";
 import styles from "./TemplateDetails.module.css";
 
 const isEmpty = (value) => value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
@@ -48,7 +48,7 @@ function Block({ field, value }) {
       {value.map((item) => (
         <li key={item.name} className={styles.item}>
           <span>{item.name}</span>
-          {item.price != null && <strong>{formatKes(item.price)}</strong>}
+          {item.price != null && <strong>{formatMoney(item.price, "KES")}</strong>}
         </li>
       ))}
     </ul>

@@ -116,11 +116,11 @@ describe("product search for a visitor browsing in US dollars", () => {
       const filters = within(screen.getByRole("complementary", { name: "Filters" }));
       await waitFor(() => expect(filters.getByRole("heading", { name: "Price" })).toBeInTheDocument());
       const text = screen.getByRole("complementary", { name: "Filters" }).textContent;
-      expect(text).toMatch(/USD \d/);
+      expect(text).toMatch(/\$\d/);
       expect(text).not.toMatch(/KES/);
       expect(filters.getAllByLabelText(/price in USD/i).length).toBe(2);   // the Min and Max boxes
       expect(results().queryAllByText(/KES/).length).toBe(0);
-      expect(results().getAllByText(/USD/).length).toBeGreaterThan(0);
+      expect(results().getAllByText(/\$/).length).toBeGreaterThan(0);
     } finally {
       reset();
     }
@@ -139,7 +139,7 @@ describe("product search for a visitor browsing in US dollars", () => {
     try {
       const { router } = mount("/products?q=speakers&min=50&max=120.5");
       await waitFor(() => expect(router.state.location.search).toContain("min=50"));
-      expect((await screen.findAllByText(/USD 50 to 120\.5/)).length).toBeGreaterThan(0);
+      expect((await screen.findAllByText(/\$50 to \$120\.5/)).length).toBeGreaterThan(0);
       expect(screen.queryByText(/KES 50/)).toBeNull();
     } finally {
       reset();

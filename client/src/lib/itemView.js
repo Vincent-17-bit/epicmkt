@@ -1,4 +1,4 @@
-import { LABEL_SETS, amountText, formatKes, formatNative, greetingProblems, labelFor, lineTotal, perUnitTextNative, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify, sumTotals } from "@epicmkt/shared";
+import { LABEL_SETS, amountText, formatMoney, formatNative, greetingProblems, labelFor, lineTotal, perUnitTextNative, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify, sumTotals } from "@epicmkt/shared";
 import { isServiceItem } from "./listing.js";
 import { HIGHLIGHT_LIMIT, SPEC_GROUPS, buildSpecGroups, countRows, normalizeHighlights } from "@epicmkt/ui";
 
@@ -147,7 +147,7 @@ export function countdown(ms) {
 export function offerValueLabel(offer) {
   if (offer.valueText) return offer.valueText;
   if (offer.kind === "percent_off" && offer.value != null) return `${offer.value}% off`;
-  if (offer.kind === "amount_off" && offer.value != null) return `${formatKes(offer.value)} off`;
+  if (offer.kind === "amount_off" && offer.value != null) return `${formatMoney(offer.value, offer.currency)} off`;
   if (offer.kind === "freebie") return "Free gift";
   if (offer.kind === "free_service") return "Free";
   return "Offer";
@@ -252,7 +252,7 @@ export function listMessage({ business, lines }) {
 
   // The second line of a row: how many, and the money (or what is still missing).
   const detail = (l) => {
-    const money = Number.isFinite(l.total) ? formatKes(l.total) : null;
+    const money = Number.isFinite(l.total) ? formatNative(l.total, l.currency) : null;
     const ask = l.status === "choose_options" || l.status === "option_gone" ? "Which option?" : "Price?";
     // A measured line says its amount ("1.5 kg"); a counted service its count ("50 pages"); a product how many, in the shop's own unit when
     // it prices by one ("5 bags"), else "Qty 5", and nothing at all for a single one.
@@ -301,7 +301,7 @@ export function listMessage({ business, lines }) {
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     out.push("");
-    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`, "");
+    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatNative(total, priced[0]?.currency)}`, "");
     out.push(closing, "Sent from EpicMKT");
     return out.join("\n");
   };

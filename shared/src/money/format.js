@@ -13,8 +13,10 @@ export function formatStored(stored, currency, { decimals, empty = "", invalid =
   if (!Number.isFinite(n)) return invalid;
   const code = currencyOf(currency);
   const def = CURRENCIES[code];
-  const places = Number.isInteger(decimals) ? decimals : def.shownDecimals;
   const major = n / scaleOf(code);
+  // A shilling price is written whole unless it has cents ("KES 1,500", "KES 210.99": migration 0162 lets a shop price with cents); a dollar
+  // price always shows its cents.
+  const places = Number.isInteger(decimals) ? decimals : def.shownDecimals === 0 ? (Number.isInteger(Number(major.toFixed(2))) ? 0 : 2) : def.shownDecimals;
   const digits = major.toLocaleString(def.locale, { minimumFractionDigits: places, maximumFractionDigits: places });
   const sym = symbol ? symbolOf(code) : null;
   return sym ? `${sym}${digits}` : `${code} ${digits}`;

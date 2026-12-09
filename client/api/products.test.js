@@ -639,7 +639,7 @@ describe("/api/products: shops in another currency", () => {
     const usd = (await search("cur=USD")).price;
     expect(usd.unit).toBe("USD");
     expect(usd.bounds.max).toBe(79.5);
-    expect(usd.values.every((v) => v.label.includes("USD"))).toBe(true);
+    expect(usd.values.every((v) => v.label.includes("$"))).toBe(true);
     // no usable rate: the other currency is left out of a price filter, never mis-compared
     ratesBody = null;
     expect((await search("min=1&max=99999999")).names).toEqual(["Loaf"]);
