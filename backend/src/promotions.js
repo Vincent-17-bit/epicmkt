@@ -100,7 +100,7 @@ export const offerProducts = (offer, business) =>
     .map((entry) => {
       const svc = business.services.find((x) => x.id === entry.itemId);
       return svc && isPublicSvc(svc)
-        ? { id: svc.id, name: svc.name, imageUrl: svc.imageUrl ?? null, price: Number.isFinite(svc.priceKes) ? svc.priceKes : null, role: entry.role }
+        ? { id: svc.id, name: svc.name, imageUrl: svc.imageUrl ?? null, price: Number.isFinite(svc.priceKes) ? svc.priceKes : null, currency: business?.currency ?? "KES", role: entry.role }
         : null;
     })
     .filter(Boolean);

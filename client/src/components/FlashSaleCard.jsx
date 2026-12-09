@@ -71,7 +71,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
   const price = (
     <span className={styles.prices}>
       <span className={styles.sale}>
-        <span className={styles.cur}>{now.converted ? `≈ ${now.currency}` : now.currency}</span>
+        <span className={styles.cur}>{now.converted ? `≈ ${now.label}` : now.label}</span>
         {now.digits}
       </span>
       {pricing.savings > 0 && (

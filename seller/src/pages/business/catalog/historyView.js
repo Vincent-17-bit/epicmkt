@@ -1,4 +1,4 @@
-import { formatKes } from "@epicmkt/shared";
+import { formatShop } from "@epicmkt/shared";
 
 export const FIELD_LABEL = {
   name: "Name",
@@ -62,7 +62,7 @@ const OPTION_FIELD = /^option_(price|sale_price|status|unit):([\s\S]*)$/;
 const plain = (field, v) => {
   if (blank(v)) return null;
   if (FLAG[field]) return FLAG[field][v === "true" || v === true ? 0 : 1];
-  if (MONEY.has(field) && Number.isFinite(Number(v))) return formatKes(Number(v));
+  if (MONEY.has(field) && Number.isFinite(Number(v))) return formatShop(Number(v));
   if (field === "availability" || field === "price_type" || field === "status") return words(v);
   return String(v);
 };

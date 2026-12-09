@@ -106,3 +106,4 @@ export * from "./productType/registry.js";
 export * from "./shareLinks.js";
 export * from "./item/worksWith.js";
 export * from "./item/worksWithTypes.js";
+export * from "./places.js";

@@ -1,4 +1,4 @@
-import { CURRENCIES } from "@epicmkt/shared";
+import { CURRENCIES, labelOf } from "@epicmkt/shared";
 import { useCurrencyStore } from "../stores/currency.js";
 import styles from "./CurrencyHint.module.css";
 
@@ -10,14 +10,14 @@ export default function CurrencyHint() {
   return (
     <div className={styles.bar} role="status" data-testid="currency-hint">
       <span className={styles.text}>
-        Showing prices in {CURRENCIES[currency].name}s ({currency}), picked from your connection. Every price on the site is shown in it; converted prices are marked ≈.
+        Showing prices in {CURRENCIES[currency].name}s ({labelOf(currency)}), picked from your connection. Every price on the site is shown in it; converted prices are marked ≈.
       </span>
       <span className={styles.actions}>
         <button type="button" className={styles.primary} onClick={() => choose("KES")}>
           Use KES
         </button>
         <button type="button" className={styles.quiet} onClick={() => choose(currency)}>
-          Keep {currency}
+          Keep {labelOf(currency)}
         </button>
         <button type="button" className={styles.quiet} onClick={dismissHint} aria-label="Dismiss">
           Dismiss

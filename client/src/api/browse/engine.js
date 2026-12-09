@@ -10,6 +10,7 @@ import { PLAN_FEATURES } from "../../../../shared/src/constants.js";
 import { BUSINESS_TIME_ZONE } from "../../../../shared/src/time.js";
 import { distanceKm, normalizeText, slugify } from "../../../../shared/src/utils.js";
 import { cardFacts } from "../../../../shared/src/template.js";
+import { comparablePrice, getMoneyDisplay } from "../../../../shared/src/money/index.js";
 import { businessStatus, isOpenAllDay, isOpenLate, opensOn, statusOf } from "../../../../shared/src/openState.js";
 
 export const PRICED = new Set(["fixed", "from", "range"]);
@@ -177,6 +178,8 @@ export const toSummary = (b, snap, origin, now = Date.now()) => {
     coverUrl: b.coverUrl,
     logoUrl: b.logoUrl,
     fromPriceKes: b.fromPriceKes,
+    currency: b.currency ?? "KES",
+    country: b.country ?? "KE",
     highlights: cardFacts(category?.fields, b.attributes),
     phone: b.phone,
     whatsapp: b.whatsapp,
@@ -253,7 +256,9 @@ export function searchBusinesses(snap, params = {}, now = Date.now()) {
     lat,
     lng,
     page = 1,
-    pageSize = 12
+    pageSize = 12,
+    // { currency, rates, now }: the visitor's currency, in which Min/Max and the price sort are compared. The edge passes it; the browser's current display otherwise.
+    fx = getMoneyDisplay()
   } = params;
   const origin = originOf(lat, lng);
   const tokens = tokensOf(query);
@@ -278,7 +283,7 @@ export function searchBusinesses(snap, params = {}, now = Date.now()) {
       b,
       score: scoreBusiness(b, tokens),
       dist: distanceTo(origin, b),
-      price: b.fromPriceKes,
+      price: comparablePrice(b.fromPriceKes, b.currency, fx),
       shuffle: shuffleKey(seed, b.id)
     }))
     .filter((r) => r.score >= 0)
@@ -318,10 +323,10 @@ export function searchBusinesses(snap, params = {}, now = Date.now()) {
   return { items, total, page: current, pageSize: size, totalPages: Math.max(1, Math.ceil(total / size)) };
 }
 
-export function getSearchFacets(snap, { query = "", categoryId = null } = {}) {
+export function getSearchFacets(snap, { query = "", categoryId = null, fx = getMoneyDisplay() } = {}) {
   const tokens = tokensOf(query);
   const matched = snap.businesses.filter((b) => (!categoryId || b.categoryId === categoryId) && scoreBusiness(b, tokens) >= 0);
-  const prices = matched.map((b) => b.fromPriceKes).filter((n) => n != null);
+  const prices = matched.map((b) => comparablePrice(b.fromPriceKes, b.currency, fx)).filter((n) => n != null);
   const categoryIds = new Set(matched.map((b) => b.categoryId));
   const scopedId = categoryId ?? (categoryIds.size === 1 ? [...categoryIds][0] : null);
   const category = scopedId ? snap.categories.get(scopedId) ?? null : null;

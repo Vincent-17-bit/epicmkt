@@ -58,7 +58,7 @@ export function multipackOf(size) {
 
 // `currency` is what the price is in (the shop's); the text is written in the visitor's currency like every other price (an estimate with
 // ≈ when it differs). Amounts stay whole storage units of the shop's currency: shillings, or cents.
-const money = (amount, unit, currency) => ({ amount, unit, currency, text: `${formatMoney(amount, currency)} per ${unit}` });
+const money = (amount, unit, currency) => ({ amount, unit, ...(currency ? { currency } : {}), text: `${formatMoney(amount, currency)} per ${unit}` });
 const perMeasure = (p, { scale, amount }, small = false, currency) => {
   const { base, unit } = SCALES[scale];
   if (small) return money(Math.round((p * 100) / amount), `100 ${unit === "kg" ? "g" : "ml"}`, currency);

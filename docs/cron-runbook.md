@@ -9,6 +9,7 @@ running, and lets the owner pause or run each one.
 | --- | --- | --- |
 | `dispatch-messages` | every 2 minutes | Sends queued SMS and email, retries failures, holds promotions during quiet hours |
 | `daily-lifecycle` | 04:00 UTC (07:00 Nairobi) | Queues renewal reminders, moves listings into grace and expiry |
+| `fx-rates` | every 6 hours (00:20, 06:20, 12:20, 18:20 UTC) | Fetches USD exchange rates from two providers, stores one rate per enabled currency (refuses a >15% jump), so a visitor can see another currency's prices. Rates older than 72 hours are not used. Admin > health shows their age. Attribution to exchangerate-api.com is required by one provider |
 | `proofs-purge` | 01:00 UTC (04:00 Nairobi) | Deletes proof uploads 90 days after their flag was resolved, and uploads that were never finalized |
 | `media-gc` | every 10 minutes | Deletes from Cloudinary the pictures nothing points at any more (removed photos, replaced logos, deleted shops) and settles unfinished uploads. See `docs/cloudinary-images.md` |
 | `search-rollups` | hourly at :57 | Rebuilds the type-ahead dictionary and the menu's trending searches (plain SQL inside the database, no function or secret). See `docs/catalog-scale.md` |

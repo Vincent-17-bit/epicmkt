@@ -1,3 +1,4 @@
+import { labelOf, symbolOf } from "@epicmkt/shared";
 import { useId, useMemo, useState } from "react";
 import { useCurrencyStore } from "../stores/currency.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -129,12 +130,12 @@ function PriceRange({ filters, bounds, onChange }) {
       )}
       <div className={styles.fields}>
         <label className={styles.money}>
-          <span className={styles.cur}>{currency}</span>
+          <span className={styles.cur}>{labelOf(currency)}</span>
           <input className={styles.moneyInput} inputMode="numeric" aria-label={`Minimum price in ${currency}`} placeholder={bounds ? kes(lo) : "Min"} value={filters.min} onChange={(e) => onChange({ min: digits(e.target.value) })} />
         </label>
         <span aria-hidden="true" className={styles.dash}>to</span>
         <label className={styles.money}>
-          <span className={styles.cur}>{currency}</span>
+          <span className={styles.cur}>{labelOf(currency)}</span>
           <input className={styles.moneyInput} inputMode="numeric" aria-label={`Maximum price in ${currency}`} placeholder={bounds ? kes(hi) : "Max"} value={filters.max} onChange={(e) => onChange({ max: digits(e.target.value) })} />
         </label>
       </div>
@@ -256,7 +257,7 @@ export default function ProductFilters({ filters, facets, counts: liveCounts, ca
     [facets, liveCounts]
   );
 
-  const priceSummary = filters.min || filters.max ? `${currency} ${filters.min || "0"} – ${filters.max || "any"}` : null;
+  const priceSummary = filters.min || filters.max ? `${labelOf(currency)}${symbolOf(currency) ? "" : " "}${filters.min || "0"} – ${filters.max || "any"}` : null;
 
   return (
     <form

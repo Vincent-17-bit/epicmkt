@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { isValidPin, pinRule } from "@epicmkt/shared";
 import { Button } from "@epicmkt/ui";
 import * as api from "../api/index.js";
 import { errorText } from "../lib/errors.js";
@@ -11,8 +12,6 @@ import styles from "./settings.module.css";
 // Loaded only when the section is on screen: the map library is large and most visits to Settings never touch it.
 const MapPicker = lazy(() => import("./MapPicker.jsx"));
 
-// The same box the application form and seller_set_location accept.
-const inKenya = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat >= -5 && p.lat <= 5.5 && p.lng >= 33.5 && p.lng <= 42;
 const ADDRESS_MAX = 200;
 
 export default function ShopLocation() {
@@ -34,6 +33,9 @@ export default function ShopLocation() {
 
   if (!facts) return null;
 
+  // The same rule seller_set_location applies: inside Kenya for a Kenyan shop, any real position for a shop in another country.
+  const country = facts.country ?? "KE";
+  const inKenya = (p) => isValidPin(p, country);
   const moved = (pin?.lat !== saved?.lat || pin?.lng !== saved?.lng) || address.trim() !== (facts.address ?? "").trim();
   const tooLong = address.length > ADDRESS_MAX;
   const readyToSave = moved && inKenya(pin) && !tooLong && !busy;
@@ -58,7 +60,7 @@ export default function ShopLocation() {
   };
 
   const save = async () => {
-    if (!inKenya(pin)) return setError("Place the pin on the map inside Kenya first.");
+    if (!inKenya(pin)) return setError(`Place the pin on the map ${pinRule(country)} first.`);
     setBusy(true);
     setError(null);
     try {
@@ -81,7 +83,7 @@ export default function ShopLocation() {
       </Row>
       <div className={styles.field}>
         <label className={styles.fieldLabel} htmlFor="shop-landmark">Address or landmark</label>
-        <input id="shop-landmark" className={styles.input} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="For example Next to Maseno market gate" aria-invalid={tooLong ? "true" : undefined} autoComplete="street-address" />
+        <input id="shop-landmark" className={styles.input} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={country === "KE" ? "For example Next to Maseno market gate" : "Street, building or landmark"} aria-invalid={tooLong ? "true" : undefined} autoComplete="street-address" />
         {tooLong && <p className={styles.error} role="alert">Keep it under {ADDRESS_MAX} characters.</p>}
       </div>
       <div className={styles.field}>
@@ -90,7 +92,7 @@ export default function ShopLocation() {
           <span className={styles.rowHint}>Tap the map or drag the pin.</span>
         </div>
         <Suspense fallback={<p className={styles.muted}>Loading the map…</p>}>
-          <MapPicker value={pin} onChange={choose} />
+          <MapPicker value={pin} onChange={choose} country={country} />
         </Suspense>
         <div className={styles.saveBar}>
           <p className={styles.note} role="status" data-testid="pin-state">

@@ -6,6 +6,7 @@ import { onSavedOpenRequest } from "../stores/savedUi.js";
 import { useGeoStore } from "../stores/geo.js";
 import { useCurrencyStore } from "../stores/currency.js";
 import CurrencyHint from "./CurrencyHint.jsx";
+import LocationStrip from "./LocationStrip.jsx";
 import { useRouteSeo } from "../hooks/useRouteSeo.js";
 import LocationDialog from "./LocationDialog.jsx";
 import Toaster from "./Toaster.jsx";
@@ -87,6 +88,7 @@ export default function Layout() {
       <Header />
       <div className={styles.content} {...behind}>
         <SeasonRibbon />
+        <LocationStrip />
         <OfflineBanner />
         <CurrencyHint />
         <main id="main" tabIndex={-1} className={styles.main}>

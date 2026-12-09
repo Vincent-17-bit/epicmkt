@@ -9,14 +9,26 @@
 //   - different currency, and a usable rate -> an estimate, "≈ USD 11.60";
 //   - different currency, no usable rate  -> the exact seller price in the seller's currency. Never a wrong number.
 
-import { DEFAULT_CURRENCY, currencyOf, currencyForCountry } from "./currencies.js";
+import { DEFAULT_CURRENCY, currencyOf, currencyForCountry, labelOf } from "./currencies.js";
 import { canConvert } from "./rates.js";
 import { estimate } from "./estimate.js";
-import { amountDigits, formatAmount } from "./format.js";
+import { amountDigits, formatStored } from "./format.js";
 
 let state = { currency: DEFAULT_CURRENCY, rates: null, now: () => Date.now() };
 
 export const getMoneyDisplay = () => state;
+
+// The currency of the shop being worked on, for the SELLER's screens (the buyer's site never sets it and stays on the default). A seller
+// edits one shop at a time and everything they type and read is in that shop's currency: see entry.js. Set once, when the shop loads.
+let shop = DEFAULT_CURRENCY;
+export const getShopCurrency = () => shop;
+export const setShopCurrency = (code) => {
+  shop = currencyOf(code);
+  return shop;
+};
+
+/** The shop's own price in its own currency, never converted: what a seller sees. Same as formatNative with the shop's currency. */
+export const formatShop = (stored, { empty = formatStored(0, shop), ...opts } = {}) => formatStored(stored, shop, { empty, ...opts });
 
 export function setMoneyDisplay(next = {}) {
   state = {
@@ -39,7 +51,7 @@ export function isConverted(source) {
 /** The shown amount: { text, converted, stored, currency, original } where `original` is the seller's own price text. */
 export function priceView(stored, source = DEFAULT_CURRENCY, opts = {}) {
   const from = currencyOf(source);
-  const original = formatAmount(stored, from, opts);
+  const original = formatStored(stored, from, opts);
   if (stored === null || stored === undefined || stored === "") return { text: original, converted: false, stored: null, currency: from, original };
   if (!Number.isFinite(Number(stored))) return { text: original, converted: false, stored: null, currency: from, original };
   if (!isConverted(from)) return { text: original, converted: false, stored: Number(stored), currency: from, original };
@@ -47,20 +59,22 @@ export function priceView(stored, source = DEFAULT_CURRENCY, opts = {}) {
   if (!est) return { text: original, converted: false, stored: Number(stored), currency: from, original };
   // An estimate that lands on a whole dollar is written without cents ("≈ USD 12"); otherwise the currency's usual decimals.
   const decimals = Number.isInteger(est.major) ? 0 : opts.decimals;
-  return { text: `≈ ${formatAmount(est.stored, state.currency, { ...opts, decimals })}`, converted: true, stored: est.stored, currency: state.currency, original };
+  return { text: `≈ ${formatStored(est.stored, state.currency, { ...opts, decimals })}`, converted: true, stored: est.stored, currency: state.currency, original };
 }
 
 /** The shown price as text. */
 export const formatMoney = (stored, source = DEFAULT_CURRENCY, opts) => priceView(stored, source, opts).text;
 
-/** The number only ("11.60", "6,500"), for a price shown next to its own currency label. */
+/** The number only ("11.60", "6,500"), for a price shown next to its own currency label ("$", "KES"). */
 export function moneyDigits(stored, source = DEFAULT_CURRENCY, opts) {
   const view = priceView(stored, source, opts);
-  return { digits: view.text.replace(/^≈\s?/, "").replace(/^[A-Z]{3}\s?/, ""), currency: view.currency, converted: view.converted };
+  // `label` is what stands in front of the number ("$", "KES"); `currency` is the code, for anything that needs to know which one it is.
+  return { digits: view.text.replace(/^≈\s?/, "").replace(/^[A-Z]{3}\s?/, "").replace(/^\$/, ""), currency: view.currency, label: labelOf(view.currency), converted: view.converted };
 }
 
 /** The seller's own price, never converted: for what is sent to the seller (the order message) and what the seller sees. */
-export const formatNative = (stored, source = DEFAULT_CURRENCY, opts) => formatAmount(stored, source, opts);
+// Written with the CODE ("USD 49.99"), never the symbol: this is what goes into a message to a seller, where a price must not be ambiguous.
+export const formatNative = (stored, source = DEFAULT_CURRENCY, opts) => formatStored(stored, source, { symbol: false, ...opts });
 
 /**
  * Which currency to show a visitor. Currency is a PREFERENCE, not a location: a VPN, a proxy, a refused location prompt or a

@@ -4,6 +4,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureAxe } from "vitest-axe";
 import { setLatency } from "@epicmkt/backend";
+import { readRates, resetMoneyDisplay, setMoneyDisplay } from "@epicmkt/shared";
 
 vi.mock("../api/index.js", async (load) => ({ ...(await load()), logEvent: vi.fn() }));
 const { default: ProductSearch } = await import("./ProductSearch.jsx");
@@ -98,6 +99,50 @@ describe("product search (/products)", () => {
       fireEvent.click(more);
       await waitFor(() => expect(results().getAllByRole("listitem").length).toBeGreaterThan(before));
       expect(within(screen.getByRole("navigation", { name: "Result pages" })).getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
+    }
+  });
+});
+
+describe("product search for a visitor browsing in US dollars", () => {
+  const rates = readRates({ base: "USD", rates: { USD: 1, KES: 129.2 }, fetchedAt: new Date().toISOString(), source: "test" });
+  const asUsd = () => setMoneyDisplay({ currency: "USD", rates });
+  const reset = () => resetMoneyDisplay();
+
+  it("writes every price, the price range, its quick ranges and its boxes in dollars, with no shillings anywhere in the filters", async () => {
+    asUsd();
+    try {
+      mount("/products?q=speakers");
+      expect(await screen.findByText(/results for/)).toBeInTheDocument();
+      const filters = within(screen.getByRole("complementary", { name: "Filters" }));
+      await waitFor(() => expect(filters.getByRole("heading", { name: "Price" })).toBeInTheDocument());
+      const text = screen.getByRole("complementary", { name: "Filters" }).textContent;
+      expect(text).toMatch(/USD \d/);
+      expect(text).not.toMatch(/KES/);
+      expect(filters.getAllByLabelText(/price in USD/i).length).toBe(2);   // the Min and Max boxes
+      expect(results().queryAllByText(/KES/).length).toBe(0);
+      expect(results().getAllByText(/USD/).length).toBeGreaterThan(0);
+    } finally {
+      reset();
+    }
+  });
+
+  it("a visitor in shillings still sees shillings everywhere", async () => {
+    mount("/products?q=speakers");
+    expect(await screen.findByText(/results for/)).toBeInTheDocument();
+    const text = screen.getByRole("complementary", { name: "Filters" }).textContent;
+    expect(text).toMatch(/KES/);
+    expect(text).not.toMatch(/USD/);
+  });
+
+  it("a price range typed in dollars goes into the address with its cents and shows as a dollar chip", async () => {
+    asUsd();
+    try {
+      const { router } = mount("/products?q=speakers&min=50&max=120.5");
+      await waitFor(() => expect(router.state.location.search).toContain("min=50"));
+      expect((await screen.findAllByText(/USD 50 to 120\.5/)).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/KES 50/)).toBeNull();
+    } finally {
+      reset();
     }
   });
 });

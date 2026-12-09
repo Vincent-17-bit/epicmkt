@@ -231,3 +231,21 @@ test("running 0162 again changes nothing and breaks nothing", async () => {
   assert.equal((await sql(c, `select currency from public.businesses where id = $1`, [ids.bizB]))[0].currency, "USD");
   assert.deepEqual((await as(null, `select search_businesses('', null, null, null, false, false, false, null, null, null, 6000, 7000) r`))[0].r.items.map((b) => b.slug), ["shop-b"]);
 });
+
+test("a shop outside Kenya can place its pin anywhere real; a Kenyan shop still cannot leave Kenya", async () => {
+  // bizA is a Kenyan shop: Chicago is refused, Nairobi is fine.
+  await rejects(c, asA, `select seller_set_location(41.8781, -87.6298)`, [], /invalid_location/);
+  assert.deepEqual((await as(asA, `select seller_set_location(-1.2921, 36.8219, 'CBD') r`))[0].r, { lat: -1.2921, lng: 36.8219, address: "CBD" });
+  // bizB prices in USD and is based in the US (earlier tests chose that): Chicago is accepted.
+  const r = (await as(asB, `select seller_set_location(41.8781, -87.6298, 'N Clark St') r`))[0].r;
+  assert.deepEqual(r, { lat: 41.8781, lng: -87.6298, address: "N Clark St" });
+  // but never an unset position or a point that is not on Earth, anywhere
+  for (const [lat, lng] of [[0, 0], [91, 10], [10, 181], [-91, 0], [10, -181]]) {
+    await rejects(c, asB, `select seller_set_location($1, $2)`, [lat, lng], /invalid_location/);
+    await rejects(c, asA, `select seller_set_location($1, $2)`, [lat, lng], /invalid_location/);
+  }
+  await rejects(c, asB, `select seller_set_location(null, 5)`, [], /invalid_location/);
+  await rejects(c, asB, `select seller_set_location('NaN'::float8, 5)`, [], /invalid_location/);
+  // the lat/lng the buyers see are the ones saved
+  assert.deepEqual((await sql(c, `select lat, lng from public.public_businesses where id = $1`, [ids.bizB]))[0], { lat: 41.8781, lng: -87.6298 });
+});

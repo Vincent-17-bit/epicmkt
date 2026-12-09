@@ -65,8 +65,8 @@ describe("live offers", () => {
     const [view] = await live.viewsForItem("refill", B1, card);
     expect(view.offer).toMatchObject({ id: "o1", kind: "bundle", code: "WATER" });
     expect(view.products).toEqual([
-      { id: "bottle", name: "20L bottle", imageUrl: null, price: 400, role: "main" },
-      { id: "refill", name: "20L refill", imageUrl: null, price: 100, role: "with" }
+      { id: "bottle", name: "20L bottle", imageUrl: null, price: 400, currency: "KES", role: "main" },
+      { id: "refill", name: "20L refill", imageUrl: null, price: 100, currency: "KES", role: "with" }
     ]);
     expect(view.appliesToLabel).toBe("20L bottle + 20L refill");
     expect(view.business).toBe(card);

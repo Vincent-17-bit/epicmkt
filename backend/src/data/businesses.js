@@ -721,7 +721,11 @@ export const businesses = [
       { name: "Studio headphones", price: 12900, section: "Headphones", description: "Closed-back studio headphones with a detachable cable.", availability: "available" },
       { name: "Bluetooth speaker", price: 7950, section: "Speakers", description: "Portable speaker with 18 hours of playback.", availability: "available" },
       { name: "Belt-drive turntable", price: 34900, section: "Turntables", description: "Belt-drive turntable with a built-in preamp.", availability: "limited_stock" },
-      { name: "Braided audio cable 2m", price: 1499, section: "Accessories", description: "Gold-plated 3.5mm cable.", availability: "available" }
+      { name: "Braided audio cable 2m", price: 1499, section: "Accessories", description: "Gold-plated 3.5mm cable.", availability: "available" },
+      { name: "Wireless over-ear headphones", price: 19900, section: "Headphones", description: "Noise-cancelling headphones with 30 hours of battery.", availability: "available" },
+      { name: "Desktop speakers pair", price: 8900, section: "Speakers", description: "Powered stereo speakers for a desk or shelf.", availability: "available" },
+      { name: "Record cleaning kit", price: 2499, section: "Accessories", description: "Carbon-fibre brush, fluid and a microfibre cloth.", availability: "available" },
+      { name: "Replacement turntable stylus", price: 3995, section: "Turntables", description: "Elliptical stylus that fits the belt-drive turntable.", availability: "available" }
     ],
     gallery: gallery(225, ["Shopfront", "Listening bar", "Turntables"])
   }),

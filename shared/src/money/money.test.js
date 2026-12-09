@@ -4,7 +4,7 @@ import {
   CURRENCIES, currencyOf, currencyForCountry, toMajor, toStored,
   readRates, ratesState, canConvert, crossRate, convertMajor, RATE_FRESH_MS, RATE_MAX_AGE_MS,
   estimate, roundUp, stepFor, MAX_ROUNDING,
-  formatAmount, formatMoney, formatNative, priceView, setMoneyDisplay, resetMoneyDisplay, resolveDisplayCurrency
+  formatStored, formatMoney, formatNative, priceView, setMoneyDisplay, resetMoneyDisplay, resolveDisplayCurrency
 } from "./index.js";
 
 const NOW = Date.parse("2026-11-28T12:00:00Z");
@@ -30,12 +30,15 @@ test("unknown or missing currency is the default, never an error", () => {
 });
 
 test("formatting: code first, KES whole, USD with cents", () => {
-  assert.equal(formatAmount(1500, "KES"), "KES 1,500");
-  assert.equal(formatAmount(4999, "USD"), "USD 49.99");
-  assert.equal(formatAmount(5000, "USD"), "USD 50.00");
-  assert.equal(formatAmount(129900, "USD"), "USD 1,299.00");
-  assert.equal(formatAmount(null, "USD", { empty: "–" }), "–");
-  assert.equal(formatAmount("abc", "USD"), "–");
+  assert.equal(formatStored(1500, "KES"), "KES 1,500");
+  assert.equal(formatStored(4999, "USD"), "$49.99");
+  assert.equal(formatStored(5000, "USD"), "$50.00");
+  assert.equal(formatStored(129900, "USD"), "$1,299.00");
+  // the code instead of the symbol, for what is sent to a seller
+  assert.equal(formatStored(4999, "USD", { symbol: false }), "USD 49.99");
+  assert.equal(formatStored(1500, "KES", { symbol: false }), "KES 1,500");
+  assert.equal(formatStored(null, "USD", { empty: "–" }), "–");
+  assert.equal(formatStored("abc", "USD"), "–");
 });
 
 test("rates: cleaned, aged and switched off when too old", () => {
@@ -107,12 +110,12 @@ test("display: same currency is exact, different is an estimate, no rate falls b
   setMoneyDisplay({ currency: "KES", rates: snap(), now: () => NOW });
   assert.equal(formatMoney(1500, "KES"), "KES 1,500");
   assert.equal(formatMoney(5000, "USD"), "≈ KES 6,600");
-  assert.equal(formatNative(5000, "USD"), "USD 50.00"); // what the seller is sending/asking: never converted
+  assert.equal(formatNative(5000, "USD"), "USD 50.00"); // what the seller is sending/asking: never converted, and written with the code, never the symbol
   assert.equal(priceView(5000, "USD").converted, true);
   setMoneyDisplay({ currency: "USD" });
-  assert.equal(formatMoney(129200, "KES"), "≈ USD 1,010"); // 129,200 KES = $1,000, +1%
+  assert.equal(formatMoney(129200, "KES"), "≈ $1,010"); // 129,200 KES = $1,000, +1%
   setMoneyDisplay({ rates: null });
-  assert.equal(formatMoney(5000, "USD"), "USD 50.00");
+  assert.equal(formatMoney(5000, "USD"), "$50.00");
   assert.equal(formatMoney(1500, "KES"), "KES 1,500");
   setMoneyDisplay({ rates: snap({ fetchedAt: new Date(NOW - RATE_MAX_AGE_MS - 1).toISOString() }), now: () => NOW });
   assert.equal(formatMoney(1500, "KES"), "KES 1,500");
@@ -138,4 +141,47 @@ test("which currency to show: a choice always wins; any Kenya signal means KES; 
   assert.deepEqual(resolveDisplayCurrency({ saved: "EUR" }), { currency: "KES", source: "saved" });
   assert.equal(currencyForCountry("tz"), "USD");
   assert.equal(currencyForCountry(""), null);
+});
+
+import { comparablePrice } from "./index.js";
+
+test("comparablePrice: the same figure the card shows, in the visitor's currency, or null when it cannot be compared", () => {
+  const fx = { currency: "KES", rates: snap(), now: () => NOW };
+  assert.equal(comparablePrice(1500, "KES", fx), 1500);            // same currency: exact
+  assert.equal(comparablePrice(5000, "USD", fx), 6600);            // USD 50 -> the card's "≈ KES 6,600"
+  assert.equal(comparablePrice(129200, "KES", { ...fx, currency: "USD" }), 1010);
+  assert.equal(comparablePrice(4999, "USD", { ...fx, currency: "USD" }), 49.99);
+  assert.equal(comparablePrice(5000, "USD", { currency: "KES", rates: null }), null);   // no rates
+  assert.equal(comparablePrice(5000, "USD", { currency: "KES" }), null);
+  assert.equal(comparablePrice(5000, "USD", undefined), null);     // no fx at all: the visitor is in KES with no rates
+  assert.equal(comparablePrice(1500, "KES", undefined), 1500);
+  const old = snap({ fetchedAt: new Date(NOW - RATE_MAX_AGE_MS - 1).toISOString() });
+  assert.equal(comparablePrice(5000, "USD", { currency: "KES", rates: old, now: () => NOW }), null);   // too old
+  for (const bad of [null, undefined, "", "abc", NaN]) assert.equal(comparablePrice(bad, "USD", fx), null);
+  // it is exactly what the card shows
+  assert.equal(comparablePrice(5000, "USD", fx), estimate(5000, "USD", "KES", fx.rates).major);
+});
+
+import * as shared from "../index.js";
+import * as money from "./index.js";
+
+test("nothing in the money module is silently shadowed by another export of @epicmkt/shared", () => {
+  // `export *` loses to an explicit export of the same name, without any error: this is how a money function can quietly become a different one.
+  for (const name of Object.keys(money)) assert.strictEqual(shared[name], money[name], `shared.${name} is not the money module's ${name}`);
+});
+
+import { labelOf, symbolOf, moneyDigits } from "./index.js";
+
+test("a dollar is written with its symbol for people and with its code for a seller; a shilling always with its code", () => {
+  assert.equal(symbolOf("USD"), "$");
+  assert.equal(symbolOf("KES"), null);
+  assert.equal(labelOf("USD"), "$");
+  assert.equal(labelOf("KES"), "KES");
+  setMoneyDisplay({ currency: "USD", rates: snap(), now: () => NOW });
+  assert.equal(formatMoney(129200, "KES"), "≈ $1,010");
+  assert.deepEqual(moneyDigits(129200, "KES"), { digits: "1,010", currency: "USD", label: "$", converted: true });
+  assert.deepEqual(moneyDigits(4999, "USD"), { digits: "49.99", currency: "USD", label: "$", converted: false });
+  setMoneyDisplay({ currency: "KES" });
+  assert.deepEqual(moneyDigits(1500, "KES"), { digits: "1,500", currency: "KES", label: "KES", converted: false });
+  assert.deepEqual(moneyDigits(5000, "USD"), { digits: "6,600", currency: "KES", label: "KES", converted: true });
 });

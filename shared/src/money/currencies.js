@@ -14,8 +14,10 @@
 export const DEFAULT_CURRENCY = "KES";
 
 export const CURRENCIES = Object.freeze({
-  KES: Object.freeze({ code: "KES", name: "Kenyan shilling", scale: 1, shownDecimals: 0, minStep: 1, locale: "en-KE", country: "KE" }),
-  USD: Object.freeze({ code: "USD", name: "US dollar", scale: 100, shownDecimals: 2, minStep: 0.01, locale: "en-US", country: "US" })
+  // `symbol` is how a price is written for people ("$49.99"); a currency without one is written with its code ("KES 1,500"). Messages to a seller always use the
+  // code, so a price in a transaction is never ambiguous (a dollar is also Canadian, Australian ...).
+  KES: Object.freeze({ code: "KES", name: "Kenyan shilling", scale: 1, shownDecimals: 0, minStep: 1, locale: "en-KE", country: "KE", symbol: null }),
+  USD: Object.freeze({ code: "USD", name: "US dollar", scale: 100, shownDecimals: 2, minStep: 0.01, locale: "en-US", country: "US", symbol: "$" })
 });
 
 export const SUPPORTED_CURRENCIES = Object.freeze(Object.keys(CURRENCIES));
@@ -29,6 +31,12 @@ export const currencyOf = (code) => {
 };
 
 export const scaleOf = (code) => CURRENCIES[currencyOf(code)].scale;
+
+/** "$" for USD, null for a currency written with its code. */
+export const symbolOf = (code) => CURRENCIES[currencyOf(code)].symbol ?? null;
+
+/** What stands in front of a number as a short label: the symbol where there is one, else the code ("$", "KES"). */
+export const labelOf = (code) => symbolOf(code) ?? currencyOf(code);
 
 /** Stored integer -> major units (a number such as 49.99). */
 export const toMajor = (stored, code) => Number(stored) / scaleOf(code);

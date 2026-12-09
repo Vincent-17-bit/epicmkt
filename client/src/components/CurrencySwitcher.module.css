@@ -2,25 +2,30 @@
   position: relative;
 }
 
+/* A quiet text control, like the country/language selector at the right of a shop's top bar: no border, so it does not compete with the shop and
+   the location, and it still has the full touch size. It sits at the right end of the header, next to the menu. */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: var(--space-1);
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md, 0.75rem);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  transition: background-color var(--dur) ease;
+  font-size: var(--text-base, 1rem);
+  font-weight: 800;
+  transition: background-color var(--dur) ease, border-color var(--dur) ease;
 }
 
+.btn:hover,
 .btn[aria-expanded="true"] {
   background: var(--primary-tint);
+  border-color: var(--border-strong);
 }
 
 .code {
@@ -91,4 +96,45 @@
   .chev {
     display: none;
   }
+}
+
+/* In the menu: the same two choices as a pair of large buttons. */
+.menuGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.menuTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, inherit);
+}
+
+.menuRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.menuOption {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.menuOption[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-tint);
 }

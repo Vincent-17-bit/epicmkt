@@ -11,7 +11,7 @@ export function locationLabel({ status, source, town, place }) {
 }
 
 // Always in the header, so the location can be seen, changed or reset from any page in one tap.
-export default function LocationButton() {
+export default function LocationButton({ variant = "pill" }) {
   const status = useGeoStore((s) => s.status);
   const source = useGeoStore((s) => s.source);
   const town = useGeoStore((s) => s.town);
@@ -23,13 +23,13 @@ export default function LocationButton() {
   return (
     <button
       type="button"
-      className={styles.btn}
+      className={variant === "strip" ? styles.strip : styles.btn}
       data-set={set}
       aria-label={set ? `Location: ${label}. Change` : label}
       onClick={request}
     >
       <FontAwesomeIcon icon={faLocationDot} className={styles.icon} aria-hidden="true" />
-      <span className={styles.label}>{label}</span>
+      <span className={variant === "strip" ? styles.stripLabel : styles.label}>{variant === "strip" && !set ? "Set your location to see what is near you" : label}</span>
     </button>
   );
 }

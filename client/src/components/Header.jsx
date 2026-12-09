@@ -148,10 +148,12 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
+            {/* Wide screens: the location sits next to the logo. A phone shows it in a strip under the header instead (LocationStrip), where it has room. */}
+            <div className={styles.place} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+              <LocationButton />
+            </div>
             <div className={styles.tools}>
-              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
-                <LocationButton />
-              </div>
+              {/* The currency is at the right end, beside the menu, where a shop's country and language control usually is. */}
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <CurrencySwitcher />
               </div>

@@ -1,16 +1,12 @@
+import { amountToText, exampleAmount, parseTyped } from "../money/entry.js";
 import { isInfoGroup, specLimitsFor } from "../productInfo/index.js";
 import { STATUS_CHOICES, statusForForm } from "../availability.js";
 import { checkItemMeasure } from "../productType/measureSettings.js";
 
 export const ITEM_PRICE_TYPES = ["fixed", "from", "range", "free", "contact"];
 
-const money = (raw) => {
-  const text = String(raw ?? "").replace(/,/g, "").trim();
-  if (text === "") return { empty: true };
-  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return { error: true };
-  const value = Number(text);
-  return value > 9999999999.99 ? { error: true } : { value };
-};
+// What the seller typed, in the shop's currency (KES shillings with up to two decimals, USD dollars and cents), as a stored amount.
+const money = (raw) => parseTyped(raw);
 
 // Sellers can write as many facts as they need (migration 0137): the limits are only there to stop abuse, not to make anyone shorten.
 export const PLAIN_SPEC_ROWS = 100;
@@ -138,7 +134,7 @@ export const cleanVariants = (rows) => {
     else if (label.length > VARIANT_LIMITS.label) rowErrors.label = `Use ${VARIANT_LIMITS.label} characters or fewer.`;
     else if (labels.has(label.toLowerCase())) rowErrors.label = "Two options cannot share a name.";
     if (price.empty) rowErrors.price = "Enter a price.";
-    else if (price.error) rowErrors.price = "Enter a number such as 1200.";
+    else if (price.error) rowErrors.price = `Enter a number such as ${exampleAmount(undefined, 1200)}.`;
     if (stockText !== "" && !/^\d{1,6}$/.test(stockText)) rowErrors.stock = "Enter a whole number, or leave it empty.";
     if (label) labels.set(label.toLowerCase(), index);
     if (Object.keys(rowErrors).length) errors[index] = rowErrors;
@@ -230,16 +226,16 @@ export const validateItemForm = (f, ctx = {}) => {
   let saleValue = null;
   if (["fixed", "from", "range"].includes(f.priceType)) {
     if (price.empty) errors.price = "Enter a price.";
-    else if (price.error) errors.price = "Enter a number such as 1500.";
+    else if (price.error) errors.price = `Enter a number such as ${exampleAmount()}.`;
     else priceValue = price.value;
     if (f.priceType === "range") {
       if (priceMax.empty) errors.priceMax = "Enter the highest price.";
-      else if (priceMax.error) errors.priceMax = "Enter a number such as 2500.";
+      else if (priceMax.error) errors.priceMax = `Enter a number such as ${exampleAmount(undefined, 2500)}.`;
       else if (priceValue !== null && priceMax.value < priceValue) errors.priceMax = "The highest price must not be below the lowest.";
       else maxValue = priceMax.value;
     }
     if (!sale.empty) {
-      if (sale.error) errors.salePrice = "Enter a number such as 1200.";
+      if (sale.error) errors.salePrice = `Enter a number such as ${exampleAmount(undefined, 1200)}.`;
       else if (priceValue !== null && sale.value >= priceValue) errors.salePrice = "The sale price must be below the regular price.";
       else saleValue = sale.value;
     }
@@ -301,8 +297,8 @@ const numText = (n) => (n === null || n === undefined ? "" : String(n));
 
 export const formFromItem = (i) => ({
   name: i.name, description: i.description ?? "", section: i.section ?? "", unit: i.unit ?? "", measureMin: numText(i.measureMin), measureStep: numText(i.measureStep), measureHad: i.measureMin != null && i.measureStep != null, priceType: i.priceType,
-  price: i.price === null || i.price === undefined ? "" : String(i.price), priceMax: i.priceMax === null || i.priceMax === undefined ? "" : String(i.priceMax),
-  salePrice: i.salePrice === null || i.salePrice === undefined ? "" : String(i.salePrice),
+  price: amountToText(i.price), priceMax: amountToText(i.priceMax),
+  salePrice: amountToText(i.salePrice),
   availability: STATUS_CHOICES.some((c) => c.key === statusForForm(i.availability)) ? statusForForm(i.availability) : "available",
   trackStock: Boolean(i.trackStock), stockCount: i.stockCount === null || i.stockCount === undefined ? "" : String(i.stockCount),
   lowStockThreshold: String(i.lowStockThreshold ?? 3), showStockCount: Boolean(i.showStockCount),
@@ -310,5 +306,5 @@ export const formFromItem = (i) => ({
   brand: i.brand ?? "", shortDescription: i.shortDescription ?? "", packSize: i.packSize ?? "", terms: i.terms ?? "",
   includes: (Array.isArray(i.includes) ? i.includes : []).map((t) => String(t ?? "")),
   highlights: (Array.isArray(i.highlights) ? i.highlights : []).map((h) => ({ title: h?.title ?? "", text: h?.text ?? "" })),
-  variants: (Array.isArray(i.variants) ? i.variants : []).map((v) => ({ id: String(v?.id ?? ""), label: v?.label ?? "", price: v?.price === null || v?.price === undefined ? "" : String(v.price), stock: v?.stock === null || v?.stock === undefined ? "" : String(v.stock) })),
+  variants: (Array.isArray(i.variants) ? i.variants : []).map((v) => ({ id: String(v?.id ?? ""), label: v?.label ?? "", price: amountToText(v?.price), stock: v?.stock === null || v?.stock === undefined ? "" : String(v.stock) })),
 });

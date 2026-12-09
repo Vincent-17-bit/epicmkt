@@ -118,7 +118,7 @@ export default function ProductTile({
               {showFrom && <span className={styles.from}>{text.from}</span>}
               {showFrom && " "}
               <span className={styles.price}>
-                <span className={styles.cur}>{money.converted ? `≈ ${money.currency}` : money.currency}</span>
+                <span className={styles.cur}>{money.converted ? `≈ ${money.label}` : money.label}</span>
                 <span className="sr-only"> </span>
                 {money.digits}
                 {item.unit && <span className={styles.unit}>/{item.unit}</span>}
