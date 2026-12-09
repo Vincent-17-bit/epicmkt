@@ -1,4 +1,4 @@
-import { formatKes } from "@epicmkt/shared";
+import { formatMoney } from "@epicmkt/shared";
 import { cardBlurb, coverUrl } from "./lib/media.js";
 import LazyImage from "./components/LazyImage.jsx";
 import OfferChip from "./components/OfferChip.jsx";
@@ -59,7 +59,7 @@ export default function ItemCard({
               {onSale && (
                 <s className={styles.was}>
                   <span className="sr-only">{labels.was} </span>
-                  {formatKes(pricing.regularPrice)}
+                  {formatMoney(pricing.regularPrice, pricing.currency ?? item.currency)}
                 </s>
               )}
             </span>

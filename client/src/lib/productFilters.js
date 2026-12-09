@@ -2,6 +2,7 @@ import { normalizeText } from "../../../shared/src/utils.js";
 import { normalizeValueKey } from "../../../shared/src/openValues.js";
 import { coloursOf } from "../../../shared/src/search/search.js";
 import { COLOURS } from "../../../shared/src/search/data/facetCatalog.js";
+import { canConvert, currencyOf, estimate, getMoneyDisplay, toMajor } from "../../../shared/src/money/index.js";
 import { matchesSizes, parseSizes, rangeCount, rangeText, sizeCounts, sizeFacets, writeSizes } from "./sizeFilters.js";
 
 // Everything a shopper can do to narrow or reorder the home page products. Pure functions over the product list, so
@@ -95,7 +96,21 @@ export function countActive(filters) {
 
 // The price a card is filtered and sorted by: the lowest one a buyer pays now (priceMin) when the item's combinations differ,
 // else the single price. An item with no price range behaves exactly as before.
-const price = (p) => (Number.isFinite(p.pricing?.priceMin) ? p.pricing.priceMin : Number.isFinite(p.pricing?.salePrice) ? p.pricing.salePrice : null);
+const storedPrice = (p) => (Number.isFinite(p.pricing?.priceMin) ? p.pricing.priceMin : Number.isFinite(p.pricing?.salePrice) ? p.pricing.salePrice : null);
+
+// The same figure the card shows, in the visitor's currency and in MAJOR units (what the Min and Max boxes hold): the shop's own price
+// when the currency is the same, else the estimate (so a card showing "≈ KES 6,600" is found by a filter up to 6,600, and sorting
+// follows what the cards say). With no usable rate a price in another currency cannot be compared, so it is null: left out of a price
+// filter and sorted last, never compared as if the numbers were in the same currency.
+// `fx` is { currency, rates, now }; the browser's current display by default. The server passes its own, or none.
+const price = (p, fx = getMoneyDisplay()) => {
+  const stored = storedPrice(p);
+  if (stored === null) return null;
+  const from = currencyOf(p.pricing?.currency ?? p.currency);
+  if (from === fx.currency) return toMajor(stored, from);
+  if (!canConvert(fx.rates, from, fx.currency, fx.now?.() ?? Date.now())) return null;
+  return estimate(stored, from, fx.currency, fx.rates)?.major ?? null;
+};
 const newest = (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 const SORTERS = {
@@ -203,7 +218,8 @@ export function chipsOf(filters, { categoryName = (id) => id, townName = (slug) 
   const chips = [];
   if (filters.q.trim()) chips.push({ key: "q", label: `"${filters.q.trim()}"`, clear: (f) => ({ ...f, q: "" }) });
   if (filters.min !== "" || filters.max !== "") {
-    const label = filters.min !== "" && filters.max !== "" ? `KES ${filters.min} to ${filters.max}` : filters.min !== "" ? `KES ${filters.min} and up` : `Up to KES ${filters.max}`;
+    const cur = getMoneyDisplay().currency;
+    const label = filters.min !== "" && filters.max !== "" ? `${cur} ${filters.min} to ${filters.max}` : filters.min !== "" ? `${cur} ${filters.min} and up` : `Up to ${cur} ${filters.max}`;
     chips.push({ key: "price", label, clear: (f) => ({ ...f, min: "", max: "" }) });
   }
   for (const id of filters.categories) chips.push({ key: `cat:${id}`, label: categoryName(id), clear: (f) => ({ ...f, categories: f.categories.filter((c) => c !== id) }) });

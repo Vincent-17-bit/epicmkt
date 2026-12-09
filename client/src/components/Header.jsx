@@ -5,6 +5,8 @@ import { useUiStore } from "../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../hooks/useFocusTrap.js";
 import { Logo, Container, IconButton } from "@epicmkt/ui";
 import LocationButton from "./LocationButton.jsx";
+import CurrencySwitcher from "./CurrencySwitcher.jsx";
+import { useCurrencyStore } from "../stores/currency.js";
 import { MENU_ID, SEARCH_ID } from "./panelIds.js";
 import HeaderSaved from "./saved/HeaderSaved.jsx";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
@@ -22,6 +24,7 @@ export default function Header() {
   const searchOpen = useUiStore((s) => s.searchOpen);
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const { isOpen: savedOpen } = useSavedDrawer();
+  const fxVersion = useCurrencyStore((s) => s.version);
   const rootRef = useRef(null);
   const toggleRef = useRef(null);
   const panelRef = useRef(null);
@@ -149,6 +152,9 @@ export default function Header() {
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />
               </div>
+              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+                <CurrencySwitcher />
+              </div>
               <HeaderSaved />
               <IconButton
                 ref={toggleRef}
@@ -167,7 +173,7 @@ export default function Header() {
           )}
         </div>
       </div>
-      {panels && <panels.Search open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} />}
+      {panels && <panels.Search key={fxVersion} open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} />}
     </>
   );
 }

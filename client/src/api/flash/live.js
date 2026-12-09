@@ -127,6 +127,7 @@ const itemRow = (row, business) =>
     id: row.id,
     businessId: row.business_id,
     businessSlug: business.slug,
+    currency: business.currency,
     name: row.name,
     description: row.description,
     shortDescription: row.short_description,
@@ -249,7 +250,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   const pricing = entry
     ? { ...entry.pricing, variants: variantPricing(item.variants, (price) => flashPrice(discount.type, discount.value, price)) }
     : Number.isFinite(item.regularPrice)
-      ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants)
+      ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants, undefined, null, item.currency)
       : null;
   const card = cardOfBusiness(business, origin);
   return withTiers({

@@ -65,6 +65,8 @@ const buildBusiness = (row, categories, fromPriceKes, flashEnds = [], offerEnds 
     coverUrl: mediaUrl(row.cover_path),
     logoUrl: mediaUrl(row.logo_path),
     fromPriceKes,
+    currency: row.currency ?? "KES",
+    country: row.country ?? "KE",
     tags: row.tags ?? [],
     phone: row.phone,
     whatsapp: row.whatsapp,

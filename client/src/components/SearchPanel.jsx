@@ -13,7 +13,7 @@ import {
   faArrowRight,
   faArrowTrendUp
 } from "@fortawesome/free-solid-svg-icons";
-import { resizeImageUrl } from "@epicmkt/shared";
+import { formatMoney, resizeImageUrl } from "@epicmkt/shared";
 import { getCategories, items, logSearch } from "../api/index.js";
 import { trendPath, useTrending } from "../hooks/useTrending.js";
 import { addRecent, clearRecent, getRecent, normalizeTerm, removeRecent } from "../lib/recentSearches.js";
@@ -34,8 +34,7 @@ import styles from "./SearchPanel.module.css";
 //     the arrow button beside a phrase does the same with a tap;
 //   * a misspelling is corrected ("mlik" -> showing "milk") instead of showing nothing.
 const DEBOUNCE_MS = 120;
-const fmt = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 });
-const price = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `KES ${fmt.format(Number(n))}` : null);
+const price = (n, currency) => (Number.isFinite(Number(n)) && Number(n) > 0 ? formatMoney(Number(n), currency, { decimals: currency === "USD" ? undefined : 0 }) : null);
 const thumb = (url) => (url ? resizeImageUrl(url, 96) : null);
 
 // "mi" in "milk powder": typed part plain, completion bold. A match inside the text ("omo milk") marks the typed part instead.
@@ -166,7 +165,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
       {
         key: "products",
         title: "Products",
-        rows: products.map((p) => ({ kind: "product", id: `p-${p.id}`, label: p.name, image: thumb(p.image), price: price(p.price), go: () => { logTyped(); onSelect(`/b/${p.slug}/i/${encodeURIComponent(p.id)}`); } }))
+        rows: products.map((p) => ({ kind: "product", id: `p-${p.id}`, label: p.name, image: thumb(p.image), price: price(p.price, p.currency), go: () => { logTyped(); onSelect(`/b/${p.slug}/i/${encodeURIComponent(p.id)}`); } }))
       },
       { key: "stores", title: "Stores", rows: stores.map((s) => ({ kind: "store", id: `s-${s.slug}`, label: s.label, go: () => { logTyped(); onSelect(`/b/${s.slug}`); } })) },
       { key: "categories", title: "Categories", rows: cats.slice(0, 3).map((c) => ({ kind: "category", id: `c-${c.id}`, label: c.label, go: () => { logTyped(); onSelect(`/c/${c.id}`); } })) },

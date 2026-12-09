@@ -37,6 +37,7 @@ export function buildPricing(item, sale) {
   });
   return {
     ...amounts(regular, apply(regular)),
+    currency: item.currency ?? "KES",
     unit: item.unit,
     priceType: item.priceType,
     variants

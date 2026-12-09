@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPhone, faLocationArrow, faStore } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { directionsLink, formatDistance, formatKes, telLink, whatsappLink } from "@epicmkt/shared";
+import { directionsLink, formatDistance, formatMoney, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
 import Button from "./Button.jsx";
@@ -96,7 +96,7 @@ export default function ShopCard({
         {(business.fromPriceKes != null || business.distanceKm != null) && (
           <p className={styles.facts}>
             {[
-              business.fromPriceKes != null && `From ${formatKes(business.fromPriceKes)}`,
+              business.fromPriceKes != null && `From ${formatMoney(business.fromPriceKes, business.currency)}`,
               business.distanceKm != null && `${formatDistance(business.distanceKm)} away`
             ]
               .filter(Boolean)

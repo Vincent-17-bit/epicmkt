@@ -1,7 +1,8 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
 import { useCountdownLabel, useUrgency } from "../hooks/useCountdown.js";
-import { formatEndsAt, kesText, urgencyLabel } from "../lib/flash.js";
+import { formatMoney, moneyDigits } from "@epicmkt/shared";
+import { formatEndsAt, urgencyLabel } from "../lib/flash.js";
 import { t } from "../i18n/index.js";
 import CountdownTiles from "./CountdownTiles.jsx";
 import FuseBar from "./FuseBar.jsx";
@@ -12,6 +13,7 @@ export default function FlashBanner({ flash, pricing, unit, bannerRef, ended = f
   const urgency = useUrgency(sale.endsAt);
   const remaining = useCountdownLabel(sale.endsAt);
   const saving = pricing && pricing.savings > 0;
+  const money = pricing ? moneyDigits(pricing.salePrice, pricing.currency) : null;
 
   return (
     <div className={styles.wrap}>
@@ -38,18 +40,18 @@ export default function FlashBanner({ flash, pricing, unit, bannerRef, ended = f
       {pricing && (
         <div className={styles.panel}>
           <p className={styles.price}>
-            <span className={styles.cur}>{t("flash.currency")}</span>
-            {Number(pricing.salePrice).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(pricing.salePrice)) ? 0 : 2, maximumFractionDigits: 2 })}
+            <span className={styles.cur}>{money.converted ? `≈ ${money.currency}` : money.currency}</span>
+            {money.digits}
             {unit && <span className={styles.unit}> / {unit}</span>}
           </p>
           {saving && (
             <p className={styles.was}>
               <s>
                 <span className="sr-only">{t("item.was")} </span>
-                {kesText(pricing.regularPrice)}
+                {formatMoney(pricing.regularPrice, pricing.currency)}
               </s>
               <span className={styles.saved}>
-                {t("flash.youSave")} {kesText(pricing.savings)} ({pricing.discountPercent}%)
+                {t("flash.youSave")} {formatMoney(pricing.savings, pricing.currency)} ({pricing.discountPercent}%)
               </span>
             </p>
           )}

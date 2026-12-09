@@ -37,6 +37,10 @@ const make = (i, b) => {
     shortcode: shortcodeOf(i),
     sellerId: `s_${String(i).padStart(3, "0")}`,
     status: "active",
+    // Every shop prices in one currency (KES unless it says otherwise). Amounts are whole storage units: shillings for KES,
+    // cents for USD (see shared/src/money/currencies.js). A service may give `price`; `priceKes` is the older name for the same field.
+    currency: "KES",
+    country: "KE",
     plan: "standard",
     verified: false,
     email: null,
@@ -49,7 +53,7 @@ const make = (i, b) => {
     logoUrl: logoArt(hue, b.name),
     ...b,
     townSlug: slugify(b.area),
-    services: completeServices(b.categoryId, [...(b.services ?? []), ...(EVERYDAY_ITEMS[slugify(b.name)] ?? [])], i).map((svc, n) => ({
+    services: completeServices(b.categoryId, [...(b.services ?? []).map((s) => (s.price !== undefined && s.priceKes === undefined ? { ...s, priceKes: s.price } : s)), ...(EVERYDAY_ITEMS[slugify(b.name)] ?? [])], i, { fill: (b.currency ?? "KES") === "KES" }).map((svc, n) => ({
       ...svc,
       id: demoItemId(id, svc.id ?? slugify(svc.name)),
       imageUrl: svc.imageUrl ?? serviceArt((hue + n * 24) % 360, svc.name)
@@ -702,5 +706,38 @@ export const businesses = [
     tags: ["kitchen", "jiko", "gas cooker", "wholesale", "storage"],
     services: [{ name: "Electric kettle 1.8L", priceKes: 1600 }, { name: "Storage containers 10 pcs", priceKes: 1400 }],
     gallery: gallery(180, ["Cookers", "Storage aisle"])
+  }),
+  // Shops outside Kenya: they price in their own currency (USD, in cents) and a Kenyan buyer sees an estimate in KES.
+  make(45, {
+    name: "Lakeshore Audio Co.", categoryId: "electronics-computers", currency: "USD", country: "US", timezone: "America/Chicago",
+    tagline: "Headphones, speakers and turntables, shipped from Chicago",
+    description: "Independent audio shop on the North Side. We ship worldwide from Chicago; prices are in US dollars and exclude shipping, duties and taxes.",
+    phone: "+13125550145", whatsapp: "+13125550145", email: "orders@lakeshoreaudio.example",
+    county: "Illinois", area: "Chicago", address: "N Clark St, Chicago, IL", lat: 41.9214, lng: -87.6513,
+    hours: week(["10:00", "19:00"], ["10:00", "18:00"], ["12:00", "17:00"]),
+    rating: 4.9, reviewCount: 212, hue: 225,
+    tags: ["headphones", "speakers", "turntable", "audio", "ships worldwide"],
+    services: [
+      { name: "Studio headphones", price: 12900, section: "Headphones", description: "Closed-back studio headphones with a detachable cable.", availability: "available" },
+      { name: "Bluetooth speaker", price: 7950, section: "Speakers", description: "Portable speaker with 18 hours of playback.", availability: "available" },
+      { name: "Belt-drive turntable", price: 34900, section: "Turntables", description: "Belt-drive turntable with a built-in preamp.", availability: "limited_stock" },
+      { name: "Braided audio cable 2m", price: 1499, section: "Accessories", description: "Gold-plated 3.5mm cable.", availability: "available" }
+    ],
+    gallery: gallery(225, ["Shopfront", "Listening bar", "Turntables"])
+  }),
+  make(46, {
+    name: "Windy City Roasters", categoryId: "groceries", currency: "USD", country: "US", timezone: "America/Chicago",
+    tagline: "Small-batch coffee, roasted in Chicago",
+    description: "Fresh-roasted single-origin coffee. We ship from Chicago; prices are in US dollars and exclude shipping.",
+    phone: "+13125550188", whatsapp: "+13125550188",
+    county: "Illinois", area: "Chicago", address: "W Fulton Market, Chicago, IL", lat: 41.8869, lng: -87.6511,
+    hours: week(["07:00", "17:00"], ["08:00", "16:00"], ["08:00", "14:00"]),
+    rating: 4.7, reviewCount: 88, hue: 25,
+    tags: ["coffee", "beans", "roastery", "ships worldwide"],
+    services: [
+      { name: "Ethiopia Yirgacheffe 340g", price: 1899, section: "Beans", description: "Floral and citrus, light roast.", availability: "available" },
+      { name: "House blend 1kg", price: 4200, section: "Beans", description: "Chocolate and caramel, medium roast.", availability: "available" }
+    ],
+    gallery: gallery(25, ["Roastery", "Beans"])
   })
 ];

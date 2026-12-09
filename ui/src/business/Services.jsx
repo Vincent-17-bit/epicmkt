@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronRight, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import { formatKes, listedOnly, slugify } from "@epicmkt/shared";
+import { formatMoney, listedOnly, slugify } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import LazyImage from "../components/LazyImage.jsx";
 import OfferChip from "../components/OfferChip.jsx";
@@ -217,7 +217,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
                   </span>
                   <span className={styles.serviceText}>
                     <span className={`${styles.h3} ${styles.serviceName}`}>{svc.name}</span>
-                    {Number.isFinite(svc.priceKes) && <span className={styles.price}>{formatKes(svc.priceKes)}</span>}
+                    {Number.isFinite(svc.priceKes) && <span className={styles.price}>{formatMoney(svc.priceKes, svc.currency)}</span>}
                   </span>
                 </button>
                 {/* The Save heart is the item button's sibling, never inside it, and never shown in the seller's preview. */}

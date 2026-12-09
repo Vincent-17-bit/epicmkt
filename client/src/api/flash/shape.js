@@ -100,11 +100,13 @@ const distanceFrom = (origin, lat, lng) => {
 };
 
 // `range` is { min, max } when the item's combinations are priced differently (migration 0096). priceMin is the lowest price a buyer pays now.
-export const pricingOf = (regularPrice, salePrice, priceType, unit, variants = [], priceFor, range = null) => {
+// `currency`: what every amount here is in (the shop's; whole storage units: shillings, or cents). KES when the shop does not say.
+export const pricingOf = (regularPrice, salePrice, priceType, unit, variants = [], priceFor, range = null, currency = "KES") => {
   const ranged = range && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min < range.max;
   return {
     regularPrice,
     salePrice,
+    currency: currency ?? "KES",
     savings: regularPrice - salePrice,
     discountPercent: regularPrice > 0 ? Math.round(((regularPrice - salePrice) / regularPrice) * 100) : 0,
     unit: unit ?? null,
@@ -142,7 +144,7 @@ const brandPageOf = (b, toUrl) => {
 };
 const pathUrl = (p) => mediaUrl(p?.path);
 
-export const itemOf = ({ id, businessId, businessSlug, name, description, shortDescription, brand, highlights, specs, includes, includeMedia, terms, packSize, price, priceType, unit, measureMin, measureStep, localOnly, blockedCountries, section, availability, stockLeft, variants, imagePaths, videoPaths, mediaPaths, createdAt, hasOptions, optionCount, priceRange, delivery, notices, gallery, brandPage, worksWith, pictureUrl = pathUrl }) => {
+export const itemOf = ({ id, businessId, businessSlug, name, description, shortDescription, brand, highlights, specs, includes, includeMedia, terms, packSize, price, currency, priceType, unit, measureMin, measureStep, localOnly, blockedCountries, section, availability, stockLeft, variants, imagePaths, videoPaths, mediaPaths, createdAt, hasOptions, optionCount, priceRange, delivery, notices, gallery, brandPage, worksWith, pictureUrl = pathUrl }) => {
   // A photo's id is its database id when the card carries one (`media` entries have it). An option value points at a photo by that id
   // (`mediaId`), so it has to survive here; the counting names i1, i2 are only for older data that has no ids.
   const realIds = (kind) => (Array.isArray(mediaPaths) ? mediaPaths.filter((m) => m?.path && m.kind === kind).map((m) => (typeof m.id === "string" && m.id ? m.id : null)) : []);
@@ -188,6 +190,8 @@ export const itemOf = ({ id, businessId, businessSlug, name, description, shortD
     videos,
     media,
     regularPrice: Number.isFinite(price) ? price : null,
+    // What regularPrice, salePrice and every other amount of this item are in: the shop's currency (whole storage units).
+    currency: currency ?? "KES",
     priceType: priceType ?? "fixed",
     unit: unit ?? null,
     ...(localOnly === true ? { localOnly: true } : {}),
@@ -216,7 +220,7 @@ export const cardPricing = (item, entry) => {
     const range = item.priceRange;
     return range && !entry.pricing.hasRange ? { ...entry.pricing, hasRange: true, priceMin: entry.pricing.salePrice < entry.pricing.regularPrice ? entry.pricing.salePrice : range.min, priceMax: range.max } : entry.pricing;
   }
-  return Number.isFinite(item.regularPrice) ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, [], undefined, item.priceRange ?? null) : null;
+  return Number.isFinite(item.regularPrice) ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, [], undefined, item.priceRange ?? null, item.currency) : null;
 };
 
 export const cardOfFlash = (row, origin) => ({
@@ -228,6 +232,8 @@ export const cardOfFlash = (row, origin) => ({
   logo: mediaUrl(row.business_logo_path),
   verified: row.business_verification_level === "verified",
   townName: row.business_town ?? "",
+  currency: row.business_currency ?? "KES",
+  country: row.business_country ?? "KE",
   lat: row.business_lat,
   lng: row.business_lng,
   delivery: row.business_delivery ?? null,
@@ -246,6 +252,8 @@ export const cardOfBusiness = (row, origin) => ({
   logo: mediaUrl(row.logo_path),
   verified: row.verification_level === "verified",
   townName: row.town ?? "",
+  currency: row.currency ?? "KES",
+  country: row.country ?? "KE",
   lat: row.lat,
   lng: row.lng,
   delivery: row.delivery ?? null,
@@ -267,6 +275,7 @@ export const entryOf = (row, { origin = null, now }) => {
     name: row.item_name,
     description: row.item_description,
     price: regularPrice,
+    currency: row.business_currency ?? "KES",
     priceType: row.item_price_type,
     unit: row.item_unit,
     section: row.item_section,
@@ -293,7 +302,7 @@ export const entryOf = (row, { origin = null, now }) => {
       updatedAt: startsAt
     },
     item,
-    pricing: pricingOf(regularPrice, salePrice, row.item_price_type, row.item_unit),
+    pricing: pricingOf(regularPrice, salePrice, row.item_price_type, row.item_unit, [], undefined, null, row.business_currency),
     business: cardOfFlash(row, origin),
     remainingMs: Math.max(0, Date.parse(endsAt) - now)
   };
