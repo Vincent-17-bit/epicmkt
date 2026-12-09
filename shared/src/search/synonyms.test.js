@@ -138,3 +138,21 @@ test("\"screen\" still finds screen protectors and monitors", () => {
   assert.ok(!found.includes("table"));
   assert.ok(found.indexOf("glass1") < found.indexOf("monitor"), "the exact word ranks before the synonym");
 });
+
+// Audit of the loose legacy sets: words with two meanings that a symmetric set sent shoppers to the wrong product for.
+test("audited: a word with two meanings does not find the other meaning's products", () => {
+  const hit = (from, to) => weight(from, to) !== undefined;
+  const never = [
+    ["flat", "plot"], ["flat", "property"], ["flat", "house"], ["plot", "house"], ["plot", "apartment"], ["house", "plot"], ["apartment", "plot"],   // a flat screen is not a plot of land
+    ["camera", "alarm"], ["camera", "security"], ["camera", "surveillance"],                                                                         // a camera is not an alarm
+    ["furniture", "rental"], ["furniture", "kodi"], ["rental", "furniture"], ["rental", "tables"], ["rental", "chairs"],                                // furniture for sale is not a hire
+    ["water", "refill"], ["glass", "window"], ["cooler", "fan"], ["cooler", "feni"], ["container", "tank"], ["disc", "brake"], ["african", "kitenge"],
+    ["grill", "welder"], ["grill", "welding"], ["grill", "fabrication"], ["extension", "wig"], ["extension", "weave"], ["wig", "extension"], ["weave", "extension"],
+    ["video", "photographer"], ["video", "photography"], ["video", "photoshoot"]
+  ];
+  for (const [from, to] of never) assert.equal(hit(from, to), false, `${from} -> ${to} must not exist`);
+  // What shoppers do mean still works.
+  for (const [from, to] of [["flat", "apartment"], ["apartment", "flat"], ["house", "nyumba"], ["camera", "cctv"], ["photographer", "photography"], ["window", "glass"], ["gate", "welder"], ["grill", "bbq"]]) {
+    assert.ok(hit(from, to), `${from} -> ${to} should still exist`);
+  }
+});

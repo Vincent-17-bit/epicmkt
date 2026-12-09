@@ -32,7 +32,22 @@ export const FORBIDDEN = [
   ["tv", "screen"], ["television", "screen"], ["runinga", "screen"], ["tv", "monitor"], ["television", "monitor"], ["tv", "display"], ["tv", "lcd"],
   ["monitor", "screen"], ["phone", "case"], ["phone", "charger"], ["phone", "screen"], ["laptop", "screen"]
 ];
-const forbidden = new Set(FORBIDDEN.map(([a, b]) => `${a}>${b}`));
+// Audit of the loose LEGACY_SETS: a word with two meanings sent shoppers to the other meaning's products. Each line names the
+// word (or group) and what it must not find. "flat" is an apartment, never a plot of land; "cooler" is an ice box, not a fan.
+const HOMES = ["house", "apartment", "flat", "bedsitter", "bedsit", "studio", "maisonette", "bungalow", "nyumba"];
+const apart = (as, bs) => as.flatMap((a) => bs.flatMap((b) => [[a, b], [b, a]]));
+const AUDITED_OUT = [
+  ...apart(["plot"], HOMES), ...apart(["property"], ["flat", "bedsit", "bedsitter", "studio"]), ["flat", "house"], ["flat", "nyumba"], ["flat", "maisonette"], ["flat", "bungalow"],
+  ...["alarm", "security", "surveillance"].map((w) => ["camera", w]),
+  ...apart(["furniture", "chairs", "tables"], ["rental", "kodi"]),
+  ["water", "refill"], ["glass", "window"], ["glass", "dirisha"], ["container", "tank"], ["container", "tanki"], ["container", "jerrycan"],
+  ["disc", "brake"], ["disc", "breki"], ["african", "kitenge"], ["african", "ankara"],
+  ...["feni", "fan", "ventilator"].map((w) => ["cooler", w]),
+  ...["welder", "welding", "fabrication", "fabricator"].map((w) => ["grill", w]),
+  ...apart(["extension"], ["wig", "weave", "hairpiece", "closure", "frontal"]),
+  ...["photographer", "photography", "photoshoot", "photos", "photo"].map((w) => ["video", w])
+];
+const forbidden = new Set([...FORBIDDEN, ...AUDITED_OUT].map(([a, b]) => `${a}>${b}`));
 
 // ---- how the entries are written ------------------------------------------------------------------------------------------------
 const E = (from, to, weight, kinds) => ({ from, to, weight, ...(kinds ? { kinds } : {}) });
