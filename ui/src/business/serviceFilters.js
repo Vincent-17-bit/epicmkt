@@ -22,6 +22,8 @@ export const SORTS = [
 
 export const sortOptions = (searching) => (searching ? SORTS : SORTS.filter((o) => o.value !== "relevance"));
 
+export const effectiveSort = (sort, searching) => (sort === "relevance" || sort === "" ? (searching ? "relevance" : "newest") : sort);
+
 export const EMPTY_FILTERS = { dept: "", section: "", brands: [], offer: false, fresh: false, min: "", max: "", sort: "" };
 
 const stamp = (svc) => {
@@ -37,7 +39,7 @@ export const isNew = (svc, now = Date.now()) => {
 };
 
 const viewsOf = (svc) => (Number.isFinite(svc.views) && svc.views > 0 ? svc.views : 0);
-const byNewest = (a, b) => (stamp(b) ?? 0) - (stamp(a) ?? 0) || String(a.id).localeCompare(String(b.id));
+const byNewest = (a, b) => (stamp(b) ?? 0) - (stamp(a) ?? 0);
 const byPopular = (a, b) => viewsOf(b) - viewsOf(a) || byNewest(a, b);
 
 export function featuredRows(services, now = Date.now()) {
@@ -144,7 +146,7 @@ export function applyServiceFilters(services, f, { now = Date.now(), searching =
     }
     return true;
   });
-  const by = f.sort === "relevance" || f.sort === "" ? (searching ? "relevance" : "newest") : f.sort;
+  const by = effectiveSort(f.sort, searching);
   if (by === "relevance") return out;
   if (by === "popular") return [...out].sort(byPopular);
   if (by === "price_asc" || by === "price_desc") {

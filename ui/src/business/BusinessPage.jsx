@@ -53,6 +53,8 @@ export default function BusinessPage({
   focusItem,
   fulfilment,
   Pager,
+  store,
+  onStore,
   shareNote,
   crumbInert = false,
   breadcrumbs,
@@ -154,6 +156,8 @@ export default function BusinessPage({
             departments={departments}
             departmentLabels={departmentLabels}
             Pager={Pager}
+            store={store}
+            onStore={onStore}
           />
 
           {business.gallery.length > 0 && (
