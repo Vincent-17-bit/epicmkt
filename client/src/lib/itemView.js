@@ -216,43 +216,77 @@ export { defaultVariantId } from "@epicmkt/shared";
 const MESSAGE_LIMIT = 3000; // the encoded text stays under this, so the link opens everywhere
 
 /**
- * What one shop is sent: its whole list, short and easy to read in a chat. `lines` are the shop's lines that still exist, each
- * { name, optionLabel, qty, measure, unitLabel, total, service, status }. Money is each line's total (lineFor), never recalculated here.
- *   Hi Nyumbani Home Store, I found these on EpicMKT:
- *   1. *Lamp* x2 · KES 1,800
- *   2. *Cushion covers* (Grey) x2 · KES 1,600
- *   Total: KES 3,400
- *   Are they available?
+ * What one shop is sent: its whole list, written like the order message of one item (a greeting, a clear block per item, what to confirm,
+ * who it is from). `lines` are the shop's lines that still exist, each { name, optionLabel, qty, measure, unitLabel, counted, countWord,
+ * total, service, status, link? }. Money is each line's total (lineFor), never recalculated here, and no sum is ever shown: a line says how
+ * many ("Qty 2") and what they cost together, nothing more.
+ *
+ *   Hi Nyumbani Home Store, I'd like to order:
+ *
+ *   1. *Lamp*
+ *      KES 900
+ *      https://epicmkt.example/b/nyumbani/i/lamp
+ *   2. *Cushion covers* (Grey)
+ *      Qty 2 · KES 1,600
+ *
+ *   Total: KES 2,500
+ *
+ *   Please confirm they are available and how I can pay and receive them.
+ *   Sent from EpicMKT
+ *
  * Products first, then "To book:" and the services; one total covers the lines that have a price (none for services alone).
- * A line with no price ends "· price?"; one whose options are not chosen ends "· which option?".
- * A very long list ends "+6 more items": the list on the device keeps every line, only the message is cut.
+ * A line with no price says "Price?"; one whose options are not chosen says "Which option?". `link` is the item's page (its exact option),
+ * so the shop sees which one is meant; a list too long for one message loses the links first, then ends "+6 more items": the list on the
+ * device keeps every line, only the message is cut.
  */
 export function listMessage({ business, lines }) {
   const name = plain(business?.name);
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);
-  const open = products.length ? `Hi${name ? ` ${name}` : ""}, I found these on EpicMKT:` : `Hi${name ? ` ${name}` : ""}, I'd like to book on EpicMKT:`;
+  const verb = products.length && services.length ? "order and book" : products.length ? "order" : "book";
+  const open = `Hi${name ? ` ${name}` : ""}, I'd like to ${verb}:`;
   const priced = lines.filter((l) => Number.isFinite(l.total));
   const total = sumTotals(priced.map((l) => l.total));
 
-  const row = (l, n) => {
-    let text = `${n}. *${plain(l.name)}*`;
-    if (l.optionLabel) text += ` (${plain(l.optionLabel)})`;
-    if (!l.service || l.counted) text += ` ${l.measure ? amountText(l.qty, l.unitLabel) : l.counted ? countText(l.qty, l.countWord) : `x${l.qty}`}`;
-    if (Number.isFinite(l.total)) text += ` · ${formatKes(l.total)}`;
-    else if (l.status === "choose_options" || l.status === "option_gone") text += " · which option?";
-    else text += " · price?";
-    return text;
+  // The second line of a row: how many, and the money (or what is still missing).
+  const detail = (l) => {
+    const money = Number.isFinite(l.total) ? formatKes(l.total) : null;
+    const ask = l.status === "choose_options" || l.status === "option_gone" ? "Which option?" : "Price?";
+    // A measured line says its amount ("1.5 kg"); a counted service its count ("50 pages"); a product how many, in the shop's own unit when
+    // it prices by one ("5 bags"), else "Qty 5", and nothing at all for a single one.
+    const what = l.measure
+      ? amountText(l.qty, l.unitLabel)
+      : l.service
+        ? l.counted
+          ? countText(l.qty, l.countWord)
+          : null
+        : plain(l.countWord)
+          ? countText(l.qty, l.countWord)
+          : l.qty > 1
+            ? `Qty ${l.qty}`
+            : null;
+    if (!what) return money ?? ask;
+    return `${what} · ${money ?? ask}`;
+  };
+
+  const row = (l, n, links) => {
+    let head = `${n}. *${plain(l.name)}*`;
+    if (l.optionLabel) head += ` (${plain(l.optionLabel)})`;
+    const out = [head, `   ${detail(l)}`];
+    if (links && l.link) out.push(`   ${l.link}`);
+    return out;
   };
 
   const ordered = [...products, ...services];
-  const closing = [];
-  if (products.length && services.length) closing.push("Are they available? When are you free?");
-  else if (products.length) closing.push("Are they available?");
-  else closing.push("When are you free?");
+  const closing =
+    products.length && services.length
+      ? "Please confirm availability and when you are free."
+      : products.length
+        ? `Please confirm ${products.length === 1 ? "it is" : "they are"} available and how I can pay and receive ${products.length === 1 ? "it" : "them"}.`
+        : "Please confirm when you are free.";
 
-  const build = (shown) => {
-    const out = [open];
+  const build = (shown, links) => {
+    const out = [open, ""];
     let n = 0;
     let marked = false;
     for (const l of ordered.slice(0, shown)) {
@@ -261,19 +295,23 @@ export function listMessage({ business, lines }) {
         marked = true;
       }
       n += 1;
-      out.push(row(l, n));
+      out.push(...row(l, n, links));
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
-    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
-    out.push(...closing);
+    out.push("");
+    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`, "");
+    out.push(closing, "Sent from EpicMKT");
     return out.join("\n");
   };
+  const fits = (text) => encodeURIComponent(text).length <= MESSAGE_LIMIT;
 
+  let text = build(ordered.length, true);
+  if (fits(text)) return text;
+  text = build(ordered.length, false);
   let shown = ordered.length;
-  let text = build(shown);
-  while (shown > 1 && encodeURIComponent(text).length > MESSAGE_LIMIT) {
+  while (shown > 1 && !fits(text)) {
     shown -= 1;
-    text = build(shown);
+    text = build(shown, false);
   }
   return text;
 }

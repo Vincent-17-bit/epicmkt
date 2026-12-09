@@ -76,7 +76,7 @@ test("the migration can run again without changing anything", async () => {
   const { readFileSync } = await import("node:fs");
   const { fileURLToPath } = await import("node:url");
   const { join, dirname } = await import("node:path");
-  const file = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations", "0184_search_word_synonyms.sql");
+  const file = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations", "0187_search_word_synonyms.sql");
   const before = (await one(service, `select count(*)::int as n from public.search_word_synonyms`)).n;
   await run(service, `update public.search_settings set synonyms_enabled = true`);
   await c.query(readFileSync(file, "utf8"));

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { SYNONYM_ENTRIES, stemWord } from "../shared/src/search/synonyms.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const MIGRATION = join(here, "..", "supabase", "migrations", "0184_search_word_synonyms.sql");
+export const MIGRATION = join(here, "..", "supabase", "migrations", "0187_search_word_synonyms.sql");
 export const BEGIN = "-- BEGIN GENERATED synonyms (node scripts/synonyms-sql.mjs --write)";
 export const END = "-- END GENERATED synonyms";
 

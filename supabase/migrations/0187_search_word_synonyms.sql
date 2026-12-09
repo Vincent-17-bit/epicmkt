@@ -1,4 +1,4 @@
--- 0184_search_word_synonyms.sql
+-- 0187_search_word_synonyms.sql
 -- The synonym table of the search code (shared/src/search/synonyms.js), in the database candidate path.
 --
 -- search_product_candidates() (0128) finds the products older than the in-memory snapshot, and it knew no synonyms: "couch" could

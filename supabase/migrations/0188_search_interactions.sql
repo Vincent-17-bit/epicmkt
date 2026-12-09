@@ -1,4 +1,4 @@
--- 0185_search_interactions.sql
+-- 0188_search_interactions.sql
 -- A search, the results opened from it and the contacts that followed, tied together by one short random searchId.
 --
 -- Until now the app logged product_search / product_search_open / chat_seller_click in an in-memory store only: nothing reached the

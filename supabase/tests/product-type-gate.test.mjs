@@ -110,7 +110,7 @@ test("Show without skipBlocked refuses the whole call with publish_blocked", asy
 
 test("the migration can run again without changing anything", async () => {
   const { readFileSync } = await import("node:fs");
-  const file = new URL("../migrations/0186_live_needs_product_type.sql", import.meta.url);
+  const file = new URL("../migrations/0189_live_needs_product_type.sql", import.meta.url);
   const id = await draft("other");
   await c.query(readFileSync(file, "utf8"));
   await c.query(readFileSync(file, "utf8"));

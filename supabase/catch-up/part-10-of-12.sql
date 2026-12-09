@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 10 OF 11 (migrations 0169 to 0183). Run the parts in order in the Supabase SQL editor: 1, 2, ... 11.
+-- EpicMKT catch-up, PART 10 OF 12 (migrations 0169 to 0183). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -2521,6 +2521,10 @@ update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_
 update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', '{"enabled": true, "partners": ["Smart TV", "Soundbar", "Streaming stick"]}'::jsonb)
  where id in ('tv') and not (coalesce(extras, '{}'::jsonb) ? 'worksWith');
 
+-- One type for strip and neon lights
+update public.product_types set name = 'LED strip & neon light' where id = 'led-strip' and name = 'LED strip light';
+update public.product_type_versions set body = jsonb_set(body, '{name}', '"LED strip & neon light"'::jsonb) where type_id = 'led-strip' and body->>'name' = 'LED strip light';
+
 $m_0183_works_with$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
@@ -2548,7 +2552,7 @@ begin
   insert into catch_up_result select * from catch_up.log;
   select first is null into v_nothing from catch_up.state;
   insert into catch_up_result
-    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Next: run part 11 of 11.' end from catch_up.log;
+    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Next: run part 11 of 12.' end from catch_up.log;
   if v_nothing or false then
     drop schema catch_up cascade;
   end if;

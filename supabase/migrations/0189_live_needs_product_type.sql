@@ -1,4 +1,4 @@
--- 0186_live_needs_product_type.sql
+-- 0189_live_needs_product_type.sql
 -- A live item must say what it is. Drafts may stay untyped.
 --
 -- 0141 made seller_save_item refuse a NEW item with no product type. That left a hole: an untyped DRAFT (an import, a copy, an item from

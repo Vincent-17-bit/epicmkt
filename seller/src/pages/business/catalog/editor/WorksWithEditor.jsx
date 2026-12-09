@@ -4,6 +4,11 @@ import { Field } from "./parts.jsx";
 import editorStyles from "./editor.module.css";
 import styles from "./WorksWithEditor.module.css";
 
+const EXAMPLES = [
+  { title: "Smart light strip", rows: [["Needs or works with", "Alexa device, Optional"], ["Heading name", "Alexa"], ["One line", "Add voice control with an Alexa device"], ["Together", "Alexa, turn on the lights"]] },
+  { title: "Phone case", rows: [["Compatible with", "iPhone 15, iPhone 15 Pro, Samsung S24"], ["One line", "Snap-fit, all buttons covered"]] }
+];
+
 export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn }) {
   const [draft, setDraft] = useState("");
   const set = (patch) => onChange({ ...value, ...patch });
@@ -26,10 +31,25 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
 
   return (
     <div className={editorStyles.subBlock} data-area="worksWith">
-      <h3 className={editorStyles.subTitle}>Works with (optional)</h3>
+      <h3 className={editorStyles.subTitle}>Works with and Compatible with (optional)</h3>
       <p className={editorStyles.hint}>
-        Tell buyers what this item needs or fits, so they buy the right one. Shown as "Works with" and "Compatible with" on the item page.
+        Help buyers pick the right one. Use "Works with" when this item needs another product to do its job, like a light strip that needs an Alexa device for voice control. Use "Compatible with" for the models it fits, like phones, printers or cars.
       </p>
+      <details className={styles.help}>
+        <summary>How to fill this in</summary>
+        <div className={styles.examples}>
+          {EXAMPLES.map((ex) => (
+            <div key={ex.title}>
+              <h4>{ex.title}</h4>
+              <dl>
+                {ex.rows.map(([k, v]) => (
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </details>
       {partners.length > 0 && (
         <div className={styles.quick} role="group" aria-label="Quick picks">
           {partners.map((p) => (
@@ -39,17 +59,17 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
           ))}
         </div>
       )}
-      <Field name="ww-partner" label="Works with (device or product)" area="worksWith" max={L.partner} value={value.partner} error={errors?.partner} placeholder="Alexa device" onChange={(e) => set({ partner: e.target.value })} />
+      <Field name="ww-partner" label="Needs or works with (device or product)" area="worksWith" max={L.partner} value={value.partner} error={errors?.partner} placeholder="Alexa device" onChange={(e) => set({ partner: e.target.value })} />
       <fieldset className={styles.req}>
         <legend className={editorStyles.hint}>Does the buyer need it?</legend>
         <label><input type="radio" name="ww-required" checked={value.required} onChange={() => set({ required: true })} /> Required</label>
         <label><input type="radio" name="ww-required" checked={!value.required} onChange={() => set({ required: false })} /> Optional</label>
       </fieldset>
-      <Field name="ww-label" label="Heading name" area="worksWith" max={L.label} value={value.label} error={errors?.label} placeholder="Alexa" onChange={(e) => set({ label: e.target.value })} />
-      <Field name="ww-note" label="One line about it" area="worksWith" max={L.note} value={value.note} error={errors?.note} placeholder="Add voice control by combining with an Alexa device" onChange={(e) => set({ note: e.target.value })} />
-      <Field name="ww-result" label="What it gives the buyer" area="worksWith" max={L.result} value={value.result} error={errors?.result} placeholder="Alexa, turn on the living room lights." onChange={(e) => set({ result: e.target.value })} />
+      <Field name="ww-label" label="Name shown in the heading, as in Works with ..." area="worksWith" max={L.label} value={value.label} error={errors?.label} placeholder="Alexa" onChange={(e) => set({ label: e.target.value })} />
+      <Field name="ww-note" label="One line explaining it" area="worksWith" max={L.note} value={value.note} error={errors?.note} placeholder="Add voice control by combining with an Alexa device" onChange={(e) => set({ note: e.target.value })} />
+      <Field name="ww-result" label="What the buyer gets together (example)" area="worksWith" max={L.result} value={value.result} error={errors?.result} placeholder="Alexa, turn on the living room lights." onChange={(e) => set({ result: e.target.value })} />
       <div className={styles.fits}>
-        <label htmlFor="ww-fit" className={editorStyles.hint}>Compatible with (models, brands or vehicles), up to {L.fits}</label>
+        <label htmlFor="ww-fit" className={editorStyles.hint}>Compatible with: type a model, brand or vehicle and press Add (up to {L.fits})</label>
         <div className={styles.fitRow}>
           <input id="ww-fit" data-focus="ww-fits" className={styles.fitInput} value={draft} maxLength={L.fit * 4} placeholder="Toyota Fielder 2012, iPhone 15" onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addFit(draft); } }} />

@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 11 OF 11 (migrations 0184 to 0187). Run the parts in order in the Supabase SQL editor: 1, 2, ... 11.
+-- EpicMKT catch-up, PART 11 OF 12 (migrations 0184 to 0188). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -27,8 +27,147 @@ begin
   select coalesce(max(step), 0) into v_step from catch_up.log;
   if v_first is not null then
     for m in select * from (values
-    ('0184_search_word_synonyms', $m_0184_search_word_synonyms$
--- 0184_search_word_synonyms.sql
+    ('0184_works_with_types', $m_0184_works_with_types$
+-- Works with: every compatibility-driven goods type gets its own suggestions; admin edits are never overwritten
+
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Apple HomeKit","Smart hub","Wi-Fi router","Dimmer switch"]'::jsonb)) where id = 'led-bulb' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Apple HomeKit","Smart hub","Wi-Fi router","Dimmer switch"]'::jsonb))) where type_id = 'led-bulb' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Apple HomeKit","Smart hub","Wi-Fi router","Remote controller","12V power adapter"]'::jsonb)) where id = 'led-strip' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Apple HomeKit","Smart hub","Wi-Fi router","Remote controller","12V power adapter"]'::jsonb))) where type_id = 'led-strip' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Dimmer switch","Smart bulb","Remote controller"]'::jsonb)) where id = 'light-fitting' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Dimmer switch","Smart bulb","Remote controller"]'::jsonb))) where type_id = 'light-fitting' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Smart hub","Alexa device","Dimmer"]'::jsonb)) where id = 'socket-switch' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Smart hub","Alexa device","Dimmer"]'::jsonb))) where type_id = 'socket-switch' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Bluetooth phone","TV with HDMI ARC"]'::jsonb)) where id = 'speaker-soundbar' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Alexa device","Google Home","Bluetooth phone","TV with HDMI ARC"]'::jsonb))) where type_id = 'speaker-soundbar' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Streaming stick","Soundbar","Decoder","Wall bracket"]'::jsonb)) where id = 'tv' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Smart TV","Soundbar","Streaming stick"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Streaming stick","Soundbar","Decoder","Wall bracket"]'::jsonb))) where type_id = 'tv' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Smart TV","Soundbar","Streaming stick"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Android phone","Laptop","TV"]'::jsonb)) where id = 'earphones-headphones' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Android phone","Laptop","TV"]'::jsonb))) where type_id = 'earphones-headphones' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Wi-Fi router","Mobile app","Memory card","DVR or NVR"]'::jsonb)) where id = 'cctv-camera-kit' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Wi-Fi router","Mobile app","Memory card","DVR or NVR"]'::jsonb))) where type_id = 'cctv-camera-kit' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Energizer","12V battery","Siren","Remote control"]'::jsonb)) where id = 'alarm-electric-fence' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Energizer","12V battery","Siren","Remote control"]'::jsonb))) where type_id = 'alarm-electric-fence' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Wi-Fi router","Fibre ONT","Mesh system"]'::jsonb)) where id = 'router-extender' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Wi-Fi router","Fibre ONT","Mesh system"]'::jsonb))) where type_id = 'router-extender' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Surge protector","Wall socket"]'::jsonb)) where id = 'extension-multi-plug' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Surge protector","Wall socket"]'::jsonb))) where type_id = 'extension-multi-plug' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Alexa device","Google Home","Apple HomeKit"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["SIM card","Charger","Memory card"]'::jsonb)) where id = 'phone' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["SIM card","Charger","Memory card"]'::jsonb))) where type_id = 'phone' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Samsung Galaxy","Tecno","Infinix","Xiaomi","Oppo"]'::jsonb)) where id = 'phone-case' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Samsung Galaxy","Tecno","Infinix","Xiaomi","Oppo"]'::jsonb))) where type_id = 'phone-case' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Samsung Galaxy","Tecno","Infinix","Xiaomi","Oppo"]'::jsonb)) where id = 'screen-protector' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["iPhone","Samsung Galaxy","Tecno","Infinix","Xiaomi","Oppo"]'::jsonb))) where type_id = 'screen-protector' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C phone","iPhone (Lightning)","Fast-charge cable"]'::jsonb)) where id = 'phone-charger' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C phone","iPhone (Lightning)","Fast-charge cable"]'::jsonb))) where type_id = 'phone-charger' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C phone","iPhone","Tablet","Earbuds"]'::jsonb)) where id = 'power-bank' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C phone","iPhone","Tablet","Earbuds"]'::jsonb))) where type_id = 'power-bank' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C device","Lightning device","Micro-USB device","HDMI TV"]'::jsonb)) where id = 'cable' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["USB-C device","Lightning device","Micro-USB device","HDMI TV"]'::jsonb))) where type_id = 'cable' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["iPhone","Samsung Galaxy","Android phone","USB-C device"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Docking station","External monitor","Wireless mouse"]'::jsonb)) where id = 'laptop' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Docking station","External monitor","Wireless mouse"]'::jsonb))) where type_id = 'laptop' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Keyboard case","Stylus","SIM card"]'::jsonb)) where id = 'tablet' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Keyboard case","Stylus","SIM card"]'::jsonb))) where type_id = 'tablet' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Dell laptop","HP laptop","Lenovo laptop","MacBook"]'::jsonb)) where id = 'laptop-charger' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Dell laptop","HP laptop","Lenovo laptop","MacBook"]'::jsonb))) where type_id = 'laptop-charger' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Windows laptop","MacBook","Android tablet","Smart TV"]'::jsonb)) where id = 'mouse-keyboard' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Windows laptop","MacBook","Android tablet","Smart TV"]'::jsonb))) where type_id = 'mouse-keyboard' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Phone","Camera","Dash cam","Laptop"]'::jsonb)) where id = 'memory-card' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Phone","Camera","Dash cam","Laptop"]'::jsonb))) where type_id = 'memory-card' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["HDMI","USB-C","VGA","Ethernet"]'::jsonb)) where id = 'adapter-converter' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["HDMI","USB-C","VGA","Ethernet"]'::jsonb))) where type_id = 'adapter-converter' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Laptop","Router","CCTV camera","LED strip"]'::jsonb)) where id = 'power-adapter' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Laptop","Router","CCTV camera","LED strip"]'::jsonb))) where type_id = 'power-adapter' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["UK plug","US plug","EU plug"]'::jsonb)) where id = 'travel-adapter' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["UK plug","US plug","EU plug"]'::jsonb))) where type_id = 'travel-adapter' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Windows laptop","MacBook","Android tablet","iPad"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Ink cartridge","Toner","Wi-Fi network","Phone app"]'::jsonb)) where id = 'printer' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Ink cartridge","Toner","Wi-Fi network","Phone app"]'::jsonb))) where type_id = 'printer' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb)) where id = 'ink-toner' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb))) where type_id = 'ink-toner' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["HP printer","Epson printer","Canon printer","Brother printer"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'car-battery' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'car-battery' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'spare-part' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'spare-part' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'used-spare-part' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'used-spare-part' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'tyre' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'tyre' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'wiper-blade' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'wiper-blade' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'car-accessories-care' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith') or extras -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'car-accessories-care' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith') or body -> 'extras' -> 'worksWith' -> 'partners' = '["Car make and model","Motorbike model"]'::jsonb);
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb)) where id = 'engine-oil' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Car make and model","Motorbike model","Truck or lorry"]'::jsonb))) where type_id = 'engine-oil' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Motorbike model"]'::jsonb)) where id = 'motorbike-parts-gear' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Motorbike model"]'::jsonb))) where type_id = 'motorbike-parts-gear' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Inverter","Solar panel","Car","UPS"]'::jsonb)) where id = 'large-battery' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Inverter","Solar panel","Car","UPS"]'::jsonb))) where type_id = 'large-battery' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Remote control","Torch","Clock","Toy"]'::jsonb)) where id = 'small-battery' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Remote control","Torch","Clock","Toy"]'::jsonb))) where type_id = 'small-battery' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Solar panel","Battery bank","Charge controller","Grid power"]'::jsonb)) where id = 'solar-battery-inverter' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Solar panel","Battery bank","Charge controller","Grid power"]'::jsonb))) where type_id = 'solar-battery-inverter' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Inverter","Battery","Charge controller","Mounting rails"]'::jsonb)) where id = 'solar-panel' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Inverter","Battery","Charge controller","Mounting rails"]'::jsonb))) where type_id = 'solar-panel' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Distribution board","Consumer unit"]'::jsonb)) where id = 'circuit-breaker' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Distribution board","Consumer unit"]'::jsonb))) where type_id = 'circuit-breaker' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Water dispenser","Tap","Water tank"]'::jsonb)) where id = 'water-dispenser-filter' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Water dispenser","Tap","Water tank"]'::jsonb))) where type_id = 'water-dispenser-filter' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["6 kg cylinder","13 kg cylinder","Gas cooker"]'::jsonb)) where id = 'lpg-accessories' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["6 kg cylinder","13 kg cylinder","Gas cooker"]'::jsonb))) where type_id = 'lpg-accessories' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Battery pack","Charger","Drill bits","Saw blades"]'::jsonb)) where id = 'hand-power-tools' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Battery pack","Charger","Drill bits","Saw blades"]'::jsonb))) where type_id = 'hand-power-tools' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Washing machine","Fridge","Cooker","Water dispenser"]'::jsonb)) where id = 'appliance' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Washing machine","Fridge","Cooker","Water dispenser"]'::jsonb))) where type_id = 'appliance' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+update public.product_types set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Watch strap","Phone app","Charger"]'::jsonb)) where id = 'watch' and (not (coalesce(extras, '{}'::jsonb) ? 'worksWith'));
+update public.product_type_versions set body = jsonb_set(body, '{extras}', coalesce(body -> 'extras', '{}'::jsonb) || jsonb_build_object('worksWith', jsonb_build_object('enabled', true, 'partners', '["Watch strap","Phone app","Charger"]'::jsonb))) where type_id = 'watch' and (not (coalesce(body -> 'extras', '{}'::jsonb) ? 'worksWith'));
+
+$m_0184_works_with_types$),
+    ('0185_camera_gaming_types', $m_0185_camera_gaming_types$
+-- 0185_camera_gaming_types.sql
+-- Cameras, lenses and tripods, and gaming consoles, controllers and accessories, with Works with and Compatible with switched on.
+--
+-- 2 product types. Nothing existing is changed or overwritten, so it is safe to run twice.
+-- Generated by scripts/gen-catalogue-migration.mjs. Never edit this file once applied.
+
+-- 1. Departments the types need (existing ones are left as they are)
+
+insert into public.departments (id, name, sort)
+values
+  ('cameras-photo', 'Cameras photo', 900),
+  ('gaming', 'Gaming', 900)
+on conflict (id) do nothing;
+
+-- 2. Product types
+
+insert into public.product_types (id, slug, name, kind, department_id, category_ids, restricted_to, quantity_mode, axes, spec_rows, extras)
+values
+  ('camera-lens-gear', 'camera-lens-gear', 'Cameras, lenses and tripods', 'good', 'cameras-photo', array['electronics-appliances', 'electronics-computers']::text[], '{}'::text[], 'units', '[{"key":"colour","label":"Colour","display":"swatch","open":"colour"}]'::jsonb, '[{"key":"brand","label":"Brand","input":"openValue","level":"required"},{"key":"kind","label":"Type","input":"choice","choices":["Camera body","Lens","Tripod","Flash","Camera bag","Other"],"level":"required"},{"key":"model","label":"Model","input":"text","level":"required"},{"key":"condition","label":"Condition","input":"choice","choices":["New","Refurbished","Used"],"level":"required"},{"key":"mount","label":"Lens mount","input":"text","level":"recommended"},{"key":"focal-length","label":"Focal length","input":"text","level":"recommended"},{"key":"warranty","label":"Warranty","input":"text","level":"recommended"}]'::jsonb, '{"open":["brand","colour"],"worksWith":{"enabled":true,"partners":["Canon camera","Nikon camera","Sony camera","Tripod","Memory card"]}}'::jsonb),
+  ('gaming-accessories', 'gaming-accessories', 'Gaming consoles, controllers and accessories', 'good', 'gaming', array['electronics-appliances', 'electronics-computers']::text[], '{}'::text[], 'units', '[{"key":"colour","label":"Colour","display":"swatch","open":"colour"}]'::jsonb, '[{"key":"brand","label":"Brand","input":"openValue","level":"required"},{"key":"kind","label":"Type","input":"choice","choices":["Console","Controller","Game","Headset","Gaming chair","Charging dock","Other"],"level":"required"},{"key":"platform","label":"Platform","input":"choice","choices":["PlayStation","Xbox","Nintendo","PC","Mobile"],"level":"required"},{"key":"condition","label":"Condition","input":"choice","choices":["New","Refurbished","Used"],"level":"required"},{"key":"model","label":"Model","input":"text","level":"recommended"},{"key":"warranty","label":"Warranty","input":"text","level":"recommended"}]'::jsonb, '{"open":["brand","colour"],"worksWith":{"enabled":true,"partners":["PlayStation","Xbox","Nintendo Switch","Gaming PC","TV with HDMI"]}}'::jsonb)
+on conflict (id) do nothing;
+
+$m_0185_camera_gaming_types$),
+    ('0186_seller_item_season_guard', $m_0186_seller_item_season_guard$
+-- 0186: seller_item_season refuses a suspended seller, like every other seller function.
+--
+-- 0182 added seller_item_season without assert_seller_active(), so a seller whose account is suspended could still read an item's season tag.
+-- The rule "every plpgsql seller_* function calls assert_seller_active(), except notices, replies, payments and login codes" is enforced by
+-- supabase/tests/conversations.test.mjs. The body is 0182's, with that one call added first. Grants are unchanged (create or replace keeps them).
+
+create or replace function public.seller_item_season(p_item uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_biz uuid := public.my_business_id(); v_season jsonb := public.season_open(); r record;
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if not exists (select 1 from public.items where id = p_item and business_id = v_biz) then raise exception 'item_not_found' using errcode = 'P0001'; end if;
+  if v_season is null then return jsonb_build_object('season', null, 'tagged', false); end if;
+  select gift_title, gift_note, starts_on, ends_on into r from public.season_items where season_id = v_season ->> 'id' and item_id = p_item;
+  return jsonb_build_object('season', v_season, 'tagged', found, 'giftTitle', r.gift_title, 'giftNote', r.gift_note, 'from', r.starts_on, 'until', r.ends_on);
+end $$;
+
+$m_0186_seller_item_season_guard$),
+    ('0187_search_word_synonyms', $m_0187_search_word_synonyms$
+-- 0187_search_word_synonyms.sql
 -- The synonym table of the search code (shared/src/search/synonyms.js), in the database candidate path.
 --
 -- search_product_candidates() (0128) finds the products older than the in-memory snapshot, and it knew no synonyms: "couch" could
@@ -3656,9 +3795,9 @@ end $$;
 revoke all on function public.search_synonyms_enabled(), public.search_tsquery_expanded(text[], real) from public, anon, authenticated;
 grant execute on function public.search_synonyms_enabled(), public.search_tsquery_expanded(text[], real) to service_role;
 
-$m_0184_search_word_synonyms$),
-    ('0185_search_interactions', $m_0185_search_interactions$
--- 0185_search_interactions.sql
+$m_0187_search_word_synonyms$),
+    ('0188_search_interactions', $m_0188_search_interactions$
+-- 0188_search_interactions.sql
 -- A search, the results opened from it and the contacts that followed, tied together by one short random searchId.
 --
 -- Until now the app logged product_search / product_search_open / chat_seller_click in an in-memory store only: nothing reached the
@@ -3786,149 +3925,7 @@ group by x.query_key, x.item_id;
 revoke all on public.search_query_item_stats from public, anon, authenticated;
 grant select on public.search_query_item_stats to service_role;
 
-$m_0185_search_interactions$),
-    ('0186_live_needs_product_type', $m_0186_live_needs_product_type$
--- 0186_live_needs_product_type.sql
--- A live item must say what it is. Drafts may stay untyped.
---
--- 0141 made seller_save_item refuse a NEW item with no product type. That left a hole: an untyped DRAFT (an import, a copy, an item from
--- before 0141) could still be switched live, and a live item could have its type cleared. The publish gate of 0099 now closes it:
---
---   1. items_spec_gate()      an UPDATE that publishes an item with no product type, or removes the type of a live one, is refused with
---                             publish_blocked. The detail carries the blocker { key productTypeId, code product_type_required }
---                             and the hint is 'product_type_required', so the editor, bulk Show (skipBlocked reports the item as
---                             blocked) and set_item_types (0119) already understand it: no new exception name to handle.
---                             "Other" (0141) is a real type and passes: a seller with no match chooses it, and ranking reads it as
---                             no evidence. An item that is live and never had a type stays live and editable (hide, show,
---                             price and spec changes still work); the seller's form asks for a type the next time it is saved.
---                             INSERT is not checked here, on purpose: 0141 already covers the seller path, imports and copies insert
---                             drafts, and an items default of "live" means a trigger on INSERT would reject every direct fixture insert.
---   2. item_type_review       the queue scripts/product-type-backfill.mjs fills with items whose name does not map to exactly one
---                             type, for an admin to settle. Service role only.
---
--- The SQL verdict item_check_publish() is deliberately unchanged: it mirrors shared/src/specRules, which has no type rule, and the editor
--- asks for the type through validateItemForm({ live }) before it ever publishes. The trigger is the guarantee.
--- Additive and re-runnable. Rollback: restore items_spec_gate() from 0099.
-
-create or replace function public.items_spec_gate() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare
-  v_live_new boolean := not new.draft and new.visible;
-  v_live_old boolean := false;
-  v_edit boolean := false;
-  v_publish boolean;
-  r jsonb;
-begin
-  if tg_op = 'INSERT' then
-    new.spec_gate_exempt := false;
-  else
-    v_live_old := not old.draft and old.visible;
-    v_edit := (new.product_type_id, new.specs, new.option_axes, new.brand, new.pack_size, new.includes)
-      is distinct from (old.product_type_id, old.specs, old.option_axes, old.brand, old.pack_size, old.includes);
-    new.spec_gate_exempt := old.spec_gate_exempt and not v_edit;
-  end if;
-  if not v_live_new then return new; end if;
-  v_publish := not v_live_old;
-  if not (v_publish or v_edit) then return new; end if;
-  if tg_op = 'UPDATE' and v_publish and not v_edit and old.spec_gate_exempt then return new; end if;
-
-  -- Going live untyped, or dropping the type of a live item. A live item that never had a type stays editable (0141: "old untyped items stay
-  -- editable without forcing a type"); the seller's form still asks for one.
-  if tg_op = 'UPDATE' and nullif(btrim(coalesce(new.product_type_id, '')), '') is null and (v_publish or old.product_type_id is not null) then
-    raise exception 'publish_blocked' using errcode = 'P0001', hint = 'product_type_required',
-      detail = jsonb_build_array(jsonb_build_object('key', 'productTypeId', 'label', 'Product type', 'level', 'required',
-        'code', 'product_type_required', 'message', 'Choose a product type'))::text;
-  end if;
-
-  r := public.item_spec_issues(jsonb_build_object('productTypeId', new.product_type_id, 'specs', new.specs, 'brand', new.brand,
-    'packSize', new.pack_size, 'includes', to_jsonb(new.includes), 'axes', coalesce(new.option_axes, '[]'::jsonb)), false);
-  if jsonb_array_length(r -> 'blockers') > 0 then
-    raise exception 'publish_blocked' using errcode = 'P0001', detail = (r -> 'blockers')::text;
-  end if;
-  new.spec_gate_exempt := false;
-  return new;
-end $$;
-
-create table if not exists public.item_type_review (
-  item_id uuid primary key references public.items(id) on delete cascade,
-  business_id uuid not null references public.businesses(id) on delete cascade,
-  item_name text not null,
-  reason text not null check (reason in ('no_match', 'several_match', 'needs_details')),
-  candidates jsonb not null default '[]'::jsonb,
-  status text not null default 'pending' check (status in ('pending', 'resolved', 'dismissed')),
-  created_at timestamptz not null default now(),
-  resolved_at timestamptz
-);
-create index if not exists item_type_review_status_idx on public.item_type_review (status, created_at);
-alter table public.item_type_review enable row level security;
-revoke all on public.item_type_review from public, anon, authenticated;
-grant all on public.item_type_review to service_role;
-
-$m_0186_live_needs_product_type$),
-    ('0187_item_type_review_admin', $m_0187_item_type_review_admin$
--- 0187: admin side of the "needs a product type" queue (item_type_review, filled by scripts/product-type-backfill.mjs, see 0186).
---   admin_item_type_review_list(status)         the queue with the shop and the candidate types the backfill found
---   admin_resolve_item_type_review(item, type)  sets the type on the item (it stays live) and closes the entry
---   admin_dismiss_item_type_review(item, note)  closes the entry and leaves the item as it is (the seller will fix it)
--- Additive and re-runnable: only creates or replaces functions.
-
-create or replace function public.admin_item_type_review_list(p_status text default 'pending') returns jsonb
-language plpgsql stable security definer set search_path = public as $$
-begin
-  if not public.is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_status is not null and p_status not in ('pending', 'resolved', 'dismissed', 'all') then raise exception 'invalid_status' using errcode = 'P0001'; end if;
-  return coalesce((
-    select jsonb_agg(to_jsonb(x) order by x.created_at, x."itemId")
-      from (select r.item_id as "itemId", r.item_name as "itemName", r.reason, r.candidates, r.status, r.created_at, r.resolved_at,
-                   i.product_type_id as "typeId", b.id as "businessId", b.name as "businessName", b.category_id as "categoryId"
-              from public.item_type_review r
-              join public.businesses b on b.id = r.business_id
-              join public.items i on i.id = r.item_id
-             where coalesce(p_status, 'pending') = 'all' or r.status = coalesce(p_status, 'pending')
-             limit 500) x), '[]'::jsonb);
-end $$;
-revoke all on function public.admin_item_type_review_list(text) from public, anon;
-grant execute on function public.admin_item_type_review_list(text) to authenticated, service_role;
-
-create or replace function public.admin_resolve_item_type_review(p_item_id uuid, p_type_id text) returns void
-language plpgsql security definer set search_path = public as $$
-declare
-  v_row public.item_type_review;
-begin
-  if not public.has_role(array['owner', 'reviewer']) then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_type_id is null or not exists (select 1 from public.product_types t where t.id = p_type_id and t.active) then
-    raise exception 'unknown_product_type' using errcode = 'P0001';
-  end if;
-  select * into v_row from public.item_type_review where item_id = p_item_id for update;
-  if not found then raise exception 'review_not_found' using errcode = 'P0001'; end if;
-  if v_row.status <> 'pending' then raise exception 'review_closed' using errcode = 'P0001'; end if;
-  update public.items set product_type_id = p_type_id where id = p_item_id;
-  update public.item_type_review set status = 'resolved', resolved_at = now() where item_id = p_item_id;
-  perform public.admin_audit_action('item_type_review.resolved', 'item', p_item_id::text, jsonb_build_object('status', v_row.status, 'reason', v_row.reason),
-    jsonb_build_object('status', 'resolved', 'typeId', p_type_id), null, v_row.business_id);
-end $$;
-revoke all on function public.admin_resolve_item_type_review(uuid, text) from public, anon;
-grant execute on function public.admin_resolve_item_type_review(uuid, text) to authenticated, service_role;
-
-create or replace function public.admin_dismiss_item_type_review(p_item_id uuid, p_note text default null) returns void
-language plpgsql security definer set search_path = public as $$
-declare
-  v_row public.item_type_review;
-  v_note text := nullif(btrim(coalesce(p_note, '')), '');
-begin
-  if not public.has_role(array['owner', 'reviewer']) then raise exception 'forbidden' using errcode = '42501'; end if;
-  if char_length(coalesce(v_note, '')) > 500 then raise exception 'invalid_note' using errcode = 'P0001'; end if;
-  select * into v_row from public.item_type_review where item_id = p_item_id for update;
-  if not found then raise exception 'review_not_found' using errcode = 'P0001'; end if;
-  if v_row.status <> 'pending' then raise exception 'review_closed' using errcode = 'P0001'; end if;
-  update public.item_type_review set status = 'dismissed', resolved_at = now() where item_id = p_item_id;
-  perform public.admin_audit_action('item_type_review.dismissed', 'item', p_item_id::text, jsonb_build_object('status', v_row.status, 'reason', v_row.reason),
-    jsonb_build_object('status', 'dismissed'), v_note, v_row.business_id);
-end $$;
-revoke all on function public.admin_dismiss_item_type_review(uuid, text) from public, anon;
-grant execute on function public.admin_dismiss_item_type_review(uuid, text) to authenticated, service_role;
-
-$m_0187_item_type_review_admin$)
+$m_0188_search_interactions$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then
@@ -3955,8 +3952,8 @@ begin
   insert into catch_up_result select * from catch_up.log;
   select first is null into v_nothing from catch_up.state;
   insert into catch_up_result
-    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Finished: all 11 parts have run.' end from catch_up.log;
-  if v_nothing or true then
+    select coalesce(max(step), 0) + 1, '-', case when v_nothing then 'Finished: nothing else to run.' else 'Next: run part 12 of 12.' end from catch_up.log;
+  if v_nothing or false then
     drop schema catch_up cascade;
   end if;
 end

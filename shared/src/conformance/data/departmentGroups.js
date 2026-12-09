@@ -4,7 +4,7 @@ export const GROUP_BY_DEPARTMENT = {
   clothing: "fashion", shoes: "fashion", bags: "fashion", eyewear: "fashion", fitness: "fashion",
   jewellery: "jewellery",
   fragrance: "beauty", "beauty-personal-care": "beauty", "medicine-health": "beauty", "cleaning-laundry": "beauty",
-  phones: "electronics", computers: "electronics", "cables-power": "electronics", electronics: "electronics", batteries: "electronics",
+  phones: "electronics", computers: "electronics", "cables-power": "electronics", electronics: "electronics", batteries: "electronics", "cameras-photo": "electronics", gaming: "electronics",
   "printers-ink": "electronics", stationery: "electronics", "auto-parts": "electronics", "hardware-building": "electronics", "plumbing-electrical": "electronics",
   "water-energy": "food-drink", "food-drink": "food-drink", "farm-inputs": "food-drink",
   lighting: "lighting",

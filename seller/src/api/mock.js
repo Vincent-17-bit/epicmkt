@@ -6,6 +6,7 @@ import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
 import { checkItemShipping, checkShipping, cleanCountries, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
+import { WORKS_WITH_TYPES } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, checkWorksWith, isMediaId, worksWithForm } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
 import { listSizeCharts as demoSizeCharts } from "@epicmkt/backend";
@@ -585,15 +586,9 @@ export const getItemMedia = async (itemId) => {
   return { media: seq.map((m) => ({ id: mediaUuid(m.path), path: m.path, kind: m.kind, sort: m.sort, ...(demoDurations.has(m.path) ? { duration: demoDurations.get(m.path) } : {}) })), cover: seq.find((m) => m.kind === "image")?.path ?? null, limits: mediaLimitsFor(item, seq) };
 };
 // The server also lists the explicit "Other" type (migration 0141): a real type that means none of the others fits.
-const WORKS_WITH_DEMO = {
-  "speaker-soundbar": ["Alexa device", "Google Home", "Bluetooth device"], "led-bulb": ["Alexa device", "Google Home", "Smart hub"], "led-strip": ["Alexa device", "Google Home", "Smart hub"],
-  phone: ["SIM card", "Charger"], "phone-case": ["iPhone", "Samsung Galaxy", "Tecno", "Infinix"], "screen-protector": ["iPhone", "Samsung Galaxy", "Tecno", "Infinix"], "phone-charger": ["USB-C phone", "iPhone"],
-  "power-bank": ["USB-C phone", "iPhone"], cable: ["USB-C device", "Lightning device"], laptop: ["Charger", "Docking station"], "laptop-charger": ["Laptop"], printer: ["Ink cartridge", "Toner"],
-  "ink-toner": ["Printer"], "car-battery": ["Vehicle"], "spare-part": ["Vehicle"], tyre: ["Vehicle"], "wiper-blade": ["Vehicle"], tv: ["Streaming stick", "Soundbar"]
-};
 const withWorksWith = (payload) => {
   payload.types.forEach((t) => {
-    if (WORKS_WITH_DEMO[t.id]) t.worksWith = { partners: WORKS_WITH_DEMO[t.id] };
+    if (WORKS_WITH_TYPES[t.id]) t.worksWith = { partners: WORKS_WITH_TYPES[t.id] };
   });
   return payload;
 };
@@ -1369,7 +1364,7 @@ export const saveItemPage = async (id, page) => {
   if ("worksWith" in page) {
     const r = checkWorksWith(worksWithForm(page.worksWith));
     if (!r.ok) throw new ApiError("invalid_works_with");
-    if (r.value && !WORKS_WITH_DEMO[item.productTypeId]) throw new ApiError("feature_off");
+    if (r.value && !WORKS_WITH_TYPES[item.productTypeId]) throw new ApiError("feature_off");
     item.worksWith = r.value;
   }
   if ("gallery" in page) {

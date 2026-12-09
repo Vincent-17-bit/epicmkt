@@ -333,3 +333,12 @@ test("a sofa described as fabric is still furniture, so a \"sofa\" search does n
   assert.deepEqual(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" })).sort(), ["a", "b"]);
   assert.ok(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" }), 2).includes("a"));
 });
+
+test("a phone case is found by the phone it fits", () => {
+  const items = [
+    p("case", "Silicone case", { worksWith: { fits: ["iPhone 15 Pro"] } }),
+    p("other", "Leather wallet")
+  ];
+  const r = searchProducts(items, { ...EMPTY_SEARCH, q: "iphone 15 pro" });
+  assert.deepEqual((r.items ?? r.results ?? []).map((x) => x.id), ["case"]);
+});

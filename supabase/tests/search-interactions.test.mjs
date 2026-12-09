@@ -133,7 +133,7 @@ test("the aggregate view counts, per query and item, the searches that showed it
 
 test("the migration can run again without changing anything", async () => {
   const { readFileSync } = await import("node:fs");
-  const file = new URL("../migrations/0185_search_interactions.sql", import.meta.url);
+  const file = new URL("../migrations/0188_search_interactions.sql", import.meta.url);
   await log("1.1.1.1", "search", {});
   await c.query(readFileSync(file, "utf8"));
   assert.equal((await rows()).length, 1);
