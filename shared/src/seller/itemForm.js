@@ -201,7 +201,7 @@ export const PRODUCT_TYPE_REQUIRED = "Choose a product type.";
 export const needsProductType = (f) => !(typeof f?.productTypeId === "string" && f.productTypeId.trim() !== "");
 
 // ctx.live: the item is live, or this save will make it live (Publish, or "start visible" on a new item). The database refuses the
-// same thing (migration 0186, publish_blocked / product_type_required); this says it before the trip. ctx.measure: see below.
+// same thing (migration 0189, publish_blocked / product_type_required); this says it before the trip. ctx.measure: see below.
 export const validateItemForm = (f, ctx = {}) => {
   const errors = {};
   if (ctx?.live && needsProductType(f)) errors.productTypeId = PRODUCT_TYPE_REQUIRED;

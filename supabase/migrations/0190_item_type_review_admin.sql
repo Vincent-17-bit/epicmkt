@@ -1,4 +1,4 @@
--- 0187: admin side of the "needs a product type" queue (item_type_review, filled by scripts/product-type-backfill.mjs, see 0186).
+-- 0190: admin side of the "needs a product type" queue (item_type_review, filled by scripts/product-type-backfill.mjs, see 0189).
 --   admin_item_type_review_list(status)         the queue with the shop and the candidate types the backfill found
 --   admin_resolve_item_type_review(item, type)  sets the type on the item (it stays live) and closes the entry
 --   admin_dismiss_item_type_review(item, note)  closes the entry and leaves the item as it is (the seller will fix it)

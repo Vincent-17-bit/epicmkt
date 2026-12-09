@@ -2,7 +2,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, sql, ids } from "./db.mjs";
 
-// 0185: a search, the results opened from it and the contacts that followed, tied by one random searchId and nothing about a person.
+// 0188: a search, the results opened from it and the contacts that followed, tied by one random searchId and nothing about a person.
 
 let c;
 const A = "20000000-0000-0000-0000-0000000000a1";

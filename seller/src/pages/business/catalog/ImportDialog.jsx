@@ -111,7 +111,7 @@ export default function ImportDialog({ open, premium, remaining, onClose, onImpo
     );
   }
 
-  // Rows with no product type import as drafts and cannot be made visible until the seller chooses one (migration 0186). A guess is shown, not applied.
+  // Rows with no product type import as drafts and cannot be made visible until the seller chooses one (migration 0189). A guess is shown, not applied.
   const needsType = useMemo(
     () => (result && !result.message ? resolveImportTypes(result.valid, [...types, { id: OTHER_TYPE_ID, name: "Other" }], { templateTypeId: chosen?.id ?? null, suggest: false }).needsType : []),
     [result, types, chosen]

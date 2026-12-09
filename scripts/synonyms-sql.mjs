@@ -1,4 +1,4 @@
-// The database copy of the synonym table (shared/src/search/synonyms.js) as the INSERT inside migration 0184.
+// The database copy of the synonym table (shared/src/search/synonyms.js) as the INSERT inside migration 0187.
 //   node scripts/synonyms-sql.mjs --write   rewrites the generated block of the migration
 //   node scripts/synonyms-sql.mjs           prints it
 // scripts/synonyms-sql.test.mjs fails when the migration and the table drift apart.

@@ -27,7 +27,7 @@ export async function logBusinessEvent({ businessId, type, itemId = null }) {
   }
 }
 
-// One row per search, open or contact that belongs to a search (log_search_interaction, migration 0185). The database reads the
+// One row per search, open or contact that belongs to a search (log_search_interaction, migration 0188). The database reads the
 // caller's address from the request headers, hashes it with a daily salt and rate-limits; nothing here sends an address or an account.
 // `kind` is search | open | view | chat | visit. Never throws.
 export async function logSearchInteraction(kind, p) {

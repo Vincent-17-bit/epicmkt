@@ -344,7 +344,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   // ---- Save ----
   const save = useCallback(async ({ stay, publish = false }) => {
     if (busyRef.current) return;
-    // A live item, or one being published now, needs a product type (the database refuses it too: migration 0186). Drafts may stay untyped.
+    // A live item, or one being published now, needs a product type (the database refuses it too: migration 0189). Drafts may stay untyped.
     const check = validateItemForm(form, { measure: type?.measure ?? null, live: live || publish });
     const optionsCheck = checkOptions(form.options);
     // Made to measure is checked only where the data layer can keep it (docs/requests/2026-11-07-b07-to-data-custom-size-storage.md).

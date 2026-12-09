@@ -319,7 +319,7 @@ export const toImportPayload = (valid) => valid.map((v) => ({ ...v.value, row: v
  * Settles the product type of every valid row. A row keeps the type it names (a known "product_type_id"); otherwise the template type the
  * seller picked in the dialog; otherwise a name that clearly maps to ONE type (high confidence) is given it. Anything else goes to
  * `needsType`, with its candidates, for the seller to settle (suggest: false never applies a guess: a clear one is listed as "not_applied"). "Other" is never guessed (a seller may name it). Nothing here makes a row
- * live: imported rows are drafts (seller_import_items), and the publish gate (0186) refuses an untyped one later, so needsType is a
+ * live: imported rows are drafts (seller_import_items), and the publish gate (0189) refuses an untyped one later, so needsType is a
  * to-do list, not a refusal.
  * @returns {{ typed: {row:number,value:object,source:"column"|"template"|"suggested",live:false}[], needsType: {row:number,name:string,reason:"no_match"|"several_match"|"not_applied"|"unknown_type",candidates:string[],live:false}[] }}
  */

@@ -34,7 +34,7 @@ import KitPage from "./pages/catalogue/KitPage.jsx";   // 11.7
 import RelationsPage from "./pages/catalogue/RelationsPage.jsx";   // C26
 import DepartmentsPage from "./pages/catalogue/DepartmentsPage.jsx";   // B28
 import TypeRequestsPage from "./pages/catalogue/TypeRequestsPage.jsx";   // B28
-import NeedsTypePage from "./pages/catalogue/NeedsTypePage.jsx";   // 0187
+import NeedsTypePage from "./pages/catalogue/NeedsTypePage.jsx";   // 0190
 import DemandPage from "./pages/catalogue/DemandPage.jsx";   // C30
 import TrendingPage from "./pages/catalogue/TrendingPage.jsx";   // 0146
 

@@ -1,4 +1,4 @@
-// Demo data for the "Items needing a type" page (migration 0187): live items the backfill could not give a type on its own.
+// Demo data for the "Items needing a type" page (migration 0190): live items the backfill could not give a type on its own.
 const wait = () => new Promise((r) => setTimeout(r, 0));
 const clone = (v) => JSON.parse(JSON.stringify(v));
 

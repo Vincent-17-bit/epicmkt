@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDatabase, connect, seedFixtures, tx, sql, ids } from "./db.mjs";
 
-// 0184: the synonym table in the database candidate path, behind search_settings.synonyms_enabled (off until switched on).
+// 0187: the synonym table in the database candidate path, behind search_settings.synonyms_enabled (off until switched on).
 
 let c;
 const anon = { role: "anon" };

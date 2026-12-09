@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB } from "./db.mjs";
 
-// 0186: a live item must have a product type. Drafts may stay untyped. New items were already refused without one by 0141.
+// 0189: a live item must have a product type. Drafts may stay untyped. New items were already refused without one by 0141.
 let c;
 before(async () => {
   c = await connect(await createDatabase({ database: "epicmkt_test_type_gate" }));

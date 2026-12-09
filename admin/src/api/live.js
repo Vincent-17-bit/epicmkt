@@ -801,7 +801,7 @@ export const listTypeRequests = (status = "pending") => detailRpc("admin_type_re
 export const listRequestTypes = listProductTypes;
 // outcome: "resolved" (with the type that now covers it) or "declined" (with a note the seller sees)
 export const resolveTypeRequest = (id, outcome, typeId = null, note = null) => detailRpc("admin_resolve_type_request", { p_id: id, p_outcome: outcome, p_type_id: typeId, p_note: note });
-// Items the backfill could not give a type (migration 0187). status: pending | resolved | dismissed | all
+// Items the backfill could not give a type (migration 0190). status: pending | resolved | dismissed | all
 // -> [{ itemId, itemName, reason: no_match | several_match | needs_details, candidates: [typeId], status, created_at, typeId, businessId, businessName, categoryId }]
 export const listItemTypeReview = (status = "pending") => detailRpc("admin_item_type_review_list", { p_status: status });
 // Sets the type (the item stays live). Refused with publish_blocked when the type has required details the item does not have yet.

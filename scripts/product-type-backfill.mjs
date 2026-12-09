@@ -6,7 +6,7 @@
 // Rules
 //   * Only items whose product_type_id is NULL are looked at. An item that has any type, "Other" included, is never touched.
 //   * A name that clearly maps to one type (suggestProductType, high confidence: one type ahead of every other) sets it. "Other" is
-//     never guessed. Anything else goes to item_type_review (migration 0186) as no_match or several_match, with its candidates.
+//     never guessed. Anything else goes to item_type_review (migration 0189) as no_match or several_match, with its candidates.
 //   * A live item whose new type asks for details it does not have is refused by the publish gate. It stays as it is, untyped and live,
 //     and is queued as needs_details, so the script never hides or breaks a live listing.
 //   * Idempotent: it only writes where product_type_id is still NULL, and a queue row is never replaced, so a review an admin has

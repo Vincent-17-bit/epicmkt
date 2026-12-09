@@ -26,7 +26,7 @@ export const STEPS = [
   { id: "media", label: "Media", short: "Media", component: MediaStep, visibleWhen: always, issues: issuesFor("media"), done: ({ mediaCount }) => mediaCount > 0 },
   { id: "basics", label: "Basics", short: "Basics", component: BasicsStep, visibleWhen: always, issues: issuesFor("basics"), done: ({ form }) => String(form.name ?? "").trim().length >= 2 },
   // Every item has a Type step: an item that went through the picker shows its type, and one with no type (an old item, an import) is
-  // asked for one here, because a live item must have a product type (migration 0186). "Other" counts as a type.
+  // asked for one here, because a live item must have a product type (migration 0189). "Other" counts as a type.
   { id: "type", label: "Type", short: "Type", component: TypeStep, visibleWhen: always, issues: issuesFor("type"), done: ({ form }) => !needsProductType(form) },
   // Item options (B07): colours, sizes, brands, weights, each combination with its own price, stock and photo. Every item can use it
   // (a loaf sold by brand and weight needs it as much as a phone does); only a plan without options hides it, unless the item already has some.

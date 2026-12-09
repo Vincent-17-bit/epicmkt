@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asAdmin } from "./db.mjs";
 
-// Migration 0187: the admin side of the "needs a type" queue the backfill (0186) fills.
+// Migration 0190: the admin side of the "needs a type" queue the backfill (0189) fills.
 let c;
 before(async () => {
   c = await connect(await createDatabase({ database: "epicmkt_test_type_review" }));

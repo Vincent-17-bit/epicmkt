@@ -16,7 +16,7 @@ describe("steps registry", () => {
     expect(STEPS.map((s) => s.label)).toEqual(["Media", "Basics", "Type", "Options", "Size guide", "Price and stock", "Details", "Review"]);
   });
 
-  it("shows every item the Type step, because a live item needs a product type (migration 0186)", () => {
+  it("shows every item the Type step, because a live item needs a product type (migration 0189)", () => {
     expect(visibleSteps(model()).map((s) => s.id)).toContain("type");
     expect(visibleSteps(model({ form: form({ productTypeId: "pt-dress" }) })).map((s) => s.id)).toContain("type");
     expect(visibleSteps(model({ form: form({ productTypeId: null }) })).map((s) => s.id)).toContain("type");
