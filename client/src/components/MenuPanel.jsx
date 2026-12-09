@@ -12,6 +12,7 @@ import { routes } from "../config/routes.js";
 import { infoLinks } from "../config/nav.js";
 import { Container, Button, IconButton, Skeleton } from "@epicmkt/ui";
 import ThemeSwitch from "./ThemeSwitch.jsx";
+import { CurrencyOptions } from "./CurrencySwitcher.jsx";
 import { useSavedCount } from "../stores/saved.js";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
 import { MENU_ID } from "./panelIds.js";
@@ -171,7 +172,10 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
             ))}
           </nav>
 
-          <ThemeSwitch className={styles.areaTheme} />
+          <div className={styles.areaTheme}>
+            <CurrencyOptions />
+            <ThemeSwitch />
+          </div>
         </Container>
       </div>
     </>

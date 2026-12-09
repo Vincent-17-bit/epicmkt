@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FLASH_MAX_DAYS, FLASH_MAX_MS, FLASH_QUICK, extendChoices, flashPrice, formatKes, renewInput, spanText, validateFlashSale, zoneLabel } from "@epicmkt/shared";
+import { FLASH_MAX_DAYS, FLASH_MAX_MS, FLASH_QUICK, extendChoices, flashPrice, formatShop, renewInput, spanText, validateFlashSale, zoneLabel } from "@epicmkt/shared";
 import * as api from "../../api/index.js";
 import { serverNow } from "../../lib/clock.js";
 import { errorText } from "../../lib/errors.js";
@@ -8,7 +8,7 @@ import styles from "./flash.module.css";
 import { fromLocalInput, stamp, toLocalInput } from "./flashTime.js";
 
 const describe = (sale) =>
-  sale.discountType === "percent" ? `${sale.discountValue}% off` : sale.discountType === "amount_off" ? `${formatKes(sale.discountValue)} off` : `Sale price ${formatKes(sale.discountValue)}`;
+  sale.discountType === "percent" ? `${sale.discountValue}% off` : sale.discountType === "amount_off" ? `${formatShop(sale.discountValue)} off` : `Sale price ${formatShop(sale.discountValue)}`;
 
 // Run an ended sale again: same item, discount, per-option prices, headline and note, for as long as the seller wants (up to 14 days).
 // It is a new sale (so it counts toward the plan's limits like any other) and every rule is checked first by the same code the
@@ -57,7 +57,7 @@ export function RenewPanel({ sale, quota, onDone, onCancel }) {
         <h3 className={styles.renewTitle}>Run this sale again</h3>
         <p className={styles.note}>
           {sale.itemName}: {describe(sale)}
-          {price !== null && ` (customers pay ${formatKes(price)} instead of ${formatKes(sale.regularPrice)} at today's price)`}
+          {price !== null && ` (customers pay ${formatShop(price)} instead of ${formatShop(sale.regularPrice)} at today's price)`}
         </p>
         {sale.variantTarget === "chosen" && sale.variantOverrides?.length > 0 && <p className={styles.note}>The same {sale.variantOverrides.length === 1 ? "option" : "options"} are on sale as before.</p>}
       </div>

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faChevronDown, faCircleCheck, faCopy, faTicket, faImage, faPlus } from "@fortawesome/free-solid-svg-icons";
-import { formatKes, offerValidity } from "@epicmkt/shared";
+import { formatMoney, offerValidity } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import LazyImage from "../components/LazyImage.jsx";
 import BusinessSection from "./BusinessSection.jsx";
@@ -112,7 +112,7 @@ export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem }) {
           <p className={styles.savings}>
             <span>{savings.text}</span>
             <strong className={styles.save}>
-              {labels.youSave} {formatKes(savings.save)}
+              {labels.youSave} {formatMoney(savings.save, deal.currency)}
             </strong>
           </p>
         )}
@@ -139,7 +139,7 @@ export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem }) {
                   </span>
                   <span className={styles.productText}>
                     <span className={styles.productName}>{product.name}</span>
-                    {Number.isFinite(product.price) && <span className={styles.productPrice}>{formatKes(product.price)}</span>}
+                    {Number.isFinite(product.price) && <span className={styles.productPrice}>{formatMoney(product.price, product.currency ?? deal.currency)}</span>}
                   </span>
                 </button>
               </li>

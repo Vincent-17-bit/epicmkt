@@ -2,6 +2,7 @@ import { normalizeText } from "../../../shared/src/utils.js";
 import { normalizeValueKey } from "../../../shared/src/openValues.js";
 import { coloursOf } from "../../../shared/src/search/search.js";
 import { COLOURS } from "../../../shared/src/search/data/facetCatalog.js";
+import { comparablePrice, getMoneyDisplay, symbolOf } from "../../../shared/src/money/index.js";
 import { matchesSizes, parseSizes, rangeCount, rangeText, sizeCounts, sizeFacets, writeSizes } from "./sizeFilters.js";
 
 // Everything a shopper can do to narrow or reorder the home page products. Pure functions over the product list, so
@@ -95,20 +96,26 @@ export function countActive(filters) {
 
 // The price a card is filtered and sorted by: the lowest one a buyer pays now (priceMin) when the item's combinations differ,
 // else the single price. An item with no price range behaves exactly as before.
-const price = (p) => (Number.isFinite(p.pricing?.priceMin) ? p.pricing.priceMin : Number.isFinite(p.pricing?.salePrice) ? p.pricing.salePrice : null);
+const storedPrice = (p) => (Number.isFinite(p.pricing?.priceMin) ? p.pricing.priceMin : Number.isFinite(p.pricing?.salePrice) ? p.pricing.salePrice : null);
+
+// The same figure the card shows, in the visitor's currency and in MAJOR units (what the Min and Max boxes hold). See comparablePrice in
+// shared/src/money/compare.js: the shop's own price in the same currency, the estimate in another, null when no usable rate (left out of a
+// price filter and sorted last, never compared as if the numbers were in the same currency).
+// `fx` is { currency, rates, now }; the browser's current display by default. The server passes its own, or none.
+const price = (p, fx = getMoneyDisplay()) => comparablePrice(storedPrice(p), p.pricing?.currency ?? p.currency, fx);
 const newest = (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 const SORTERS = {
   newest,
   // The blend itself happens in productQuery.pageOf (it needs the rotation hour); filtered here, a recommended list is newest first.
   recommended: newest,
-  price_asc: (a, b) => (price(a) ?? Infinity) - (price(b) ?? Infinity) || newest(a, b),
-  price_desc: (a, b) => (price(b) ?? -Infinity) - (price(a) ?? -Infinity) || newest(a, b),
+  price_asc: (a, b, fx) => (price(a, fx) ?? Infinity) - (price(b, fx) ?? Infinity) || newest(a, b),
+  price_desc: (a, b, fx) => (price(b, fx) ?? -Infinity) - (price(a, fx) ?? -Infinity) || newest(a, b),
   discount: (a, b) => (b.pricing?.discountPercent ?? 0) - (a.pricing?.discountPercent ?? 0) || newest(a, b),
   name: (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }) || newest(a, b)
 };
 
-export function applyFilters(products, filters) {
+export function applyFilters(products, filters, fx = getMoneyDisplay()) {
   const tokens = normalizeText(filters.q).split(" ").filter(Boolean);
   let min = filters.min === "" ? null : Number(filters.min);
   let max = filters.max === "" ? null : Number(filters.max);
@@ -126,7 +133,7 @@ export function applyFilters(products, filters) {
       if (!tokens.every((t) => hay.includes(t))) return false;
     }
     if (min !== null || max !== null) {
-      const value = price(p);
+      const value = price(p, fx);
       if (value === null) return false;
       if (min !== null && value < min) return false;
       if (max !== null && value > max) return false;
@@ -147,7 +154,8 @@ export function applyFilters(products, filters) {
     if (filters.photo && !p.imageUrl) return false;
     return true;
   });
-  return kept.sort(SORTERS[filters.sort] ?? SORTERS.newest);
+  const sorter = SORTERS[filters.sort] ?? SORTERS.newest;
+  return kept.sort((a, b) => sorter(a, b, fx));
 }
 
 // One brand, however it was typed: show the spelling most shops used. On a tie prefer one that is not ALL CAPITALS, then the one that
@@ -157,7 +165,7 @@ const commonSpelling = (spellings) =>
   [...spellings].sort((a, b) => b[1] - a[1] || shouting(a[0]) - shouting(b[0]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))[0][0];
 
 // What is on offer to filter by, counted over the whole list so the options do not shift as filters are chosen.
-export function facetsOf(products) {
+export function facetsOf(products, fx = getMoneyDisplay()) {
   const categories = new Map();
   const towns = new Map();
   const brands = new Map();
@@ -181,7 +189,7 @@ export function facetsOf(products) {
       brands.set(brandKey, entry);
     }
     for (const c of coloursOf(p)) colours.set(c, (colours.get(c) ?? 0) + 1);
-    const value = price(p);
+    const value = price(p, fx);
     if (value !== null) {
       min = Math.min(min, value);
       max = Math.max(max, value);
@@ -203,7 +211,11 @@ export function chipsOf(filters, { categoryName = (id) => id, townName = (slug) 
   const chips = [];
   if (filters.q.trim()) chips.push({ key: "q", label: `"${filters.q.trim()}"`, clear: (f) => ({ ...f, q: "" }) });
   if (filters.min !== "" || filters.max !== "") {
-    const label = filters.min !== "" && filters.max !== "" ? `KES ${filters.min} to ${filters.max}` : filters.min !== "" ? `KES ${filters.min} and up` : `Up to KES ${filters.max}`;
+    const cur = getMoneyDisplay().currency;
+    const sym = symbolOf(cur);
+    const lead = sym ? "" : `${cur} `;
+    const one = (v) => (sym ? `${sym}${v}` : v);
+    const label = filters.min !== "" && filters.max !== "" ? `${lead}${one(filters.min)} to ${one(filters.max)}` : filters.min !== "" ? `${lead}${one(filters.min)} and up` : `Up to ${lead}${one(filters.max)}`;
     chips.push({ key: "price", label, clear: (f) => ({ ...f, min: "", max: "" }) });
   }
   for (const id of filters.categories) chips.push({ key: `cat:${id}`, label: categoryName(id), clear: (f) => ({ ...f, categories: f.categories.filter((c) => c !== id) }) });
@@ -221,8 +233,8 @@ export function chipsOf(filters, { categoryName = (id) => id, townName = (slug) 
 }
 
 // Live option counts: each option shows how many products it would leave, given every OTHER filter in force.
-export function countsFor(products, filters) {
-  const without = (patch) => applyFilters(products, { ...filters, ...patch });
+export function countsFor(products, filters, fx = getMoneyDisplay()) {
+  const without = (patch) => applyFilters(products, { ...filters, ...patch }, fx);
   const tally = (rows, pick) => {
     const map = new Map();
     for (const p of rows) {

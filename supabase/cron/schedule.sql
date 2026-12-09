@@ -95,6 +95,25 @@ select cron.schedule(
   $$ select public.deletion_requests_expire(14); $$
 );
 
+-- fx-rates: every 6 hours (00:20, 06:20, 12:20, 18:20 UTC). Fetches USD exchange rates from two providers and stores one rate per currency
+-- (see supabase/functions/fx-rates). The providers update daily, so most runs change little; the 6-hour rhythm means an outage of one run never
+-- leaves the rates older than the 36 hours the site calls fresh. If a run fails the last good rate keeps being used until it is 72 hours old.
+select cron.schedule(
+  'fx-rates',
+  '20 */6 * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/fx-rates',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')
+    ),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 30000
+  );
+  $$
+);
+
 -- proofs-purge: 01:00 UTC = 04:00 Nairobi, off peak. Deletes proof uploads 90 days after their flag was resolved and
 -- uploads that were never finalized (pending for over an hour), from storage and from flag_attachments.
 select cron.schedule(
@@ -117,6 +136,7 @@ select cron.schedule(
 --   select jobid, jobname, schedule, active from cron.job;
 --   select cron.unschedule('dispatch-messages');
 --   select cron.unschedule('daily-lifecycle');
+--   select cron.unschedule('fx-rates');
 --   select cron.unschedule('proofs-purge');
 --   select cron.unschedule('media-gc');
 --   select cron.unschedule('search-rollups');

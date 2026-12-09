@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faChevronUp, faMagnifyingGlass, faSliders, faTableCellsLarge, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { EMPTY_SEARCH, SEARCH_SORTS, parseSearch, writeSearch } from "@epicmkt/shared";
+import { EMPTY_SEARCH, SEARCH_SORTS, parseSearch, writeSearch, getMoneyDisplay, symbolOf } from "@epicmkt/shared";
 import { Container, Skeleton } from "@epicmkt/ui";
 import { searchCatalog } from "../api/products/search.js";
 import { logEvent } from "../api/index.js";
@@ -452,7 +452,16 @@ function quickLabel(f, search) {
   if (picked.length > 1) return `${f.label} (${picked.length})`;
   return f.label;
 }
-const priceText = (s) => (s.min !== null && s.max !== null ? `KES ${s.min.toLocaleString("en-KE")} to ${s.max.toLocaleString("en-KE")}` : s.min !== null ? `From KES ${s.min.toLocaleString("en-KE")}` : `Up to KES ${s.max.toLocaleString("en-KE")}`);
+// The chip for a price range, in the currency the visitor browses in (the boxes they typed it in).
+const priceText = (s) => {
+  const cur = getMoneyDisplay().currency;
+  // "$50 to $200" for dollars, "KES 1,000 to 5,000" for a currency written with its code.
+  const n = (v) => v.toLocaleString("en-KE");
+  const sym = symbolOf(cur);
+  const one = (v) => (sym ? `${sym}${n(v)}` : n(v));
+  const lead = sym ? "" : `${cur} `;
+  return s.min !== null && s.max !== null ? `${lead}${one(s.min)} to ${one(s.max)}` : s.min !== null ? `From ${lead}${one(s.min)}` : `Up to ${lead}${one(s.max)}`;
+};
 
 // The filters in use, each a chip that takes itself off.
 function chipsOf(facets, search) {

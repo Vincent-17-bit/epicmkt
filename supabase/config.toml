@@ -99,6 +99,9 @@ verify_jwt = false
 [functions.daily-lifecycle]
 verify_jwt = false
 
+[functions.fx-rates]
+verify_jwt = false
+
 # Called by Safaricom, not by a signed-in user. The secret in the URL path is the protection.
 [functions.pay-callback]
 verify_jwt = false

@@ -8,6 +8,8 @@ import { measureTokens, splitMeasures } from "./measure.js";
 import { STRONG_MIN_WEIGHT, hasSynonyms, synonymApplies, synonymFactor, synonymsOf } from "./synonyms.js";
 import { normalizeValueKey } from "../openValues.js";
 import { deliveryInfo } from "../delivery.js";
+import { comparablePrice } from "../money/compare.js";
+import { getMoneyDisplay } from "../money/display.js";
 import { COLOURS, COMMON_FACETS, FACETS, KINDS, KIND_BY_ID, KIND_BY_TYPE, SERVICE_CATEGORIES, readNumber, readers } from "./data/facetCatalog.js";
 
 const SERVICE_KINDS = KINDS.filter((k) => k.service);
@@ -22,13 +24,29 @@ export const SEARCH_SORTS = [
   { id: "discount", label: "Biggest discount" }
 ];
 
+// Quick price ranges, in whole units of one currency (the one the visitor browses in). The ids are what the address carries, so they differ by currency.
 export const PRICE_PRESETS = [
-  { id: "0-1000", label: "Under KES 1,000", min: 0, max: 1000 },
-  { id: "1000-5000", label: "KES 1,000 to 5,000", min: 1000, max: 5000 },
-  { id: "5000-20000", label: "KES 5,000 to 20,000", min: 5000, max: 20000 },
-  { id: "20000-50000", label: "KES 20,000 to 50,000", min: 20000, max: 50000 },
-  { id: "50000-", label: "KES 50,000 & above", min: 50000, max: null }
+  { id: "0-1000", label: "Under KES 1,000", min: 0, max: 1000, currency: "KES" },
+  { id: "1000-5000", label: "KES 1,000 to 5,000", min: 1000, max: 5000, currency: "KES" },
+  { id: "5000-20000", label: "KES 5,000 to 20,000", min: 5000, max: 20000, currency: "KES" },
+  { id: "20000-50000", label: "KES 20,000 to 50,000", min: 20000, max: 50000, currency: "KES" },
+  { id: "50000-", label: "KES 50,000 & above", min: 50000, max: null, currency: "KES" }
 ];
+export const PRICE_PRESETS_USD = [
+  { id: "usd-0-10", label: "Under $10", min: 0, max: 10, currency: "USD" },
+  { id: "usd-10-50", label: "$10 to $50", min: 10, max: 50, currency: "USD" },
+  { id: "usd-50-200", label: "$50 to $200", min: 50, max: 200, currency: "USD" },
+  { id: "usd-200-500", label: "$200 to $500", min: 200, max: 500, currency: "USD" },
+  { id: "usd-500-", label: "$500 & above", min: 500, max: null, currency: "USD" }
+];
+const ALL_PRESETS = [...PRICE_PRESETS, ...PRICE_PRESETS_USD];
+export const presetsFor = (currency) => (currency === "USD" ? PRICE_PRESETS_USD : PRICE_PRESETS);
+
+// The visitor's currency and the rates for the search being run. Prices are compared in it (see comparablePrice), so the same listing can be inside a
+// price window for one visitor and outside it for another. A module-level value, set for the duration of one (synchronous) searchProducts call, because
+// describe() is cached per product and must not carry a price that depends on who is looking.
+let scope = null;
+const scopeFx = () => scope ?? getMoneyDisplay();
 
 const CONDITIONS = [
   { id: "new", label: "New" },
@@ -250,7 +268,10 @@ export function describe(p) {
     hay: new Set([...tokensOf(`${p.name} ${brand ?? ""} ${p.section ?? ""} ${withoutNegations(`${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)}`)} ${worksWithText(p)} ${(p.optionValues ?? []).join(" ")} ${p.business?.name ?? ""} ${p.business?.town ?? ""} ${k ? `${k.label} ${k.noun}` : ""}`), ...measureTokens(`${p.name} ${p.shortDescription ?? ""} ${p.description ?? ""} ${specText(p)} ${(p.optionValues ?? []).join(" ; ")}`)]),
     brandKey: normalizeValueKey(brand) || null,
     brand,
-    price: priceOf(p),
+    // The shop's own price and currency are fixed; the price a search compares is read when it is needed, in the current visitor's currency.
+    stored: priceOf(p),
+    currency: p.pricing?.currency ?? p.currency ?? "KES",
+    get price() { return comparablePrice(this.stored, this.currency, scopeFx()); },
     colours: coloursOf(p),
     // Colour is a filter only for things that come in colours (clothes, phones, sofas), never for bread or meat.
     colourable: Boolean(k?.facets.includes("colour")),
@@ -281,7 +302,8 @@ export const LISTING_TYPES = ["product", "service"];
 
 const LIST_KEYS = { brands: "brand", colours: "colour", conditions: "cond", deals: "deal", shops: "shop", towns: "town", counties: "county", store: "store", avail: "av" };
 const list = (v) => (v ? String(v).split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40) : []);
-const amount = (v) => (/^\d{1,9}$/.test(String(v ?? "")) ? Number(v) : null);
+// A price limit: whole units, or with up to two decimals (dollars and cents). A limit that is not a number is no limit, never a guess.
+const amount = (v) => (/^\d{1,9}(?:\.\d{1,2})?$/.test(String(v ?? "")) ? Number(v) : null);
 // "0.5-2", "0.5-" or "-2": a number range in the address. Anything else is ignored.
 const decimal = (v) => (/^\d{1,7}(?:\.\d{1,3})?$/.test(v) ? Number(v) : null);
 function rangeOf(v) {
@@ -306,7 +328,7 @@ export function parseSearch(params) {
   out.delivery = get("dlv") === "1";
   out.min = amount(get("min"));
   out.max = amount(get("max"));
-  out.price = PRICE_PRESETS.some((p) => p.id === get("price")) ? get("price") : "";
+  out.price = ALL_PRESETS.some((p) => p.id === get("price")) ? get("price") : "";
   out.sort = SEARCH_SORTS.some((s) => s.id === get("sort")) ? get("sort") : "featured";
   out.page = Math.min(500, Math.max(1, Math.round(Number(get("page"))) || 1));
   const keys = typeof params.keys === "function" ? [...params.keys()] : Object.keys(params);
@@ -387,7 +409,9 @@ const textHasWord = (d, t) => {
 };
 
 const priceWindow = (search) => {
-  const preset = PRICE_PRESETS.find((p) => p.id === search.price);
+  // A preset is in one currency: one chosen in another currency than the visitor is in now is not applied (its numbers would mean something else).
+  const found = ALL_PRESETS.find((p) => p.id === search.price);
+  const preset = found && found.currency === scopeFx().currency ? found : null;
   let min = search.min ?? preset?.min ?? null;
   let max = search.max ?? preset?.max ?? null;
   if (min !== null && max !== null && min > max) [min, max] = [max, min];
@@ -601,9 +625,9 @@ function buildFacets(matched, search, kinds) {
       const priced = others("price").map((r) => r.d.price).filter((n) => n !== null);
       const active = Boolean(search.price) || search.min !== null || search.max !== null;
       const facet = {
-        id: "price", label: "Price", type: "price", unit: "KES",
+        id: "price", label: "Price", type: "price", unit: scopeFx().currency,
         bounds: priced.length ? { min: Math.min(...priced), max: Math.max(...priced) } : null,
-        values: splits(PRICE_PRESETS.map((pr) => ({ ...pr, count: priced.filter((n) => n >= pr.min && (pr.max === null || n <= pr.max)).length, selected: search.price === pr.id })), priced.length)
+        values: splits(presetsFor(scopeFx().currency).map((pr) => ({ ...pr, count: priced.filter((n) => n >= pr.min && (pr.max === null || n <= pr.max)).length, selected: search.price === pr.id })), priced.length)
       };
       show(facet, active || new Set(priced).size >= 2);
     },
@@ -935,7 +959,17 @@ function rankGroups(products, groups, options) {
  * left out), `quick` the ids of the first few for the chips above the results, `listing` the products and services found.
  * `itemsOnly` skips the filters: the next page of a list already on screen needs only its cards.
  */
-export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEARCH_PAGE_SIZE, itemsOnly = false } = {}) {
+export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEARCH_PAGE_SIZE, itemsOnly = false, fx } = {}) {
+  const before = scope;
+  scope = fx ?? null;
+  try {
+    return searchProductsIn(products, search, { pageSize, itemsOnly });
+  } finally {
+    scope = before;
+  }
+}
+
+function searchProductsIn(products, search = EMPTY_SEARCH, { pageSize = SEARCH_PAGE_SIZE, itemsOnly = false } = {}) {
   const given = { ...EMPTY_SEARCH, ...search, facets: { ...(search.facets ?? {}) }, ranges: { ...(search.ranges ?? {}) } };
   const read = interpret(products, given);
   let s = read.search;

@@ -11,6 +11,7 @@ import { EMPTY_FILTERS } from "../../lib/productFilters.js";
 import { countsSummary, facetsSummary, pageOf } from "../../lib/productQuery.js";
 import { buildSuggestIndex, suggestFrom } from "../../lib/suggest.js";
 import { canonicalQuery } from "../../../api/_lib/productParams.js";
+import { getMoneyDisplay } from "@epicmkt/shared";
 
 const ENDPOINT = "/api/products";
 const TIMEOUT_MS = 8000;
@@ -82,14 +83,16 @@ export function invalidateProducts() {
 
 export async function getProductsPage(filters = EMPTY_FILTERS, { page = 1, pageSize, epoch, variant } = {}) {
   const opts = { page, ...(pageSize ? { pageSize } : {}), ...(Number.isInteger(epoch) ? { epoch } : {}), ...(Number.isInteger(variant) ? { variant } : {}) };
-  const result = await viaEndpoint(canonicalQuery("page", filters, opts), async () => pageOf(await fullList(), filters, opts));
+  // Price filters and sorts compare in the visitor's currency, so the endpoint is asked in it (the URL only carries it when it matters).
+  const { currency } = getMoneyDisplay();
+  const result = await viaEndpoint(canonicalQuery("page", filters, { ...opts, currency }), async () => pageOf(await fullList(), filters, opts));
   return { ...result, items: result.items.map(shaped) };
 }
 
-export const getProductFacets = () => viaEndpoint(canonicalQuery("facets"), async () => facetsSummary(await fullList()));
+export const getProductFacets = () => viaEndpoint(canonicalQuery("facets", EMPTY_FILTERS, { currency: getMoneyDisplay().currency }), async () => facetsSummary(await fullList()));
 
 export const getProductCounts = (filters = EMPTY_FILTERS) =>
-  viaEndpoint(canonicalQuery("counts", filters), async () => countsSummary(await fullList(), filters));
+  viaEndpoint(canonicalQuery("counts", filters, { currency: getMoneyDisplay().currency }), async () => countsSummary(await fullList(), filters));
 
 // Type-ahead: the endpoint answers from the database dictionary (or its snapshot). Unreachable: the same rules over the full list,
 // built once per list. Pictures come back as storage paths, turned into urls here like the grid's.

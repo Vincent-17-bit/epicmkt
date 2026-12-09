@@ -37,6 +37,9 @@ export * from "./seller/team.js";
 export * from "./variants.js";
 export * from "./options/index.js";
 
+// Money in more than one currency: currencies, rates, estimates, the visitor display currency. See shared/src/money/.
+export * from "./money/index.js";
+
 // Contract v1 (W0): product types, option/price contracts, validators, lazy fixtures. See docs/contracts/.
 export * from "./contracts/index.js";
 
@@ -65,7 +68,7 @@ export { lineTotal, sumTotals } from "./pricing/money.js";
 
 // Measured quantity (units | measure | none): normalizeQuantity, checkQuantity, quantityRules, measuredLine, measureTotal.
 export { QUANTITY_MODES, quantityModeOf, quantityRules, checkQuantity, normalizeQuantity, parseAmount } from "./quantity.js";
-export { measureTotal, measuredMessage, measuredLine, amountText, formatAmount, perUnitText } from "./pricing/measure.js";
+export { measureTotal, measuredMessage, measuredLine, amountText, formatAmount, perUnitText, perUnitTextNative } from "./pricing/measure.js";
 
 // Quantity tier pricing.
 export * from "./pricing/tiers.js";
@@ -103,3 +106,4 @@ export * from "./productType/registry.js";
 export * from "./shareLinks.js";
 export * from "./item/worksWith.js";
 export * from "./item/worksWithTypes.js";
+export * from "./places.js";

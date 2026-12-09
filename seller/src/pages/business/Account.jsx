@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BUSINESS_TIME_ZONE, PASSWORD_MESSAGES, formatDate, passwordProblems, safeShopZone, shopZoneLabel, zonedParts } from "@epicmkt/shared";
+import { BUSINESS_TIME_ZONE, CURRENCIES, PASSWORD_MESSAGES, SUPPORTED_CURRENCIES, currencyForCountry, formatDate, passwordProblems, safeShopZone, shopZoneLabel, zonedParts } from "@epicmkt/shared";
 import { planLabel } from "@epicmkt/shared/billing";
 import * as api from "../../api/index.js";
 import { errorText } from "../../lib/errors.js";
+import { FACTS_KEY } from "../../lib/useBusinessFacts.js";
 import { PASSWORD_HINT, isEmail, signInSetup } from "../../lib/signIn.js";
 import { STRIKE_LEAD, STRIKE_RISKS } from "../../lib/strikes.js";
 import ShopPhotos from "../../components/shopPhotos/ShopPhotos.jsx";
@@ -265,6 +266,67 @@ const clockIn = (zone) => {
   return p ? `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}` : "";
 };
 
+// Where the shop is based, and the one currency it prices in (migration 0162). Only these two currencies exist so far; every country outside Kenya prices in
+// US dollars until more are added. Chosen before the first item: after that every amount has a meaning in that currency and the database refuses a change.
+const SHOP_COUNTRIES = [["KE", "Kenya"], ["US", "United States"], ["UG", "Uganda"], ["TZ", "Tanzania"], ["RW", "Rwanda"], ["ET", "Ethiopia"], ["ZA", "South Africa"], ["GB", "United Kingdom"], ["CA", "Canada"], ["AE", "United Arab Emirates"], ["IN", "India"]];
+
+function ShopCurrency() {
+  const qc = useQueryClient();
+  const shop = useQuery({ queryKey: ["shop-preview"], queryFn: api.getShopPreview, retry: false });
+  const savedCurrency = shop.data?.shop?.currency ?? "KES";
+  const savedCountry = shop.data?.shop?.country ?? "KE";
+  const [country, setCountry] = useState(null);
+  const [currency, setCurrency] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const countryValue = country ?? savedCountry;
+  // Choosing a country suggests its currency (Kenya: shillings, anywhere else: dollars); the seller can still choose.
+  const currencyValue = currency ?? (country !== null ? currencyForCountry(country) ?? savedCurrency : savedCurrency);
+  const dirty = countryValue !== savedCountry || currencyValue !== savedCurrency;
+
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      await api.setCurrency(currencyValue, countryValue);
+      setCountry(null);
+      setCurrency(null);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["shop-preview"] }), qc.invalidateQueries({ queryKey: FACTS_KEY })]);
+      setMsg(`Saved. You now price in ${CURRENCIES[currencyValue].name}s (${currencyValue}).`);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={ui.card} aria-labelledby="cur-title">
+      <h2 id="cur-title">Shop country and currency</h2>
+      <p className={ui.muted}>Every price you enter is in this currency, and it is the price you are paid. Buyers anywhere see your prices converted to the currency they browse in (marked with ≈), so a buyer in Kenya sees shillings and a buyer in the United States sees dollars. Choose this before you add your first item: it cannot change afterwards.</p>
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor="shop-country">Country</label>
+        <select id="shop-country" className={ui.input} value={countryValue} onChange={(e) => { setCountry(e.target.value); setCurrency(null); setMsg(""); }} disabled={busy || shop.isLoading}>
+          {SHOP_COUNTRIES.some(([c]) => c === countryValue) ? null : <option value={countryValue}>{countryValue}</option>}
+          {SHOP_COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+        </select>
+      </div>
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor="shop-currency">Currency</label>
+        <select id="shop-currency" className={ui.input} value={currencyValue} onChange={(e) => { setCurrency(e.target.value); setMsg(""); }} disabled={busy || shop.isLoading}>
+          {SUPPORTED_CURRENCIES.map((c) => <option key={c} value={c}>{c}, {CURRENCIES[c].name}</option>)}
+        </select>
+        <span className={ui.muted}>Shops outside Kenya price in US dollars for now. More currencies will be added.</span>
+      </div>
+      {error && <p className={ui.error} role="alert">{error}</p>}
+      {msg && <p role="status" data-testid="shop-currency-saved">{msg}</p>}
+      <button type="button" className={ui.btn} onClick={save} disabled={busy || !dirty}>{busy ? "Saving" : "Save country and currency"}</button>
+    </section>
+  );
+}
+
 function ShopTimeZone() {
   const qc = useQueryClient();
   const shop = useQuery({ queryKey: ["shop-preview"], queryFn: api.getShopPreview, retry: false });
@@ -341,6 +403,7 @@ export default function Account() {
       <SignInSummary business={b} />
 
       <ShopTimeZone />
+      <ShopCurrency />
 
       <section className={ui.card} aria-labelledby="strike-title">
         <h2 id="strike-title">Strikes</h2>

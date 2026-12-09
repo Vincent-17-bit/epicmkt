@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { LazyImage, Skeleton, resizedUrl } from "@epicmkt/ui";
-import { formatKes } from "@epicmkt/shared";
+import { formatMoney } from "@epicmkt/shared";
 import QuantityStepper from "../QuantityStepper.jsx";
 import { savedList } from "../../lib/savedList.js";
 import { t } from "../../i18n/index.js";
@@ -51,7 +51,7 @@ export default function SavedLine({ line, loading, goTo }) {
         {loading && !gone ? (
           <Skeleton width="3.5rem" height="0.9rem" />
         ) : line.total !== null ? (
-          <span className={styles.price}>{formatKes(line.total)}</span>
+          <span className={styles.price}>{formatMoney(line.total, line.currency)}</span>
         ) : null}
         <button type="button" className={styles.trash} aria-label={fill("saved.removeItem", { name: line.name })} title={t("saved.remove")} onClick={() => removeLines([line.key])}>
           <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />

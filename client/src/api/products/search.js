@@ -1,6 +1,7 @@
 // Product search for the /products page. Demo: the in-memory backend's products. Live: the cached /api/products endpoint
 // answers `op=search` from its snapshot; if it cannot be reached, the full public list is loaded once and the same shared
 // searchProducts() runs here, so a problem with the endpoint makes search slower, never broken.
+import { getMoneyDisplay } from "@epicmkt/shared";
 import * as backend from "@epicmkt/backend";
 import { searchProducts, writeSearch } from "@epicmkt/shared";
 import { isLive } from "../flash/mode.js";
@@ -27,6 +28,9 @@ async function viaEndpoint(search, itemsOnly) {
   const query = writeSearch(search);
   query.set("op", "search");
   if (itemsOnly) query.set("view", "items");
+  // Prices, the price range and the price filters are compared in the visitor's currency, so the question carries it.
+  const { currency } = getMoneyDisplay();
+  if (currency !== "KES") query.set("cur", currency);
   const res = await fetch(`${ENDPOINT}?${query}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("application/json")) throw new Error(`search_${res.status}`);
   const data = await res.json();

@@ -19,14 +19,15 @@ export { FEED_MAX_PAGES };
 /**
  * One page of the list. Shallow on purpose: at most `maxPages` pages exist (lib/feed.js); `capped` says more products match
  * than those pages hold, so the page can invite the visitor to narrow the list instead of paging on.
+ * `fx` is { currency, rates, now }: the visitor's currency, in which price filters and price sorts are compared (see price() in productFilters.js).
  * A recommended list is the blended feed of `epoch` (the visitor's rotation hour and variant); every other sort is a plain sort.
  */
-export function pageOf(products, filters, { page = 1, pageSize = PAGE_SIZE, epoch = null, variant = 0, maxPages = FEED_MAX_PAGES } = {}) {
+export function pageOf(products, filters, { page = 1, pageSize = PAGE_SIZE, epoch = null, variant = 0, maxPages = FEED_MAX_PAGES, fx } = {}) {
   const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.round(pageSize) || PAGE_SIZE));
   const number = Math.max(1, Math.round(page) || 1);
   const recommended = (filters?.sort ?? EMPTY_FILTERS.sort) === "recommended";
   const hour = Number.isInteger(epoch) ? epoch : epochOf();
-  const rows = applyFilters(products, recommended ? { ...filters, sort: "newest" } : filters);
+  const rows = applyFilters(products, recommended ? { ...filters, sort: "newest" } : filters, fx);
   const ordered = recommended ? blendFeed(rows, { epoch: hour, variant: clampVariant(variant), pageSize: size, limit: maxPages * size }) : rows;
   // A recommended list leaves out what was added during its hour (it joins the next hour's order), so it counts its own pool.
   const count = recommended ? ordered.poolSize : rows.length;
@@ -47,14 +48,14 @@ export function pageOf(products, filters, { page = 1, pageSize = PAGE_SIZE, epoc
 }
 
 // What can be filtered by, over the whole catalogue (it does not shift as filters are chosen).
-export function facetsSummary(products) {
-  const f = facetsOf(products);
+export function facetsSummary(products, fx) {
+  const f = facetsOf(products, fx);
   return { total: products.length, categories: f.categories, towns: f.towns, brands: f.brands, colours: f.colours, price: f.price, sizes: f.sizes };
 }
 
 // Live option counts for the filter sheet, as JSON (Maps become pair lists).
-export function countsSummary(products, filters) {
-  const c = countsFor(products, filters);
+export function countsSummary(products, filters, fx) {
+  const c = countsFor(products, filters, fx);
   return { categories: [...c.categories], towns: [...c.towns], brands: [...c.brands], colours: [...c.colours], sizes: [...c.sizes], flags: c.flags };
 }
 

@@ -1,6 +1,6 @@
 // "KES 144 per kg" / "KES 4 per L" / "KES 250 per piece" under a price when the size is a weight, a volume or a pack of pieces (A21, C23).
 import { parse, toBase } from "./scales/index.js";
-import { formatKes } from "./utils.js";
+import { formatMoney } from "./money/display.js";
 import { PRODUCT_TYPES } from "./contracts/productTypes.js";
 
 const SCALES = { weight: { base: 1000, unit: "kg" }, volume: { base: 1000, unit: "L" } };
@@ -56,35 +56,37 @@ export function multipackOf(size) {
   return measure && measure.amount > 0 ? { n, measure } : null;
 }
 
-const money = (amount, unit) => ({ amount, unit, text: `${formatKes(amount)} per ${unit}` });
-const perMeasure = (p, { scale, amount }, small = false) => {
+// `currency` is what the price is in (the shop's); the text is written in the visitor's currency like every other price (an estimate with
+// ≈ when it differs). Amounts stay whole storage units of the shop's currency: shillings, or cents.
+const money = (amount, unit, currency) => ({ amount, unit, ...(currency ? { currency } : {}), text: `${formatMoney(amount, currency)} per ${unit}` });
+const perMeasure = (p, { scale, amount }, small = false, currency) => {
   const { base, unit } = SCALES[scale];
-  if (small) return money(Math.round((p * 100) / amount), `100 ${unit === "kg" ? "g" : "ml"}`);
-  return money(Math.round((p * base) / amount), unit);
+  if (small) return money(Math.round((p * 100) / amount), `100 ${unit === "kg" ? "g" : "ml"}`, currency);
+  return money(Math.round((p * base) / amount), unit, currency);
 };
 
 /** Every unit price the size supports, best first: a weight or volume gives per kg / per L; a pack count gives per piece (or per pair); a multipack gives both, per piece then per kg / L. Whole shillings, half up. -> [{ amount, unit, text }] */
 export function unitPrices(price, size, allow = {}) {
-  const { measure = true, count: counts = true, small = false } = allow;
+  const { measure = true, count: counts = true, small = false, currency } = allow;
   const p = Number(price);
   if (!Number.isFinite(p) || p <= 0) return [];
   const out = [];
   const single = measureOf(size);
   if (single) {
-    if (measure && single.amount > 0) out.push(perMeasure(p, single, small));
+    if (measure && single.amount > 0) out.push(perMeasure(p, single, small, currency));
     return out;
   }
   const multi = multipackOf(size);
   if (multi) {
     const each = Math.round(p / multi.n);
-    if (counts && each >= 1) out.push(money(each, "piece"));
-    if (measure) out.push(perMeasure(p, { scale: multi.measure.scale, amount: multi.measure.amount * multi.n }, small));
+    if (counts && each >= 1) out.push(money(each, "piece", currency));
+    if (measure) out.push(perMeasure(p, { scale: multi.measure.scale, amount: multi.measure.amount * multi.n }, small, currency));
     return out;
   }
   const count = counts ? pieceCountOf(size) : null;
   if (count) {
     const each = Math.round(p / count.n);
-    if (each >= 1) out.push(money(each, count.unit));
+    if (each >= 1) out.push(money(each, count.unit, currency));
   }
   return out;
 }

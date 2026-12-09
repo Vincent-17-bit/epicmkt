@@ -1,4 +1,4 @@
-import { LABEL_SETS, amountText, formatKes, greetingProblems, labelFor, lineTotal, perUnitText, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify, sumTotals } from "@epicmkt/shared";
+import { LABEL_SETS, amountText, formatMoney, formatNative, greetingProblems, labelFor, lineTotal, perUnitTextNative, priceTiered, quantityModeOf, quantityRules, renderGreeting, slugify, sumTotals } from "@epicmkt/shared";
 import { isServiceItem } from "./listing.js";
 import { HIGHLIGHT_LIMIT, SPEC_GROUPS, buildSpecGroups, countRows, normalizeHighlights } from "@epicmkt/ui";
 
@@ -64,11 +64,11 @@ export function quantityInfo(item, variant = null) {
  * What the buyer is ordering: { qty, unit (price of one), total, measure, unitLabel }. The unit price is the one the page shows (flash and
  * sale applied); quantity tiers price the whole order by their own rule. Null when there is nothing to order (no price).
  */
-export function orderLine({ shown, tiers = null, info = null, qty }) {
+export function orderLine({ shown, tiers = null, info = null, qty, currency }) {
   const one = Number.isFinite(shown?.salePrice) ? shown.salePrice : Number.isFinite(shown?.regularPrice) ? shown.regularPrice : null;
   if (one === null && !tiers) return null;
   const total = tiers ? priceTiered({ tiers: tiers.tiers, mode: tiers.mode, qty }).total : lineTotal(one, qty);
-  return { qty, unit: one, total, measure: info?.mode === "measure", unitLabel: info?.unit ?? null };
+  return { qty, unit: one, total, measure: info?.mode === "measure", unitLabel: info?.unit ?? null, currency: currency ?? shown?.currency ?? "KES" };
 }
 
 export function choiceLines(option, variant) {
@@ -93,11 +93,13 @@ const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " 
 
 export function orderMessage({ item, shop = "", choices = [], order }) {
   const verb = item.kind === "service" ? "book" : "order";
+  // The message goes to the seller, so every amount is in the SELLER's currency, exactly as listed. Never an estimate.
+  const cur = order.currency ?? item.currency;
   const lines = [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, "", `*${plain(item.name)}*`];
   for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
   lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);
-  if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitText(order.unit, order.unitLabel) : `${formatKes(order.unit)} each`}`);
-  lines.push(`Total: ${formatKes(order.total)}`, "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
+  if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitTextNative(order.unit, order.unitLabel, cur) : `${formatNative(order.unit, cur)} each`}`);
+  lines.push(`Total: ${formatNative(order.total, cur)}`, "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
   return lines.join("\n");
 }
 
@@ -107,16 +109,16 @@ export function chatMessage({ item, variant, pricing, greeting }) {
   // The seller's own greeting wins when they saved a valid one. {item} and {price} are filled in; it never carries links or numbers.
   if (typeof greeting === "string" && greeting.trim() && greetingProblems(greeting).length === 0) {
     const live = shown && Number.isFinite(shown.regularPrice) ? (shown.savings > 0 ? shown.salePrice : shown.regularPrice) : null;
-    const text = renderGreeting(greeting, { item: name, price: live === null ? "" : formatKes(live) });
+    const text = renderGreeting(greeting, { item: name, price: live === null ? "" : formatNative(live, item.currency) });
     return text;
   }
   if (!shown || !Number.isFinite(shown.regularPrice)) return `Hi, I saw ${name} on EpicMKT`;
   // An option's own sale price (not a flash sale) says what the buyer would pay, without the flash wording.
-  if (shown.plainSale) return `Hi, I saw ${name} (${formatKes(shown.savings > 0 ? shown.salePrice : shown.regularPrice)}) on EpicMKT`;
+  if (shown.plainSale) return `Hi, I saw ${name} (${formatNative(shown.savings > 0 ? shown.salePrice : shown.regularPrice, item.currency)}) on EpicMKT`;
   if (shown.savings > 0) {
-    return `Hi, I saw the flash sale on ${name}: ${formatKes(shown.salePrice)} (was ${formatKes(shown.regularPrice)}) on EpicMKT`;
+    return `Hi, I saw the flash sale on ${name}: ${formatNative(shown.salePrice, item.currency)} (was ${formatNative(shown.regularPrice, item.currency)}) on EpicMKT`;
   }
-  return `Hi, I saw ${name} (${formatKes(shown.regularPrice)}) on EpicMKT`;
+  return `Hi, I saw ${name} (${formatNative(shown.regularPrice, item.currency)}) on EpicMKT`;
 }
 
 export function offerTarget(offer, business) {
@@ -145,7 +147,7 @@ export function countdown(ms) {
 export function offerValueLabel(offer) {
   if (offer.valueText) return offer.valueText;
   if (offer.kind === "percent_off" && offer.value != null) return `${offer.value}% off`;
-  if (offer.kind === "amount_off" && offer.value != null) return `${formatKes(offer.value)} off`;
+  if (offer.kind === "amount_off" && offer.value != null) return `${formatMoney(offer.value, offer.currency)} off`;
   if (offer.kind === "freebie") return "Free gift";
   if (offer.kind === "free_service") return "Free";
   return "Offer";
@@ -250,7 +252,7 @@ export function listMessage({ business, lines }) {
 
   // The second line of a row: how many, and the money (or what is still missing).
   const detail = (l) => {
-    const money = Number.isFinite(l.total) ? formatKes(l.total) : null;
+    const money = Number.isFinite(l.total) ? formatNative(l.total, l.currency) : null;
     const ask = l.status === "choose_options" || l.status === "option_gone" ? "Which option?" : "Price?";
     // A measured line says its amount ("1.5 kg"); a counted service its count ("50 pages"); a product how many, in the shop's own unit when
     // it prices by one ("5 bags"), else "Qty 5", and nothing at all for a single one.
@@ -299,7 +301,7 @@ export function listMessage({ business, lines }) {
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     out.push("");
-    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`, "");
+    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatNative(total, priced[0]?.currency)}`, "");
     out.push(closing, "Sent from EpicMKT");
     return out.join("\n");
   };

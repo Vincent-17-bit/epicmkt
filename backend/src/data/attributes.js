@@ -69,5 +69,8 @@ export const attributesById = {
   b_042: { sells: ["shoes", "sneakers", "formal", "sportswear", "bags"], for: ["men", "women", "kids"], condition: "both", footwear: true, "footwear-types": ["sneakers", "formal", "boots", "school", "sandals"], sizes: "Shoes 28 to 46", fitting: true, exchanges: false, delivery: false, payment: pay.cm },
 
   b_043: { sells: ["cookware", "dinnerware", "appliances", "storage", "bedding", "curtains", "cleaning", "decor"], brands: "Ramtons, Hotpoint, Von, Nunix", condition: ["new"], warranty: "1-year", "gift-sets": true, wholesale: false, delivery: true, "delivery-fee": 200, "delivery-radius": 20, payment: pay.cma },
-  b_044: { sells: ["cookware", "cookers", "appliances", "storage", "bathroom", "lighting"], brands: "Prestige, Jikokoa, Ramtons", condition: ["new", "refurbished"], warranty: "6-months", "gift-sets": false, wholesale: true, delivery: true, "delivery-fee": 250, "delivery-radius": 30, payment: pay.cmc }
+  b_044: { sells: ["cookware", "cookers", "appliances", "storage", "bathroom", "lighting"], brands: "Prestige, Jikokoa, Ramtons", condition: ["new", "refurbished"], warranty: "6-months", "gift-sets": false, wholesale: true, delivery: true, "delivery-fee": 250, "delivery-radius": 30, payment: pay.cmc },
+  // Shops outside Kenya. Nothing here is priced in shillings: no delivery fee, radius or price board.
+  b_045: { sells: ["audio", "peripherals"], brands: "Sony, Audio-Technica, JBL, Fluance", condition: ["new"], warranty: "1-year", installation: false, repairs: false, installments: false, bulk: false, delivery: false, payment: ["card"] },
+  b_046: { "shop-type": "mini", sells: ["drinks"], "farm-fresh": false, wholesale: false, delivery: false, payment: ["card"] }
 };

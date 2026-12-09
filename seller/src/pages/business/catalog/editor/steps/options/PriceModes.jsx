@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from "react";
-import { collapseToPriceAxes, formatKes as kes, groupPrice, inferPriceAxes, setUnitsByAxis, groupSold, liveRows, priceIssues, priceLayout, rowKeyOf, setBasePlusDifference, setGroupPrice, setGroupSold, setRelativePrice, summarize } from "@epicmkt/shared";
+import { collapseToPriceAxes, formatShop as kes, groupPrice, inferPriceAxes, setUnitsByAxis, groupSold, liveRows, priceIssues, priceLayout, rowKeyOf, setBasePlusDifference, setGroupPrice, setGroupSold, setRelativePrice, summarize } from "@epicmkt/shared";
 import ed from "../../editor.module.css";
 import s from "./options.module.css";
 
-const formatKes = (n) => kes(n, { decimals: 0 });
+const formatShop = (n) => kes(n, { decimals: 0 });
 const valueLabel = (axis, id) => axis.values.find((v) => v.id === id)?.label ?? id;
 const nameOf = (options) => (r) => options.axes.map((a) => valueLabel(a, r.choice[a.key])).join(" ");
 
@@ -170,7 +170,7 @@ export default function PriceModes({ options, set, announce, itemPrice, itemUnit
       {priceAxes !== null && !anyUnit && issues.some((i) => i.kind === "far") && (
         <p className={s.hint}>Selling packs of different sizes? Set the unit for each size above, such as per 3 cubes and per jar of 48, so a small pack is not compared with a big one.</p>
       )}
-      {priceAxes !== null && <p className={s.hint} role="status">{sum.combos} {sum.combos === 1 ? "combination" : "combinations"}, {sum.inStock} in stock{sum.from !== null ? `, from ${formatKes(sum.from)}` : ""}</p>}
+      {priceAxes !== null && <p className={s.hint} role="status">{sum.combos} {sum.combos === 1 ? "combination" : "combinations"}, {sum.inStock} in stock{sum.from !== null ? `, from ${formatShop(sum.from)}` : ""}</p>}
     </section>
   );
 }

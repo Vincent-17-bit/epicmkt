@@ -312,7 +312,7 @@ test("the views expose only customer-safe columns", async () => {
   await rejects(c, anon, `select hidden_by_admin from public_offers`, [], /column "hidden_by_admin" does not exist/);
   await rejects(c, anon, `select business_id, updated_at from public_offer_items`, [], /column "updated_at" does not exist/);
   const cols = Object.keys((await tx(c, anon, (k) => sql(k, `select * from public_offers limit 1`)))[0]);
-  assert.deepEqual(cols, ["id", "business_id", "title", "description", "starts_at", "ends_at", "created_at", "kind", "config", "conditions", "chip_text", "code", "terms", "items", "scope"]);
+  assert.deepEqual(cols, ["id", "business_id", "title", "description", "starts_at", "ends_at", "created_at", "kind", "config", "conditions", "chip_text", "code", "terms", "items", "scope", "currency", "country"]);
 });
 
 test("a saved offer passes the same checks in the shared engine", async () => {

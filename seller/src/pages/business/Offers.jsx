@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { OfferChip, Offers as OfferTickets } from "@epicmkt/ui";
 import {
-  OFFER_DAYS, OFFER_DAY_NAMES, conditionsText, dealOf, formatDateTime, formatKes, getUserTimeZone, kindsFor, localInputToUtcIso, offerHeadline, offerLabel, offerPhase, offerQuota, offerScope, recipesFor, utcToLocalInput, validateOffer, zoneLabel,
+  OFFER_DAYS, OFFER_DAY_NAMES, conditionsText, dealOf, formatDateTime, formatShop, getShopCurrency, getUserTimeZone, kindsFor, localInputToUtcIso, offerHeadline, offerLabel, offerPhase, offerQuota, offerScope, recipesFor, utcToLocalInput, validateOffer, zoneLabel,
 } from "@epicmkt/shared";
 import * as api from "../../api/index.js";
 import { mediaUrl } from "../../api/shape.js";
@@ -197,7 +197,7 @@ function OfferForm({ initial, id, items, quota, now, onDone, onCancel }) {
               const entry = form.items.find((e) => e.itemId === i.id);
               return (
                 <li key={i.id} className={styles.pick}>
-                  <label className={styles.radio}><input type="checkbox" checked={Boolean(entry)} onChange={() => toggleItem(i.id)} />{i.name}<span className={ui.muted}>{i.price > 0 ? formatKes(i.price) : ""}</span></label>
+                  <label className={styles.radio}><input type="checkbox" checked={Boolean(entry)} onChange={() => toggleItem(i.id)} />{i.name}<span className={ui.muted}>{i.price > 0 ? formatShop(i.price) : ""}</span></label>
                   {entry && form.kind === "bundle" && (
                     <select className={ui.input} aria-label={`Role of ${i.name}`} value={entry.role} onChange={(e) => setRole(i.id, e.target.value)}>
                       <option value="main">Main product</option>
@@ -324,7 +324,27 @@ function OfferRow({ offer, items, now, onEdit, onChanged }) {
   );
 }
 
+// Offers hold several amounts (an amount off, a bundle price, a minimum spend) in a form built for whole shillings. Until it is converted, a shop that prices
+// in another currency gets a notice instead of a form that would store cents as shillings. Flash sales, which are converted, are the alternative.
+function OffersNotYet({ cur }) {
+  return (
+    <div className={ui.page}>
+      <h1>Offers</h1>
+      <p role="status" data-testid="offers-not-yet-for-currency" className={ui.card}>
+        Offers are not available for shops that price in {cur} yet. They are built for whole-shilling prices and will come to {cur} shops next.
+        You can already run a <Link to="/business/flash">flash sale</Link> with a percentage or an amount off in {cur}.
+      </p>
+    </div>
+  );
+}
+
 export default function Offers() {
+  const cur = getShopCurrency();
+  if (cur !== "KES") return <OffersNotYet cur={cur} />;
+  return <OffersPage />;
+}
+
+function OffersPage() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(null);
   useServerClock();

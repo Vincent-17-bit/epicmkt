@@ -5,6 +5,14 @@
 //  2. Cache hit rate: the CDN caches by URL. If "?b=1&a=2" and "?a=2&b=1", or a location that differs by one metre, were
 //     different URLs, nobody would ever share a cached answer. canonicalQuery() gives one URL per distinct question.
 
+import { DEFAULT_CURRENCY, isSupportedCurrency } from "../../../shared/src/money/index.js";
+
+// The currency the visitor's Min/Max boxes, price sort and price range are in; anything but a supported currency is the default.
+const currencyParam = (value) => {
+  const up = String(value ?? "").trim().toUpperCase();
+  return isSupportedCurrency(up) ? up : DEFAULT_CURRENCY;
+};
+
 const SORTS = new Set(["relevance", "distance", "rating", "newest", "price_asc", "price_desc"]);
 const OPS = new Set(["categories", "towns", "counties", "search", "facets", "suggest", "featured", "nearby", "similar"]);
 
@@ -64,11 +72,12 @@ export function parseRequest(searchParams) {
           seed: text(get("seed"), 40) ?? 0,
           page: num(get("page"), { min: 1, max: 10_000, int: true }) ?? 1,
           pageSize: num(get("pageSize"), { min: 1, max: 48, int: true }) ?? 12,
+          currency: currencyParam(get("currency")),
           ...coords(get)
         }
       };
     case "facets":
-      return { op, params: { query: text(get("query")) ?? "", categoryId: text(get("categoryId")) } };
+      return { op, params: { query: text(get("query")) ?? "", categoryId: text(get("categoryId")), currency: currencyParam(get("currency")) } };
     case "suggest":
       return { op, params: { prefix: text(get("prefix"), 60) ?? "", limit: num(get("limit"), { min: 1, max: 20, int: true }) ?? 6 } };
     case "featured":

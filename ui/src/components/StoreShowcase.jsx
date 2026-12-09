@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import { formatKes, listedOnly } from "@epicmkt/shared";
+import { formatMoney, listedOnly } from "@epicmkt/shared";
 import { isPreview } from "../preview.js";
 import LazyImage from "./LazyImage.jsx";
 import { OpenStatus, VerifiedMark } from "./Marks.jsx";
@@ -122,7 +122,7 @@ export default function StoreShowcase({
                   </span>
                   <span className={styles.label}>
                     <span className={styles.itemName}>{item.name}</span>
-                    {Number.isFinite(price) && <span className={styles.price}>{formatKes(price)}</span>}
+                    {Number.isFinite(price) && <span className={styles.price}>{formatMoney(price, item.currency)}</span>}
                   </span>
                 </Link>
               </li>

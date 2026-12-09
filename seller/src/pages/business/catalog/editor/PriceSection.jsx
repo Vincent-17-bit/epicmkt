@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ITEM_PRICE_TYPES, STATUS_CHOICES } from "@epicmkt/shared";
+import { useQuery } from "@tanstack/react-query";
+import { CURRENCIES, ITEM_PRICE_TYPES, SUPPORTED_CURRENCIES, STATUS_CHOICES, canConvert, estimate, formatStored, getShopCurrency, parseTyped, readRates } from "@epicmkt/shared";
+import * as api from "../../../../api/index.js";
 import { PRICED, priceSummary, stockStatusOf } from "./model.js";
 import { faLayerGroup } from "@fortawesome/free-solid-svg-icons";
 import { LIMITS } from "./model.js";
@@ -8,13 +10,36 @@ import TiersEditor from "./TiersEditor.jsx";
 import styles from "./editor.module.css";
 
 const TYPE_LABELS = { fixed: "Fixed price", from: "Starting from", range: "Price range", free: "Free", contact: "Contact for price" };
-const TYPE_HELP = {
+// The examples use the shop's own money, so a dollar shop reads dollar examples.
+const typeHelp = (cur) => (cur === "KES" ? {
   fixed: "One price for this item. Example: White bread 400 g, KES 65.",
   from: "Shows \"From\" before the price, like From KES 60. Use it when the price depends on the option or quantity picked: bread from KES 60 (400 g) up to KES 150 (900 g).",
   range: "Shows a lowest and a highest price, like KES 1,500 to KES 2,500. Example: braids priced by length.",
+} : {
+  fixed: `One price for this item. Example: Coffee beans 340 g, ${cur} 18.99.`,
+  from: `Shows "From" before the price, like From ${cur} 5. Use it when the price depends on what the buyer picks: a print from ${cur} 5 (A5) up to ${cur} 40 (A2).`,
+  range: `Shows a lowest and a highest price, like ${cur} 15 to ${cur} 25. Example: a repair priced by the work needed.`,
+});
+const TYPE_HELP_COMMON = {
   free: "Shows \"Free\". There is no price to enter. Example: a free consultation.",
   contact: "Shows \"Contact for price\". Customers message you to ask. Example: custom furniture you quote for.",
 };
+
+// What a buyer browsing in the OTHER currency will see for this price: the same estimate their screen shows (shared/src/money/estimate.js). Nothing
+// when the rates are missing or too old: a number that might be wrong is worse than none.
+function BuyerPriceHint({ stored, cur }) {
+  const rates = useQuery({ queryKey: ["currency-rates"], queryFn: async () => readRates(await api.getCurrencyRates()), staleTime: 5 * 60_000, retry: false });
+  const other = SUPPORTED_CURRENCIES.find((c) => c !== cur);
+  if (!stored || !other || !rates.data || !canConvert(rates.data, cur, other)) return null;
+  const e = estimate(stored, cur, other, rates.data);
+  if (!e) return null;
+  const text = formatStored(e.stored, other, { decimals: Number.isInteger(e.major) ? 0 : undefined });
+  return (
+    <p className={styles.hint} data-testid="buyer-price-hint">
+      Buyers who browse in {CURRENCIES[other].name}s ({other}) will see about <strong>≈ {text}</strong>. They still pay you in {cur}, at the price you set.
+    </p>
+  );
+}
 const COUNTED_TEXT = { available: "Available", limited_stock: "Low stock, customers see a Low stock tag", out_of_stock: "Out of stock, customers cannot see it" };
 
 const newOptionId = () => `v${Math.random().toString(36).slice(2, 10)}`;
@@ -23,6 +48,9 @@ const OPTION_TYPES = ["fixed", "from"];
 export default function PriceSection({ form, patch, errors, focusOn, goTo = null, type = null }) {
   const measure = type?.measure ?? null;
   const legacyUnit = measure && form.unit.trim() && form.unit.trim() !== measure.unit ? form.unit.trim() : null;
+  const cur = getShopCurrency();
+  const kes = cur === "KES";
+  const TYPE_HELP = { ...typeHelp(cur), ...TYPE_HELP_COMMON };
   const priced = PRICED.includes(form.priceType);
   const range = form.priceType === "range";
   const hasSale = form.salePrice !== "" || Boolean(errors.salePrice);
@@ -40,18 +68,23 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
 
       {priced && (
         <div className={styles.pair}>
-          <Field name="price" label={range ? "Lowest price (KES)" : "Price (KES)"} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.price} error={errors.price} onChange={on("price")} />
-          {range && <Field name="priceMax" label="Highest price (KES)" area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.priceMax} error={errors.priceMax} onChange={on("priceMax")} />}
+          <Field name="price" label={range ? `Lowest price (${cur})` : `Price (${cur})`} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.price} error={errors.price} onChange={on("price")} />
+          {range && <Field name="priceMax" label={`Highest price (${cur})`} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.priceMax} error={errors.priceMax} onChange={on("priceMax")} />}
           {showSale && (
             <div className={styles.saleBox}>
-              <Field name="salePrice" label="Sale price (KES, optional)" area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.salePrice} error={errors.salePrice} onChange={on("salePrice")}
+              <Field name="salePrice" label={`Sale price (${cur}, optional)`} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.salePrice} error={errors.salePrice} onChange={on("salePrice")}
                 hint="Must be below the regular price. Customers see the old price crossed out." />
               <button type="button" className={styles.linkBtn} onClick={() => { patch("salePrice", ""); setSaleOpen(false); }}>Remove sale price</button>
             </div>
           )}
         </div>
       )}
-      {(form.options?.axes?.length ?? 0) > 0 ? (
+      {priced && <BuyerPriceHint stored={parseTyped(form.price).value} cur={cur} />}
+      {!kes ? (
+        <p className={styles.pointer} data-testid="not-yet-for-currency">
+          <span><strong>Options, quantity prices and made-to-measure pricing are not available for shops that price in {cur} yet.</strong> They are built for whole-shilling prices and will come to {cur} shops next. Prices on this page work fully, including a sale price and a simple price list.</span>
+        </p>
+      ) : (form.options?.axes?.length ?? 0) > 0 ? (
         <p className={styles.pointer} data-area="variants">
           <span>Each choice has its own price in <strong>Options</strong> ({form.options.axes.map((a) => a.label || "option").join(" × ")}). The price above is what shows before a buyer picks.</span>
           {goTo && <button type="button" className={styles.pointerBtn} onClick={() => goTo("options")}>Edit option prices</button>}
@@ -74,14 +107,14 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
             renderRow={(v, i, edit) => (
               <>
                 <Field name={`var-${i}-label`} label={`Option ${i + 1} name`} area="variants" max={LIMITS.variants.label} value={v.label} error={errors.variants?.[i]?.label} onChange={(e) => edit((r) => ({ ...r, label: e.target.value }))} autoComplete="off" />
-                <Field name={`var-${i}-price`} label={`Option ${i + 1} price (KES)`} area="variants" inputMode="decimal" autoComplete="off" value={v.price} error={errors.variants?.[i]?.price} onChange={(e) => edit((r) => ({ ...r, price: e.target.value }))} />
+                <Field name={`var-${i}-price`} label={`Option ${i + 1} price (${cur})`} area="variants" inputMode="decimal" autoComplete="off" value={v.price} error={errors.variants?.[i]?.price} onChange={(e) => edit((r) => ({ ...r, price: e.target.value }))} />
                 <Field name={`var-${i}-stock`} label={`Option ${i + 1} in stock (optional)`} area="variants" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="off" value={v.stock} error={errors.variants?.[i]?.stock} onChange={(e) => edit((r) => ({ ...r, stock: e.target.value }))} />
               </>
             )}
           />
         </div>
       )}
-      {form.priceType === "from" && (
+      {form.priceType === "from" && kes && (
         <TiersEditor state={form.tiers ?? null} onChange={(next) => patch("tiers", next)} unit={measure?.unit || form.unit || "item"} serverError={typeof errors.tiers === "string" ? errors.tiers : ""} />
       )}
       {priced && !showSale && (
@@ -102,7 +135,7 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
       )}
       {form.priceType !== "contact" && !measure && (
         <Field name="unit" label="Unit (optional, such as per cut)" area="price" max={30} value={form.unit} error={errors.unit} onChange={on("unit")} autoComplete="off"
-          hint="Shown after the price, like KES 500 per cut." />
+          hint={`Shown after the price, like ${kes ? "KES 500" : `${cur} 5`} per cut.`} />
       )}
 
       <fieldset className={styles.stockBox}>
