@@ -102,6 +102,28 @@ describe("store page offers", () => {
     expect(screen.getAllByRole("heading", { name: "Bread deal" })).toHaveLength(2);
   });
 
+  it("opens the first offer, folds the rest, and each arrow toggles its own offer", () => {
+    render(<Offers offers={[deal({ id: "a", title: "First", code: "AAA" }), deal({ id: "b", title: "Second", code: "BBB" })]} />);
+    const first = screen.getByRole("button", { name: "First" });
+    const second = screen.getByRole("button", { name: "Second" });
+    expect(first).toHaveAttribute("aria-expanded", "true");
+    expect(second).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("AAA")).toBeInTheDocument();
+    expect(screen.queryByText("BBB")).toBeNull();
+    fireEvent.click(second);
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("BBB")).toBeInTheDocument();
+    fireEvent.click(first);
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("AAA")).toBeNull();
+  });
+
+  it("shows the arrow pointing down when folded and up when open", () => {
+    render(<Offers offers={[deal({ id: "a", title: "First" }), deal({ id: "b", title: "Second" })]} />);
+    expect(screen.getByRole("button", { name: "First" }).querySelector("svg")).toHaveAttribute("data-icon", "chevron-up");
+    expect(screen.getByRole("button", { name: "Second" }).querySelector("svg")).toHaveAttribute("data-icon", "chevron-down");
+  });
+
   it("shows four offers and reveals the rest on request", () => {
     render(<Offers offers={["a", "b", "c", "d", "e", "f"].map((id) => deal({ id, title: `Deal ${id}` }))} />);
     expect(screen.getByRole("heading", { name: "Deal d" })).toBeInTheDocument();

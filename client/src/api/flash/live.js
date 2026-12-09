@@ -47,6 +47,14 @@ const liveEntries = async (origin = null) => {
   };
 };
 
+const shopEntries = async (businessId, origin = null) => {
+  const rows = unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+  const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
+  const snap = { rows, fetchedAt: Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
+  const now = nowOf(snap);
+  return { now, entries: rows.filter((row) => Date.parse(row.ends_at) > now).map((row) => entryOf(row, { origin, now })) };
+};
+
 const endMs = (entry) => Date.parse(entry.sale.endsAt);
 
 const SORTS = {
@@ -74,7 +82,7 @@ export async function list({
   offset = 0,
   origin = null
 } = {}) {
-  const { now, entries } = await liveEntries(origin);
+  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin) : await liveEntries(origin);
   const window = WINDOWS[endsWithin] ?? null;
   const rows = entries.filter((entry) => {
     if (businessId && entry.business.id !== businessId && entry.business.slug !== businessId) return false;
