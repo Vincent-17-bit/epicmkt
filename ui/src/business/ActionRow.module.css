@@ -5,12 +5,21 @@
 }
 
 .actions > a {
-  padding-inline: var(--space-2);
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-1);
   font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .share {
   display: none;
+}
+
+@container biz (max-width: 23.99rem) {
+  .actions > a svg {
+    display: none;
+  }
 }
 
 @container biz (min-width: 45rem) {
