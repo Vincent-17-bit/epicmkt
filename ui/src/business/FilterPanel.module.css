@@ -13,11 +13,6 @@
   border: 0;
 }
 
-.group + .group {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
 .title {
   padding: 0;
   font-size: var(--text-md);
@@ -123,7 +118,6 @@
   gap: var(--space-2);
   padding-block: var(--space-3);
   background: var(--surface);
-  border-top: 1px solid var(--border);
 }
 
 .clear,

@@ -176,7 +176,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
         )}
       </div>
       {showRail && (
-        <BottomSheet open={sheet} onClose={() => setSheet(false)} labelledBy="filters-title" closeAbove={SHEET_QUERY}>
+        <BottomSheet open={sheet} onClose={() => setSheet(false)} labelledBy="filters-title" closeAbove={SHEET_QUERY} className={styles.still}>
           {sheet && (
             <div className={styles.sheet}>
               <h2 id="filters-title" className={styles.sheetTitle}>Filters</h2>
