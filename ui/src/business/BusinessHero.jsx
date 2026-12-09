@@ -6,14 +6,14 @@ import Button from "../components/Button.jsx";
 import { followPlaceholder } from "./storeShell.js";
 import styles from "./BusinessPage.module.css";
 
-export default function BusinessHero({ business, icon, chips, highlights, actions, mode = "live", onBack, onShare }) {
-  const act = actionProps(isPreview(mode));
+export default function BusinessHero({ business, icon, chips, actions, mode = "live", onBack, onShare }) {
   const [playing, setPlaying] = useState(false);
+  const act = actionProps(isPreview(mode));
   const follow = followPlaceholder();
   const video = business.heroVideoUrl;
 
   return (
-    <header className={styles.hero}>
+    <header className={styles.hero} id="store-hero">
       <div className={styles.coverWrap}>
         <div className={styles.cover}>
           {video && (
@@ -41,26 +41,26 @@ export default function BusinessHero({ business, icon, chips, highlights, action
           <FontAwesomeIcon icon={faShareNodes} />
         </button>
       </div>
-      <div className={styles.heroInner}>
-        <span className={styles.logo}>
-          {business.logoUrl ? <img src={business.logoUrl} alt={`${business.name} logo`} className={styles.logoImg} decoding="async" /> : <FontAwesomeIcon icon={icon} />}
-        </span>
-        <div className={styles.titles}>
-          <h1 className={styles.name}>{business.name}</h1>
-          <p className={styles.followers}>{follow.label}</p>
-          <p className={styles.where}>
-            {business.category?.singular} · {business.area}, {business.county}
-          </p>
-          {business.tagline && <p className={styles.tagline}>{business.tagline}</p>}
+      <div className={styles.cardWrap}>
+        <div className={styles.heroCard}>
+          <span className={styles.logo}>
+            {business.logoUrl ? <img src={business.logoUrl} alt={`${business.name} logo`} className={styles.logoImg} decoding="async" /> : <FontAwesomeIcon icon={icon} />}
+          </span>
+          <div className={styles.titles}>
+            <h1 className={styles.name}>{business.name}</h1>
+            <p className={styles.where}>
+              {business.category?.singular} · {business.area}, {business.county}
+            </p>
+            <p className={styles.followers}>{follow.label}</p>
+          </div>
+          <div className={styles.chipRow}>{chips}</div>
+          <div className={styles.side}>
+            <Button className={styles.followBtn} variant="secondary" disabled={follow.disabled} aria-disabled={follow.disabled}>
+              Follow
+            </Button>
+            {actions}
+          </div>
         </div>
-        <Button className={styles.followBtn} disabled={follow.disabled} aria-disabled={follow.disabled}>
-          Follow
-        </Button>
-        <div className={styles.chipRow}>
-          {chips}
-          {highlights}
-        </div>
-        {actions && <div className={styles.heroActions}>{actions}</div>}
       </div>
     </header>
   );

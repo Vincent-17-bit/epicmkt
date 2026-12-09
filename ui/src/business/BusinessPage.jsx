@@ -1,9 +1,11 @@
 import { useState } from "react";
+import usePastHero from "./usePastHero.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationArrow, faLocationDot, faFlag } from "@fortawesome/free-solid-svg-icons";
 import { directionsLink, formatDistance, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
+import Button from "../components/Button.jsx";
 import Container from "../components/Container.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import { FeaturedBadge, VerifiedBadge } from "../components/Badges.jsx";
@@ -50,7 +52,6 @@ export default function BusinessPage({
   focusSection,
   focusItem,
   fulfilment,
-  highlights,
   Pager,
   shareNote,
   crumbInert = false,
@@ -59,6 +60,7 @@ export default function BusinessPage({
   onShare,
   onBack,
   nearby,
+  nearbyTitle,
   onOpenStore,
   onOpenItem,
   onReport,
@@ -72,6 +74,7 @@ export default function BusinessPage({
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [lightbox, setLightbox] = useState(null);
+  const past = usePastHero();
   const track = (type) => () => onContact?.(business, type);
   const whatsappHref = whatsappLink(business.whatsapp, `Hi ${business.name}, I found you on EpicMKT.`);
   const callHref = telLink(business.phone);
@@ -89,7 +92,6 @@ export default function BusinessPage({
       <Container className={styles.crumbRow} {...(crumbInert ? { inert: "", "aria-hidden": true } : {})}>
         {breadcrumbs}
       </Container>
-      <Container className={styles.top}>
       <BusinessHero
         business={business}
         icon={icon}
@@ -104,7 +106,6 @@ export default function BusinessPage({
             {distanceKm != null && <span className={styles.chip}>{formatDistance(distanceKm)}</span>}
           </div>
         }
-        highlights={highlights}
         actions={
           <ActionRow
             callHref={callHref}
@@ -114,12 +115,12 @@ export default function BusinessPage({
             onCall={track("call")}
             onWhatsApp={track("whatsapp")}
             onDirections={track("directions")}
+            onShare={onShare}
           />
         }
       />
-      </Container>
-      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} />
-      <HeaderActions callHref={callHref} whatsappHref={whatsappHref} directionsHref={directionsHref} mode={mode} onCall={track("call")} onWhatsApp={track("whatsapp")} onDirections={track("directions")} />
+      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} name={business.name} past={past} onBack={onBack} callHref={callHref} onCall={track("call")} />
+      <HeaderActions show={past} callHref={callHref} whatsappHref={whatsappHref} directionsHref={directionsHref} mode={mode} onCall={track("call")} onWhatsApp={track("whatsapp")} onDirections={track("directions")} />
 
       <Container className={styles.page}>
         {quickActions && (
@@ -162,27 +163,8 @@ export default function BusinessPage({
           <section className={styles.about} id="about" aria-label="About this store">
             <div className={styles.card}>
               <h2 className={styles.h2}>About {business.name}</h2>
+              {business.tagline && <p className={styles.tagline}>{business.tagline}</p>}
               {business.description && <p className={styles.description}>{business.description}</p>}
-              <ul className={styles.facts}>
-                <li>
-                  <FontAwesomeIcon icon={faLocationDot} />
-                  <span>
-                    {business.address}, {business.area}, {business.county}
-                  </span>
-                </li>
-                <li>
-                  <FontAwesomeIcon icon={faLocationArrow} />
-                  {distanceKm != null ? (
-                    <span>
-                      {formatDistance(distanceKm)} away <span className={styles.note}>(straight line{fromTown ? ` from ${fromTown}` : ""})</span>
-                    </span>
-                  ) : (
-                    <button type="button" className={styles.linkBtn} {...act.button(locate?.onClick)} disabled={preview || locate?.disabled}>
-                      {locate?.label}
-                    </button>
-                  )}
-                </li>
-              </ul>
               {business.tags?.length > 0 && (
                 <ul className={styles.tags} aria-label="Tags">
                   {business.tags.map((tag) => (
@@ -203,30 +185,33 @@ export default function BusinessPage({
                   <p className={styles.description}>{business.returnsPolicy}</p>
                 </div>
               )}
-              {business.paymentMethods?.length > 0 && (
-                <div className={styles.block}>
-                  <h3 className={styles.h3}>Payment methods</h3>
-                  <ul className={styles.tags}>
-                    {business.paymentMethods.map((m) => (
-                      <li key={m} className={styles.tag}>
-                        {m}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
             <div className={styles.card}>
               <Location name={business.name} lat={business.lat} lng={business.lng} directionsHref={directionsHref} mode={mode} onDirections={track("directions")} />
+              <ul className={styles.facts}>
+                <li>
+                  <FontAwesomeIcon icon={faLocationDot} />
+                  <span>
+                    {business.address}, {business.area}, {business.county}
+                  </span>
+                </li>
+                <li>
+                  <FontAwesomeIcon icon={faLocationArrow} />
+                  {distanceKm != null ? (
+                    <span>
+                      {formatDistance(distanceKm)} away <span className={styles.note}>(straight line{fromTown ? ` from ${fromTown}` : ""})</span>
+                    </span>
+                  ) : (
+                    <button type="button" className={styles.linkBtn} {...act.button(locate?.onClick)} disabled={preview || locate?.disabled}>
+                      {locate?.label}
+                    </button>
+                  )}
+                </li>
+              </ul>
             </div>
             <div className={`${styles.card} ${styles.wide}`}>
               {socials.length > 0 && <Follow socials={socials} mode={mode} />}
               <ShareQr qr={qr} shortUrl={shortUrl} shareNote={shareNote} mode={mode} onShare={onShare} />
-              <p className={styles.report}>
-                <button type="button" className={styles.linkBtn} {...act.button(onReport)}>
-                  <FontAwesomeIcon icon={faFlag} /> Report a problem
-                </button>
-              </p>
             </div>
           </section>
 
@@ -237,7 +222,16 @@ export default function BusinessPage({
             <Details title={detailsTitle}>{details}</Details>
           )}
 
-          <NearbyStores name={business.name} stores={nearby} mode={mode} onOpen={onOpenStore} />
+          <NearbyStores title={nearbyTitle} stores={nearby} mode={mode} onOpen={onOpenStore} />
+
+          <div className={styles.endRow}>
+            <Button variant="secondary" {...act.button(onShare)}>
+              Share store
+            </Button>
+            <Button variant="secondary" icon={faFlag} {...act.button(onReport)}>
+              Report
+            </Button>
+          </div>
         </div>
       </Container>
 

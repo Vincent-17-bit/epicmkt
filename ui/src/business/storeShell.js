@@ -29,9 +29,13 @@ export const tabsFor = ({ hasOffers }) => [
 
 export const activeTab = (tabs, tops, line) => {
   let current = tabs[0]?.key ?? null;
+  let best = -Infinity;
   for (const tab of tabs) {
     const top = tops[tab.target];
-    if (typeof top === "number" && top <= line) current = tab.key;
+    if (typeof top === "number" && top <= line && top > best) {
+      best = top;
+      current = tab.key;
+    }
   }
   return current;
 };
@@ -45,3 +49,5 @@ export const scrollToTarget = (id, offset, root = document) => {
 };
 
 export const followPlaceholder = () => ({ count: null, label: "— followers", disabled: true });
+
+export const pastHero = (bottom, offset) => typeof bottom === "number" && bottom <= offset;

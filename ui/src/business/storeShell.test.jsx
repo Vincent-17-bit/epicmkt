@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { activeTab, dismissStrip, followPlaceholder, scrollToTarget, stripDismissed, stripText, tabsFor } from "./storeShell.js";
+import { activeTab, pastHero, dismissStrip, followPlaceholder, scrollToTarget, stripDismissed, stripText, tabsFor } from "./storeShell.js";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -49,6 +49,11 @@ describe("tabs", () => {
     expect(activeTab(tabs, { services: -900, offers: -500, about: 20 }, 100)).toBe("about");
   });
 
+  it("picks by section position, not tab order", () => {
+    const tabs = tabsFor({ hasOffers: true });
+    expect(activeTab(tabs, { services: 100, offers: -400, about: 3000 }, 120)).toBe("products");
+  });
+
   it("scrolls to a target minus the offset, and reports a missing one", () => {
     document.body.innerHTML = '<div id="about"></div>';
     document.getElementById("about").getBoundingClientRect = () => ({ top: 700 });
@@ -63,5 +68,14 @@ describe("tabs", () => {
 describe("follow placeholder", () => {
   it("is inert with no count", () => {
     expect(followPlaceholder()).toEqual({ count: null, label: "— followers", disabled: true });
+  });
+});
+
+describe("past hero", () => {
+  it("is true once the hero bottom reaches the sticky offset", () => {
+    expect(pastHero(300, 64)).toBe(false);
+    expect(pastHero(64, 64)).toBe(true);
+    expect(pastHero(-20, 64)).toBe(true);
+    expect(pastHero(undefined, 64)).toBe(false);
   });
 });

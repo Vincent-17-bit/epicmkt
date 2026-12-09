@@ -4,13 +4,13 @@ import { formatDistance } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import styles from "./NearbyStores.module.css";
 
-export default function NearbyStores({ name, stores, mode = "live", onOpen }) {
+export default function NearbyStores({ title, stores, mode = "live", onOpen }) {
   const act = actionProps(isPreview(mode));
   if (!stores?.length) return null;
 
   return (
-    <section className={styles.nearby} id="nearby" aria-label={`Stores near ${name}`}>
-      <h2 className={styles.h2}>Stores near {name}</h2>
+    <section className={styles.nearby} id="nearby" aria-label={title}>
+      <h2 className={styles.h2}>{title}</h2>
       <ul className={styles.row}>
         {stores.map((s) => (
           <li key={s.id} className={styles.item}>

@@ -8,7 +8,7 @@ import styles from "./HeaderActions.module.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-export default function HeaderActions({ callHref, whatsappHref, directionsHref, mode = "live", onCall, onWhatsApp, onDirections }) {
+export default function HeaderActions({ show, callHref, whatsappHref, directionsHref, mode = "live", onCall, onWhatsApp, onDirections }) {
   const act = actionProps(isPreview(mode));
   const [target, setTarget] = useState(null);
 
@@ -16,7 +16,7 @@ export default function HeaderActions({ callHref, whatsappHref, directionsHref, 
     setTarget(document.getElementById("header-actions"));
   }, []);
 
-  if (!target) return null;
+  if (!target || !show) return null;
 
   return createPortal(
     <div className={styles.row}>

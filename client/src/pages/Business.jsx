@@ -63,10 +63,12 @@ export default function Business() {
   // The shop's items by department ("Fashion 12", "Electronics 3"), so a shop that sells across departments can be browsed by them.
   const { data: departments } = useQuery({ queryKey: ["shop-departments", loaded?.id], queryFn: () => getShopDepartments(loaded.id), enabled: Boolean(loaded?.id), staleTime: 60_000 });
 
+  const userOrigin = live ?? geo.coords;
+  const centre = userOrigin ?? (loaded ? { lat: loaded.lat, lng: loaded.lng } : null);
   const { data: nearby } = useQuery({
-    queryKey: ["business-nearby", loaded?.id],
-    queryFn: async () => (await getNearbyBusinesses({ lat: loaded.lat, lng: loaded.lng, radiusKm: 10, limit: 9 })).filter((b) => b.id !== loaded.id).slice(0, 8),
-    enabled: Number.isFinite(loaded?.lat) && Number.isFinite(loaded?.lng),
+    queryKey: ["business-nearby", loaded?.id, centre?.lat, centre?.lng],
+    queryFn: async () => (await getNearbyBusinesses({ lat: centre.lat, lng: centre.lng, radiusKm: 10, limit: 9 })).filter((b) => b.id !== loaded.id).slice(0, 8),
+    enabled: Number.isFinite(centre?.lat) && Number.isFinite(centre?.lng),
     staleTime: 5 * 60_000
   });
 
@@ -174,6 +176,7 @@ export default function Business() {
       onShare={() => setSharing(true)}
       onBack={() => navigate(-1)}
       nearby={nearby ?? []}
+      nearbyTitle={userOrigin ? "Stores near you" : `Stores near ${data.name}`}
       onOpenStore={(store) => navigate(`/b/${store.slug}`)}
       onOpenItem={openItem}
       renderSave={(svc) => <SaveForService svc={svc} business={data} />}

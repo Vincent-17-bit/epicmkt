@@ -9,19 +9,31 @@
   font-size: var(--text-sm);
 }
 
-@container biz (min-width: 45rem) {
-  .actions {
-    display: none;
-  }
+.share {
+  display: none;
 }
 
-@container biz (min-width: 80rem) {
+@container biz (min-width: 45rem) {
   .actions {
     display: flex;
   }
 
   .actions > a {
-    padding-inline: var(--space-5);
-    font-size: var(--text-md);
+    padding-inline: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .actions > a:nth-child(3) {
+    display: none;
+  }
+}
+
+@container biz (min-width: 80rem) {
+  .actions > a:nth-child(3) {
+    display: inline-flex;
+  }
+
+  .share {
+    display: inline-flex;
   }
 }

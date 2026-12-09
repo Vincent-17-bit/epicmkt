@@ -373,7 +373,6 @@ export const businessOf = (row, { category, services, origin = null, gallery = [
     logoUrl: mediaUrl(row.logo_path),
     announcement: row.announcement ?? "",
     returnsPolicy: row.returns_policy ?? "",
-    paymentMethods: Array.isArray(row.payment_methods) ? row.payment_methods.filter((m) => typeof m === "string" && m.trim()) : [],
     gallery,
     team,
     timetable,

@@ -42,8 +42,10 @@
 }
 
 .card > section {
-  padding-top: 0;
-  border-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 @container biz (min-width: 80rem) {
@@ -79,9 +81,7 @@
 }
 
 .hero {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
+  display: grid;
 }
 
 .coverWrap {
@@ -93,7 +93,6 @@
   height: 7rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: hsl(var(--hue) 70% 86%);
   color: hsl(var(--hue) 55% 30%);
   scrollbar-width: none;
@@ -137,11 +136,11 @@
 }
 
 .back {
-  inset-inline-start: var(--space-2);
+  inset-inline-start: max(var(--space-2), calc((100cqw - var(--content-width)) / 2 + var(--space-2)));
 }
 
 .shareBtn {
-  inset-inline-end: var(--space-2);
+  inset-inline-end: max(var(--space-2), calc((100cqw - var(--content-width)) / 2 + var(--space-2)));
 }
 
 .play {
@@ -159,23 +158,33 @@
   color: var(--on-primary);
 }
 
-.heroInner {
+.cardWrap {
+  position: relative;
+  max-width: var(--content-width);
+  margin-top: -2rem;
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+}
+
+.heroCard {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--space-2) var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
+  gap: var(--space-3);
+  padding: 2.75rem var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
 .logo {
-  grid-column: 1 / -1;
+  position: absolute;
+  top: -2.25rem;
+  inset-inline-start: var(--space-4);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  justify-self: start;
   width: 4.5rem;
   aspect-ratio: 1;
-  margin-top: -2.25rem;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -190,10 +199,14 @@
   object-fit: cover;
 }
 
+.side {
+  display: contents;
+}
+
 .followBtn {
-  grid-column: 3;
-  grid-row: 2;
-  align-self: center;
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-4);
 }
 
 .followBtn:disabled {
@@ -202,14 +215,8 @@
 }
 
 .chipRow {
-  grid-column: 1 / -1;
   display: grid;
   gap: var(--space-2);
-}
-
-.heroActions {
-  grid-column: 1 / -1;
-  align-self: center;
 }
 
 .followers {
@@ -232,31 +239,43 @@
     height: 10rem;
   }
 
-  .heroInner {
+  .cardWrap {
+    margin-top: -3rem;
+    padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right));
+  }
+
+  .heroCard {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-inline: var(--space-5);
+    align-items: center;
+    padding: var(--space-4);
   }
 
   .logo {
-    grid-column: 1;
+    position: static;
     grid-row: 1 / span 2;
-    align-self: end;
+    width: 5.5rem;
   }
 
   .titles {
     grid-column: 2;
     grid-row: 1;
-    align-self: center;
-  }
-
-  .followBtn {
-    grid-column: 3;
-    grid-row: 1;
   }
 
   .chipRow {
-    grid-column: 2 / -1;
+    grid-column: 2;
     grid-row: 2;
+  }
+
+  .side {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .followBtn {
+    position: static;
   }
 }
 
@@ -265,27 +284,21 @@
     height: 14rem;
   }
 
-  .heroInner {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    padding-inline: var(--space-6);
+  .cardWrap {
+    margin-top: -4rem;
+    padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right));
+  }
+
+  .heroCard {
+    padding: var(--space-5);
   }
 
   .logo {
-    width: 6rem;
-    margin-top: -3rem;
+    width: 7rem;
   }
 
-  .followBtn {
-    grid-column: 3;
-  }
-
-  .heroActions {
-    grid-column: 4;
-    grid-row: 1;
-  }
-
-  .chipRow {
-    grid-column: 2 / -1;
+  .coverBtn {
+    display: none;
   }
 }
 
@@ -301,7 +314,7 @@
   line-height: 1.15;
 }
 
-@container biz (min-width: 45rem) {
+@container biz (min-width: 80rem) {
   .name {
     font-size: var(--text-2xl);
   }
@@ -369,6 +382,7 @@
 }
 
 .linkBtn {
+  min-height: var(--tap);
   padding: 0;
   border: 0;
   background: none;
@@ -451,17 +465,8 @@
 
 .root :is(#services, #offers, #photos, #about) { scroll-margin-top: calc(var(--header-h) + 3.5rem); }
 
-.root .top {
-  max-width: var(--content-width);
-  padding-block: var(--space-3) 0;
-  padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
-  margin-inline: auto;
-}
-
-@container biz (min-width: 45rem) {
-  .root .top { padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right)); }
-}
-
-@container biz (min-width: 80rem) {
-  .root .top { padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right)); }
+.endRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
