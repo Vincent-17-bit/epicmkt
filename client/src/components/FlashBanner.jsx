@@ -16,23 +16,25 @@ export default function FlashBanner({ flash, pricing, unit, bannerRef, ended = f
   return (
     <div className={styles.wrap}>
       <section ref={bannerRef} className={styles.banner} data-urgency={urgency} data-ended={ended ? "true" : "false"} aria-label={t("item.flash")}>
-        <div className={styles.top}>
-          <span className={styles.label}>
-            <FontAwesomeIcon icon={faBolt} aria-hidden="true" />
-            {urgencyLabel(urgency)}
-          </span>
-          {sale.headline && <span className={styles.headline}>{sale.headline}</span>}
-        </div>
-        <div className={styles.timer}>
-          <CountdownTiles endsAt={sale.endsAt} variant="banner" />
+        <div className={styles.text}>
+          <div className={styles.top}>
+            <span className={styles.label}>
+              <FontAwesomeIcon icon={faBolt} aria-hidden="true" />
+              {urgencyLabel(urgency)}
+            </span>
+            {sale.headline && <span className={styles.headline}>{sale.headline}</span>}
+          </div>
           <p className={styles.ends}>
             {t("flash.endsOn")} {formatEndsAt(sale.endsAt)}
           </p>
         </div>
+        <div className={styles.timer}>
+          <CountdownTiles endsAt={sale.endsAt} variant="banner" />
+        </div>
         <span className="sr-only" role="status">
           {remaining}
         </span>
-        <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} animate className={styles.fuse} />
+        <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} spark={false} className={styles.fuse} />
       </section>
 
       {pricing && (

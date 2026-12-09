@@ -3,7 +3,7 @@ import { useServerNow } from "../hooks/useCountdown.js";
 import { fuseShare, urgencyOf } from "../lib/flash.js";
 import styles from "./FuseBar.module.css";
 
-function FuseBar({ startsAt, endsAt, animate = false, className = "" }) {
+function FuseBar({ startsAt, endsAt, animate = false, spark = true, className = "" }) {
   const now = useServerNow();
   const share = fuseShare(startsAt, endsAt, now);
   const urgency = urgencyOf(Date.parse(endsAt) - now);
@@ -19,9 +19,11 @@ function FuseBar({ startsAt, endsAt, animate = false, className = "" }) {
       <div className={styles.clip}>
         <div className={styles.bar} />
       </div>
-      <div className={styles.rail}>
-        <span className={styles.spark} />
-      </div>
+      {spark && (
+        <div className={styles.rail}>
+          <span className={styles.spark} />
+        </div>
+      )}
     </div>
   );
 }

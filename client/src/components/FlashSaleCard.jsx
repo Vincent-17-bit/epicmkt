@@ -8,7 +8,6 @@ import { useCardLife } from "../hooks/useCardLife.js";
 import { useLiveStatus } from "../hooks/useLiveStatus.js";
 import { useCountdownLabel, useUrgency } from "../hooks/useCountdown.js";
 import { URGENCY, discountBadge, saleHref, urgencyLabel } from "../lib/flash.js";
-import { motionAllowed } from "../lib/motion.js";
 import { t } from "../i18n/index.js";
 import { useSaveAction } from "./saved/useSave.js";
 import CountdownTiles from "./CountdownTiles.jsx";
@@ -17,21 +16,8 @@ import Starburst from "./Starburst.jsx";
 import styles from "./FlashSaleCard.module.css";
 
 const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
-const EMBERS = [8, 22, 38, 54, 70, 86];
 // A store logo is a 32 px circle: 96 px covers 3x screens, 160 px anything beyond. The default 240-1600 px list would send a 480 px file.
 const LOGO_WIDTHS = [96, 160];
-
-function Embers() {
-  return (
-    <span className={styles.embers} aria-hidden="true">
-      {EMBERS.map((left, index) => (
-        <svg key={left} className={styles.ember} viewBox="0 0 10 10" style={{ left: `${left}%`, animationDelay: `${index * 0.7}s`, animationDuration: `${3.6 + (index % 3)}s` }}>
-          <circle cx="5" cy="5" r="4" fill="currentColor" />
-        </svg>
-      ))}
-    </span>
-  );
-}
 
 function StoreRow({ business: source }) {
   const business = useLiveStatus(source);
@@ -85,7 +71,6 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
       <span className={styles.media}>
         <LazyImage fill src={item.imageUrl} className={styles.img} priority={priority} />
         <span className={styles.vignette} aria-hidden="true" />
-        <span className={styles.sweep} aria-hidden="true" />
         {compact ? (
           <span className={styles.ribbon}>{badge.text}</span>
         ) : (
@@ -96,7 +81,6 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
             </span>
           </>
         )}
-        {hero && animate && motionAllowed() && <Embers />}
         {compact && (
           <span className={styles.timer}>
             <CountdownTiles endsAt={sale.endsAt} variant="chip" />
@@ -104,7 +88,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
         )}
       </span>
 
-      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} animate={animate} className={styles.fuse} />}
+      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} className={styles.fuse} />}
 
       {!compact && (
         <span className={styles.band} aria-hidden="true">
