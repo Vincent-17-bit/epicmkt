@@ -1,4 +1,4 @@
-import { listedOnly } from "@epicmkt/shared";
+import { EMPTY_SEARCH, listedOnly, searchProducts } from "@epicmkt/shared";
 
 export const PAGE_SIZE = 24;
 
@@ -7,52 +7,80 @@ export const productCountOf = (business) =>
 
 export const productsLabel = (n) => `${n} ${n === 1 ? "product" : "products"}`;
 
-const AVAILABILITY_LABELS = {
-  available: "Available",
-  limited: "Low stock",
-  limited_stock: "Low stock",
-  by_appointment: "By appointment",
-  unavailable: "Unavailable",
-  out_of_stock: "Unavailable"
-};
+const DAY = 86400000;
+export const NEW_DAYS = 14;
+const ROW_SIZE = 6;
+const ROW_MIN = 3;
 
 export const SORTS = [
-  { value: "default", label: "Featured order" },
+  { value: "relevance", label: "Relevance" },
+  { value: "newest", label: "Newest" },
+  { value: "popular", label: "Popular" },
   { value: "price_asc", label: "Price: low to high" },
-  { value: "price_desc", label: "Price: high to low" },
-  { value: "name", label: "Name: A to Z" }
+  { value: "price_desc", label: "Price: high to low" }
 ];
 
-export const EMPTY_FILTERS = { section: "", availability: "", brand: "", offer: false, min: "", max: "", sort: "default" };
+export const sortOptions = (searching) => (searching ? SORTS : SORTS.filter((o) => o.value !== "relevance"));
 
-export const availabilityLabel = (svc) => AVAILABILITY_LABELS[svc.availability ?? "available"] ?? "Available";
+export const EMPTY_FILTERS = { dept: "", section: "", brands: [], offer: false, fresh: false, min: "", max: "", sort: "" };
 
-export function buildFacets(services) {
+const stamp = (svc) => {
+  const t = Date.parse(svc?.createdAt);
+  return Number.isFinite(t) ? t : null;
+};
+
+export const isNew = (svc, now = Date.now()) => {
+  const t = stamp(svc);
+  if (t === null) return false;
+  const age = now - t;
+  return age >= 0 && age <= NEW_DAYS * DAY;
+};
+
+const viewsOf = (svc) => (Number.isFinite(svc.views) && svc.views > 0 ? svc.views : 0);
+const byNewest = (a, b) => (stamp(b) ?? 0) - (stamp(a) ?? 0) || String(a.id).localeCompare(String(b.id));
+const byPopular = (a, b) => viewsOf(b) - viewsOf(a) || byNewest(a, b);
+
+export function featuredRows(services, now = Date.now()) {
+  const popular = services.filter((svc) => viewsOf(svc) > 0).sort(byPopular).slice(0, ROW_SIZE);
+  const fresh = services.filter((svc) => isNew(svc, now)).sort(byNewest).slice(0, ROW_SIZE);
+  return [
+    { id: "popular", title: "Popular", items: popular },
+    { id: "new", title: "New", items: fresh }
+  ].filter((row) => row.items.length >= ROW_MIN);
+}
+
+export const deptKey = (svc) => svc.departmentId ?? "other";
+
+export const inDepartment = (services, dept) => (dept ? services.filter((svc) => deptKey(svc) === dept) : services);
+
+export function buildFacets(services, now = Date.now()) {
   const sections = [];
-  const availability = [];
-  const brands = [];
+  const sectionCounts = {};
+  const brandCounts = new Map();
   const prices = [];
   let offers = false;
+  let fresh = false;
   for (const svc of services) {
-    if (svc.section && !sections.includes(svc.section)) sections.push(svc.section);
-    if (typeof svc.brand === "string" && svc.brand.trim() && !brands.includes(svc.brand)) brands.push(svc.brand);
+    if (svc.section) {
+      if (!(svc.section in sectionCounts)) sections.push(svc.section);
+      sectionCounts[svc.section] = (sectionCounts[svc.section] ?? 0) + 1;
+    }
+    if (typeof svc.brand === "string" && svc.brand.trim()) brandCounts.set(svc.brand, (brandCounts.get(svc.brand) ?? 0) + 1);
     if (svc.offer) offers = true;
-    const label = availabilityLabel(svc);
-    if (!availability.includes(label)) availability.push(label);
+    if (isNew(svc, now)) fresh = true;
     if (Number.isFinite(svc.priceKes)) prices.push(svc.priceKes);
   }
   return {
     sections,
-    sectionCounts: Object.fromEntries(sections.map((name) => [name, services.filter((svc) => svc.section === name).length])),
-    brands: brands.length > 1 ? brands.sort((a, b) => a.localeCompare(b)) : [],
+    sectionCounts,
+    brands: brandCounts.size > 1 ? [...brandCounts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)) : [],
     offers,
-    availability: availability.length > 1 ? availability : [],
+    fresh,
     price: prices.length > 1 && Math.min(...prices) !== Math.max(...prices) ? { min: Math.min(...prices), max: Math.max(...prices) } : null
   };
 }
 
-export const countActive = (f) =>
-  [f.availability, f.brand, f.offer, f.min !== "", f.max !== ""].filter(Boolean).length;
+export const countActive = (f) => [f.dept, f.section, f.offer, f.fresh, f.min !== "", f.max !== ""].filter(Boolean).length + f.brands.length;
 
 const haystack = (svc) =>
   [svc.name, svc.brand, svc.section, ...(Array.isArray(svc.tags) ? svc.tags : [])]
@@ -69,31 +97,62 @@ export function searchServices(services, query) {
   });
 }
 
-export function applyServiceFilters(services, f) {
+const products = new WeakMap();
+const productOf = (svc) => {
+  let p = products.get(svc);
+  if (!p) {
+    p = { id: svc.id, name: svc.name, brand: svc.brand ?? null, section: svc.section ?? null, description: svc.description ?? "", regularPrice: Number.isFinite(svc.priceKes) ? svc.priceKes : null, availability: svc.availability, createdAt: svc.createdAt };
+    products.set(svc, p);
+  }
+  return p;
+};
+
+const sharedRank = (services, query) => {
+  const byId = new Map(services.map((svc) => [svc.id, svc]));
+  const found = searchProducts(services.map(productOf), { ...EMPTY_SEARCH, q: query }, { pageSize: Math.max(1, services.length), itemsOnly: true });
+  return found.items.map((p) => byId.get(p.id)).filter(Boolean);
+};
+
+export function rankServices(services, query, { rank = sharedRank } = {}) {
+  if (!String(query ?? "").trim()) return services;
+  try {
+    const ranked = rank(services, query);
+    if (Array.isArray(ranked)) return ranked;
+  } catch {
+    return searchServices(services, query);
+  }
+  return searchServices(services, query);
+}
+
+const priced = (s) => Number.isFinite(s.priceKes);
+
+export function applyServiceFilters(services, f, { now = Date.now(), searching = false } = {}) {
   const min = f.min === "" ? null : Number(f.min);
   const max = f.max === "" ? null : Number(f.max);
   const lo = min != null && max != null ? Math.min(min, max) : min;
   const hi = min != null && max != null ? Math.max(min, max) : max;
   const out = services.filter((svc) => {
+    if (f.dept && deptKey(svc) !== f.dept) return false;
     if (f.section && svc.section !== f.section) return false;
-    if (f.availability && availabilityLabel(svc) !== f.availability) return false;
-    if (f.brand && svc.brand !== f.brand) return false;
+    if (f.brands.length && !f.brands.includes(svc.brand)) return false;
     if (f.offer && !svc.offer) return false;
+    if (f.fresh && !isNew(svc, now)) return false;
     if (lo != null || hi != null) {
-      if (!Number.isFinite(svc.priceKes)) return false;
+      if (!priced(svc)) return false;
       if (lo != null && svc.priceKes < lo) return false;
       if (hi != null && svc.priceKes > hi) return false;
     }
     return true;
   });
-  if (f.sort === "price_asc" || f.sort === "price_desc") {
-    const dir = f.sort === "price_asc" ? 1 : -1;
-    const priced = (s) => Number.isFinite(s.priceKes);
+  const by = f.sort === "relevance" || f.sort === "" ? (searching ? "relevance" : "newest") : f.sort;
+  if (by === "relevance") return out;
+  if (by === "popular") return [...out].sort(byPopular);
+  if (by === "price_asc" || by === "price_desc") {
+    const dir = by === "price_asc" ? 1 : -1;
     return [...out].sort((a, b) => {
       if (priced(a) !== priced(b)) return priced(a) ? -1 : 1;
-      return priced(a) ? (a.priceKes - b.priceKes) * dir : 0;
+      return priced(a) ? (a.priceKes - b.priceKes) * dir : byNewest(a, b);
     });
   }
-  if (f.sort === "name") return [...out].sort((a, b) => a.name.localeCompare(b.name));
-  return out;
+  return [...out].sort(byNewest);
 }
