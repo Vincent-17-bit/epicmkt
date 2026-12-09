@@ -145,6 +145,7 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
+            <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />

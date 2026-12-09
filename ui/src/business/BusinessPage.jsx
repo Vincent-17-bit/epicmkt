@@ -10,6 +10,10 @@ import { FeaturedBadge, VerifiedBadge } from "../components/Badges.jsx";
 import BottomBar from "./BottomBar.jsx";
 import BusinessHero from "./BusinessHero.jsx";
 import ActionRow from "./ActionRow.jsx";
+import HeaderActions from "./HeaderActions.jsx";
+import StoreTabs from "./StoreTabs.jsx";
+import OfferStrip from "./OfferStrip.jsx";
+import NearbyStores from "./NearbyStores.jsx";
 import ClosedBanner from "./ClosedBanner.jsx";
 import Team from "./Team.jsx";
 import Timetable from "./Timetable.jsx";
@@ -21,7 +25,7 @@ import Location from "./Location.jsx";
 import Photos from "./Photos.jsx";
 import Services from "./Services.jsx";
 import ShareQr from "./ShareQr.jsx";
-import { productCountOf, productsLabel } from "./serviceFilters.js";
+import { productCountOf } from "./serviceFilters.js";
 import styles from "./BusinessPage.module.css";
 
 export default function BusinessPage({
@@ -53,6 +57,9 @@ export default function BusinessPage({
   breadcrumbs,
   onContact,
   onShare,
+  onBack,
+  nearby,
+  onOpenStore,
   onOpenItem,
   onReport,
   renderSave,
@@ -86,12 +93,15 @@ export default function BusinessPage({
       <BusinessHero
         business={business}
         icon={icon}
-        badges={
+        mode={mode}
+        onBack={onBack}
+        onShare={onShare}
+        chips={
           <div className={styles.badges}>
             {business.plan === "premium" && <FeaturedBadge />}
             {business.verified && <VerifiedBadge />}
             <span className={business.isOpen ? styles.open : styles.closed}>{statusText}</span>
-            <span className={styles.rating}>{productsLabel(productCount)}</span>
+            {distanceKm != null && <span className={styles.chip}>{formatDistance(distanceKm)}</span>}
           </div>
         }
         highlights={highlights}
@@ -100,16 +110,16 @@ export default function BusinessPage({
             callHref={callHref}
             whatsappHref={whatsappHref}
             directionsHref={directionsHref}
-            shareNote={shareNote}
             mode={mode}
             onCall={track("call")}
             onWhatsApp={track("whatsapp")}
             onDirections={track("directions")}
-            onShare={onShare}
           />
         }
       />
       </Container>
+      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} />
+      <HeaderActions callHref={callHref} whatsappHref={whatsappHref} directionsHref={directionsHref} mode={mode} onCall={track("call")} onWhatsApp={track("whatsapp")} onDirections={track("directions")} />
 
       <Container className={styles.page}>
         {quickActions && (
@@ -122,6 +132,8 @@ export default function BusinessPage({
           {business.shopSettings?.partialClosureMessage && (
             <p className={styles.partial} data-testid="partial-closure" role="status">{business.shopSettings.partialClosureMessage}</p>
           )}
+
+          <OfferStrip business={business} mode={mode} />
 
           {business.offers.length > 0 && (
             <Offers offers={business.offers} mode={mode} onOpenItem={onOpenItem} labels={offerLabels} />
@@ -151,7 +163,6 @@ export default function BusinessPage({
             <div className={styles.card}>
               <h2 className={styles.h2}>About {business.name}</h2>
               {business.description && <p className={styles.description}>{business.description}</p>}
-              {fulfilment}
               <ul className={styles.facts}>
                 <li>
                   <FontAwesomeIcon icon={faLocationDot} />
@@ -181,14 +192,34 @@ export default function BusinessPage({
                   ))}
                 </ul>
               )}
-            </div>
-            <div className={styles.card}>
               <Hours rows={hoursRows} caption={hoursCaption} />
+              <div className={styles.block}>
+                <h3 className={styles.h3}>Delivery</h3>
+                {fulfilment}
+              </div>
+              {business.returnsPolicy && (
+                <div className={styles.block}>
+                  <h3 className={styles.h3}>Returns</h3>
+                  <p className={styles.description}>{business.returnsPolicy}</p>
+                </div>
+              )}
+              {business.paymentMethods?.length > 0 && (
+                <div className={styles.block}>
+                  <h3 className={styles.h3}>Payment methods</h3>
+                  <ul className={styles.tags}>
+                    {business.paymentMethods.map((m) => (
+                      <li key={m} className={styles.tag}>
+                        {m}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
             <div className={styles.card}>
               <Location name={business.name} lat={business.lat} lng={business.lng} directionsHref={directionsHref} mode={mode} onDirections={track("directions")} />
             </div>
-            <div className={styles.card}>
+            <div className={`${styles.card} ${styles.wide}`}>
               {socials.length > 0 && <Follow socials={socials} mode={mode} />}
               <ShareQr qr={qr} shortUrl={shortUrl} shareNote={shareNote} mode={mode} onShare={onShare} />
               <p className={styles.report}>
@@ -205,6 +236,8 @@ export default function BusinessPage({
           {details && (
             <Details title={detailsTitle}>{details}</Details>
           )}
+
+          <NearbyStores name={business.name} stores={nearby} mode={mode} onOpen={onOpenStore} />
         </div>
       </Container>
 
