@@ -1,7 +1,7 @@
 .burst {
   display: inline-grid;
   place-items: center;
-  width: 4.25rem;
+  width: 3rem;
   aspect-ratio: 1;
   background: var(--flash-burst-gradient);
   color: var(--flash-burst-text);
@@ -11,16 +11,16 @@
 }
 
 .text {
-  max-width: 3rem;
-  font-size: 0.6875rem;
+  max-width: 2.25rem;
+  font-size: 0.5625rem;
   font-weight: 800;
   text-wrap: balance;
 }
 
 .percent .text {
-  font-size: 1rem;
+  font-size: 0.8125rem;
 }
 
 .deal .text {
-  font-size: 0.875rem;
+  font-size: 0.6875rem;
 }

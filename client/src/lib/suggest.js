@@ -8,7 +8,7 @@
 // Words that say nothing about what a product is (joining words and units): never offered on their own.
 import { distance } from "../../../shared/src/search/fuzzy.js";
 import { understandQuery } from "../../../shared/src/search/understand.js";
-import { LOCAL_SYNONYMS } from "../../../shared/src/search/localWords.js";
+import { LOCAL_SYNONYMS } from "../../../shared/src/search/synonyms.js";
 
 const STOP = new Set([
   "and", "the", "for", "with", "from", "pcs", "pack", "set", "new", "per", "pieces", "piece", "size", "free",

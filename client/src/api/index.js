@@ -35,7 +35,14 @@ export const logUnmetDemand = (event) => quiet(() => (isLive() ? import("./event
 export const resolveShortcode = (code) => flashApi.resolveShortcode(code);
 export const reportBusiness = async (report) => (isLive() ? (await import("./reports.js")).submitReport(report) : backend.reportBusiness(report));
 export const getTowns = () => browse.getTowns();
-export const logEvent = (name, payload) => quiet(() => backend.logEvent(name, scrubPayload(payload)));
+// Events that belong to a search (they carry its searchId) are also stored for real in live mode: log_search_interaction keeps the
+// query, position and result count with a salted hash and nothing else, so a search can be followed to a contact (0188).
+const SEARCH_EVENTS = { product_search: "search", product_search_open: "open", item_view: "view", chat_seller_click: "chat", visit_store_click: "visit" };
+export const logEvent = (name, payload) => {
+  const clean = scrubPayload(payload);
+  if (isLive() && SEARCH_EVENTS[name] && clean.searchId) quiet(() => import("./events.js").then((m) => m.logSearchInteraction(SEARCH_EVENTS[name], clean)));
+  return quiet(() => backend.logEvent(name, clean));
+};
 export const getServerTime = () => flashApi.getServerTime();
 export const items = {
   getDetail: (itemId, opts) => flashApi.getItemDetail(itemId, opts),

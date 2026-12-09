@@ -29,7 +29,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 800;
 }
 
@@ -72,7 +72,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 4px var(--space-2) 4px var(--space-3);
+  padding: 2px var(--space-2) 2px var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--flash-gradient);
   color: var(--flash-band-text);
@@ -95,28 +95,6 @@
 .seeAll:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bolt {
-    animation: zap 2.2s ease-in-out infinite;
-  }
-}
-
-@keyframes zap {
-  0%,
-  70%,
-  100% {
-    transform: scale(1) rotate(0);
-  }
-
-  80% {
-    transform: scale(1.25) rotate(-8deg);
-  }
-
-  90% {
-    transform: scale(1.1) rotate(6deg);
-  }
 }
 
 @media (min-width: 48rem) {

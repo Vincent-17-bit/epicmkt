@@ -18,7 +18,7 @@ beforeEach(async () => {
 
 const as = (who, text, params) => tx(c, who, (k) => sql(k, text, params), { commit: true });
 const newItem = async (biz = ids.bizA, extra = {}) => {
-  const f = { name: "Sneaker", price: 1000, price_type: "fixed", availability: "available", visible: true, ...extra };
+  const f = { name: "Sneaker", price: 1000, price_type: "fixed", availability: "available", visible: true, product_type_id: "other", ...extra };
   const keys = Object.keys(f);
   return (await sql(c, `insert into items (business_id, ${keys.join(",")}) values ($1, ${keys.map((_, i) => `$${i + 2}`).join(",")}) returning id`, [biz, ...Object.values(f)]))[0].id;
 };

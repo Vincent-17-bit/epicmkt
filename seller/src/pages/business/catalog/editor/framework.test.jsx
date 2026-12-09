@@ -16,16 +16,16 @@ describe("steps registry", () => {
     expect(STEPS.map((s) => s.label)).toEqual(["Media", "Basics", "Type", "Options", "Size guide", "Price and stock", "Details", "Review"]);
   });
 
-  it("shows the Type step only for an item that went through the type picker (null means Other goods)", () => {
-    expect(visibleSteps(model()).map((s) => s.id)).not.toContain("type");
+  it("shows every item the Type step, because a live item needs a product type (migration 0189)", () => {
+    expect(visibleSteps(model()).map((s) => s.id)).toContain("type");
     expect(visibleSteps(model({ form: form({ productTypeId: "pt-dress" }) })).map((s) => s.id)).toContain("type");
     expect(visibleSteps(model({ form: form({ productTypeId: null }) })).map((s) => s.id)).toContain("type");
   });
 
   it("shows every item the Options step, so any item can sell brands, weights, sizes or colours at their own prices", () => {
     const seen = visibleSteps(model());
-    expect(seen.map((s) => s.id)).toEqual(["media", "basics", "options", "price", "details", "review"]);
-    expect(seen.map((s) => s.short)).toEqual(["Media", "Basics", "Options", "Price", "Details", "Review"]);
+    expect(seen.map((s) => s.id)).toEqual(["media", "basics", "type", "options", "price", "details", "review"]);
+    expect(seen.map((s) => s.short)).toEqual(["Media", "Basics", "Type", "Options", "Price", "Details", "Review"]);
     // A plan without options hides it again, unless the item already has some.
     expect(visibleSteps({ ...model(), features: { options: false } }).map((s) => s.id)).not.toContain("options");
   });

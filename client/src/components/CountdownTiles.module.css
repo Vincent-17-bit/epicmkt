@@ -23,8 +23,8 @@
   align-content: center;
   width: var(--tile-w);
   height: var(--tile-h);
-  border-top: 2px solid var(--flash-tile-edge);
-  border-radius: 10px;
+  border-top: 1px solid var(--flash-tile-edge);
+  border-radius: 6px;
   background: var(--flash-tile-bg);
   color: var(--flash-tile-text);
   font-variant-numeric: tabular-nums;
@@ -34,41 +34,37 @@
 .tile::after {
   content: "";
   position: absolute;
-  inset: -2px;
-  border: 2px solid var(--flash-tile-urgent-text);
-  border-radius: var(--radius-card);
+  inset: -1px;
+  border: 1px solid var(--flash-tile-urgent-text);
+  border-radius: 7px;
   opacity: 0;
   pointer-events: none;
 }
 
 .card {
-  --tile-w: 38px;
-  --tile-h: 36px;
-  --digit-size: 18px;
+  --tile-w: 26px;
+  --tile-h: 26px;
+  --digit-size: 13px;
 }
 
 .card .tile {
-  border-radius: var(--radius-sm);
-}
-
-.card .tile::after {
-  border-radius: 10px;
+  border-radius: 5px;
 }
 
 .card .unit {
-  margin-top: 2px;
-  font-size: 0.5625rem;
+  margin-top: 1px;
+  font-size: 0.5rem;
 }
 
 .card .colon {
-  width: 6px;
-  font-size: 0.875rem;
+  width: 5px;
+  font-size: 0.75rem;
 }
 
 .banner {
-  --tile-w: 56px;
-  --tile-h: 68px;
-  --digit-size: 38px;
+  --tile-w: 28px;
+  --tile-h: 32px;
+  --digit-size: 15px;
 }
 
 .digits {
@@ -90,9 +86,9 @@
 }
 
 .unit {
-  margin-top: 4px;
+  margin-top: 1px;
   color: var(--flash-tile-label);
-  font-size: 0.625rem;
+  font-size: 0.5rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -101,15 +97,14 @@
 .colon {
   width: 8px;
   color: inherit;
-  font-size: 1.125rem;
+  font-size: 0.875rem;
   font-weight: 800;
   text-align: center;
-  animation: blink 1s steps(1, end) infinite;
 }
 
 .banner .colon {
-  width: 12px;
-  font-size: 1.75rem;
+  width: 6px;
+  font-size: 0.875rem;
 }
 
 .chip {
@@ -149,7 +144,8 @@
   color: var(--flash-tile-urgent-text);
 }
 
-.tiles[data-urgency="urgent"] .tile::after {
+.tiles[data-urgency="urgent"] .tile::after,
+.tiles[data-urgency="critical"] .tile::after {
   animation: ring 1.5s ease-in-out infinite;
 }
 
@@ -161,14 +157,6 @@
 .tiles[data-urgency="critical"] .digits,
 .tiles[data-urgency="critical"] .unit {
   color: var(--flash-tile-critical-text);
-}
-
-.tiles[data-urgency="critical"] .tile::after {
-  animation: ring 1.5s ease-in-out infinite;
-}
-
-.tiles[data-urgency="critical"] .colon {
-  animation-duration: 0.8s;
 }
 
 .chip[data-urgency="critical"] {
@@ -192,12 +180,6 @@
   }
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0.25;
-  }
-}
-
 @keyframes ring {
   50% {
     opacity: 1;
@@ -206,7 +188,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .digit[data-flip],
-  .colon,
   .tile::after {
     animation: none !important;
   }

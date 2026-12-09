@@ -14,7 +14,7 @@ before(async () => {
 after(async () => { await c.end(); });
 
 const item = async (biz, name, extra = {}) => {
-  const cols = { business_id: biz, name, price: 100, ...extra };
+  const cols = { business_id: biz, name, price: 100, product_type_id: "other", ...extra };
   const keys = Object.keys(cols);
   const rows = await sql(c, `insert into items (${keys.join(",")}) values (${keys.map((_, i) => `$${i + 1}`).join(",")}) returning id`, Object.values(cols));
   return rows[0].id;

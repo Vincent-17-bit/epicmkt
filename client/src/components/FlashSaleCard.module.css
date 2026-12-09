@@ -26,13 +26,9 @@
   z-index: -1;
   border-radius: inherit;
   box-shadow: var(--flash-glow);
-  opacity: 0.55;
+  opacity: 0.4;
   transition: opacity var(--dur) ease;
   pointer-events: none;
-}
-
-.card[data-animate="true"]::before {
-  animation: glow 2.4s ease-in-out infinite;
 }
 
 .card[data-urgency="ended"] {
@@ -75,15 +71,6 @@
   pointer-events: none;
 }
 
-.sweep {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
-  opacity: 0;
-  transform: translateX(-100%);
-  pointer-events: none;
-}
-
 .burst {
   position: absolute;
   top: var(--space-2);
@@ -97,12 +84,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--flash-gradient);
   color: var(--flash-band-text);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .card .fuse {
@@ -115,9 +102,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: 2px var(--space-2);
   background: var(--flash-gradient);
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   color: var(--flash-band-text);
 }
 
@@ -125,7 +111,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 0.8125rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -304,23 +290,6 @@
 }
 
 
-.embers {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  color: var(--flash-spark);
-  pointer-events: none;
-}
-
-.ember {
-  position: absolute;
-  bottom: -10px;
-  width: 8px;
-  height: 8px;
-  opacity: 0;
-  animation: rise 4s ease-in infinite;
-}
-
 .card:not([data-size="compact"]) .media {
   aspect-ratio: 16 / 10;
 }
@@ -411,50 +380,12 @@
     transform: scale(1.04);
   }
 
-  .card:hover .sweep {
-    animation: sweep 700ms ease-out 1;
-  }
-
   .card:hover .cta {
     background: var(--primary-hover);
   }
 
   .card:hover .arrow {
     transform: translateX(4px);
-  }
-}
-
-@keyframes glow {
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes sweep {
-  from {
-    opacity: 1;
-    transform: translateX(-100%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(100%);
-  }
-}
-
-@keyframes rise {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(1);
-  }
-
-  15% {
-    opacity: 0.9;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-220px) scale(0.4);
   }
 }
 
@@ -469,12 +400,6 @@
   .card[data-revealed="false"] {
     opacity: 1;
     transform: none;
-  }
-
-  .card[data-animate="true"]::before,
-  .card:hover .sweep,
-  .ember {
-    animation: none;
   }
 
   .card:hover,

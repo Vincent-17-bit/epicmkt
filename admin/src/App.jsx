@@ -34,6 +34,7 @@ import KitPage from "./pages/catalogue/KitPage.jsx";   // 11.7
 import RelationsPage from "./pages/catalogue/RelationsPage.jsx";   // C26
 import DepartmentsPage from "./pages/catalogue/DepartmentsPage.jsx";   // B28
 import TypeRequestsPage from "./pages/catalogue/TypeRequestsPage.jsx";   // B28
+import NeedsTypePage from "./pages/catalogue/NeedsTypePage.jsx";   // 0190
 import DemandPage from "./pages/catalogue/DemandPage.jsx";   // C30
 import TrendingPage from "./pages/catalogue/TrendingPage.jsx";   // 0146
 
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="readiness" element={<RoleGuard permission="plans.view"><ReadinessPage /></RoleGuard>} />
           <Route path="departments" element={<RoleGuard permission="producttypes.view"><DepartmentsPage /></RoleGuard>} />
           <Route path="relations" element={<RoleGuard permission="producttypes.view"><RelationsPage /></RoleGuard>} />
+          <Route path="needs-type" element={<RoleGuard permission="producttypes.view"><NeedsTypePage /></RoleGuard>} />
           <Route path="type-requests" element={<RoleGuard permission="producttypes.view"><TypeRequestsPage /></RoleGuard>} />
           <Route path="demand" element={<RoleGuard permission="plans.view"><DemandPage /></RoleGuard>} />
           <Route path="trending" element={<RoleGuard permission="trending.view"><TrendingPage /></RoleGuard>} />

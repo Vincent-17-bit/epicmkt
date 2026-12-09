@@ -24,7 +24,7 @@ beforeEach(async () => {
   await sql(c, `delete from items`);
   await sql(c, `update businesses set status = 'live', deleted_at = null, paid_until = ${PAID}`);
   for (const [id, biz, name, price] of [[bottleA, ids.bizA, "20L bottle", 400], [refillA, ids.bizA, "20L refill", 100], [juiceA, ids.bizA, "Juice", 120], [juiceB, ids.bizB, "Other juice", 130]]) {
-    await sql(c, `insert into items (id, business_id, name, price, price_type) values ($1, $2, $3, $4, 'fixed')`, [id, biz, name, price]);
+    await sql(c, `insert into items (id, business_id, name, price, price_type, product_type_id) values ($1, $2, $3, $4, 'fixed', 'other')`, [id, biz, name, price]);
   }
 });
 

@@ -52,6 +52,7 @@ export const navGroups = [
       { label: "Departments", to: "/admin/departments", icon: faSitemap, permission: "producttypes.view" },
       { label: "Relations", to: "/admin/relations", icon: faSitemap, permission: "producttypes.view", hint: "related products" },
       { label: "Type requests", to: "/admin/type-requests", icon: faInbox, permission: "producttypes.view", hint: "type requests from sellers" },
+      { label: "Needs a type", to: "/admin/needs-type", icon: faInbox, permission: "producttypes.view", hint: "live items with no product type" },
       { label: "Kits", to: "/admin/kits", icon: faBoxArchive, permission: "producttypes.view" },
     ],
   },
