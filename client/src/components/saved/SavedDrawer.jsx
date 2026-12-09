@@ -3,7 +3,6 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsis, faTrashCan, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Heart from "./Heart.jsx";
-import { formatKes } from "@epicmkt/shared";
 import { items } from "../../api/index.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { savedList } from "../../lib/savedList.js";
@@ -12,6 +11,7 @@ import { showToast } from "../../stores/toast.js";
 import { announce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { buildView, fill } from "./model.js";
+import { useCurrencyStore } from "../../stores/currency.js";
 import ShopGroup from "./ShopGroup.jsx";
 import UnavailableSection from "./UnavailableSection.jsx";
 import { SAVED_ID, useSavedDrawer } from "./useSavedDrawer.js";
@@ -65,7 +65,9 @@ export default function SavedDrawer() {
     retry: 1,
     placeholderData: keepPreviousData
   });
-  const view = useMemo(() => buildView(entries, query.data ?? null, { stale: !online || query.isError }), [entries, query.data, online, query.isError]);
+  // The drawer shows money in the visitor's currency: it is worked out again when the currency (or the exchange rates) change.
+  const fxVersion = useCurrencyStore((s) => s.version);
+  const view = useMemo(() => buildView(entries, query.data ?? null, { stale: !online || query.isError }), [entries, query.data, online, query.isError, fxVersion]);
   const loading = query.isPending && query.fetchStatus === "fetching";
 
   // Open: focus the heading; the opener gets focus back on close (if it is still on the page). The body lock is the one the page already holds,
@@ -96,8 +98,8 @@ export default function SavedDrawer() {
       first.current = false;
       return;
     }
-    if (view.count) announce(fill("saved.liveTotal", { total: formatKes(view.total) }));
-  }, [view.total]);
+    if (view.count) announce(fill("saved.liveTotal", { total: view.totalText }));
+  }, [view.totalText]);
 
   const removeAll = () => {
     const list = savedList();
@@ -116,8 +118,8 @@ export default function SavedDrawer() {
       ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: t("saved.totalNone"), n: String(view.unpriced) })
       : t("saved.totalNothing")
     : view.unpriced
-      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: fill("saved.total", { total: formatKes(view.total) }), n: String(view.unpriced) })
-      : fill(view.mayChange ? "saved.totalMayChange" : "saved.total", { total: formatKes(view.total) });
+      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: fill("saved.total", { total: view.totalText }), n: String(view.unpriced) })
+      : fill(view.mayChange ? "saved.totalMayChange" : "saved.total", { total: view.totalText });
 
   return (
     <div className={styles.root}>

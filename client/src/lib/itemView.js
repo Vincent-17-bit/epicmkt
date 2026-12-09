@@ -95,8 +95,6 @@ export function orderMessage({ item, shop = "", choices = [], order }) {
   const verb = item.kind === "service" ? "book" : "order";
   // The message goes to the seller, so every amount is in the SELLER's currency, exactly as listed. Never an estimate.
   const cur = order.currency ?? item.currency;
-  // The message goes to the seller, so every amount is in the SELLER's currency, exactly as listed. Never an estimate.
-  const cur = order.currency ?? item.currency;
   const lines = [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, "", `*${plain(item.name)}*`];
   for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
   lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);

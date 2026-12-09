@@ -62,6 +62,32 @@ export function priceView(stored, source = DEFAULT_CURRENCY, opts = {}) {
   return { text: `≈ ${formatStored(est.stored, state.currency, { ...opts, decimals })}`, converted: true, stored: est.stored, currency: state.currency, original };
 }
 
+/**
+ * A total over lines that may be in different currencies (the Saved drawer holds shops from more than one country): every part is shown
+ * in the visitor's currency, as an estimate (≈) where it had to be converted. `parts` is [{ stored, currency }].
+ * -> { text, converted, complete }. A part that cannot be converted (no usable rate) is never added to the others as if the numbers matched:
+ * it is written out in its own currency after a "+", and `complete` is false.
+ */
+export function sumView(parts) {
+  const shown = (Array.isArray(parts) ? parts : []).filter((p) => Number.isFinite(Number(p?.stored)));
+  let mine = 0;
+  let converted = false;
+  const own = new Map();
+  for (const p of shown) {
+    const v = priceView(Number(p.stored), p.currency);
+    if (v.currency === state.currency) {
+      mine += v.stored;
+      converted = converted || v.converted;
+    } else {
+      own.set(v.currency, (own.get(v.currency) ?? 0) + Number(p.stored));
+    }
+  }
+  const pieces = [];
+  if (mine > 0 || own.size === 0) pieces.push(`${converted ? "≈ " : ""}${formatStored(mine, state.currency)}`);
+  for (const [code, sum] of own) pieces.push(formatStored(sum, code));
+  return { text: pieces.join(" + "), converted, complete: own.size === 0 };
+}
+
 /** The shown price as text. */
 export const formatMoney = (stored, source = DEFAULT_CURRENCY, opts) => priceView(stored, source, opts).text;
 

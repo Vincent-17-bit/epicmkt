@@ -138,3 +138,39 @@
   border-color: var(--primary);
   background: var(--primary-tint);
 }
+
+/* Under the logo: a few characters of small type ("$ ▾"), well below the logo's weight. Its touch area is still a comfortable size: the
+   ::after reaches past the text without changing the layout, so the header does not grow. */
+.compact {
+  margin-top: -6px;
+}
+
+.compact .btn {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  gap: 2px;
+  padding: 0 2px;
+  border-width: 0;
+  border-radius: var(--radius-sm, 0.375rem);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text-muted, var(--text));
+}
+
+.compact .btn::after {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
+}
+
+.compact .chev {
+  font-size: 0.55rem;
+}
+
+.compact .menu {
+  right: auto;
+  left: 0;
+  top: calc(100% + var(--space-1));
+}

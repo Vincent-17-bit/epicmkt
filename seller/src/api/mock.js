@@ -686,7 +686,7 @@ export const getBusinessFacts = async () => {
   signedIn();
   await wait();
   const b = bill.business;
-  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_area: b.deliveryArea ?? null };
+  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_area: b.deliveryArea ?? null, currency: b.currency ?? "KES", country: b.country ?? "KE" };
 };
 export const getSettings = async () => { signedIn(); await wait(); return resolveSettings(state.settings); };
 

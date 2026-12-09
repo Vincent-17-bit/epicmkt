@@ -145,18 +145,20 @@ export default function Header() {
       <div ref={rootRef} className={styles.root} inert={savedOpen ? "" : undefined} aria-hidden={savedOpen ? true : undefined}>
         <header className={styles.header}>
           <Container className={styles.bar}>
-            <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
-              <Logo />
-            </Link>
+            {/* The logo with a very small currency control beneath it: always reachable, never competing with the shop, the location or the menu. */}
+            <div className={styles.brandCol}>
+              <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+                <Logo />
+              </Link>
+              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+                <CurrencySwitcher compact />
+              </div>
+            </div>
             {/* Wide screens: the location sits next to the logo. A phone shows it in a strip under the header instead (LocationStrip), where it has room. */}
             <div className={styles.place} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <LocationButton />
             </div>
             <div className={styles.tools}>
-              {/* The currency is at the right end, beside the menu, where a shop's country and language control usually is. */}
-              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
-                <CurrencySwitcher />
-              </div>
               <HeaderSaved />
               <IconButton
                 ref={toggleRef}

@@ -40,6 +40,18 @@
   }
 }
 
+.brandCol {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.brandCol .brand {
+  min-height: 0;
+}
+
 .brand {
   flex: none;
   display: inline-flex;

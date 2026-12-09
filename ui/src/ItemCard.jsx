@@ -53,7 +53,7 @@ export default function ItemCard({
             <span className={styles.prices}>
               {tierLow !== null && <span className={styles.from}>{labels.from ?? DEFAULT_LABELS.from}</span>}
               <span className={styles.price}>
-                {formatKes(tierLow ?? pricing.salePrice)}
+                {formatMoney(tierLow ?? pricing.salePrice, pricing.currency ?? item.currency)}
                 {tierLow !== null && item.unit && <span className={styles.unit}>/{item.unit}</span>}
               </span>
               {onSale && (

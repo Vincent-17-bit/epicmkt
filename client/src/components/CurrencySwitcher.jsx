@@ -5,10 +5,10 @@ import { CURRENCIES, SUPPORTED_CURRENCIES, labelOf } from "@epicmkt/shared";
 import { useCurrencyStore } from "../stores/currency.js";
 import styles from "./CurrencySwitcher.module.css";
 
-// Always in the header, like the location button: the currency can be seen and changed from any page in one tap. Prices in a
+// Always in the header, in small type under the logo: the currency can be seen and changed from any page in one tap. Prices in a
 // shop's own currency are exact; prices in another currency are estimates (marked with ≈), and the seller's own price is always
 // shown too, so a wrong guess about the visitor can never make a price wrong.
-export default function CurrencySwitcher() {
+export default function CurrencySwitcher({ compact = false }) {
   const currency = useCurrencyStore((s) => s.currency);
   const source = useCurrencyStore((s) => s.source);
   const choose = useCurrencyStore((s) => s.choose);
@@ -29,7 +29,7 @@ export default function CurrencySwitcher() {
   }, [open]);
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={`${styles.root} ${compact ? styles.compact : ""}`}>
       <button type="button" className={styles.btn} aria-haspopup="true" aria-expanded={open} aria-controls={id} aria-label={`Currency: ${CURRENCIES[currency].name}. Change`} data-testid="currency-button" onClick={() => setOpen((v) => !v)}>
         <span className={styles.code}>{labelOf(currency)}</span>
         <FontAwesomeIcon icon={faChevronDown} className={styles.chev} aria-hidden="true" />
