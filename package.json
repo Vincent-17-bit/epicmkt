@@ -38,6 +38,8 @@
     "test:admin-ui": "npm test -w admin",
     "lint:ui": "eslint ui/src",
     "test:visual": "node scripts/visual.mjs run",
+    "search:golden": "node tests/search-golden/run.mjs",
+    "search:bench": "node scripts/bench-search.mjs",
     "test:ui": "npm test -w ui",
     "test:conformance": "node scripts/conformance.mjs",
     "conformance:write": "node scripts/conformance.mjs --write"
