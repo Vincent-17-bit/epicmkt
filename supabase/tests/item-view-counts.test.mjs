@@ -51,7 +51,7 @@ test("the daily rollup itself stays closed to browsers", async () => {
 });
 
 test("the migration can be re-run", async () => {
-  const file = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "migrations", "0191_item_view_counts.sql"), "utf8");
+  const file = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "migrations", "0192_item_view_counts.sql"), "utf8");
   await sql(c, file);
   await sql(c, file);
   assert.equal((await views(asA, ids.bizA)).length, 1);
