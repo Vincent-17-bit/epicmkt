@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 const item = async (biz, name = "Fade", price = 1000, extra = {}) => {
-  const f = { price_type: "fixed", availability: "available", visible: true, ...extra };
+  const f = { price_type: "fixed", availability: "available", visible: true, product_type_id: "other", ...extra };
   const keys = Object.keys(f);
   const rows = await sql(
     c,

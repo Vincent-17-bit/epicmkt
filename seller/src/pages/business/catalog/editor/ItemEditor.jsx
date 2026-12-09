@@ -325,10 +325,10 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   useEffect(() => {
     const flagged = Object.keys(errors);
     if (!flagged.length) return;
-    const check = validateItemForm(form, { measure: type?.measure ?? null });
+    const check = validateItemForm(form, { measure: type?.measure ?? null, live });
     const left = check.ok ? {} : Object.fromEntries(flagged.filter((k) => check.errors[k]).map((k) => [k, check.errors[k]]));
     if (!same(left, errors)) setErrors(left);
-  }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [form, live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Draft autosave: the form, not the files ----
   useEffect(() => {
@@ -344,7 +344,8 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   // ---- Save ----
   const save = useCallback(async ({ stay, publish = false }) => {
     if (busyRef.current) return;
-    const check = validateItemForm(form, { measure: type?.measure ?? null });
+    // A live item, or one being published now, needs a product type (the database refuses it too: migration 0189). Drafts may stay untyped.
+    const check = validateItemForm(form, { measure: type?.measure ?? null, live: live || publish });
     const optionsCheck = checkOptions(form.options);
     // Made to measure is checked only where the data layer can keep it (docs/requests/2026-11-07-b07-to-data-custom-size-storage.md).
     const customCheck = CUSTOM_SIZE_STORED ? validateCustomSize(form.customSize) : { ok: true, errors: {} };
@@ -528,7 +529,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [form, type, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults, shipChanged, shipDraft, seasonChanged, seasonDraft]);
+  }, [form, type, live, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults, shipChanged, shipDraft, seasonChanged, seasonDraft]);
 
   // A save from the new-item route lands on the edit route; show what happened there.
   useEffect(() => {

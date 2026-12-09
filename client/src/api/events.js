@@ -26,3 +26,24 @@ export async function logBusinessEvent({ businessId, type, itemId = null }) {
     return { ok: false };
   }
 }
+
+// One row per search, open or contact that belongs to a search (log_search_interaction, migration 0188). The database reads the
+// caller's address from the request headers, hashes it with a daily salt and rate-limits; nothing here sends an address or an account.
+// `kind` is search | open | view | chat | visit. Never throws.
+export async function logSearchInteraction(kind, p) {
+  if (!["search", "open", "view", "chat", "visit"].includes(kind) || !/^[a-z0-9]{6,16}$/.test(String(p?.searchId ?? ""))) return { ok: false };
+  const item = p.itemId && UUID.test(String(p.itemId)) ? p.itemId : null;
+  const shown = Array.isArray(p.shown) ? p.shown.filter((id) => UUID.test(String(id))).slice(0, 48) : null;
+  try {
+    await supabase.rpc("log_search_interaction", {
+      p_kind: kind, p_search_id: p.searchId, p_query: typeof p.q === "string" ? p.q.slice(0, 80) : "", p_item_id: item,
+      p_position: Number.isFinite(Number(p.position)) ? Math.floor(Number(p.position)) : null,
+      p_result_count: Number.isFinite(Number(p.resultCount)) ? Math.floor(Number(p.resultCount)) : null,
+      p_page: Number.isFinite(Number(p.page)) ? Math.floor(Number(p.page)) : null,
+      p_sort: typeof p.sort === "string" ? p.sort.slice(0, 24) : null, p_corrected: p.corrected ? true : false, p_shown: shown
+    });
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}

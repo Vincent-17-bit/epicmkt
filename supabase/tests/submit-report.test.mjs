@@ -11,8 +11,8 @@ after(async () => { await c.end(); });
 beforeEach(async () => {
   await sql(c, `delete from reports; delete from items; delete from rate_limits`);
   await sql(c, `update businesses set status = 'live', paid_until = now() + interval '30 days'`);
-  [{ id: itemA }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, 'Haircut', 300, 'fixed', true, false) returning id`, [ids.bizA]);
-  [{ id: itemB }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, 'Shave', 150, 'fixed', true, false) returning id`, [ids.bizB]);
+  [{ id: itemA }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, 'Haircut', 300, 'fixed', true, false, 'other') returning id`, [ids.bizA]);
+  [{ id: itemB }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, 'Shave', 150, 'fixed', true, false, 'other') returning id`, [ids.bizB]);
 });
 
 // A shopper is anonymous; the function recognises them by request address, so each call sets one.
@@ -66,7 +66,7 @@ test("the same shopper reporting the same target the same day is stored once; th
   assert.equal((await stored()).length, 1);
   await report({ business: ids.bizA, reason: "closed" });
   assert.equal((await stored()).length, 2, "the whole shop is a different target");
-  const [{ id: second }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, 'Beard trim', 100, 'fixed', true, false) returning id`, [ids.bizA]);
+  const [{ id: second }] = await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, 'Beard trim', 100, 'fixed', true, false, 'other') returning id`, [ids.bizA]);
   await report({ business: ids.bizA, reason: "closed", item: second });
   assert.equal((await stored()).length, 3, "another item is another target");
 });
