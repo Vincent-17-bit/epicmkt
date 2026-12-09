@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { activeTab, dismissStrip, followPlaceholder, scrollToTarget, stripDismissed, stripText, tabsFor } from "./storeShell.js";
+
+afterEach(() => {
+  window.localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+describe("offer strip dismissal", () => {
+  it("is remembered per store", () => {
+    expect(stripDismissed("a")).toBe(false);
+    dismissStrip("a");
+    expect(stripDismissed("a")).toBe(true);
+    expect(stripDismissed("b")).toBe(false);
+  });
+
+  it("survives storage that throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(stripDismissed("a")).toBe(false);
+    expect(() => dismissStrip("a")).not.toThrow();
+  });
+
+  it("shows only the first line of the announcement", () => {
+    expect(stripText({ announcement: "  10% off today\nmore  " })).toBe("10% off today");
+    expect(stripText({ announcement: null })).toBe("");
+    expect(stripText({})).toBe("");
+  });
+});
+
+describe("tabs", () => {
+  it("hides Offers when the shop has none", () => {
+    expect(tabsFor({ hasOffers: false }).map((t) => t.key)).toEqual(["products", "about"]);
+    expect(tabsFor({ hasOffers: true }).map((t) => t.key)).toEqual(["products", "offers", "about"]);
+  });
+
+  it("targets the section ids that exist on the page", () => {
+    expect(tabsFor({ hasOffers: true }).map((t) => t.target)).toEqual(["services", "offers", "about"]);
+  });
+
+  it("marks the last section whose top passed the line", () => {
+    const tabs = tabsFor({ hasOffers: true });
+    expect(activeTab(tabs, { services: 400, offers: 900, about: 1500 }, 100)).toBe("products");
+    expect(activeTab(tabs, { services: -300, offers: 50, about: 1500 }, 100)).toBe("offers");
+    expect(activeTab(tabs, { services: -900, offers: -500, about: 20 }, 100)).toBe("about");
+  });
+
+  it("scrolls to a target minus the offset, and reports a missing one", () => {
+    document.body.innerHTML = '<div id="about"></div>';
+    document.getElementById("about").getBoundingClientRect = () => ({ top: 700 });
+    const scroll = vi.fn();
+    window.scrollTo = scroll;
+    expect(scrollToTarget("about", 100)).toBe(true);
+    expect(scroll).toHaveBeenCalledWith({ top: 600, behavior: "auto" });
+    expect(scrollToTarget("nope", 100)).toBe(false);
+  });
+});
+
+describe("follow placeholder", () => {
+  it("is inert with no count", () => {
+    expect(followPlaceholder()).toEqual({ count: null, label: "— followers", disabled: true });
+  });
+});
