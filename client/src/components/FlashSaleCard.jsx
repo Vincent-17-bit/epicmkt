@@ -88,7 +88,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
         )}
       </span>
 
-      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} className={styles.fuse} />}
+      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} animate={animate} className={styles.fuse} />}
 
       {!compact && (
         <span className={styles.band} aria-hidden="true">

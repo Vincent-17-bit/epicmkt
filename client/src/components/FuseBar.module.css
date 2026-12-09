@@ -45,7 +45,31 @@
   box-shadow: none;
 }
 
+.spark::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: var(--flash-spark);
+  filter: blur(3px);
+  opacity: 0.5;
+}
+
+.track[data-animate="true"] .spark::after {
+  animation: glow 1.6s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.95;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .spark::after {
+    animation: none !important;
+  }
+
   .bar,
   .spark {
     transition: none;
