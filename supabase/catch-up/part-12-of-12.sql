@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0190). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0191). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -168,7 +168,29 @@ end $$;
 revoke all on function public.admin_dismiss_item_type_review(uuid, text) from public, anon;
 grant execute on function public.admin_dismiss_item_type_review(uuid, text) to authenticated, service_role;
 
-$m_0190_item_type_review_admin$)
+$m_0190_item_type_review_admin$),
+    ('0191_shop_returns_and_hero_video', $m_0191_shop_returns_and_hero_video$
+alter table public.businesses add column if not exists returns_policy text;
+alter table public.businesses add column if not exists hero_video_path text;
+
+do $$
+declare
+  v_def text;
+  v_at integer;
+begin
+  select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
+  if position('returns_policy' in v_def) > 0 then return; end if;
+  v_def := rtrim(btrim(v_def), ';');
+  v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
+  if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
+  v_def := substr(v_def, 1, v_at - 1) || ', b.announcement, b.returns_policy, b.hero_video_path' || substr(v_def, v_at);
+  execute 'create or replace view public.public_businesses with (security_barrier = true) as ' || v_def;
+end $$;
+
+revoke all on public.public_businesses from public;
+grant select on public.public_businesses to anon, authenticated, service_role;
+
+$m_0191_shop_returns_and_hero_video$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

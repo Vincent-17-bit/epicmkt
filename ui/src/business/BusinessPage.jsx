@@ -1,15 +1,21 @@
 import { useState } from "react";
+import usePastHero from "./usePastHero.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationArrow, faLocationDot, faFlag } from "@fortawesome/free-solid-svg-icons";
 import { directionsLink, formatDistance, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
+import Button from "../components/Button.jsx";
 import Container from "../components/Container.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import { FeaturedBadge, VerifiedBadge } from "../components/Badges.jsx";
 import BottomBar from "./BottomBar.jsx";
 import BusinessHero from "./BusinessHero.jsx";
 import ActionRow from "./ActionRow.jsx";
+import HeaderActions from "./HeaderActions.jsx";
+import StoreTabs from "./StoreTabs.jsx";
+import OfferStrip from "./OfferStrip.jsx";
+import NearbyStores from "./NearbyStores.jsx";
 import ClosedBanner from "./ClosedBanner.jsx";
 import Team from "./Team.jsx";
 import Timetable from "./Timetable.jsx";
@@ -21,7 +27,7 @@ import Location from "./Location.jsx";
 import Photos from "./Photos.jsx";
 import Services from "./Services.jsx";
 import ShareQr from "./ShareQr.jsx";
-import { productCountOf, productsLabel } from "./serviceFilters.js";
+import { productCountOf } from "./serviceFilters.js";
 import styles from "./BusinessPage.module.css";
 
 export default function BusinessPage({
@@ -46,13 +52,16 @@ export default function BusinessPage({
   focusSection,
   focusItem,
   fulfilment,
-  highlights,
   Pager,
   shareNote,
   crumbInert = false,
   breadcrumbs,
   onContact,
   onShare,
+  onBack,
+  nearby,
+  nearbyTitle,
+  onOpenStore,
   onOpenItem,
   onReport,
   renderSave,
@@ -65,6 +74,7 @@ export default function BusinessPage({
   const preview = isPreview(mode);
   const act = actionProps(preview);
   const [lightbox, setLightbox] = useState(null);
+  const past = usePastHero();
   const track = (type) => () => onContact?.(business, type);
   const whatsappHref = whatsappLink(business.whatsapp, `Hi ${business.name}, I found you on EpicMKT.`);
   const callHref = telLink(business.phone);
@@ -82,25 +92,25 @@ export default function BusinessPage({
       <Container className={styles.crumbRow} {...(crumbInert ? { inert: "", "aria-hidden": true } : {})}>
         {breadcrumbs}
       </Container>
-      <Container className={styles.top}>
       <BusinessHero
         business={business}
         icon={icon}
-        badges={
+        mode={mode}
+        onBack={onBack}
+        onShare={onShare}
+        chips={
           <div className={styles.badges}>
             {business.plan === "premium" && <FeaturedBadge />}
             {business.verified && <VerifiedBadge />}
             <span className={business.isOpen ? styles.open : styles.closed}>{statusText}</span>
-            <span className={styles.rating}>{productsLabel(productCount)}</span>
+            {distanceKm != null && <span className={styles.chip}>{formatDistance(distanceKm)}</span>}
           </div>
         }
-        highlights={highlights}
         actions={
           <ActionRow
             callHref={callHref}
             whatsappHref={whatsappHref}
             directionsHref={directionsHref}
-            shareNote={shareNote}
             mode={mode}
             onCall={track("call")}
             onWhatsApp={track("whatsapp")}
@@ -109,7 +119,8 @@ export default function BusinessPage({
           />
         }
       />
-      </Container>
+      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} name={business.name} past={past} onBack={onBack} callHref={callHref} onCall={track("call")} />
+      <HeaderActions show={past} callHref={callHref} whatsappHref={whatsappHref} directionsHref={directionsHref} mode={mode} onCall={track("call")} onWhatsApp={track("whatsapp")} onDirections={track("directions")} />
 
       <Container className={styles.page}>
         {quickActions && (
@@ -122,6 +133,8 @@ export default function BusinessPage({
           {business.shopSettings?.partialClosureMessage && (
             <p className={styles.partial} data-testid="partial-closure" role="status">{business.shopSettings.partialClosureMessage}</p>
           )}
+
+          <OfferStrip business={business} mode={mode} />
 
           {business.offers.length > 0 && (
             <Offers offers={business.offers} mode={mode} onOpenItem={onOpenItem} labels={offerLabels} />
@@ -150,8 +163,31 @@ export default function BusinessPage({
           <section className={styles.about} id="about" aria-label="About this store">
             <div className={styles.card}>
               <h2 className={styles.h2}>About {business.name}</h2>
+              {business.tagline && <p className={styles.tagline}>{business.tagline}</p>}
               {business.description && <p className={styles.description}>{business.description}</p>}
-              {fulfilment}
+              {business.tags?.length > 0 && (
+                <ul className={styles.tags} aria-label="Tags">
+                  {business.tags.map((tag) => (
+                    <li key={tag} className={styles.tag}>
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Hours rows={hoursRows} caption={hoursCaption} />
+              <div className={styles.block}>
+                <h3 className={styles.h3}>Delivery</h3>
+                {fulfilment}
+              </div>
+              {business.returnsPolicy && (
+                <div className={styles.block}>
+                  <h3 className={styles.h3}>Returns</h3>
+                  <p className={styles.description}>{business.returnsPolicy}</p>
+                </div>
+              )}
+            </div>
+            <div className={styles.card}>
+              <Location name={business.name} lat={business.lat} lng={business.lng} directionsHref={directionsHref} mode={mode} onDirections={track("directions")} />
               <ul className={styles.facts}>
                 <li>
                   <FontAwesomeIcon icon={faLocationDot} />
@@ -172,30 +208,10 @@ export default function BusinessPage({
                   )}
                 </li>
               </ul>
-              {business.tags?.length > 0 && (
-                <ul className={styles.tags} aria-label="Tags">
-                  {business.tags.map((tag) => (
-                    <li key={tag} className={styles.tag}>
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
-            <div className={styles.card}>
-              <Hours rows={hoursRows} caption={hoursCaption} />
-            </div>
-            <div className={styles.card}>
-              <Location name={business.name} lat={business.lat} lng={business.lng} directionsHref={directionsHref} mode={mode} onDirections={track("directions")} />
-            </div>
-            <div className={styles.card}>
+            <div className={`${styles.card} ${styles.wide}`}>
               {socials.length > 0 && <Follow socials={socials} mode={mode} />}
               <ShareQr qr={qr} shortUrl={shortUrl} shareNote={shareNote} mode={mode} onShare={onShare} />
-              <p className={styles.report}>
-                <button type="button" className={styles.linkBtn} {...act.button(onReport)}>
-                  <FontAwesomeIcon icon={faFlag} /> Report a problem
-                </button>
-              </p>
             </div>
           </section>
 
@@ -205,6 +221,17 @@ export default function BusinessPage({
           {details && (
             <Details title={detailsTitle}>{details}</Details>
           )}
+
+          <NearbyStores title={nearbyTitle} stores={nearby} mode={mode} onOpen={onOpenStore} />
+
+          <div className={styles.endRow}>
+            <Button variant="secondary" {...act.button(onShare)}>
+              Share store
+            </Button>
+            <Button variant="secondary" icon={faFlag} aria-label="Report a problem" {...act.button(onReport)}>
+              Report
+            </Button>
+          </div>
         </div>
       </Container>
 

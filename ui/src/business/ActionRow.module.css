@@ -1,11 +1,39 @@
 .actions {
-  display: none;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.actions > a {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.share {
+  display: none;
 }
 
 @container biz (min-width: 45rem) {
   .actions {
     display: flex;
+  }
+
+  .actions > a {
+    padding-inline: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .actions > a:nth-child(3) {
+    display: none;
+  }
+}
+
+@container biz (min-width: 80rem) {
+  .actions > a:nth-child(3) {
+    display: inline-flex;
+  }
+
+  .share {
+    display: inline-flex;
   }
 }

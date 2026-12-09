@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet } from "@epicmkt/ui";
 import { distanceKm, shopUrl } from "@epicmkt/shared";
 import { coarsenCoords } from "@epicmkt/backend";
-import { getBusiness, logContactEvent } from "../api/index.js";
+import { getBusiness, getNearbyBusinesses, logContactEvent } from "../api/index.js";
 import { getShopDepartments } from "../api/departments.js";
 import { categoryIcon } from "../lib/categoryIcons.js";
 import { hoursCaption, hoursRows, socialLinks, statusText } from "../lib/businessView.js";
@@ -62,6 +62,15 @@ export default function Business() {
   const data = useLiveStatus(loaded);
   // The shop's items by department ("Fashion 12", "Electronics 3"), so a shop that sells across departments can be browsed by them.
   const { data: departments } = useQuery({ queryKey: ["shop-departments", loaded?.id], queryFn: () => getShopDepartments(loaded.id), enabled: Boolean(loaded?.id), staleTime: 60_000 });
+
+  const userOrigin = live ?? geo.coords;
+  const centre = userOrigin ?? (loaded ? { lat: loaded.lat, lng: loaded.lng } : null);
+  const { data: nearby } = useQuery({
+    queryKey: ["business-nearby", loaded?.id, centre?.lat, centre?.lng],
+    queryFn: async () => (await getNearbyBusinesses({ lat: centre.lat, lng: centre.lng, radiusKm: 10, limit: 9 })).filter((b) => b.id !== loaded.id).slice(0, 8),
+    enabled: Number.isFinite(centre?.lat) && Number.isFinite(centre?.lng),
+    staleTime: 5 * 60_000
+  });
 
   usePageTitle(data ? `${data.name} | ${data.category?.name ?? ""}`.replace(/ \| $/, "") : undefined);
   usePageMeta(data ? { description: data.tagline || data.description, image: data.coverUrl || data.logoUrl, path: `/b/${data.slug}` } : undefined);
@@ -165,6 +174,10 @@ export default function Business() {
       breadcrumbs={<PageBreadcrumbs />}
       onContact={(business, type) => logContactEvent({ businessId: business.id, type })}
       onShare={() => setSharing(true)}
+      onBack={() => navigate(-1)}
+      nearby={nearby ?? []}
+      nearbyTitle={userOrigin ? "Stores near you" : `Stores near ${data.name}`}
+      onOpenStore={(store) => navigate(`/b/${store.slug}`)}
       onOpenItem={openItem}
       renderSave={(svc) => <SaveForService svc={svc} business={data} />}
       onReport={() => { setReportItem(null); setReporting(true); }}

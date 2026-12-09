@@ -21,6 +21,17 @@
   min-height: var(--bar-h);
 }
 
+.actionsSlot {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.actionsSlot:empty {
+  display: none;
+}
+
 .tools {
   display: flex;
   align-items: center;

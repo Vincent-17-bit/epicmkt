@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faChevronDown, faCircleCheck, faCopy, faTicket, faImage, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faChevronDown, faChevronUp, faCircleCheck, faCopy, faTicket, faImage, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { formatKes, offerValidity } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import LazyImage from "../components/LazyImage.jsx";
@@ -69,10 +69,13 @@ function CopyCode({ code, labels, disabled }) {
  * `validity` (a ready date line; without it the dates come from startsAt and endsAt),
  * `action` { label, href | (as, to), external, icon, trailingIcon } (one button at the foot), and `headingLevel` ("h2", "h3", ...).
  */
-export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem }) {
+export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem, collapsible = false, startOpen = false }) {
   const labels = { ...DEFAULT_LABELS, ...given };
   const preview = isPreview(mode);
   const act = actionProps(preview);
+  const [toggled, setToggled] = useState(startOpen);
+  const panel = useId();
+  const open = !collapsible || preview || toggled;
   const products = deal.products ?? [];
   const conditions = deal.conditions ?? [];
   const shown = products.slice(0, MAX_SHOWN);
@@ -101,11 +104,23 @@ export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem }) {
             {store.distanceText && <span className={styles.storeMeta}>{store.distanceText}</span>}
           </p>
         )}
-        <Heading className={styles.title}>{deal.title}</Heading>
+        <Heading className={styles.title}>
+          {collapsible ? (
+            <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={open ? panel : undefined} {...act.button(() => setToggled((v) => !v))}>
+              <span className={styles.toggleText}>{deal.title}</span>
+              <FontAwesomeIcon icon={open ? faChevronUp : faChevronDown} aria-hidden="true" />
+            </button>
+          ) : (
+            deal.title
+          )}
+        </Heading>
         <p className={styles.headline}>
           <span className="sr-only">{deal.label}. </span>
           {deal.headline}
         </p>
+        {collapsible && ends && !open && <span className={`${styles.ends} ${urgent ? styles.urgent : ""}`}>{ends}</span>}
+        {open && (
+        <div id={panel} className={styles.panel}>
         {deal.description && <p className={styles.description}>{deal.description}</p>}
 
         {savings && (
@@ -172,17 +187,19 @@ export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem }) {
             {action.trailingIcon && <FontAwesomeIcon icon={action.trailingIcon} aria-hidden="true" />}
           </Action>
         )}
+        </div>
+        )}
       </div>
     </li>
   );
 }
 
 /** Just the tickets, always open: for a page whose whole job is to list offers. */
-export function OfferTickets({ offers, mode = "live", onOpenItem, labels }) {
+export function OfferTickets({ offers, mode = "live", onOpenItem, labels, collapsible = false }) {
   return (
     <ul className={styles.deals}>
-      {offers.map((deal) => (
-        <OfferDeal key={deal.id} deal={deal} labels={labels} mode={mode} onOpenItem={onOpenItem} />
+      {offers.map((deal, index) => (
+        <OfferDeal key={deal.id} deal={deal} labels={labels} mode={mode} onOpenItem={onOpenItem} collapsible={collapsible} startOpen={collapsible && index === 0} />
       ))}
     </ul>
   );
@@ -250,7 +267,7 @@ export default function Offers({ offers, mode = "live", onOpenItem, labels: give
   return (
     <BusinessSection title={labels.title} id="offers">
       <div className={styles.storeOffers}>
-        <OfferTickets offers={shown} mode={mode} onOpenItem={onOpenItem} labels={labels} />
+        <OfferTickets offers={shown} mode={mode} onOpenItem={onOpenItem} labels={labels} collapsible />
         {!all && !preview && more > 0 && (
           <button type="button" className={styles.showAll} onClick={() => setAll(true)}>
             {`Show ${more} more ${more === 1 ? "offer" : "offers"}`}
