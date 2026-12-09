@@ -33,7 +33,8 @@ describe("themes", () => {
     for (const f of cssFiles) for (const m of read(f).matchAll(/var\((--[a-z0-9-]+)/g)) used.add(m[1]);
     // Layout hooks a caller may set; each is read with a built-in fallback, so it is not a theme token.
     // Local lengths declared in one stylesheet (not colours, so no light and dark values): --ed-brand is the height of the shop logo row on the item page.
-    const OPTIONAL_HOOKS = new Set(["--view-as-height", "--ed-brand"]);
+    // The season editor card sets data-season, which the shared tokens answer with that season's palette (--season-*); --pad is its own padding.
+    const OPTIONAL_HOOKS = new Set(["--view-as-height", "--ed-brand", "--pad", "--season-a", "--season-b", "--season-d", "--season-end", "--season-hero", "--season-hero-ink", "--season-white", "--season-ink"]);
     const missing = [];
     for (const v of used) {
       if (OPTIONAL_HOOKS.has(v)) continue;

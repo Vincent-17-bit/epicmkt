@@ -270,6 +270,70 @@ test("a search with a word no listing has finds nothing", () => {
   assert.equal(searchProducts(spaced, { q: "samsung tv" }).total, 0);
 });
 
+// ---- relevance over dominance: text and product-type match outrank "the kind with the most listings" ---------------------
+const mk = (id, name, over = {}) => p(id, name, over);
+const CASE_COLOURS = ["black", "blue", "red", "green", "pink", "clear", "white", "grey"];
+const PHONES_AND_CASES = [
+  mk("iph13", "Apple iPhone 13 128GB", { brand: "Apple", price: 75000 }),
+  mk("iph14", "Apple iPhone 14 Pro 256GB", { brand: "Apple", price: 120000 }),
+  ...CASE_COLOURS.map((c, i) => mk(`case${i}`, `iPhone 13 silicone case ${c}`, { price: 500 }))
+];
+const topIds = (r, n = 99) => r.items.slice(0, n).map((i) => i.id);
+
+test("\"iphone\" lists the phones before the cases, even when cases outnumber phones four to one", () => {
+  const r = searchProducts(PHONES_AND_CASES, { ...EMPTY_SEARCH, q: "iphone" });
+  assert.deepEqual(topIds(r, 2).sort(), ["iph13", "iph14"]);
+  assert.equal(r.total, 10, "the cases are still found, just after the phones");
+});
+
+// The same catalogue once sellers pick a product type: cases are Phone accessories (8 listings), phones are Phones (2).
+const TYPED = PHONES_AND_CASES.map((x) => ({ ...x, productTypeId: x.id.startsWith("case") ? "phone-case" : "phone" }));
+
+test("typed listings: \"iphone\" still lists both phones first although the accessory kind has four times the listings", () => {
+  const r = searchProducts(TYPED, { ...EMPTY_SEARCH, q: "iphone" });
+  assert.deepEqual(topIds(r, 2).sort(), ["iph13", "iph14"]);
+});
+
+test("typed listings: \"iphone case\" and \"iphone 13 case\" list the cases first, \"iphone 14\" the phone first", () => {
+  for (const q of ["iphone case", "iphone 13 case"]) assert.ok(topIds(searchProducts(TYPED, { ...EMPTY_SEARCH, q }), 8).every((id) => id.startsWith("case")), q);
+  assert.equal(searchProducts(TYPED, { ...EMPTY_SEARCH, q: "iphone 14" }).items[0].id, "iph14");
+});
+
+test("\"iphone case\" and \"iphone 13 case\" list the cases first", () => {
+  for (const q of ["iphone case", "iphone 13 case"]) {
+    const r = searchProducts(PHONES_AND_CASES, { ...EMPTY_SEARCH, q });
+    assert.ok(topIds(r, 8).every((id) => id.startsWith("case")), `${q}: ${topIds(r)}`);
+  }
+});
+
+test("a device name followed by an accessory word is an accessory, without the word \"phone\"", () => {
+  assert.equal(kindOf(mk("a", "iPhone 13 silicone case black")).id, "phone-accessories");
+  assert.equal(kindOf(mk("b", "Samsung Galaxy A15 back cover")).id, "phone-accessories");
+  assert.equal(kindOf(mk("c", "iPhone 14 Pro tempered glass protector")).id, "phone-accessories");
+  assert.equal(kindOf(mk("d", "Tecno Spark 10 fast charger 18W")).id, "phone-accessories");
+  assert.equal(kindOf(mk("e", "Apple iPhone 13 128GB")).id, "phones");
+  assert.equal(kindOf(mk("f", "Apple iPhone 13 128GB with charger and case")).id, "phones", "a phone sold with its accessories is still a phone");
+});
+
+test("\"samsung\" still lists the phone, the TV and the charger before accessories that only name Samsung", () => {
+  const catalogue = [
+    mk("galaxy", "Samsung Galaxy A15 128GB", { brand: "Samsung", price: 22000 }),
+    mk("tv", "Samsung 43 inch Frameless Smart TV", { brand: "Samsung", price: 32000 }),
+    mk("chg", "Samsung 25W fast charger", { brand: "Samsung", price: 1800 }),
+    ...[1, 2, 3, 4, 5].map((n) => mk(`cs${n}`, `Silicone case for Samsung Galaxy A${n}0`, { price: 400 }))
+  ];
+  const r = searchProducts(catalogue, { ...EMPTY_SEARCH, q: "samsung" });
+  assert.deepEqual(topIds(r, 3).sort(), ["chg", "galaxy", "tv"]);
+});
+
+test("a sofa described as fabric is still furniture, so a \"sofa\" search does not rank it below other furniture", () => {
+  assert.equal(kindOf(mk("fs", "3 seater fabric Sofa")).id, "furniture");
+  assert.equal(kindOf(mk("fm", "Kitenge fabric 6 yards")).id, "fabric");
+  const catalogue = [mk("a", "3 seater fabric Sofa"), mk("b", "L-shaped corner sofa grey"), mk("c", "Wooden coffee table")];
+  assert.deepEqual(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" })).sort(), ["a", "b"]);
+  assert.ok(topIds(searchProducts(catalogue, { ...EMPTY_SEARCH, q: "sofa" }), 2).includes("a"));
+});
+
 test("a phone case is found by the phone it fits", () => {
   const items = [
     p("case", "Silicone case", { worksWith: { fits: ["iPhone 15 Pro"] } }),

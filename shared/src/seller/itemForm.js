@@ -195,8 +195,16 @@ export const storedItemDetails = (f) => {
   return { ok: true, value };
 };
 
+/** What the seller sees when an item that is live, or going live, has no product type. Drafts may stay untyped. */
+export const PRODUCT_TYPE_REQUIRED = "Choose a product type.";
+/** True when the form has no product type. "Other" is a type (the seller said none fits), so it counts as chosen. */
+export const needsProductType = (f) => !(typeof f?.productTypeId === "string" && f.productTypeId.trim() !== "");
+
+// ctx.live: the item is live, or this save will make it live (Publish, or "start visible" on a new item). The database refuses the
+// same thing (migration 0189, publish_blocked / product_type_required); this says it before the trip. ctx.measure: see below.
 export const validateItemForm = (f, ctx = {}) => {
   const errors = {};
+  if (ctx?.live && needsProductType(f)) errors.productTypeId = PRODUCT_TYPE_REQUIRED;
   const measure = ctx?.measure ?? null;
   const name = String(f.name ?? "").trim();
   if (name.length < 2 || name.length > 120) errors.name = "Use 2 to 120 characters.";

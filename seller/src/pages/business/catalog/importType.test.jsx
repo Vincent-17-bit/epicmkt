@@ -77,7 +77,8 @@ describe("import with a type", () => {
 describe("bulk set type", () => {
   const selectFirst = async (n = 2) => {
     const user = userEvent.setup();
-    await signedInApp("/business/catalog");
+    // Bulk "Set type" only changes items that have no type, so make the demo items untyped, as old shops have.
+    await signedInApp("/business/catalog", async () => M.state.items.forEach((i) => { i.productTypeId = null; }));
     const boxes = await screen.findAllByRole("checkbox", { name: /^Select / });
     for (const b of boxes.slice(0, n)) await user.click(b);
     return user;
@@ -97,5 +98,33 @@ describe("bulk set type", () => {
     expect(after.filter((i) => i.productTypeId === "pt-shirt").length).toBe(spy.mock.calls[0][0].length);
     expect(after.map((i) => [i.id, i.price, i.stockCount])).toEqual(before);
     expect(await screen.findByText(/items? updated\./)).toBeInTheDocument();
+  });
+});
+
+describe("import: rows with no product type", () => {
+  const preview = async (templateId) => {
+    const user = userEvent.setup();
+    await signedInApp("/business/catalog", async () => M.setBusiness({ planKey: "premium" }));
+    await user.click(await screen.findByRole("button", { name: /^Import items/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Import items" });
+    if (templateId) await user.selectOptions(within(dialog).getByLabelText("Template for"), templateId);
+    fireEvent.change(within(dialog).getByLabelText("Paste rows"), { target: { value: "name\tprice type\tprice\nPlain shirt\tfixed\t500\nMystery thing\tfixed\t90" } });
+    await user.click(within(dialog).getByRole("button", { name: "Preview" }));
+    await within(dialog).findByTestId("import-summary");
+    return dialog;
+  };
+
+  it("lists them as needing a type, and says they import as drafts", async () => {
+    const dialog = await preview(null);
+    const needs = await within(dialog).findByTestId("import-needs-type");
+    expect(needs).toHaveTextContent(/2 rows have no product type/);
+    expect(needs).toHaveTextContent("Row 2: Plain shirt (looks like Shirt)");
+    expect(needs).toHaveTextContent("Row 3: Mystery thing");
+    expect(needs).toHaveTextContent(/imported as drafts/);
+  });
+
+  it("lists none once a template type is chosen: every row gets it", async () => {
+    const dialog = await preview("pt-shirt");
+    expect(within(dialog).queryByTestId("import-needs-type")).toBeNull();
   });
 });

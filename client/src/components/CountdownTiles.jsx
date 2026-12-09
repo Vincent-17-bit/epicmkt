@@ -20,10 +20,10 @@ function CountdownTiles({ endsAt, variant = "card", className = "" }) {
   const parts = useCountdown(endsAt);
   const ready = useRef(false);
 
+  // The first paint does not flip; every change after it does.
   useEffect(() => {
     ready.current = true;
   }, []);
-
   const urgency = parts.urgency;
 
   if (variant === "chip" || variant === "inline") {
