@@ -1,7 +1,7 @@
 // priceFor: what a buyer pays for one combination of an item, in whole units of the stored currency (integers only).
 //
 //   priceFor(item, selection, qty, now) ->
-//     { available: true,  currency, variantId, qty, unit, total, was, source, offerId, inStock }
+//     { available: true,  variantId, qty, unit, total, was, source, offerId, inStock }
 //     { available: false, reason: "not_sold" | "incomplete" | "no_price", qty }
 //
 //   unit    what one unit costs after the sale price or flash sale (before any offer).
@@ -73,7 +73,6 @@ export function priceFor(item, selection, qty, now) {
   }
   return {
     available: true,
-    currency: item?.currency ?? item?.pricing?.currency ?? "KES",
     variantId: variant?.id ?? null,
     qty: q,
     unit,

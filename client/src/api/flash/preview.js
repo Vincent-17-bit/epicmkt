@@ -82,7 +82,7 @@ export function previewDetail(payload) {
     ...(includePhotos ? { includePhotos } : {})
   };
   const options = payload?.options && Array.isArray(payload.options.options) && payload.options.options.length > 0 ? { ...emptyOptions(), ...payload.options } : emptyOptions();
-  const pricing = Number.isFinite(item.regularPrice) ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants, undefined, null, item.currency) : null;
+  const pricing = Number.isFinite(item.regularPrice) ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants) : null;
   const view = Array.isArray(payload?.media3d) && payload.media3d.length ? resolveMedia3d(buildView3d(payload.media3d), (path) => mediaUrl(path)) : null;
   const card = cardOfBusiness({ id: shop.id ?? "preview-shop", slug: shop.slug ?? "", name: shop.name ?? "Your shop", category_id: shop.category_id ?? null, town: shop.town ?? "", logo_path: shop.logo_path ?? null, verification_level: shop.verification_level ?? null, lat: shop.lat ?? null, lng: shop.lng ?? null, delivery: shop.delivery ?? null, phone: shop.phone ?? null, whatsapp: shop.whatsapp ?? null, hours: shop.hours ?? {}, exceptions: shop.exceptions ?? [], timezone: shop.timezone ?? null });
   return withTiers({

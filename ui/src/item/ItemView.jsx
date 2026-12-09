@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatMoney, offerLabel } from "@epicmkt/shared";
+import { formatKes, offerLabel } from "@epicmkt/shared";
 import OfferChip from "../components/OfferChip.jsx";
 import StockTag from "../components/StockTag.jsx";
 import ItemDetails from "./ItemDetails.jsx";
@@ -34,7 +34,7 @@ export default function ItemView({
   Heading = "h2",
   headingRef,
   headingId = "item-title",
-  money = (n) => formatMoney(n, item.currency),
+  money = formatKes,
   flash = null,
   offers = null,
   seller = null,

@@ -1,4 +1,4 @@
-import { formatMoney, isConverted } from "@epicmkt/shared";
+import { formatKes } from "@epicmkt/shared";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
 
@@ -8,10 +8,6 @@ export default function ItemHeader({ item, shown, t = itemT, Heading = "h2", hea
   const mark = (part) => marks?.(part);
   // The unit of what is shown: the chosen combination's own when it has one, else the item's.
   const unit = shown?.unit ?? item.pricing?.unit ?? null;
-  // What the shown amounts are in (the shop's currency). The page is shown in the visitor's currency only: in another one the
-  // amounts are converted (≈) and the shop's own currency is not written beside them.
-  const cur = shown?.currency ?? item.pricing?.currency ?? item.currency;
-  const converted = shown ? isConverted(cur) : false;
   return (
     <>
       {item.brand && <p className={styles.brand} data-hl={mark("brand")}>{item.brand}</p>}
@@ -25,7 +21,7 @@ export default function ItemHeader({ item, shown, t = itemT, Heading = "h2", hea
           {shown.savings > 0 ? (
             <>
               <p className={styles.salePrice}>
-                {formatMoney(shown.salePrice, cur)}
+                {formatKes(shown.salePrice)}
                 {unit && <span className={styles.unit}> / {unit}</span>}
                 <span className={styles.saleChip}>
                   {t("item.sale")} -{shown.discountPercent}%
@@ -34,18 +30,16 @@ export default function ItemHeader({ item, shown, t = itemT, Heading = "h2", hea
               <p className={styles.was}>
                 <s>
                   <span className="sr-only">{t("item.was")} </span>
-                  {formatMoney(shown.regularPrice, cur)}
+                  {formatKes(shown.regularPrice)}
                 </s>
-                {!converted && (
-                  <span>
-                    {t("item.save")} {formatMoney(shown.savings, cur)}
-                  </span>
-                )}
+                <span>
+                  {t("item.save")} {formatKes(shown.savings)}
+                </span>
               </p>
             </>
           ) : (
             <p className={styles.price}>
-              {formatMoney(shown.regularPrice, cur)}
+              {formatKes(shown.regularPrice)}
               {unit && <span className={styles.unit}> / {unit}</span>}
             </p>
           )}

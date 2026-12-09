@@ -1,6 +1,6 @@
 // Type-ahead suggestions over a plain product list: the fallback for search_suggest (migration 0128) when the dictionary is
 // not there yet or the endpoint cannot be reached, and the whole answer in demo mode. Same answer shape as the database:
-//   { terms: [{ label }], products: [{ id, name, slug, image, price, currency }], stores: [{ label, slug }], categories: [], corrected }
+//   { terms: [{ label }], products: [{ id, name, slug, image, price }], stores: [{ label, slug }], categories: [], corrected }
 // Same rules too: what a name starts with ("brookside", "brookside fresh"), every real word of it ("milk"), brands and sections;
 // tier 3 = starts with what was typed, tier 2 = a word in it does (from 3 letters); nothing found = the closest known word.
 // Pure: runs in the edge function and in the browser.
@@ -130,7 +130,7 @@ export function suggestFrom(index, prefix, { limit = 8 } = {}) {
     const slug = p.business?.slug ?? p.businessSlug;
     if (!slug) continue;
     seen.add(p.id);
-    products.push({ id: p.id, name: p.name, slug, image: pictureOf(p), price: priceOf(p), currency: p.pricing?.currency ?? p.currency ?? "KES" });
+    products.push({ id: p.id, name: p.name, slug, image: pictureOf(p), price: priceOf(p) });
     if (products.length === 4) break;
   }
   const stores = index.stores

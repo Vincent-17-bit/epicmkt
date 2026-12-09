@@ -3,7 +3,7 @@ import FlashOptions from "./FlashOptions.jsx";
 import { flashOptionTable } from "@epicmkt/shared";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FLASH_QUICK, FLASH_MAX_MS, flashPhase, flashPrice, flashRenewable, formatShop, getShopCurrency, parseTyped, validateFlashSale, zoneLabel } from "@epicmkt/shared";
+import { FLASH_QUICK, FLASH_MAX_MS, flashPhase, flashPrice, flashRenewable, formatKes, validateFlashSale, zoneLabel } from "@epicmkt/shared";
 import * as api from "../../api/index.js";
 import { serverNow } from "../../lib/clock.js";
 import { errorText } from "../../lib/errors.js";
@@ -49,10 +49,7 @@ function SaleForm({ items, quota, onDone, onCancel }) {
   const options = optionsRead.data?.axes?.length > 0 ? optionsRead.data : null;
   const live = schedule ? start : "";
   const startMs = live ? Date.parse(fromLocalInput(live)) : serverNow();
-  // A percentage is a plain number; an amount off or a sale price is money, typed in the shop's currency (dollars with cents for a USD shop) and stored in its units.
-  const cur = getShopCurrency();
-  const valueOf = (t, v) => (t === "percent" ? Number(v) : (parseTyped(v).value ?? Number.NaN));
-  const price = item && valueOf(type, value) > 0 ? flashPrice(type, valueOf(type, value), item.price) : null;
+  const price = item && Number(value) > 0 ? flashPrice(type, Number(value), item.price) : null;
 
   const quick = (ms) => setEnd(toLocalInput(Math.max(startMs, serverNow()) + ms));
 
@@ -60,10 +57,10 @@ function SaleForm({ items, quota, onDone, onCancel }) {
     e.preventDefault();
     setError("");
     if (!item) return setError(errorText({ code: "item_not_found" }));
-    const check = validateFlashSale({ itemPrice: item.price, discountType: type, discountValue: valueOf(type, value), startsAt: live ? fromLocalInput(live) : null, endsAt: fromLocalInput(end), headline, quantityNote: note, afterEnd }, serverNow());
+    const check = validateFlashSale({ itemPrice: item.price, discountType: type, discountValue: value, startsAt: live ? fromLocalInput(live) : null, endsAt: fromLocalInput(end), headline, quantityNote: note, afterEnd }, serverNow());
     if (!check.ok) return setError(errorText({ code: check.error }));
     if (options) {
-      const table = flashOptionTable(options, { discountType: type, discountValue: valueOf(type, value), variantTarget: target, variantOverrides: target === "chosen" ? Object.entries(chosen).map(([combo, c]) => ({ combo, type: c.type, value: Number(c.value) })) : [] });
+      const table = flashOptionTable(options, { discountType: type, discountValue: value, variantTarget: target, variantOverrides: target === "chosen" ? Object.entries(chosen).map(([combo, c]) => ({ combo, type: c.type, value: Number(c.value) })) : [] });
       if (!table.ok) return setError(errorText({ code: table.error }));
     }
     setBusy(true);
@@ -83,7 +80,7 @@ function SaleForm({ items, quota, onDone, onCancel }) {
         <label className={ui.label} htmlFor="fs-item">Item</label>
         <select id="fs-item" className={ui.input} value={itemId} onChange={(e) => setItemId(e.target.value)}>
           <option value="">Choose an item</option>
-          {items.map((i) => <option key={i.id} value={i.id}>{i.name} ({formatShop(i.price)})</option>)}
+          {items.map((i) => <option key={i.id} value={i.id}>{i.name} ({formatKes(i.price)})</option>)}
         </select>
       </div>
 
@@ -95,10 +92,10 @@ function SaleForm({ items, quota, onDone, onCancel }) {
           ))}
         </div>
         <div className={ui.field}>
-          <label className={ui.label} htmlFor="fs-value">{type === "percent" ? "Percent (1 to 99)" : type === "amount_off" ? `Amount off (${cur})` : `Sale price (${cur})`}</label>
-          <input id="fs-value" className={ui.input} type="number" inputMode={type !== "percent" && cur !== "KES" ? "decimal" : "numeric"} min={type !== "percent" && cur !== "KES" ? "0.01" : "1"} step={type !== "percent" && cur !== "KES" ? "0.01" : "1"} value={value} onChange={(e) => setValue(e.target.value)} />
+          <label className={ui.label} htmlFor="fs-value">{type === "percent" ? "Percent (1 to 99)" : type === "amount_off" ? "Amount off (KES)" : "Sale price (KES)"}</label>
+          <input id="fs-value" className={ui.input} type="number" inputMode="numeric" min="1" value={value} onChange={(e) => setValue(e.target.value)} />
         </div>
-        {price !== null && !options && <p className={styles.preview} data-testid="fs-preview">Customers pay {formatShop(price)} instead of {formatShop(item.price)}</p>}
+        {price !== null && !options && <p className={styles.preview} data-testid="fs-preview">Customers pay {formatKes(price)} instead of {formatKes(item.price)}</p>}
       </fieldset>
 
       {options && <FlashOptions options={options} sale={{ type, value }} target={target} onTarget={setTarget} chosen={chosen} onChosen={setChosen} />}
@@ -181,7 +178,7 @@ function SaleRow({ sale, now, onChanged, quota, canRenew = false }) {
     setBusy(false);
   };
 
-  const discount = sale.discountType === "percent" ? `${sale.discountValue}% off` : sale.discountType === "amount_off" ? `${formatShop(sale.discountValue)} off` : `Sale price ${formatShop(sale.discountValue)}`;
+  const discount = sale.discountType === "percent" ? `${sale.discountValue}% off` : sale.discountType === "amount_off" ? `${formatKes(sale.discountValue)} off` : `Sale price ${formatKes(sale.discountValue)}`;
   const price = sale.regularPrice ? flashPrice(sale.discountType, sale.discountValue, sale.regularPrice) : null;
 
   return (
@@ -191,7 +188,7 @@ function SaleRow({ sale, now, onChanged, quota, canRenew = false }) {
           <span>{sale.itemName}</span>
           <span className={`${ui.pill} ${phase === "live" ? ui.tone_ok : phase === "scheduled" ? ui.tone_info : ui.tone_warning}`}>{phase === "live" ? "Live" : phase === "scheduled" ? "Scheduled" : phase === "cancelled" ? "Cancelled" : "Ended"}</span>
         </h2>
-        <p>{discount}{price !== null && ` (${formatShop(price)})`}{sale.headline && `, ${sale.headline}`}</p>
+        <p>{discount}{price !== null && ` (${formatKes(price)})`}{sale.headline && `, ${sale.headline}`}</p>
         {sale.variantTarget === "chosen" && sale.variantOverrides?.length > 0 && <p className={styles.note} data-testid="flash-options-note">On {sale.variantOverrides.length} {sale.variantOverrides.length === 1 ? "option" : "options"} only</p>}
         {sale.quantityNote && <p className={styles.note}>{sale.quantityNote}</p>}
         {phase === "live" && <p>Ends in <span className={styles.timer} data-testid="flash-timer">{remainingText(Date.parse(sale.endsAt) - now)}</span></p>}

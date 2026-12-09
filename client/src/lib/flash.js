@@ -1,4 +1,4 @@
-import { BUSINESS_TIME_ZONE, formatMoney, parseInstant, zoneLabel } from "@epicmkt/shared";
+import { BUSINESS_TIME_ZONE, parseInstant, zoneLabel } from "@epicmkt/shared";
 import { shopperZone } from "./shopperZone.js";
 import { t } from "../i18n/index.js";
 
@@ -61,8 +61,7 @@ export function urgencyLabel(urgency) {
 
 export const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 
-// A price in words, in the visitor's currency: the shop's own when it is the same, else an estimate (≈). `currency` is the shop's.
-export const kesText = (n, currency) => formatMoney(n, currency);
+export const kesText = (n) => `${t("flash.currency")} ${kes(n)}`;
 
 export function discountBadge(discount) {
   if (discount?.type === "percent") return { kind: "percent", text: `-${discount.value}%` };

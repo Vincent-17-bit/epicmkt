@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCommentDots, faStore } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { formatMoney } from "@epicmkt/shared";
+import { formatKes } from "@epicmkt/shared";
 import { t } from "../../i18n/index.js";
 import { external } from "./links.js";
 import { FooterSave } from "./SaveItem.jsx";
@@ -13,7 +13,7 @@ import styles from "../ItemDetail.module.css";
 export default function StickyNav({ ctx }) {
   const { item, seller, chatHref, onChat, onVisit, orderHref, order } = ctx;
   if (!item || !seller) return null;
-  const total = order && Number.isFinite(order.total) ? formatMoney(order.total, order.currency) : "";
+  const total = order && Number.isFinite(order.total) ? formatKes(order.total) : "";
   if (orderHref) {
     return (
       <footer className={styles.footer} data-order="" data-save={ctx.preview ? undefined : ""}>

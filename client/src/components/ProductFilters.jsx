@@ -1,6 +1,4 @@
-import { labelOf, symbolOf } from "@epicmkt/shared";
 import { useId, useMemo, useState } from "react";
-import { useCurrencyStore } from "../stores/currency.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { SORTS } from "../lib/productFilters.js";
@@ -13,21 +11,12 @@ import styles from "./ProductFilters.module.css";
 const toggle = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 const digits = (value) => value.replace(/\D/g, "").slice(0, 9);
 const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
-// Quick ranges, in whole units of the visitor's currency (the boxes below hold major units: shillings, dollars).
-const PRESETS_BY_CURRENCY = {
-  KES: [
-    { label: "Under 500", min: "", max: "499" },
-    { label: "500 – 1,000", min: "500", max: "1000" },
-    { label: "1,000 – 5,000", min: "1000", max: "5000" },
-    { label: "5,000 +", min: "5000", max: "" }
-  ],
-  USD: [
-    { label: "Under 5", min: "", max: "4" },
-    { label: "5 – 20", min: "5", max: "20" },
-    { label: "20 – 100", min: "20", max: "100" },
-    { label: "100 +", min: "100", max: "" }
-  ]
-};
+const PRESETS = [
+  { label: "Under 500", min: "", max: "499" },
+  { label: "500 – 1,000", min: "500", max: "1000" },
+  { label: "1,000 – 5,000", min: "1000", max: "5000" },
+  { label: "5,000 +", min: "5000", max: "" }
+];
 const stepFor = (span) => (span > 20000 ? 500 : span > 5000 ? 100 : span > 1000 ? 50 : span > 200 ? 10 : 1);
 
 function Section({ title, open: initial = true, summary, children }) {
@@ -85,8 +74,6 @@ function CheckList({ rows, selected, onToggle, limit = 6, noun }) {
 }
 
 function PriceRange({ filters, bounds, onChange }) {
-  const currency = useCurrencyStore((st) => st.currency);
-  const PRESETS = PRESETS_BY_CURRENCY[currency] ?? PRESETS_BY_CURRENCY.KES;
   const lo = bounds?.min ?? 0;
   const hi = Math.max(bounds?.max ?? 0, lo + 1);
   const step = stepFor(hi - lo);
@@ -130,13 +117,13 @@ function PriceRange({ filters, bounds, onChange }) {
       )}
       <div className={styles.fields}>
         <label className={styles.money}>
-          <span className={styles.cur}>{labelOf(currency)}</span>
-          <input className={styles.moneyInput} inputMode="numeric" aria-label={`Minimum price in ${currency}`} placeholder={bounds ? kes(lo) : "Min"} value={filters.min} onChange={(e) => onChange({ min: digits(e.target.value) })} />
+          <span className={styles.cur}>KES</span>
+          <input className={styles.moneyInput} inputMode="numeric" aria-label="Minimum price in KES" placeholder={bounds ? kes(lo) : "Min"} value={filters.min} onChange={(e) => onChange({ min: digits(e.target.value) })} />
         </label>
         <span aria-hidden="true" className={styles.dash}>to</span>
         <label className={styles.money}>
-          <span className={styles.cur}>{labelOf(currency)}</span>
-          <input className={styles.moneyInput} inputMode="numeric" aria-label={`Maximum price in ${currency}`} placeholder={bounds ? kes(hi) : "Max"} value={filters.max} onChange={(e) => onChange({ max: digits(e.target.value) })} />
+          <span className={styles.cur}>KES</span>
+          <input className={styles.moneyInput} inputMode="numeric" aria-label="Maximum price in KES" placeholder={bounds ? kes(hi) : "Max"} value={filters.max} onChange={(e) => onChange({ max: digits(e.target.value) })} />
         </label>
       </div>
       <div className={styles.presets} role="group" aria-label="Price ranges">
@@ -222,7 +209,6 @@ export default function ProductFilters({ filters, facets, counts: liveCounts, ca
   const sizeGroups = useMemo(() => facets?.sizes ?? [], [facets]);
   const sizesPicked = (filters.sizes?.length ?? 0) + Object.keys(filters.ranges ?? {}).length;
   const bounds = facets?.price ?? null;
-  const currency = useCurrencyStore((st) => st.currency);
   const towns = useMemo(() => facets?.towns ?? [], [facets]);
   const brands = useMemo(() => facets?.brands ?? [], [facets]);
 
@@ -257,7 +243,7 @@ export default function ProductFilters({ filters, facets, counts: liveCounts, ca
     [facets, liveCounts]
   );
 
-  const priceSummary = filters.min || filters.max ? `${labelOf(currency)}${symbolOf(currency) ? "" : " "}${filters.min || "0"} – ${filters.max || "any"}` : null;
+  const priceSummary = filters.min || filters.max ? `KES ${filters.min || "0"} – ${filters.max || "any"}` : null;
 
   return (
     <form

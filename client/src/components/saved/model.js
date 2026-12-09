@@ -1,7 +1,7 @@
 // What the Saved drawer shows, worked out from three things: the lines on this device (savedList), today's data (items.getSaved) and the
 // clock. Pure: no React, no storage. Prices come from lineFor (via savedLine); nothing here multiplies a price by a quantity. Totals are
 // sums of whole-KES line totals, and a line with no total is shown but left out (Part E).
-import { deliveryInfo, formatMoney, itemDeliveryInfo, lineTotal, quantityRules, sumTotals, sumView } from "@epicmkt/shared";
+import { deliveryInfo, formatKes, itemDeliveryInfo, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
 import { coverUrl } from "@epicmkt/ui";
 import { savedLine } from "../../lib/lineFor.js";
 import { t } from "../../i18n/index.js";
@@ -43,8 +43,6 @@ export function lineView(entry, data, { shopGone = false } = {}) {
     key: entry.key,
     entry,
     name: snap.name || "",
-    // What the amounts of this line are in (the shop's currency); the drawer shows them in the visitor's.
-    currency: snap.currency || "KES",
     image: snap.image || null,
     optionLabel: entry.optionLabel || "",
     service,
@@ -92,7 +90,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
       reason,
       link: back,
       chip: back ? chip("warn", t("saved.chipSoldOut")) : null,
-      was: unit !== null ? formatMoney(lineTotal(unit, entry.qty), base.currency) : null,
+      was: unit !== null ? formatKes(lineTotal(unit, entry.qty)) : null,
       note: "",
       qty: entry.qty
     };
@@ -101,10 +99,10 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   const name = item.name || base.name;
   const image = coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
-  const out = { ...base, currency: item.currency || base.currency, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
+  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 
   if (sl.status === "choose_options") {
-    return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatMoney(sl.from, out.currency) }) : t("saved.chooseOptions"), rules: null };
+    return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatKes(sl.from) }) : t("saved.chooseOptions"), rules: null };
   }
   if (sl.status === "option_gone") return { ...out, chip: chip("bad", t("saved.optionGone")), rules: null };
   if (sl.status === "no_price") return { ...out, note: t("saved.askPrice") };
@@ -116,7 +114,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   let c = null;
   if (flash) c = chip("flash", t("saved.chipFlash"));
   else if (!sl.tiers && finite(was) && finite(now) && now !== was && entry.optionParam === optionParam) {
-    c = now < was ? chip("ok", fill("saved.chipLess", { amount: formatMoney(was - now, out.currency) })) : chip("warn", fill("saved.chipMore", { amount: formatMoney(now - was, out.currency) }));
+    c = now < was ? chip("ok", fill("saved.chipLess", { amount: formatKes(was - now) })) : chip("warn", fill("saved.chipMore", { amount: formatKes(now - was) }));
   }
   if (!c && sl.capped) c = chip("warn", fill("saved.chipFew", { n: String(sl.capped) }));
   return { ...out, chip: c };
@@ -143,9 +141,6 @@ export function buildView(entries, data, { stale = false } = {}) {
     let priced = 0;
     for (const l of lines) if (finite(l.total)) priced += 1;
     const subtotal = sumTotals(lines.filter((l) => finite(l.total)).map((l) => l.total));
-    // One shop prices in one currency, so its lines add up in it; the text shows that sum in the visitor's currency.
-    const currency = lines[0]?.currency || "KES";
-    const subtotalText = sumView([{ stored: subtotal, currency }]).text;
     const name = shop?.name || first.snap?.businessName || t("saved.notListedShop");
     const slug = shop?.slug || first.businessSlug || "";
     // The lines a buyer can act on stay in the shop's box; the ones that cannot be bought are gathered in one quiet section at the bottom
@@ -162,8 +157,6 @@ export function buildView(entries, data, { stale = false } = {}) {
       buyable,
       activity: Math.max(...list.map(ts)),
       subtotal,
-      currency,
-      subtotalText,
       priced,
       unpriced: lines.filter((l) => ["no_price", "choose_options", "option_gone"].includes(l.status)).length
     });
@@ -181,8 +174,6 @@ export function buildView(entries, data, { stale = false } = {}) {
     count: entries.length,
     shops: groups.length,
     total: sumTotals(groups.map((g) => g.subtotal)),
-    // Shops may price in different currencies: the total is built from each shop's subtotal, shown in the visitor's currency.
-    totalText: sumView(groups.filter((g) => g.priced > 0).map((g) => ({ stored: g.subtotal, currency: g.currency }))).text,
     unpriced: groups.reduce((s, g) => s + g.unpriced, 0),
     mayChange: stale || !data
   };

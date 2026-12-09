@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { flashOptionTable, flashVariantFields, formatShop } from "@epicmkt/shared";
+import { flashOptionTable, flashVariantFields, formatKes } from "@epicmkt/shared";
 import { errorText } from "../../lib/errors.js";
 import ui from "../../styles/ui.module.css";
 import styles from "./flash.module.css";
@@ -49,7 +49,7 @@ export default function FlashOptions({ options, sale, target, onTarget, chosen, 
                     <td><input type="checkbox" aria-label={`Put ${r.label} on sale`} checked={Boolean(own)} disabled={!r.sold} onChange={(e) => pick(r.combo, e.target.checked)} /></td>
                   )}
                   <th scope="row">{r.label}{!r.sold && <span className={ui.muted}> (not sold)</span>}</th>
-                  <td>{r.regular === null ? "No price" : formatShop(r.regular)}</td>
+                  <td>{r.regular === null ? "No price" : formatKes(r.regular)}</td>
                   {target === "chosen" && (
                     <td>
                       {own ? (
@@ -62,14 +62,14 @@ export default function FlashOptions({ options, sale, target, onTarget, chosen, 
                       ) : <span className={ui.muted}>Normal price</span>}
                     </td>
                   )}
-                  <td data-testid={`fs-after-${r.combo}`}>{r.sale !== null ? <strong>{formatShop(r.sale)} <span className={ui.muted}>(−{r.percent}%)</span></strong> : <span className={ui.muted}>{r.sold ? "Normal price" : "Not sold"}</span>}</td>
+                  <td data-testid={`fs-after-${r.combo}`}>{r.sale !== null ? <strong>{formatKes(r.sale)} <span className={ui.muted}>(−{r.percent}%)</span></strong> : <span className={ui.muted}>{r.sold ? "Normal price" : "Not sold"}</span>}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      {table.lowest !== null && <p className={styles.preview} data-testid="fs-lowest">Lowest sale price: {formatShop(table.lowest)}</p>}
+      {table.lowest !== null && <p className={styles.preview} data-testid="fs-lowest">Lowest sale price: {formatKes(table.lowest)}</p>}
       {!table.ok && !(target === "chosen" && Object.keys(chosen).length === 0 && waiting) && !waiting && <p className={ui.error} role="alert">{errorText({ code: table.error })}{table.errorCombo ? ` (${table.rows.find((r) => r.combo === table.errorCombo)?.label ?? ""})` : ""}</p>}
       {target === "chosen" && Object.keys(chosen).length === 0 && <p className={ui.muted}>Tick the options that go on sale. The discount above is their starting point.</p>}
     </fieldset>

@@ -107,7 +107,6 @@ export const JOB_INFO = {
   "trending": { label: "Top searches", every: "Every hour", what: "Rebuilds Popular this week and Rising now, shown in the menu and the search panel (Catalogue, Trending).", staleAfter: 180, firstRun: "within an hour of being scheduled" },
   "media-gc": { label: "Clean up unused pictures", every: "Every 10 minutes", what: "Deletes pictures nothing uses any more from the image store and settles uploads that were never attached.", staleAfter: 60, firstRun: "within 10 minutes of being scheduled" },
   "deletion-expiry": { label: "Answer old deletion requests", every: "07:15 Nairobi time", what: "Approves account deletion requests nobody answered within 14 days.", staleAfter: 26 * 60, firstRun: "07:15 Nairobi time" },
-  "fx-rates": { label: "Exchange rates", every: "Every 6 hours", what: "Fetches USD exchange rates from two providers so shoppers can see prices in another currency. A rate that moved more than 15% is refused; rates older than 72 hours are not used.", staleAfter: 6 * 60 + 90, firstRun: "within 6 hours of being scheduled" },
   "pay-reconcile": { label: "Check M-Pesa phone payments", every: "Every 2 minutes", what: "Finishes Pay now (STK) payments whose Safaricom answer was late or lost, and expires prompts nobody answered.", staleAfter: 15, firstRun: "within 2 minutes of being scheduled" },
 };
 

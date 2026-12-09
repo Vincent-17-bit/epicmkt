@@ -15,7 +15,6 @@
 import { categories as localCategories } from "../src/data/categories.js";
 import * as engine from "../src/api/browse/engine.js";
 import { parseRequest } from "./_lib/browseParams.js";
-import { fxFor } from "./_lib/fx.js";
 import { cached } from "./_lib/redis.js";
 import { configured, rest, restAll, rpc } from "./_lib/supabase.js";
 
@@ -53,7 +52,7 @@ async function fromViews() {
   const safe = (p) => p.catch(() => []);
   const [rows, items, categoryRows, flash, offers] = await Promise.all([
     restAll(
-      "public_businesses?select=id,slug,name,category_id,plan_key,verification_level,tagline,description,phone,whatsapp,county,town,lat,lng,logo_path,cover_path,tags,hours,created_at,exceptions,timezone,currency,country&order=id"
+      "public_businesses?select=id,slug,name,category_id,plan_key,verification_level,tagline,description,phone,whatsapp,county,town,lat,lng,logo_path,cover_path,tags,hours,created_at,exceptions,timezone&order=id"
     ),
     restAll("public_items?select=business_id,price,price_type&order=id"),
     rest("categories?select=id,name,icon,sort,active&active=eq.true&order=sort"),
@@ -129,7 +128,7 @@ const reply = (body, status, cache) =>
 
 const OK_CACHE = "public, max-age=10, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600";
 
-function answer(snap, op, p, fx) {
+function answer(snap, op, p) {
   const now = Date.now();
   switch (op) {
     case "categories":
@@ -139,9 +138,9 @@ function answer(snap, op, p, fx) {
     case "counties":
       return engine.getCounties(snap);
     case "search":
-      return engine.searchBusinesses(snap, { ...p, fx }, now);
+      return engine.searchBusinesses(snap, p, now);
     case "facets":
-      return engine.getSearchFacets(snap, { ...p, fx });
+      return engine.getSearchFacets(snap, p);
     case "suggest":
       return engine.getSuggestions(snap, p.prefix, p.limit);
     case "featured":
@@ -164,11 +163,7 @@ export default async function handler(req) {
 
   try {
     const snap = await snapshot();
-    // Only a price filter, a price sort or the price range depends on the rates, so only those pay for loading them.
-    const p = parsed.params;
-    const priced = parsed.op === "facets" || (parsed.op === "search" && (p.minPrice != null || p.maxPrice != null || String(p.sort).startsWith("price_")));
-    const fx = priced ? await fxFor(p.currency) : { currency: p.currency, rates: null, now: Date.now };
-    return reply(answer(snap, parsed.op, p, fx), 200, OK_CACHE);
+    return reply(answer(snap, parsed.op, parsed.params), 200, OK_CACHE);
   } catch (error) {
     if (error?.name === "NotFoundError") return reply({ error: "not_found", message: error.message }, 404, "public, s-maxage=30");
     console.error(`[browse] unavailable: ${error?.message ?? error}`);

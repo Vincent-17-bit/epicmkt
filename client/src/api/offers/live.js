@@ -22,9 +22,7 @@ export const offerOf = (row) => ({
   title: row.title,
   description: row.description ?? null,
   kind: row.kind,
-  // The offer's amounts (an amount off, a minimum spend, a price for a bundle) are in its shop's currency; the text builders read it from the config.
-  currency: row.currency ?? "KES",
-  config: { ...(row.config ?? {}), currency: row.currency ?? "KES" },
+  config: row.config ?? {},
   conditions: row.conditions ?? {},
   chipText: row.chip_text ?? null,
   code: row.code ?? null,
@@ -112,13 +110,12 @@ const productOf = (row, role) => ({
   name: row.name,
   imageUrl: mediaUrl(row.image_paths?.[0]),
   price: row.price === null || row.price === undefined ? null : Number(row.price),
-  currency: row.currency ?? "KES",
   role
 });
 
 const productsFor = async (ids) => {
   if (!ids.length) return new Map();
-  const rows = unwrap(await supabase.from("public_items").select("id,name,price,currency,image_paths").in("id", ids)) ?? [];
+  const rows = unwrap(await supabase.from("public_items").select("id,name,price,image_paths").in("id", ids)) ?? [];
   return new Map(rows.map((row) => [row.id, row]));
 };
 

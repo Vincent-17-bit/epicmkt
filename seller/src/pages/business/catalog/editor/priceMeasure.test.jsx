@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { configureAxe } from "vitest-axe";
 import { emptyItemForm } from "@epicmkt/shared";
@@ -12,12 +11,7 @@ const beans = { id: "beans", measure: { unit: "kg", min: 0.5, step: 0.5 } };
 
 function Harness({ type = beans, start = {} }) {
   const [form, setForm] = useState({ ...emptyItemForm(), name: "Beans", price: "800", ...start });
-  // The price section reads the exchange rates (for a dollar shop's preview), so it needs a query client.
-  return (
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <PriceSection form={form} patch={(k, v) => setForm((f) => ({ ...f, [k]: v }))} errors={{}} focusOn={() => {}} type={type} />
-    </QueryClientProvider>
-  );
+  return <PriceSection form={form} patch={(k, v) => setForm((f) => ({ ...f, [k]: v }))} errors={{}} focusOn={() => {}} type={type} />;
 }
 
 describe("price section of a measured type", () => {

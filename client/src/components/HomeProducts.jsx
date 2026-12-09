@@ -1,4 +1,3 @@
-import { useCurrencyStore } from "../stores/currency.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -100,10 +99,8 @@ export default function HomeProducts() {
   const end = shown.key === listKey ? shown.end : start;
   const setEnd = (next) => setShown({ key: listKey, end: next });
 
-  // Prices are compared and sorted in the visitor's currency, so a change of currency or of rates is a different question.
-  const fxKey = useCurrencyStore((st) => `${st.currency}:${st.version}`);
   const pageQuery = (n) => ({
-    queryKey: ["products-page", serialized, hour, variant, pageSize, n, fxKey],
+    queryKey: ["products-page", serialized, hour, variant, pageSize, n],
     queryFn: () => items.getPage(filters, { page: n, pageSize, ...(hour === null ? {} : { epoch: hour, variant }) }),
     staleTime: 5 * 60_000
   });
@@ -111,11 +108,11 @@ export default function HomeProducts() {
   const first = useQuery({ ...pageQuery(start), placeholderData: keepPreviousData });
   const more = useQueries({ queries: Array.from({ length: Math.max(0, end - start) }, (_, i) => pageQuery(start + 1 + i)) });
 
-  const facets = useQuery({ queryKey: ["products-facets", fxKey], queryFn: () => items.getFacets(), staleTime: 5 * 60_000 });
+  const facets = useQuery({ queryKey: ["products-facets"], queryFn: () => items.getFacets(), staleTime: 5 * 60_000 });
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories, staleTime: 60_000 });
   // Live option counts are only needed while the filter sheet is open.
   const counts = useQuery({
-    queryKey: ["products-counts", serialized, fxKey],
+    queryKey: ["products-counts", serialized],
     queryFn: () => items.getCounts(filters),
     enabled: open,
     placeholderData: keepPreviousData,

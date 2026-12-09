@@ -4,7 +4,6 @@
 // and the CDN caches by URL, so the same question must always be the same URL (sorted keys, empty values dropped).
 
 import { DEFAULT_SORT, EMPTY_FILTERS, SORTS } from "../../src/lib/productFilters.js";
-import { DEFAULT_CURRENCY, isSupportedCurrency } from "../../../shared/src/money/index.js";
 import { clampVariant } from "../../src/lib/feed.js";
 import { MAX_PAGE_SIZE, PAGE_SIZE } from "../../src/lib/productQuery.js";
 import { parseSizes, writeSizes } from "../../src/lib/sizeFilters.js";
@@ -20,13 +19,6 @@ const list = (value, max = 24) =>
     ? [...new Set(String(value).split(",").map((v) => v.trim().slice(0, 60)).filter(Boolean))].sort().slice(0, max)
     : [];
 const amount = (value) => (/^\d{1,9}$/.test(value ?? "") ? value : "");
-// The currency the visitor's Min/Max boxes, price sort and price range are in. Anything but a supported currency is the default.
-export const currencyParam = (value) => {
-  const up = String(value ?? "").trim().toUpperCase();
-  return isSupportedCurrency(up) ? up : DEFAULT_CURRENCY;
-};
-// Only these questions have a different answer in a different currency, so only these put it in the URL (the rest share one CDN entry).
-const priceMatters = (op, filters) => op === "facets" || (filters.min !== "" && filters.min != null) || (filters.max !== "" && filters.max != null) || String(filters.sort ?? "").startsWith("price_");
 
 export function parseRequest(searchParams) {
   const get = (k) => searchParams.get(k);
@@ -57,12 +49,11 @@ export function parseRequest(searchParams) {
   const epoch = /^\d{1,9}$/.test(get("epoch") ?? "") ? Number(get("epoch")) : null;
   // Which of the hour's few orders (lib/feed.js FEED_VARIANTS) this visit drew; anything else is the first.
   const variant = clampVariant(get("variant"));
-  return { op, filters, page, pageSize, epoch, variant, currency: currencyParam(get("cur")) };
+  return { op, filters, page, pageSize, epoch, variant };
 }
 
-export function canonicalQuery(op, filters = EMPTY_FILTERS, { page = 1, pageSize = PAGE_SIZE, epoch = null, variant = 0, currency = DEFAULT_CURRENCY } = {}) {
+export function canonicalQuery(op, filters = EMPTY_FILTERS, { page = 1, pageSize = PAGE_SIZE, epoch = null, variant = 0 } = {}) {
   const pairs = [["op", op]];
-  if (currency !== DEFAULT_CURRENCY && isSupportedCurrency(currency) && priceMatters(op, filters)) pairs.push(["cur", currency]);
   if (op !== "facets") {
     if (String(filters.q ?? "").trim()) pairs.push(["q", String(filters.q).trim().slice(0, 80)]);
     if (filters.sort && filters.sort !== DEFAULT_SORT && op === "page") pairs.push(["sort", filters.sort]);

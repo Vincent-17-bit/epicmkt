@@ -17,8 +17,6 @@ export const setLoginEmail = (...a) => impl.setLoginEmail(...a);
 export const setLoginPhone = (...a) => impl.setLoginPhone(...a);
 export const updateProfile = (...a) => impl.updateProfile(...a);
 export const setTimezone = (...a) => impl.setTimezone(...a);
-export const setCurrency = (...a) => impl.setCurrency(...a);
-export const getCurrencyRates = (...a) => impl.getCurrencyRates(...a);
 export const saveWeeklyHours = (...a) => impl.saveWeeklyHours(...a);
 export const setLocation = (...a) => impl.setLocation(...a);
 export const setDelivery = (...a) => impl.setDelivery(...a);

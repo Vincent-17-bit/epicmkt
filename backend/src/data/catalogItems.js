@@ -192,8 +192,7 @@ const pad = (specs) => {
 
 export const defaultKind = (categoryId) => (SERVICE_CATEGORIES.has(categoryId) ? "service" : "product");
 
-// `fill: false` keeps a shop to the items it lists. The category packs are priced in shillings, so a shop in another currency must not be padded with them.
-export function completeServices(categoryId, services, index, { fill = true } = {}) {
+export function completeServices(categoryId, services, index) {
   const pack = PACKS[categoryId] ?? [];
   const byName = new Map(pack.map((entry) => [entry.name.toLowerCase(), entry]));
   const merged = services.map((svc) => {
@@ -204,7 +203,7 @@ export function completeServices(categoryId, services, index, { fill = true } = 
   });
   const taken = new Set(merged.map((svc) => svc.name.toLowerCase()));
   const factor = factorOf(index);
-  for (const entry of fill ? pack : []) {
+  for (const entry of pack) {
     if (taken.has(entry.name.toLowerCase())) continue;
     merged.push({ ...entry, priceKes: scale(entry.priceKes, factor) });
   }
