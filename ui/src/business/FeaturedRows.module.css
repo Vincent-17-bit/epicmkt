@@ -1,0 +1,53 @@
+.rows {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.track {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slot {
+  flex: 0 0 9.5rem;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.slot > * {
+  height: 100%;
+}
+
+@container biz (min-width: 45rem) {
+  .slot {
+    flex-basis: 11rem;
+  }
+}
+
+@container biz (min-width: 80rem) {
+  .slot {
+    flex-basis: 12.5rem;
+  }
+}

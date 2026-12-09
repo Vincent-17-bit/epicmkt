@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet } from "@epicmkt/ui";
+import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet, parseStore, writeStore } from "@epicmkt/ui";
 import { distanceKm, shopUrl } from "@epicmkt/shared";
 import { coarsenCoords } from "@epicmkt/backend";
 import { getBusiness, logContactEvent } from "../api/index.js";
@@ -89,8 +89,28 @@ export default function Business() {
     if (data && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [data, location.hash]);
 
-  const openItem = (id) => setSearchParams({ item: id }, { state: { sheetFrom: "page" } });
-  const swapItem = (id) => setSearchParams({ item: id }, { replace: true, state: location.state });
+  const store = useMemo(() => parseStore(searchParams), [searchParams]);
+  const setStore = (next, { replace = false } = {}) => setSearchParams((prev) => writeStore(prev, next), { replace, state: location.state });
+
+  const openItem = (id) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("item", id);
+        return next;
+      },
+      { state: { sheetFrom: "page" } }
+    );
+  const swapItem = (id) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("item", id);
+        next.delete("v");
+        return next;
+      },
+      { replace: true, state: location.state }
+    );
   const closeItem = () => {
     if (location.state?.sheetFrom === "page") navigate(-1);
     else
@@ -158,6 +178,8 @@ export default function Business() {
       shortUrl={shortUrl}
       departments={departments ?? []}
       departmentLabels={{ all: t("shop.dept.all"), other: t("shop.dept.other"), label: t("shop.dept.label") }}
+      store={store}
+      onStore={setStore}
       hitSection={hit}
       focusSection={sectionId}
       focusItem={itemId}

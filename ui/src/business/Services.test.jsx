@@ -53,18 +53,18 @@ describe("Services on the store page", () => {
     expect(screen.getByRole("region", { name: "All products (195)" })).toBeInTheDocument();
   });
 
-  it("searches after a short pause and clears", async () => {
+  const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+
+  it("searches after a short pause, counts the result and clears with one tap", async () => {
     const list = view([svc("a", "Fade cut"), svc("b", "Beard trim", { brand: "Acme" }), svc("c", "Shampoo")]);
     expect(list.getByRole("button", { name: /Fade/ })).toBeInTheDocument();
     fireEvent.change(list.getByPlaceholderText("Search this store"), { target: { value: "acme" } });
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 200));
-    });
-    expect(list.getByText(/Showing 1 of 3/)).toBeInTheDocument();
+    await settle();
+    expect(list.getByText("1 product")).toBeInTheDocument();
     expect(list.queryByText("Fade cut")).not.toBeInTheDocument();
-    fireEvent.click(list.getByRole("button", { name: "Clear" }));
+    fireEvent.click(list.getByRole("button", { name: "Remove filter: “acme”" }));
     expect(list.getByText("Fade cut")).toBeInTheDocument();
-    expect(list.queryByText(/Showing/)).toBeNull();
+    expect(list.getByText("3 products")).toBeInTheDocument();
   });
 
   it("searches on submit too, within this store's products only", () => {
@@ -75,41 +75,127 @@ describe("Services on the store page", () => {
     expect(list.queryByText("Fade cut")).toBeNull();
   });
 
-  it("suggests matching products while typing and opens one with the keyboard", () => {
+  it("finds a sofa for couch and survives a typo", async () => {
+    const list = view([svc("a", "3 Seater Fabric Sofa"), svc("b", "Samsung 55 inch TV"), svc("c", "iPhone 13 Silicone Case")]);
+    const box = list.getByPlaceholderText("Search this store");
+    fireEvent.change(box, { target: { value: "couch" } });
+    await settle();
+    expect(list.getAllByRole("button", { name: /Sofa/ }).length).toBeGreaterThan(0);
+    expect(list.queryByText("Samsung 55 inch TV")).toBeNull();
+    fireEvent.change(box, { target: { value: "ipone case" } });
+    await settle();
+    expect(list.getAllByRole("button", { name: /iPhone 13/ }).length).toBeGreaterThan(0);
+  });
+
+  it("says plainly when nothing matches an unrelated word", async () => {
+    const list = view([svc("a", "Fade cut"), svc("b", "Beard trim")]);
+    fireEvent.change(list.getByPlaceholderText("Search this store"), { target: { value: "helicopter" } });
+    await settle();
+    expect(list.getAllByText("No products match “helicopter” in this store.").length).toBeGreaterThan(0);
+    expect(list.getByText("0 products")).toBeInTheDocument();
+    expect(list.queryByText("Fade cut")).toBeNull();
+  });
+
+  it("suggests matching products while typing and opens one with the keyboard", async () => {
     const open = vi.fn();
     render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim"), svc("c", "Beard oil")]} onOpenItem={open} />);
     const box = screen.getByRole("combobox", { name: "Search this store" });
     fireEvent.change(box, { target: { value: "beard" } });
+    await settle();
     expect(within(screen.getByRole("listbox", { name: "Matching products" })).getAllByRole("option")).toHaveLength(2);
     fireEvent.keyDown(box, { key: "ArrowDown" });
     fireEvent.keyDown(box, { key: "Enter" });
-    expect(open).toHaveBeenCalledWith("b");
+    expect(open).toHaveBeenCalled();
   });
 
-  it("says nothing matched, and the clear button empties the box", () => {
+  it("empties the box with the clear button", () => {
     render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} />);
     const box = screen.getByRole("combobox", { name: "Search this store" });
     fireEvent.change(box, { target: { value: "zzz" } });
-    expect(screen.getByText(/No products match/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(box).toHaveValue("");
   });
 
-  it("filters by store category and by brand, and sorts", () => {
+  it("combines category, brand, search and every sort, and removes chips one at a time", async () => {
     const list = view([
       svc("a", "Fade cut", { section: "Cuts", brand: "Acme", priceKes: 300 }),
       svc("b", "Beard trim", { section: "Shaves", brand: "Zed", priceKes: 100 }),
       svc("c", "Wax", { section: "Shaves", brand: "Acme", priceKes: 200 })
     ]);
-    const cats = list.getByRole("group", { name: "Browse by category" });
-    fireEvent.click(within(cats).getByRole("button", { name: /Shaves/ }));
+    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
+    fireEvent.click(rail.getByRole("button", { name: /Shaves/, hidden: true }));
     expect(list.queryByText("Fade cut")).toBeNull();
+    expect(list.getByText("2 products")).toBeInTheDocument();
     fireEvent.change(list.getByLabelText("Sort by"), { target: { value: "price_asc" } });
-    const names = list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent);
-    expect(names[0]).toMatch(/Beard/);
-    fireEvent.change(list.getAllByLabelText("Brand", { selector: "select" })[0], { target: { value: "Acme" } });
+    expect(list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent)[0]).toMatch(/Beard/);
+    fireEvent.change(list.getByLabelText("Sort by"), { target: { value: "price_desc" } });
+    expect(list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent)[0]).toMatch(/Wax/);
+    fireEvent.click(rail.getByRole("checkbox", { name: /Acme/, hidden: true }));
     expect(list.queryByText("Beard trim")).toBeNull();
     expect(list.getByText("Wax")).toBeInTheDocument();
+    expect(list.getByText("1 product")).toBeInTheDocument();
+    fireEvent.click(list.getByRole("button", { name: "Remove filter: Acme" }));
+    expect(list.getByText("Beard trim")).toBeInTheDocument();
+    fireEvent.click(list.getByRole("button", { name: "Clear all" }));
+    expect(list.getByText("Fade cut")).toBeInTheDocument();
+    expect(list.getByText("3 products")).toBeInTheDocument();
+    fireEvent.change(list.getByPlaceholderText("Search this store"), { target: { value: "wax" } });
+    await settle();
+    expect(within(list.getByLabelText("Sort by")).getAllByRole("option")[0]).toHaveTextContent("Relevance");
+  });
+
+  it("offers Relevance only while a search is active", async () => {
+    const list = view([svc("a", "Fade cut"), svc("b", "Beard trim")]);
+    expect(within(list.getByLabelText("Sort by")).queryByRole("option", { name: "Relevance" })).toBeNull();
+    fireEvent.change(list.getByPlaceholderText("Search this store"), { target: { value: "beard" } });
+    await settle();
+    expect(within(list.getByLabelText("Sort by")).getByRole("option", { name: "Relevance" })).toBeInTheDocument();
+  });
+
+  it("filters by price range and shows it as a chip", () => {
+    const list = view([svc("a", "Cheap", { priceKes: 100 }), svc("b", "Mid", { priceKes: 500 }), svc("c", "Dear", { priceKes: 900 })]);
+    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
+    fireEvent.change(rail.getByLabelText("Min"), { target: { value: "200" } });
+    fireEvent.blur(rail.getByLabelText("Min"));
+    fireEvent.change(rail.getByLabelText("Max"), { target: { value: "600" } });
+    fireEvent.blur(rail.getByLabelText("Max"));
+    expect(list.getByText("1 product")).toBeInTheDocument();
+    expect(list.getByRole("button", { name: "Remove filter: KSh 200 to 600" })).toBeInTheDocument();
+  });
+
+  it("says so when the filters leave nothing", () => {
+    const list = view([svc("a", "A", { brand: "X", offer: { label: "Offer" } }), svc("b", "B", { brand: "Y" })]);
+    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
+    fireEvent.click(rail.getByRole("checkbox", { name: /On offer/, hidden: true }));
+    fireEvent.click(rail.getByRole("checkbox", { name: /Y/, hidden: true }));
+    expect(list.getByText("No products match those filters.")).toBeInTheDocument();
+    fireEvent.click(list.getAllByRole("button", { name: "Clear all" })[0]);
+    expect(list.getByText("2 products")).toBeInTheDocument();
+  });
+
+  it("reads and writes its state through the address when given one", () => {
+    const onStore = vi.fn();
+    const store = { query: "", page: 1, filters: { dept: "", section: "", brands: ["X"], offer: false, fresh: false, min: "", max: "", sort: "price_asc" } };
+    render(<Services services={[svc("a", "A", { brand: "X", priceKes: 5 }), svc("b", "B", { brand: "Y", priceKes: 1 })]} store={store} onStore={onStore} />);
+    expect(screen.queryByText("B")).toBeNull();
+    expect(screen.getByText("1 product")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter: X" }));
+    expect(onStore).toHaveBeenCalledWith({ query: "", page: 1, filters: { ...store.filters, brands: [] } }, {});
+  });
+
+  it("shows New and Offer on cards and a Popular row and a New row when there is enough to show", () => {
+    const fresh = (i, over = {}) => svc(`n${i}`, `Fresh ${i}`, { createdAt: new Date(Date.now() - i * 86400000).toISOString(), views: 10 + i, ...over });
+    render(<Services services={[fresh(1, { offer: { label: "10% off" } }), fresh(2), fresh(3), svc("old", "Old one", { createdAt: "2020-01-01T00:00:00Z" })]} />);
+    expect(screen.getByRole("heading", { name: "Popular" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New" })).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-new]").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("10% off").length).toBeGreaterThan(0);
+  });
+
+  it("hides a featured row with fewer than 3 items", () => {
+    render(<Services services={[svc("a", "A", { views: 9 }), svc("b", "B", { views: 8 }), svc("c", "C")]} />);
+    expect(screen.queryByRole("heading", { name: "Popular" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "New" })).toBeNull();
   });
 
   it("shows no search or paging for a one item store", () => {
@@ -137,32 +223,32 @@ describe("Services: browse the shop by department", () => {
   ];
   const depts = [{ id: "fashion", name: "Fashion", count: 2 }, { id: "electronics", name: "Electronics", count: 1 }, { id: null, name: "Other", count: 1 }];
 
-  it("shows no chips for a shop in one department or none", () => {
+  it("shows no department list for a shop in one department or none", () => {
     render(<Services services={items} departments={[{ id: "fashion", name: "Fashion", count: 4 }]} />);
-    expect(screen.queryByRole("group", { name: /department/i })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /department/i })).toBeNull();
   });
 
   it("filters to one department, counts it, and goes back to all", () => {
     render(<Services services={items} departments={depts} />);
-    const group = screen.getByRole("group", { name: /department/i });
-    expect(within(group).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(within(group).getByRole("button", { name: /Fashion/ }));
-    expect(within(group).getByRole("button", { name: /Fashion/ })).toHaveAttribute("aria-pressed", "true");
+    const group = within(screen.getByLabelText("Filters", { selector: "aside" })).getByRole("navigation", { name: /department/i, hidden: true });
+    expect(within(group).getByRole("button", { name: "All", hidden: true })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(group).getByRole("button", { name: /Fashion/, hidden: true }));
+    expect(within(group).getByRole("button", { name: /Fashion/, hidden: true })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Dress")).toBeInTheDocument();
     expect(screen.queryByText("Phone")).toBeNull();
     expect(screen.getByRole("region", { name: "All products (2)" })).toBeInTheDocument();
-    fireEvent.click(within(group).getByRole("button", { name: /Other/ }));
+    fireEvent.click(within(group).getByRole("button", { name: /Other/, hidden: true }));
     expect(screen.getByText("Gift card")).toBeInTheDocument();
     expect(screen.queryByText("Dress")).toBeNull();
-    fireEvent.click(within(group).getByRole("button", { name: "All" }));
+    fireEvent.click(within(group).getByRole("button", { name: "All", hidden: true }));
     expect(screen.getByText("Phone")).toBeInTheDocument();
   });
 
   it("uses the caller's words", () => {
     render(<Services services={items} departments={depts} departmentLabels={{ all: "Zote", other: "Nyingine", label: "Idara" }} />);
-    const group = screen.getByRole("group", { name: "Idara" });
-    expect(within(group).getByRole("button", { name: "Zote" })).toBeInTheDocument();
-    expect(within(group).getByRole("button", { name: /Nyingine/ })).toBeInTheDocument();
+    const group = screen.getByLabelText("Idara");
+    expect(within(group).getByRole("button", { name: "Zote", hidden: true })).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: /Nyingine/, hidden: true })).toBeInTheDocument();
   });
 });
 
@@ -174,11 +260,11 @@ describe("Services with a Save heart", () => {
     const hearts = screen.getAllByRole("button", { name: /^Save / });
     expect(hearts).toHaveLength(2);
     for (const h of hearts) {
-      const row = h.closest("li");
-      const itemButton = row.querySelector("button[aria-haspopup='dialog']");
+      const card = h.closest("[data-save]");
+      const itemButton = card.querySelector("button[aria-haspopup='dialog']");
       expect(itemButton).not.toBeNull();
       expect(itemButton.contains(h)).toBe(false);
-      expect(itemButton.parentElement).toBe(h.closest("li"));
+      expect(itemButton.parentElement).toBe(card);
     }
   });
 

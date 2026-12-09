@@ -13,7 +13,7 @@ function Marked({ text, query }) {
   return text.split(new RegExp(`(${tokens.join("|")})`, "gi")).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
 }
 
-export default function StoreSearch({ value, onChange, onSubmit, onClear, suggestions, total, onPick, disabled, placeholder = "Search this store" }) {
+export default function StoreSearch({ value, onChange, onSubmit, onClear, suggestions, total, onPick, disabled, pending = false, placeholder = "Search this store" }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
   const wrap = useRef(null);
@@ -21,8 +21,8 @@ export default function StoreSearch({ value, onChange, onSubmit, onClear, sugges
   const uid = useId();
   const list = `${uid}-list`;
   const text = value.trim();
-  const show = open && text.length > 0 && !disabled;
   const rows = suggestions.length;
+  const show = open && text.length > 0 && !disabled && !(pending && rows === 0);
 
   useEffect(() => {
     if (!open) return undefined;
