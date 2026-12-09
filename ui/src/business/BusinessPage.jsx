@@ -228,7 +228,7 @@ export default function BusinessPage({
             <Button variant="secondary" {...act.button(onShare)}>
               Share store
             </Button>
-            <Button variant="secondary" icon={faFlag} {...act.button(onReport)}>
+            <Button variant="secondary" icon={faFlag} aria-label="Report a problem" {...act.button(onReport)}>
               Report
             </Button>
           </div>
