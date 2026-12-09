@@ -89,8 +89,6 @@ const toItem = (business, svc, index) => {
     videos,
     media,
     regularPrice: Number.isFinite(svc.priceKes) ? svc.priceKes : null,
-    // What regularPrice, salePrice and every other amount of this item are in (whole storage units of this currency).
-    currency: business.currency ?? "KES",
     priceType: svc.priceType ?? "fixed",
     unit: svc.unit ?? null,
     ...tiersOf(svc),
@@ -132,8 +130,6 @@ const sellerCard = (business, origin) => ({
   logo: business.logoUrl ?? null,
   verified: business.verified,
   townName: business.area,
-  currency: business.currency ?? "KES",
-  country: business.country ?? "KE",
   lat: business.lat,
   lng: business.lng,
   delivery: business.delivery ?? null,

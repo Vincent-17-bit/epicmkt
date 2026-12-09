@@ -27,7 +27,7 @@ assert.equal((await searchBusinesses({ categoryId: "water-refill", attrs: { "pri
 assert.equal((await searchBusinesses({ categoryId: "tailors", attrs: { condition: "mitumba" } })).total, 1);
 assert.equal((await searchBusinesses({ query: "nyama choma" })).items[0].categoryId, "butchery");
 assert.equal((await searchBusinesses({ categoryId: "phones-accessories" })).total, 2);
-assert.equal((await searchBusinesses({ categoryId: "electronics-computers" })).total, 3); // two in Kisumu and Lakeshore Audio Co. in Chicago (USD)
+assert.equal((await searchBusinesses({ categoryId: "electronics-computers" })).total, 2);
 assert.equal((await searchBusinesses({ categoryId: "fashion-boutiques" })).total, 2);
 assert.equal((await searchBusinesses({ categoryId: "home-kitchen" })).total, 2);
 assert.equal((await searchBusinesses({ categoryId: "fashion-boutiques", attrs: { footwear: "true" } })).total, 2);
@@ -123,12 +123,11 @@ await assert.rejects(() => updateSellerBusiness("s_002", { plan: "premium" }), V
 assert.equal((await updateSellerBusiness("s_002", { tagline: "Updated" })).tagline, "Updated");
 
 const overview = await getOverview();
-assert.equal(overview.totalBusinesses, 46);
+assert.equal(overview.totalBusinesses, 44);
 assert.equal(overview.byStatus.pending, 1);
 await setBusinessStatus("b_023", "active");
 assert.equal((await listBusinesses({ status: "pending" })).total, 0);
-// "phone" also matches the Chicago headphones shop (substring search), so four shops, not three.
-{ const phoneHits = await searchBusinesses({ query: "phone" }); assert.equal(phoneHits.total, 4); assert.ok(phoneHits.items.some((b) => b.id === "b_023"), "approved QuickFix Phones is listed"); }
+{ const phoneHits = await searchBusinesses({ query: "phone" }); assert.equal(phoneHits.total, 3); assert.ok(phoneHits.items.some((b) => b.id === "b_023"), "approved QuickFix Phones is listed"); }
 
 {
   // Demo product ids are globally unique, like live database ids: the same product name in

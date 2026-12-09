@@ -1,4 +1,4 @@
-import { formatMoney, isListed, moneyDigits } from "@epicmkt/shared";
+import { formatKes, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot, faPlay, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
@@ -104,9 +104,6 @@ export default function ProductTile({
   const tierLow = headline !== null && Number.isFinite(item.tierFrom?.price) && item.tierFrom.price < headline ? item.tierFrom.price : null;
   const showFrom = ranged || tierLow !== null;
   const amount = tierLow ?? headline;
-  // The shop prices in its own currency (pricing.currency); for a visitor browsing in another currency this is an estimate (≈).
-  const cur = pricing?.currency ?? item.currency;
-  const money = pricing ? moneyDigits(amount, cur) : null;
 
   if (!isListed(item)) return null;
 
@@ -118,15 +115,15 @@ export default function ProductTile({
               {showFrom && <span className={styles.from}>{text.from}</span>}
               {showFrom && " "}
               <span className={styles.price}>
-                <span className={styles.cur}>{money.converted ? `≈ ${money.label}` : money.label}</span>
+                <span className={styles.cur}>KES</span>
                 <span className="sr-only"> </span>
-                {money.digits}
+                {formatKes(amount).replace(/^KES\s?/, "")}
                 {item.unit && <span className={styles.unit}>/{item.unit}</span>}
               </span>
               {onSale && !showFrom && (
                 <s className={styles.was}>
                   <span className="sr-only">{text.was} </span>
-                  {formatMoney(pricing.regularPrice, cur)}
+                  {formatKes(pricing.regularPrice)}
                 </s>
               )}
             </span>

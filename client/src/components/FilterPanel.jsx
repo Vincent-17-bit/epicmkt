@@ -1,4 +1,3 @@
-import { getMoneyDisplay, labelOf } from "@epicmkt/shared";
 import { useEffect, useState } from "react";
 import Toggle from "./Toggle.jsx";
 import Radio from "./Radio.jsx";
@@ -77,7 +76,7 @@ export default function FilterPanel({ idPrefix, filters, facets, onChange }) {
       </div>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>Price from ({labelOf(getMoneyDisplay().currency)})</legend>
+        <legend className={styles.legend}>Price from (KES)</legend>
         <div className={styles.range}>
           <label htmlFor={id("pmin")} className="sr-only">
             Minimum price

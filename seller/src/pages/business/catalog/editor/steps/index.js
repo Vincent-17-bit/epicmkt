@@ -4,7 +4,7 @@ import MediaStep from "./MediaStep.jsx";
 import BasicsStep from "./BasicsStep.jsx";
 import TypeStep from "./TypeStep.jsx";
 import OptionsStep from "./OptionsStep.jsx";
-import { getShopCurrency, hasSizeSpec, needsProductType, wantsGuide } from "@epicmkt/shared";
+import { hasSizeSpec, needsProductType, wantsGuide } from "@epicmkt/shared";
 import SizeGuideStep from "./SizeGuideStep.jsx";
 import PriceStep from "./PriceStep.jsx";
 import DetailsStep from "./DetailsStep.jsx";
@@ -30,7 +30,7 @@ export const STEPS = [
   { id: "type", label: "Type", short: "Type", component: TypeStep, visibleWhen: always, issues: issuesFor("type"), done: ({ form }) => !needsProductType(form) },
   // Item options (B07): colours, sizes, brands, weights, each combination with its own price, stock and photo. Every item can use it
   // (a loaf sold by brand and weight needs it as much as a phone does); only a plan without options hides it, unless the item already has some.
-  { id: "options", label: "Options", short: "Options", component: OptionsStep, visibleWhen: ({ form, features }) => getShopCurrency() === "KES" && (features?.options !== false || (form.options?.axes?.length ?? 0) > 0),
+  { id: "options", label: "Options", short: "Options", component: OptionsStep, visibleWhen: ({ form, features }) => features?.options !== false || (form.options?.axes?.length ?? 0) > 0,
     issues: issuesFor("options"), done: ({ form }) => (form.options?.rows ?? []).some((r) => r.sold) },
   // The seller's own size table (migration 0103).
   { id: "sizeguide", label: "Size guide", short: "Sizes", component: SizeGuideStep,

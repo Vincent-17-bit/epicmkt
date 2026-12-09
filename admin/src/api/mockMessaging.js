@@ -28,7 +28,6 @@ let jobs = [
   { name: "proofs-purge", schedule: "0 1 * * *", active: true, last_run: { status: "succeeded", started_at: at(-8 * 60 * MIN), ended_at: at(-8 * 60 * MIN + 2000), message: "1 row" } },
   { name: "media-gc", schedule: "*/10 * * * *", active: true, last_run: { status: "succeeded", started_at: at(-4 * MIN), ended_at: at(-4 * MIN + 1500), message: "1 row" } },
   { name: "pay-reconcile", schedule: "*/2 * * * *", active: true, last_run: { status: "succeeded", started_at: at(-1 * MIN), ended_at: at(-1 * MIN + 900), message: "1 row" } },
-  { name: "fx-rates", schedule: "20 */6 * * *", active: true, last_run: { status: "succeeded", started_at: at(-1 * MIN), ended_at: at(-1 * MIN + 900), message: "1 row" } },
 ];
 
 export async function listMessageLog({ channel = "all", status = "all", search = "", ...paging } = {}) {

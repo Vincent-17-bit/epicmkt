@@ -3,7 +3,6 @@
 // The browser asks questions and gets back one page of answers. It never downloads the catalog. If the endpoint cannot be
 // reached (local dev has no Vercel functions, or an outage), it falls back to the old build-it-in-the-browser path in
 // liveLegacy.js, so a problem with the endpoint makes the site slower, never broken.
-import { getMoneyDisplay } from "@epicmkt/shared";
 import { NotFoundError } from "@epicmkt/backend";
 import { mediaUrl } from "../flash/shape.js";
 import { canonicalQuery } from "../../../api/_lib/browseParams.js";
@@ -42,11 +41,7 @@ async function fetchJson(query) {
 
 // Same question twice in a row (a re-render, two components) is one request. Answers are also kept for a few seconds.
 function ask(op, params) {
-  // Min/Max, the price sort and the price range are compared in the visitor's currency, so the question carries it; every other question has the
-  // same answer in any currency and shares one cache entry.
-  const { currency } = getMoneyDisplay();
-  const priced = op === "facets" || (op === "search" && (params.minPrice != null || params.maxPrice != null || String(params.sort ?? "").startsWith("price_")));
-  const query = canonicalQuery(op, priced && currency !== "KES" ? { ...params, currency } : params);
+  const query = canonicalQuery(op, params);
   const hit = memo.get(query);
   if (hit && Date.now() - hit.at < MEMO_MS) return Promise.resolve(hit.value);
   if (inflight.has(query)) return inflight.get(query);

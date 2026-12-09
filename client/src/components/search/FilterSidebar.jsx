@@ -1,4 +1,3 @@
-import { isSupportedCurrency, labelOf } from "@epicmkt/shared";
 import { useEffect, useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faChevronLeft, faChevronUp } from "@fortawesome/free-solid-svg-icons";
@@ -182,13 +181,10 @@ function MinMax({ id, unit, bounds, value, onSubmit, label, wholeNumbers = false
     event.preventDefault();
     onSubmit({ min: plainNumber(min), max: plainNumber(max) });
   };
-  // A currency code or a size system goes in front of the number ("KES 3,400", "USD 27", "EU 42"); other units follow it.
-  const prefix = unit === "EU" || /^[A-Z]{3}$/.test(unit ?? "");
-  // "$" for dollars, the code for a currency without a symbol ("KES"), "EU" for a size system.
-  const shownUnit = isSupportedCurrency(unit) ? labelOf(unit) : unit;
+  const prefix = unit === "KES" || unit === "EU";
   const box = (which, val, set, bound) => (
     <span className={styles.unitBox}>
-      {prefix && <span className={styles.unit} aria-hidden="true">{shownUnit}</span>}
+      {prefix && <span className={styles.unit} aria-hidden="true">{unit}</span>}
       <label className="sr-only" htmlFor={`${id}-${which}`}>{`${which === "min" ? "Minimum" : "Maximum"} ${label.toLowerCase()}${unit ? ` in ${unit}` : ""}`}</label>
       <input id={`${id}-${which}`} inputMode={wholeNumbers ? "numeric" : "decimal"} placeholder={bound === undefined ? (which === "min" ? "Min" : "Max") : fmt(bound)} value={val} onChange={(e) => set(clean(e.target.value))} />
       {!prefix && unit && <span className={styles.unit} aria-hidden="true">{unit}</span>}
@@ -254,12 +250,12 @@ function PriceFacet({ facet, search, onPrice }) {
       )}
       <MinMax
         id={uid}
-        unit={facet.unit ?? "KES"}
-        wholeNumbers={(facet.unit ?? "KES") === "KES"}
+        unit="KES"
+        wholeNumbers
         bounds={facet.bounds}
         value={search.min !== null || search.max !== null ? { min: search.min, max: search.max } : null}
         label="Price"
-        onSubmit={({ min, max }) => onPrice({ min: min === null ? null : (facet.unit ?? "KES") === "KES" ? Math.round(min) : Math.round(min * 100) / 100, max: max === null ? null : (facet.unit ?? "KES") === "KES" ? Math.round(max) : Math.round(max * 100) / 100, price: "" })}
+        onSubmit={({ min, max }) => onPrice({ min: min === null ? null : Math.round(min), max: max === null ? null : Math.round(max), price: "" })}
       />
     </>
   );

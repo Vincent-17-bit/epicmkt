@@ -71,8 +71,6 @@ const toSummary = (b, origin) => ({
   coverUrl: b.coverUrl ?? null,
   logoUrl: b.logoUrl ?? null,
   fromPriceKes: fromPrice(b),
-  currency: b.currency ?? "KES",
-  country: b.country ?? "KE",
   highlights: cardFacts(categoryOf(b.categoryId)?.fields, b.attributes),
   phone: b.phone,
   whatsapp: b.whatsapp,

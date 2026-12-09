@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { formatMoney } from "@epicmkt/shared";
+import { formatKes } from "@epicmkt/shared";
 import QuantityStepper from "../QuantityStepper.jsx";
 import Tiers, { tiersFor } from "./Tiers.jsx";
 import { quantityInfo } from "../../lib/itemView.js";
@@ -29,7 +29,7 @@ function Stepper({ item, info, ctx }) {
   const uid = useId();
   const { rules, mode, unit } = info;
   const measure = mode === "measure";
-  const total = formatMoney(ctx.order.total, ctx.order.currency);
+  const total = formatKes(ctx.order.total);
   // The sum behind the price is never shown. The buyer sees the result in the price at the top of the page; a screen reader is told it here.
   return (
     <section className={styles.root} aria-labelledby={`${uid}-h`} data-testid="quantity">

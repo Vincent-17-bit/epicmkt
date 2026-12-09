@@ -68,10 +68,6 @@ export const setLoginEmail = ({ code, currentPassword }) => fn("seller-set-email
 export const setLoginPhone = ({ code, currentPassword, alsoWhatsapp = false }) => fn("seller-set-phone", { code, currentPassword, alsoWhatsapp: alsoWhatsapp === true });
 export const updateProfile = (patch) => rpc("seller_update_profile", { p_patch: patch });
 export const setTimezone = (timezone) => rpc("seller_set_timezone", { p_timezone: timezone });
-// The shop's currency (migration 0191): chosen before anything is priced; the database refuses a change after that (currency_locked).
-export const setCurrency = (currency, country) => rpc("seller_set_currency", { p_currency: currency, p_country: country ?? null });
-// The one exchange-rate snapshot every visitor reads; public, so no sign-in is needed.
-export const getCurrencyRates = () => rpc("get_currency_rates", {});
 export const saveWeeklyHours = (hours) => rpc("seller_set_hours", { p_hours: hours });
 // Moves the shop pin on the map. `address` (the landmark text) is optional: leave it out to keep what is saved.
 export const setLocation = ({ lat, lng, address } = {}) => rpc("seller_set_location", { p_lat: lat, p_lng: lng, p_address: address ?? null });
@@ -587,7 +583,7 @@ const itemRow = (f) => ({
 });
 export const getShopPreview = async () => {
   const [b, catalog, flashSales, offers, server] = await Promise.all([
-    rows(need().from("businesses").select("id, slug, name, category_id, plan_key, status, verification_level, tagline, description, phone, whatsapp, socials, county, town, address, lat, lng, logo_path, cover_path, tags, hours, exceptions, timezone, currency, country").maybeSingle()),
+    rows(need().from("businesses").select("id, slug, name, category_id, plan_key, status, verification_level, tagline, description, phone, whatsapp, socials, county, town, address, lat, lng, logo_path, cover_path, tags, hours, exceptions, timezone").maybeSingle()),
     getCatalog(),
     listFlashSales(),
     listOffers().catch(() => []),

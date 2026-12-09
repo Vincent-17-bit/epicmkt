@@ -43,16 +43,13 @@ export function resolveOption(item, optionParam) {
  *   total  what `qty` of it cost, in whole KES, or null when there is no price
  */
 export function lineFor({ item, option = null, legacyVariant = null, qty = null }) {
-  const shownRaw = option ? (item?.flash ? item.pricing : option.variant ? optionShown(option, item) : null) : (legacyVariant ?? item?.pricing ?? null);
-  // Every amount on a line is in the shop's currency; say which, so the page shows it as an estimate to a visitor in the other one.
-  const currency = item?.currency ?? shownRaw?.currency ?? "KES";
-  const shown = shownRaw && !shownRaw.currency ? { ...shownRaw, currency } : shownRaw;
+  const shown = option ? (item?.flash ? item.pricing : option.variant ? optionShown(option, item) : null) : (legacyVariant ?? item?.pricing ?? null);
   const tiers = item ? tiersFor(item, option?.variant ?? null) : null;
   const info = item ? quantityInfo(item, option?.variant ?? null) : null;
   const wanted = Number.isFinite(qty) ? qty : (info?.rules.min ?? 1);
-  const order = tiers || info ? orderLine({ shown, tiers, info, qty: wanted, currency }) : null;
+  const order = tiers || info ? orderLine({ shown, tiers, info, qty: wanted }) : null;
   // A line with no quantity control (a service, quantity mode "none") is one of the thing.
-  const one = order ?? orderLine({ shown, tiers: null, info: null, qty: 1, currency });
+  const one = order ?? orderLine({ shown, tiers: null, info: null, qty: 1 });
   const regular = Number.isFinite(shown?.regularPrice) ? shown.regularPrice : null;
   return {
     shown,
@@ -63,7 +60,7 @@ export function lineFor({ item, option = null, legacyVariant = null, qty = null 
     total: one ? one.total : null,
     unit: one ? one.unit : null,
     // The struck-through price scales with the quantity: the listed price of what is being bought (not for tiers, which price the order whole).
-    was: one && !tiers && regular !== null && Number.isFinite(shown?.salePrice) && shown.salePrice < regular && one.unit !== null ? orderLine({ shown: { regularPrice: regular, salePrice: regular }, info, qty: one.qty, currency })?.total ?? null : null,
+    was: one && !tiers && regular !== null && Number.isFinite(shown?.salePrice) && shown.salePrice < regular && one.unit !== null ? orderLine({ shown: { regularPrice: regular, salePrice: regular }, info, qty: one.qty })?.total ?? null : null,
     priced: Boolean(one && Number.isFinite(one.total))
   };
 }

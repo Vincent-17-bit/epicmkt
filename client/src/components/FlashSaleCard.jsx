@@ -2,7 +2,7 @@ import { memo, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faBolt, faCircleCheck, faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
-import { formatDistance, formatMoney, moneyDigits } from "@epicmkt/shared";
+import { formatDistance } from "@epicmkt/shared";
 import { LazyImage, SaveButton } from "@epicmkt/ui";
 import { useCardLife } from "../hooks/useCardLife.js";
 import { useLiveStatus } from "../hooks/useLiveStatus.js";
@@ -51,19 +51,16 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
   const uid = useId();
   const action = useSaveAction({ ...item, business, businessId: business?.id, businessSlug: business?.slug, pricing });
 
-  // The sale is priced in the shop's currency; to a visitor in another one it is an estimate (≈).
-  const cur = pricing.currency ?? item?.currency;
-  const now = moneyDigits(pricing.salePrice, cur);
   const price = (
     <span className={styles.prices}>
       <span className={styles.sale}>
-        <span className={styles.cur}>{now.converted ? `≈ ${now.label}` : now.label}</span>
-        {now.digits}
+        <span className={styles.cur}>{t("flash.currency")}</span>
+        {kes(pricing.salePrice)}
       </span>
       {pricing.savings > 0 && (
         <s className={styles.was}>
           <span className="sr-only">{t("item.was")} </span>
-          {moneyDigits(pricing.regularPrice, cur).digits}
+          {kes(pricing.regularPrice)}
         </s>
       )}
     </span>
@@ -78,7 +75,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
           <span className={styles.ribbon}>{badge.text}</span>
         ) : (
           <>
-            <Starburst discount={sale.discount} currency={cur} className={styles.burst} />
+            <Starburst discount={sale.discount} className={styles.burst} />
             <span className={styles.boltChip} aria-hidden="true">
               <FontAwesomeIcon icon={faBolt} />
             </span>
@@ -127,7 +124,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
           <span className={styles.tags}>
             {pricing.savings > 0 && (
               <span className={styles.save}>
-                {t("flash.save")} {formatMoney(pricing.savings, cur)}
+                {t("flash.save")} {t("flash.currency")} {kes(pricing.savings)}
               </span>
             )}
             {sale.quantityNote && <span className={styles.note}>{sale.quantityNote}</span>}

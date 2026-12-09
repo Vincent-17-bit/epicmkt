@@ -1,4 +1,4 @@
-import { describeFilter, getMoneyDisplay, labelOf } from "@epicmkt/shared";
+import { describeFilter, formatKes } from "@epicmkt/shared";
 
 export const SORT_OPTIONS = [
   { value: "relevance", label: "Recommended" },
@@ -102,14 +102,12 @@ export function buildChips(filters, facets) {
   for (const t of TOGGLES) if (filters[t.key]) chips.push({ id: t.param, label: t.label, patch: { [t.key]: false } });
   if (filters.radius) chips.push({ id: "radius", label: `Within ${filters.radius} km`, patch: { radius: 0 } });
   if (filters.minPrice !== "" || filters.maxPrice !== "") {
-    // The limits are typed in the visitor's currency ("$20", "KES 500").
-    const money = (n) => `${labelOf(getMoneyDisplay().currency)}${labelOf(getMoneyDisplay().currency) === "$" ? "" : " "}${Number(n).toLocaleString("en-US")}`;
     const label =
       filters.minPrice !== "" && filters.maxPrice !== ""
-        ? `${money(filters.minPrice)} – ${money(filters.maxPrice)}`
+        ? `${formatKes(filters.minPrice)} – ${formatKes(filters.maxPrice)}`
         : filters.minPrice !== ""
-          ? `From ${money(filters.minPrice)}`
-          : `Up to ${money(filters.maxPrice)}`;
+          ? `From ${formatKes(filters.minPrice)}`
+          : `Up to ${formatKes(filters.maxPrice)}`;
     chips.push({ id: "price", label, patch: { minPrice: "", maxPrice: "" } });
   }
   if (filters.town) {

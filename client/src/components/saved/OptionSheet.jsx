@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Modal, resizedUrl } from "@epicmkt/ui";
-import { choiceToParam, formatMoney } from "@epicmkt/shared";
+import { choiceToParam, formatKes } from "@epicmkt/shared";
 import OptionsPicker from "../item/OptionsPicker.jsx";
 import { savedLine } from "../../lib/lineFor.js";
 import { items as itemsApi } from "../../api/index.js";
@@ -72,7 +72,7 @@ function Body({ line, item: saved, onClose, titleId }) {
         <div className={styles.title}>
           <h2 id={titleId} className={styles.name}>{line.name}</h2>
           <p className={styles.now} aria-live="polite" data-testid="option-sheet-price">
-            {sellable ? formatMoney(preview.total, item.currency) : t("saved.optionNotSold")}
+            {sellable ? formatKes(preview.total) : t("saved.optionNotSold")}
             {sellable && line.qty > 1 ? <span className={styles.muted}> {fill("saved.optionFor", { n: String(line.qty) })}</span> : null}
           </p>
           <p className={styles.muted} data-testid="option-sheet-label">{option.label}</p>

@@ -27,7 +27,6 @@ const sale = (id, businessId, itemId, startsInMs, endsInMs, discount, extra = {}
 };
 
 export const seedFlashSales = () => [
-  sale("f_050", "b_045", "studio-headphones", -2 * HOUR, 20 * HOUR, { type: "percent", value: 15 }, { headline: "Ships worldwide", quantityNote: "Prices in US dollars" }),
   sale("f_001", "b_001", "fade-and-beard", -2 * HOUR, 6 * HOUR, { type: "percent", value: 20 }, { headline: "Weekend fade deal", quantityNote: "Walk-ins only" }),
   sale("f_002", "b_017", "box-braids", -HOUR, 30 * HOUR, { type: "percent", value: 10 }, {
     variantOverrides: [{ variantId: "medium", salePrice: 2000 }]

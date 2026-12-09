@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { formatMoney } from "@epicmkt/shared";
+import { formatKes } from "@epicmkt/shared";
 import LazyImage from "../components/LazyImage.jsx";
 import styles from "./StoreSearch.module.css";
 
@@ -122,7 +122,7 @@ export default function StoreSearch({ value, onChange, onSubmit, onClear, sugges
                         <span className={styles.name}><Marked text={svc.name} query={text} /></span>
                         {svc.section && <span className={styles.sub}>{svc.section}</span>}
                       </span>
-                      {Number.isFinite(svc.priceKes) && <span className={styles.price}>{formatMoney(svc.priceKes, svc.currency)}</span>}
+                      {Number.isFinite(svc.priceKes) && <span className={styles.price}>{formatKes(svc.priceKes)}</span>}
                     </button>
                   </li>
                 ))}

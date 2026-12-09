@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { faLayerGroup, faRotateRight } from "@fortawesome/free-solid-svg-icons";
-import { formatMoney } from "@epicmkt/shared";
+import { formatKes } from "@epicmkt/shared";
 import { getDepartmentBrowse, getDepartments } from "../api/departments.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
@@ -19,7 +19,7 @@ const fill = (key, values) => Object.entries(values).reduce((text, [k, v]) => te
 export const priceLabel = (item) => {
   if (item.price == null) return "";
   const from = item.priceType === "from" || item.hasOptions || (item.priceMax != null && item.priceMax > item.price);
-  return `${from ? `${t("dept.from")} ` : ""}${formatMoney(item.price, item.currency, { decimals: item.currency === "USD" ? undefined : 0 })}`;
+  return `${from ? `${t("dept.from")} ` : ""}${formatKes(item.price, { decimals: 0 })}`;
 };
 
 /** A department row in the shape the site's product card reads, so this page shows the same card as everywhere else. */

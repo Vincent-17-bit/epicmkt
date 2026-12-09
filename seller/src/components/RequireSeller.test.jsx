@@ -4,19 +4,14 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { ApiError } from "../api/errors.js";
 import * as api from "../api/index.js";
-import { getShopCurrency, setShopCurrency } from "@epicmkt/shared";
 import RequireSeller from "./RequireSeller.jsx";
 
-const state = vi.hoisted(() => ({ error: null, calls: 0, currency: "KES" }));
+const state = vi.hoisted(() => ({ error: null, calls: 0 }));
 vi.mock("../api/index.js", () => ({
   getSubscription: async () => {
     state.calls += 1;
     if (state.error) throw state.error;
     return { ok: true };
-  },
-  getBusinessFacts: async () => {
-    if (state.error) throw state.error;
-    return { currency: state.currency };
   },
 }));
 
@@ -82,31 +77,5 @@ describe("RequireSeller", () => {
     expect(screen.getByText("shell")).toBeInTheDocument();
     expect(screen.queryByText("Loading")).toBeNull();
     expect(state.calls).toBeLessThan(5);
-  });
-
-  it("sets the shop's currency before anything below renders, so every screen reads and types money in it", async () => {
-    state.error = null;
-    state.currency = "USD";
-    setShopCurrency("KES");
-    let seen = null;
-    function Probe() {
-      seen = getShopCurrency();
-      return <p>probe</p>;
-    }
-    render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <MemoryRouter initialEntries={["/business"]}>
-          <Routes>
-            <Route element={<RequireSeller />}>
-              <Route path="/business" element={<Probe />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
-    expect(await screen.findByText("probe")).toBeInTheDocument();
-    expect(seen).toBe("USD");
-    state.currency = "KES";
-    setShopCurrency("KES");
   });
 });

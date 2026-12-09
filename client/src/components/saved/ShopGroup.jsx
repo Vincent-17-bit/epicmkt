@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faLocationArrow, faPhone, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { directionsLink, formatDate, formatDistance, formatTime, distanceKm, telLink, whatsappLink } from "@epicmkt/shared";
+import { directionsLink, formatDate, formatDistance, formatKes, formatTime, distanceKm, telLink, whatsappLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
 import { logContactEvent, logEvent } from "../../api/index.js";
 import { listMessage } from "../../lib/itemView.js";
@@ -124,7 +124,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             {group.priced > 0 && (
               <p className={styles.subtotal}>
                 <span>{t("saved.subtotalLabel")}</span>{" "}
-                <strong>{group.subtotalText}</strong>
+                <strong>{formatKes(group.subtotal)}</strong>
               </p>
             )}
             {sentAt > 0 && <p className={styles.note}>{sentText(sentAt)}</p>}

@@ -1,12 +1,12 @@
 import { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrashCan } from "@fortawesome/free-solid-svg-icons";
-import { OPTION_LIMITS, SPEC_GROUPS, TIER_LIMITS, formatShop as kes, liveRows, priceWarnings, rowKeyOf, setDefault, setRow, setSold, summarize, summaryText } from "@epicmkt/shared";
+import { OPTION_LIMITS, SPEC_GROUPS, TIER_LIMITS, formatKes as kes, liveRows, priceWarnings, rowKeyOf, setDefault, setRow, setSold, summarize, summaryText } from "@epicmkt/shared";
 import PriceTools from "./PriceTools.jsx";
 import ed from "../../editor.module.css";
 import s from "./options.module.css";
 
-const formatShop = (n) => kes(n, { decimals: 0 });
+const formatKes = (n) => kes(n, { decimals: 0 });
 const labelOf = (options, choice) => options.axes.map((a) => a.values.find((v) => v.id === choice[a.key])?.label).filter(Boolean).join(" / ");
 
 // The tiles: what the seller is putting on sale, at a glance. One sentence for screen readers, announced politely when it changes.
@@ -14,11 +14,11 @@ export function SummaryTiles({ options, itemPrice }) {
   const sum = summarize(options, itemPrice);
   return (
     <div role="status" aria-live="polite">
-      <span className={ed.sr}>{summaryText(sum, formatShop)}</span>
+      <span className={ed.sr}>{summaryText(sum, formatKes)}</span>
       <div className={s.stats} aria-hidden="true">
         <div className={s.stat}><span className={s.statNum}>{sum.combos}</span><span className={s.statLabel}>on sale</span></div>
         <div className={s.stat} data-tone={sum.inStock < sum.combos ? "warn" : undefined}><span className={s.statNum}>{sum.inStock}</span><span className={s.statLabel}>in stock</span></div>
-        <div className={s.stat}><span className={s.statNum}>{sum.from === null ? "None" : formatShop(sum.from)}</span><span className={s.statLabel}>lowest price</span></div>
+        <div className={s.stat}><span className={s.statNum}>{sum.from === null ? "None" : formatKes(sum.from)}</span><span className={s.statLabel}>lowest price</span></div>
       </div>
     </div>
   );

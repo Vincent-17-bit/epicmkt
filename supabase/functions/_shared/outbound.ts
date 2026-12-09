@@ -76,7 +76,6 @@ export const MESSAGING_LIMITS = {
   export: [10, 60],
   dispatch: [10, 60],
   lifecycle: [5, 3600],
-  fxrates: [6, 3600],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /**

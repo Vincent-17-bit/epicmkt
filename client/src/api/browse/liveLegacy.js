@@ -2,7 +2,6 @@
 // This is what the app did before the cached /api/browse endpoint existed. It is slow on a big catalog, so it only runs when
 // that endpoint cannot be reached (local dev without the Vercel functions, or an outage), and it uses the same engine
 // as the endpoint so both always answer the same way.
-import { getMoneyDisplay } from "@epicmkt/shared";
 import { NotFoundError } from "@epicmkt/backend";
 import { store } from "@epicmkt/backend/store";
 import { supabase } from "../applications/supabaseClient";
@@ -163,8 +162,6 @@ const searchArgs = (params) => ({
   p_radius_km: params.radiusKm ?? null,
   p_min_price: params.minPrice ?? null,
   p_max_price: params.maxPrice ?? null,
-  // Min/Max and the price sort are in the visitor's currency (migration 0162); the database compares in it.
-  p_price_currency: getMoneyDisplay().currency,
   p_sort: params.sort ?? "relevance",
   p_seed: String(params.seed ?? 0),
   p_page: Math.max(1, params.page ?? 1),
@@ -190,7 +187,7 @@ async function searchRemote(params) {
 }
 
 async function facetsRemote({ query = "", categoryId = null } = {}) {
-  const data = unwrap(await supabase.rpc("search_facets", { p_query: query, p_category: categoryId, p_price_currency: getMoneyDisplay().currency })) ?? {};
+  const data = unwrap(await supabase.rpc("search_facets", { p_query: query, p_category: categoryId })) ?? {};
   const categories = new Map(engine.buildCategories(await loadCategories(), store.categories).map((c) => [c.id, c]));
   const matched = data.category_ids ?? [];
   const scopedId = categoryId ?? (matched.length === 1 ? matched[0] : null);

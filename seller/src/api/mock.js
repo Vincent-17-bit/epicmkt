@@ -1,4 +1,4 @@
-import { SUPPORTED_CURRENCIES, isValidPin, nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
+import { nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
 import { cleanGift, checkGift, checkItemWindow, businessDay } from "@epicmkt/shared";
 import { normalizeSocials, validateCustomSize } from "@epicmkt/shared";
 import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, view3dIssues } from "@epicmkt/shared";
@@ -212,24 +212,6 @@ export const setTimezone = async (timezone) => {
   bill.business.timezone = tz;
   return tz;
 };
-// The shop's currency (migration 0191): chosen once, before anything is priced. Once the shop has items, offers or flash sales
-// every amount has a meaning in that currency, so it cannot change (the database refuses it the same way).
-export const setCurrency = async (currency, country) => {
-  writer();
-  await wait();
-  const cur = String(currency ?? "").trim().toUpperCase();
-  if (!SUPPORTED_CURRENCIES.includes(cur)) throw new ApiError("invalid_currency");
-  const cc = String(country ?? "").trim().toUpperCase();
-  if (cc && !/^[A-Z]{2}$/.test(cc)) throw new ApiError("invalid_country");
-  const b = bill.business;
-  const priced = bill.items.length > 0 || bill.offers.length > 0 || bill.flash.length > 0;
-  if (cur !== (b.currency ?? "KES") && priced) throw new ApiError("currency_locked");
-  b.currency = cur;
-  if (cc) b.country = cc;
-  return { currency: b.currency, country: b.country ?? "KE" };
-};
-// The exchange rates a shop owner sees "buyers will see about..." from. A fixture in the demo; the same snapshot every visitor reads when live.
-export const getCurrencyRates = async () => ({ base: "USD", rates: { USD: 1, KES: 129.2 }, fetchedAt: new Date().toISOString(), source: "mock" });
 export const saveWeeklyHours = async (hours) => {
   writer();
   await wait();
@@ -243,8 +225,7 @@ export const setLocation = async ({ lat, lng, address } = {}) => {
   writer();
   await wait();
   const ok = (n, lo, hi) => typeof n === "number" && Number.isFinite(n) && n >= lo && n <= hi;
-  // Kenyan shops: inside Kenya's box. Any other country: a real position on Earth (not 0, 0). The same rule as seller_set_location and shared/src/places.js.
-  if (!isValidPin({ lat, lng }, bill.business.country ?? "KE") || !ok(lat, -90, 90) || !ok(lng, -180, 180)) throw new ApiError("invalid_location");
+  if (!ok(lat, -5, 5.5) || !ok(lng, 33.5, 42)) throw new ApiError("invalid_location");
   if (address != null && String(address).length > 200) throw new ApiError("invalid_address");
   const round = (n) => Math.round(n * 1e6) / 1e6;
   bill.business.lat = round(lat);
@@ -686,7 +667,7 @@ export const getBusinessFacts = async () => {
   signedIn();
   await wait();
   const b = bill.business;
-  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_area: b.deliveryArea ?? null, currency: b.currency ?? "KES", country: b.country ?? "KE" };
+  return { id: b.id, seller_id: DEMO.sellerId, name: b.name, status: b.status, plan_key: b.planKey, category_id: b.categoryId, phone: b.phone ?? DEMO.phone, whatsapp: b.whatsapp ?? null, email: b.loginEmail ?? null, logo_path: b.logoPath ?? null, cover_path: b.coverPath ?? null, county: "Kisumu", town: "Maseno", address: b.address ?? "Main Street", lat: b.lat ?? null, lng: b.lng, delivers: b.delivers ?? null, delivery_area: b.deliveryArea ?? null };
 };
 export const getSettings = async () => { signedIn(); await wait(); return resolveSettings(state.settings); };
 
@@ -737,7 +718,7 @@ function resetBilling() {
   bill.intent = null;
   bill.paybill = { type: "paybill", number: "247247", name: "EpicMKT Ltd" };
   bill.application = { referenceNo: "EPM-2026-ABC234", priceAtSubmission: 450 };
-  bill.business = { id: "biz-1", sellerId: DEMO.sellerId, name: DEMO.name, currency: "KES", country: "KE", status: "live", planKey: "standard", categoryId: "barber", paidUntil: ISO(now + 20 * DAY), verificationLevel: "verified", announcement: null, creditKes: 0, strikes: 0, statusReason: null, phone: DEMO.phone, whatsapp: DEMO.phone, loginEmail: null, loginEmailVerified: false, mustChangePassword: false, passwordChangedAt: null, lat: -0.09, lng: 34.6, address: "Main Street" };
+  bill.business = { id: "biz-1", sellerId: DEMO.sellerId, name: DEMO.name, status: "live", planKey: "standard", categoryId: "barber", paidUntil: ISO(now + 20 * DAY), verificationLevel: "verified", announcement: null, creditKes: 0, strikes: 0, statusReason: null, phone: DEMO.phone, whatsapp: DEMO.phone, loginEmail: null, loginEmailVerified: false, mustChangePassword: false, passwordChangedAt: null, lat: -0.09, lng: 34.6, address: "Main Street" };
   bill.payments = [
     { id: "pay-1", businessId: "biz-1", amount: 500, kind: "renewal", status: "confirmed", mpesaCode: "QA11BB22CC", planKey: "standard", categoryId: "barber", accountRef: DEMO.sellerId, confirmedVia: "admin", declineReason: null, receiptNo: "EPM-R-2026-000001", periodStart: "2026-08-20", periodEnd: "2026-09-20", submittedAt: ISO(now - 50 * DAY), confirmedAt: ISO(now - 49 * DAY), createdAt: ISO(now - 50 * DAY) },
   ];
@@ -1080,7 +1061,6 @@ export const getShopPreview = async () => {
   const hours = bill.business.hours ?? Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat"].map((d) => [d, ["08:00", "18:00"]]));
   const shop = {
     timezone: bill.business.timezone ?? "Africa/Nairobi",
-    currency: bill.business.currency ?? "KES", country: bill.business.country ?? "KE",
     slug: cat.shop.slug, name: bill.business.name, tagline: "Quality you can trust", description: "A demo shop used to preview how customers see your page.",
     planKey: bill.business.planKey, status: bill.business.status, live: cat.shop.live, verified: bill.business.verificationLevel === "verified",
     county: "Kisumu", town: "Maseno", address: "Main Street", lat: -0.09, lng: 34.6, phone: "0712345678", whatsapp: "0712345678",

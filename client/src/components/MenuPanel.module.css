@@ -458,10 +458,3 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-
-/* The settings at the end of the menu: currency, then theme. */
-.areaTheme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
