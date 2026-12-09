@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0191). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0192). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -190,7 +190,31 @@ end $$;
 revoke all on public.public_businesses from public;
 grant select on public.public_businesses to anon, authenticated, service_role;
 
-$m_0191_shop_returns_and_hero_video$)
+$m_0191_shop_returns_and_hero_video$),
+    ('0192_item_view_counts', $m_0192_item_view_counts$
+-- 0192_item_view_counts.sql
+-- Views each public product of a shop got in the last 90 days, for the store page's Popular row and Popular sort.
+-- Reads the daily rollup business_event_daily (0082), so the cost follows the shop's days, never raw events. Only public items are
+-- returned, and only a number: nothing about who looked. Additive and safe to run again.
+
+create or replace function public.public_item_views(p_business_id uuid)
+returns table (item_id uuid, views integer)
+language sql stable security definer set search_path = public set statement_timeout = '2s' as
+$$
+  select d.item_id, least(sum(d.n), 2147483647)::integer as views
+  from public.business_event_daily d
+  join public.public_items i on i.id = d.item_id and i.business_id = d.business_id
+  where d.business_id = p_business_id
+    and d.type = 'view'
+    and d.item_id is not null
+    and d.day >= (now() at time zone 'Africa/Nairobi')::date - 90
+  group by d.item_id
+$$;
+
+revoke all on function public.public_item_views(uuid) from public;
+grant execute on function public.public_item_views(uuid) to anon, authenticated, service_role;
+
+$m_0192_item_view_counts$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

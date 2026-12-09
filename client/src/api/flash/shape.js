@@ -400,6 +400,8 @@ export const serviceOf = (row) => ({
   priceType: row.price_type,
   unit: row.unit ?? null,
   section: row.section ?? null,
+  brand: typeof row.brand === "string" && row.brand.trim() ? row.brand.trim() : null,
+  createdAt: row.created_at ?? null,
   departmentId: row.department_id ?? null,
   status: "listed",
   availability: row.availability,
