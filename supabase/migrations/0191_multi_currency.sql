@@ -1,4 +1,4 @@
--- 0187: a shop prices in ONE currency (KES or USD), and a visitor can see every price in another.
+-- 0191: a shop prices in ONE currency (KES or USD), and a visitor can see every price in another.
 --
 -- Money is stored in units of the shop's currency: shillings for KES, cents for USD (a USD price of $49.99 is 4999). The same
 -- columns work for every currency (cents are whole numbers, and KES keeps its own cents as 0162 allows), and every existing KES row stays exactly as it is.

@@ -7,6 +7,7 @@ import { EMPTY_SEARCH, SEARCH_SORTS, parseSearch, writeSearch, getMoneyDisplay, 
 import { Container, Skeleton } from "@epicmkt/ui";
 import { searchCatalog } from "../api/products/search.js";
 import { logEvent } from "../api/index.js";
+import { newSearchId, openPayload, rememberOpen, searchPayload } from "../lib/searchContext.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import { useOpenSearch } from "../hooks/useOpenSearch.js";
@@ -107,9 +108,26 @@ export default function ProductSearch() {
   const more = useQueries({ queries: Array.from({ length: Math.max(0, end - start) }, (_, i) => pageQuery(start + 1 + i)) });
   const { data, isPending, isError, refetch, isPlaceholderData } = first;
 
+  // One searchId per search (the words with their filters and sort; a page turn is the same search). It is logged once, when the
+  // first page of results is in, so the count is real; every open and contact that follows carries it (lib/searchContext.js).
+  const searchRef = useRef({ key: null, id: null, logged: false });
+  if (searchRef.current.key !== listKey) searchRef.current = { key: listKey, id: newSearchId(), logged: false };
   useEffect(() => {
-    if (search.q) logEvent("product_search", { q: search.q.slice(0, 80) });
-  }, [search.q]);
+    const cur = searchRef.current;
+    if (!data || isPlaceholderData || cur.logged || !search.q) return;
+    cur.logged = true;
+    const payload = searchPayload({
+      q: search.q, resultCount: data.total, page: data.page ?? start, sort: data.understood?.sort ?? search.sort, searchId: cur.id,
+      corrected: data.corrected && data.corrected !== search.q ? data.corrected : null, shown: (data.items ?? []).map((it) => it.id)
+    });
+    if (payload) logEvent("product_search", payload);
+  }, [data, isPlaceholderData, listKey, search.q, search.sort, start]);
+  const onOpenResult = (it, pos) => {
+    const payload = openPayload({ q: search.q, itemId: it.id, position: pos, resultCount: data?.total ?? 0, page: Math.ceil(pos / pageSize), searchId: searchRef.current.id });
+    if (!payload) return;
+    rememberOpen(payload);
+    logEvent("product_search_open", payload);
+  };
 
   // A link to page 15 of a search that now has 3 pages lands on page 3, and the address says so.
   useEffect(() => {
@@ -331,7 +349,7 @@ export default function ProductSearch() {
               <p className={styles.resultsNote}>Prices, stock and delivery are set by each shop. Open an item to pick options and chat with the seller.</p>
               <ol className={styles.list} aria-busy={isPlaceholderData || loadingMore}>
                 {visible.map((item, i) => (
-                  <ResultRow key={item.id} item={item} position={(start - 1) * pageSize + i + 1} onOpen={(it, pos) => logEvent("product_search_open", { itemId: it.id, position: pos })} />
+                  <ResultRow key={item.id} item={item} position={(start - 1) * pageSize + i + 1} onOpen={onOpenResult} />
                 ))}
                 {loadingMore && Array.from({ length: 4 }, (_, i) => <CardSkeleton key={`more-${i}`} />)}
               </ol>

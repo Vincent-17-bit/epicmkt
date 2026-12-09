@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { choiceToParam, whatsappLink } from "@epicmkt/shared";
 import { items, logContactEvent, logEvent } from "../api/index.js";
+import { contactContext } from "../lib/searchContext.js";
 import { chatMessage, choiceLines, defaultVariantId, orderMessage } from "../lib/itemView.js";
 import { lineFor, optionShown } from "../lib/lineFor.js";
 import { savedList, lineKey } from "../lib/savedList.js";
@@ -172,7 +173,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   useEffect(() => {
     if (preview || !current || viewed.current === current.id) return;
     viewed.current = current.id;
-    logEvent("item_view", { businessId: business.id, itemId: current.id, kind: current.kind, flash: Boolean(current.flash) });
+    logEvent("item_view", { businessId: business.id, itemId: current.id, kind: current.kind, flash: Boolean(current.flash), ...contactContext(current.id) });
     logContactEvent({ businessId: business.id, itemId: current.id, type: "view" });
   }, [current?.id]);
 
@@ -231,7 +232,8 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order }));
   const orderHref = orderReady && reach ? whatsappLink(reach, orderText) : undefined;
 
-  const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...extra }); };
+  // When the visit came from a search result, searchId, q and position ride along (lib/searchContext.js); otherwise nothing is added.
+  const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...contactContext(itemId), ...extra }); };
   const onChat = (placement) => () => {
     if (preview) return;
     logContactEvent({ businessId: business.id, itemId, type: "whatsapp" });

@@ -4,7 +4,7 @@ import MediaStep from "./MediaStep.jsx";
 import BasicsStep from "./BasicsStep.jsx";
 import TypeStep from "./TypeStep.jsx";
 import OptionsStep from "./OptionsStep.jsx";
-import { getShopCurrency, hasSizeSpec, wantsGuide } from "@epicmkt/shared";
+import { getShopCurrency, hasSizeSpec, needsProductType, wantsGuide } from "@epicmkt/shared";
 import SizeGuideStep from "./SizeGuideStep.jsx";
 import PriceStep from "./PriceStep.jsx";
 import DetailsStep from "./DetailsStep.jsx";
@@ -25,8 +25,9 @@ const issuesFor = (id) => ({ errors }) => errorList(errors ?? {}).filter((e) => 
 export const STEPS = [
   { id: "media", label: "Media", short: "Media", component: MediaStep, visibleWhen: always, issues: issuesFor("media"), done: ({ mediaCount }) => mediaCount > 0 },
   { id: "basics", label: "Basics", short: "Basics", component: BasicsStep, visibleWhen: always, issues: issuesFor("basics"), done: ({ form }) => String(form.name ?? "").trim().length >= 2 },
-  // Shown only for an item that went through the type picker (the key is on the form, null meaning Other goods). Other items see no new step.
-  { id: "type", label: "Type", short: "Type", component: TypeStep, visibleWhen: ({ form }) => "productTypeId" in form, issues: () => [], done: ({ form }) => "productTypeId" in form },
+  // Every item has a Type step: an item that went through the picker shows its type, and one with no type (an old item, an import) is
+  // asked for one here, because a live item must have a product type (migration 0189). "Other" counts as a type.
+  { id: "type", label: "Type", short: "Type", component: TypeStep, visibleWhen: always, issues: issuesFor("type"), done: ({ form }) => !needsProductType(form) },
   // Item options (B07): colours, sizes, brands, weights, each combination with its own price, stock and photo. Every item can use it
   // (a loaf sold by brand and weight needs it as much as a phone does); only a plan without options hides it, unless the item already has some.
   { id: "options", label: "Options", short: "Options", component: OptionsStep, visibleWhen: ({ form, features }) => getShopCurrency() === "KES" && (features?.options !== false || (form.options?.axes?.length ?? 0) > 0),

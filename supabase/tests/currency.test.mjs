@@ -1,4 +1,4 @@
-// Migration 0187: a shop prices in one currency; rates are stored and read safely; SQL and the browser agree on every estimate.
+// migration 0191: a shop prices in one currency; rates are stored and read safely; SQL and the browser agree on every estimate.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -222,7 +222,7 @@ test("snapshots and browse functions carry the currency", async () => {
 });
 
 test("running 0162 again changes nothing and breaks nothing", async () => {
-  const file = readFileSync(join(here, "..", "migrations", "0187_multi_currency.sql"), "utf8");
+  const file = readFileSync(join(here, "..", "migrations", "0191_multi_currency.sql"), "utf8");
   await store({ KES: 129.2 });
   await sql(c, file);
   await sql(c, file);

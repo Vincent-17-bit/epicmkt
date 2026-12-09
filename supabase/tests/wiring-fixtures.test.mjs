@@ -231,9 +231,9 @@ test("seller_check_item: the answer shape when publish is asked, with a blocker,
 // Task 8 (migration 0174): the multi-select Show can skip what the publish gate refuses.
 const bulk = (action, ids, args) => as(`select seller_bulk_items($1::text, $2::uuid[], $3::jsonb) as r`, [action, ids, JSON.stringify(args)]).then((r) => r[0].r);
 const bulkPair = async () => {
-  // An item the gate lets through: no type, so no required rows (the old no-type state, as in the legacy test above).
+  // An item the gate lets through: the explicit "other" type has no required rows (an untyped item can no longer go live).
   const good = await call("seller_save_item", null, fromSpec(phone()));
-  await sql(c, `update items set product_type_id = null where id = $1`, [good]);
+  await sql(c, `update items set product_type_id = 'other' where id = $1`, [good]);
   const bare = { ...fromSpec(phone()), name: "Phone with no details", specs: [], brand: null };
   delete bare.options;
   const blocked = await call("seller_save_item", null, bare);

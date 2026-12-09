@@ -10,7 +10,7 @@ export { PRICED, parseKes, qualityChecks };
 // Nothing here touches React or the network, so it is tested on its own.
 
 export const STEP_OF = {
-  name: "basics", brand: "basics", section: "basics", shortDescription: "basics", description: "basics", options: "options", sizeGuide: "sizeguide",
+  productTypeId: "type", name: "basics", brand: "basics", section: "basics", shortDescription: "basics", description: "basics", options: "options", sizeGuide: "sizeguide",
   priceType: "price", price: "price", priceMax: "price", salePrice: "price", unit: "price", measureMin: "price", measureStep: "price", tiers: "price", availability: "price", stockCount: "price", lowStockThreshold: "price", variants: "price", variantsCount: "price",
   highlights: "details", highlightsCount: "details", specs: "details", specsCount: "details", includes: "details", includesCount: "details", packSize: "details", terms: "details",
   delivery: "price", notices: "details", worksWith: "details",
@@ -18,7 +18,7 @@ export const STEP_OF = {
 
 // The order errors are looked for in, the same order the fields appear on screen.
 const ERROR_ORDER = [
-  "name", "brand", "section", "shortDescription", "description", "options", "sizeGuide",
+  "productTypeId", "name", "brand", "section", "shortDescription", "description", "options", "sizeGuide",
   "priceType", "price", "priceMax", "salePrice", "unit", "measureMin", "measureStep", "availability", "stockCount", "lowStockThreshold", "variantsCount", "variants", "tiers", "delivery",
   "highlightsCount", "highlights", "notices", "worksWith", "specsCount", "specs", "includesCount", "includes", "packSize", "terms",
 ];

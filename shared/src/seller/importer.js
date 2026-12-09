@@ -1,3 +1,5 @@
+import { OTHER_TYPE_ID } from "../productType/other.js";
+import { suggestProductType } from "../productType/suggest.js";
 import { DB_AVAILABILITY } from "./filters.js";
 import { ITEM_DETAIL_LIMITS, SPEC_DEFAULT_GROUP, SPEC_GROUPS, SPEC_LIMITS, cleanHighlights, cleanIncludes, cleanSpecs } from "./itemForm.js";
 
@@ -312,3 +314,41 @@ export const errorReportCsv = (rejected, headers = []) => {
 
 // Each row carries its spreadsheet row number, which the database hands back if it has to skip the row.
 export const toImportPayload = (valid) => valid.map((v) => ({ ...v.value, row: v.row }));
+
+/**
+ * Settles the product type of every valid row. A row keeps the type it names (a known "product_type_id"); otherwise the template type the
+ * seller picked in the dialog; otherwise a name that clearly maps to ONE type (high confidence) is given it. Anything else goes to
+ * `needsType`, with its candidates, for the seller to settle (suggest: false never applies a guess: a clear one is listed as "not_applied"). "Other" is never guessed (a seller may name it). Nothing here makes a row
+ * live: imported rows are drafts (seller_import_items), and the publish gate (0189) refuses an untyped one later, so needsType is a
+ * to-do list, not a refusal.
+ * @returns {{ typed: {row:number,value:object,source:"column"|"template"|"suggested",live:false}[], needsType: {row:number,name:string,reason:"no_match"|"several_match"|"not_applied"|"unknown_type",candidates:string[],live:false}[] }}
+ */
+export const resolveImportTypes = (valid, types, { templateTypeId = null, categoryId = "", suggest = true } = {}) => {
+  const known = new Set((types ?? []).map((t) => t.id));
+  const guessable = (types ?? []).filter((t) => t.id !== OTHER_TYPE_ID);
+  const typed = [];
+  const needsType = [];
+  for (const v of valid) {
+    const named = typeof v.value.product_type_id === "string" ? v.value.product_type_id.trim() : "";
+    const name = v.value.name ?? "";
+    if (named) {
+      if (known.has(named)) typed.push({ row: v.row, value: { ...v.value, product_type_id: named }, source: "column", live: false });
+      else needsType.push({ row: v.row, name, reason: "unknown_type", candidates: [], live: false });
+      continue;
+    }
+    if (templateTypeId && known.has(templateTypeId)) {
+      typed.push({ row: v.row, value: { ...v.value, product_type_id: templateTypeId }, source: "template", live: false });
+      continue;
+    }
+    const s = suggestProductType(name, guessable, { categoryId, brand: v.value.brand ?? "" });
+    // suggest: false keeps a guess from being applied; it is still offered as the candidate, and the seller decides.
+    if (suggest && s.confidence === "high" && s.typeId) {
+      typed.push({ row: v.row, value: { ...v.value, product_type_id: s.typeId }, source: "suggested", live: false });
+      continue;
+    }
+    const candidates = s.candidates.filter((c) => c.score > 0).map((c) => c.typeId);
+    const reason = s.confidence === "none" ? "no_match" : s.confidence === "high" ? "not_applied" : "several_match";
+    needsType.push({ row: v.row, name, reason, candidates, live: false });
+  }
+  return { typed, needsType };
+};

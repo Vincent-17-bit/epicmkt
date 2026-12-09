@@ -11,7 +11,7 @@ beforeEach(async () => {
   await sql(c, `update businesses set status = 'live', paid_until = now() + interval '30 days'`);
 });
 
-const add = async (biz, name, price, extra = "") => (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft) values ($1, $2, $3, 'fixed', true, false) returning id`, [biz, name, price]))[0].id;
+const add = async (biz, name, price, extra = "") => (await sql(c, `insert into items (business_id, name, price, price_type, visible, draft, product_type_id) values ($1, $2, $3, 'fixed', true, false, 'other') returning id`, [biz, name, price]))[0].id;
 const run = (who, text, params = []) => tx(c, who, (k) => sql(k, text, params), { commit: true });
 const merge = async (who, list, spec) => (await run(who, `select seller_merge_items($1::uuid[], $2::jsonb) as r`, [list, JSON.stringify(spec)]))[0].r;
 const breadSpec = (a, b) => ({ name: "Bread", axes: [{ key: "weight", label: "Weight", labels: { [a]: "400 g", [b]: "800 g" } }] });

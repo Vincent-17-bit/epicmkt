@@ -212,7 +212,7 @@ export const setTimezone = async (timezone) => {
   bill.business.timezone = tz;
   return tz;
 };
-// The shop's currency (migration 0187): chosen once, before anything is priced. Once the shop has items, offers or flash sales
+// The shop's currency (migration 0191): chosen once, before anything is priced. Once the shop has items, offers or flash sales
 // every amount has a meaning in that currency, so it cannot change (the database refuses it the same way).
 export const setCurrency = async (currency, country) => {
   writer();
@@ -757,7 +757,7 @@ function resetBilling() {
     id, name, price, priceType, availability, visible, hiddenByAdmin: false,
     description: "", section: null, priceMax: null, unit: null, salePrice: null, stockCount: null, trackStock: false, lowStockThreshold: 3, showStockCount: false,
     availableFrom: null, season: null, draft: false, sort: n, removedByAdmin: false, adminHideReason: null, tags: [], badge: null, variants: [], specs: [],
-    brand: null, shortDescription: null, packSize: null, terms: null, includes: [], highlights: [],
+    brand: null, shortDescription: null, packSize: null, terms: null, includes: [], highlights: [], productTypeId: "other",
     priceConfirmedAt: ISO(now - 5 * DAY), createdAt: ISO(now - (60 - n) * DAY), updatedAt: ISO(now - (30 - n) * DAY), imageCount: 1, imagePaths: [`demo/${id}.webp`], hasVideo: false, ...extra,
   });
   bill.items = [
@@ -765,7 +765,7 @@ function resetBilling() {
     mk(2, "it-beard", "Beard trim", 300, "fixed", "available", true, { section: "Haircuts", salePrice: 250 }),
     mk(3, "it-dye", "Hair dye", 1200, "from", "available", true, { section: "Colour", imageCount: 0, imagePaths: [] }),
     mk(4, "it-gel", "Styling gel", 400, "fixed", "out_of_stock", true, { section: "Products", trackStock: true, stockCount: 0, priceConfirmedAt: ISO(now - 200 * DAY) }),
-    mk(5, "it-old", "Old special", 250, "fixed", "available", false, { section: "Haircuts" }),
+    mk(5, "it-old", "Old special", 250, "fixed", "available", false, { section: "Haircuts", productTypeId: null }),
     mk(6, "it-quote", "Wedding package", null, "contact", "available", true),
   ];
   bill.signals = [];

@@ -68,7 +68,7 @@ export const setLoginEmail = ({ code, currentPassword }) => fn("seller-set-email
 export const setLoginPhone = ({ code, currentPassword, alsoWhatsapp = false }) => fn("seller-set-phone", { code, currentPassword, alsoWhatsapp: alsoWhatsapp === true });
 export const updateProfile = (patch) => rpc("seller_update_profile", { p_patch: patch });
 export const setTimezone = (timezone) => rpc("seller_set_timezone", { p_timezone: timezone });
-// The shop's currency (migration 0187): chosen before anything is priced; the database refuses a change after that (currency_locked).
+// The shop's currency (migration 0191): chosen before anything is priced; the database refuses a change after that (currency_locked).
 export const setCurrency = (currency, country) => rpc("seller_set_currency", { p_currency: currency, p_country: country ?? null });
 // The one exchange-rate snapshot every visitor reads; public, so no sign-in is needed.
 export const getCurrencyRates = () => rpc("get_currency_rates", {});
