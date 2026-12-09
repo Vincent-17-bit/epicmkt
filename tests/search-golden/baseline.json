@@ -1,0 +1,19 @@
+{
+  "before": {
+    "engine": "substring",
+    "dev": {
+      "queries": 31,
+      "ndcg10": 0.7069,
+      "irrelevance16": 0,
+      "zeroResultRate": 0.2667,
+      "honestEmptyRate": 1
+    },
+    "heldout": {
+      "queries": 28,
+      "ndcg10": 0.7533,
+      "irrelevance16": 0,
+      "zeroResultRate": 0.2308,
+      "honestEmptyRate": 1
+    }
+  }
+}
