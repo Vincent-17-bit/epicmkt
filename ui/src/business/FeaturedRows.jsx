@@ -28,7 +28,7 @@ export default function FeaturedRows({ rows, renderCard, onSeeAll, disabled, arr
         const fresh = row.id === "new";
         const strip = fresh || row.id === "latest";
         return (
-          <section key={row.id} className={styles.row} data-row={row.id} aria-labelledby={`featured-${row.id}`}>
+          <section key={row.id} className={`${styles.row} ${strip ? styles.stripRow : ""}`} data-row={row.id} aria-labelledby={`featured-${row.id}`}>
             <h3 id={`featured-${row.id}`} className={strip ? styles.hidden : styles.title}>{row.title}</h3>
             <Scroller label={row.title.toLowerCase()} className={strip ? styles.small : styles.normal}>
               {strip && <ArrivalsTile key="tile" onSeeAll={() => onSeeAll?.(row.id)} disabled={disabled} title={row.title} hint={fresh ? "Just added to this store" : "The newest in this store"} action="See all" />}

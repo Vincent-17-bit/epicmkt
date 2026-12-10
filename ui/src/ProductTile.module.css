@@ -6,7 +6,7 @@
  * both read well without breakpoints of their own.
  */
 .tile {
-  --pad: clamp(8px, 5.2cqw, 14px);
+  --pad: var(--tile-pad, clamp(8px, 5.2cqw, 14px));
   --ink-soft: color-mix(in srgb, var(--text) 62%, transparent);
   position: relative;
   display: flex;

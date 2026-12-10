@@ -1,6 +1,6 @@
 .rows {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -8,6 +8,13 @@
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.stripRow {
+  gap: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, #ff0000 7%, var(--surface));
 }
 
 .title {
@@ -29,6 +36,8 @@
 
 .small {
   --cell: 8.75rem;
+  --scroll-gap: var(--space-1);
+  --tile-pad: clamp(5px, 3.4cqw, 9px);
 }
 
 .normal {
