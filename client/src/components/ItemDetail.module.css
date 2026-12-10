@@ -316,8 +316,9 @@
   gap: var(--space-3);
 }
 
+
 .actions > * {
-  flex: 1 1 8.5rem;
+  flex: 1 1 6rem;
 }
 
 .outline,
@@ -370,10 +371,12 @@
   }
 }
 
+
 .secondary {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0 var(--space-1);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 .ghost {
@@ -381,7 +384,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
