@@ -335,6 +335,7 @@
   color: var(--text);
   font: inherit;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color var(--dur) ease, border-color var(--dur) ease, transform var(--dur) ease;
 }
