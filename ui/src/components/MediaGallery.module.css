@@ -96,6 +96,15 @@
   gap: var(--space-2);
 }
 
+.tools {
+  position: absolute;
+  z-index: 3;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  gap: var(--space-2);
+}
+
 .ctrl,
 .arrow {
   display: grid;

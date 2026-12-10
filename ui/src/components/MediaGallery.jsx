@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faChevronRight, faPause, faPlay, faVolumeHigh, faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faChevronRight, faExpand, faForwardStep, faPause, faPlay, faUpRightFromSquare, faVolumeHigh, faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { resizedUrl } from "../lib/imageUrl.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import { canHoverPreview, safePause, safePlay, safeRewind, useExclusivePlayback } from "../lib/videoRules.js";
 import LazyImage from "./LazyImage.jsx";
+import Guard from "./Guard.jsx";
 import Lightbox from "./Lightbox.jsx";
+import VideoViewer from "./VideoViewer.jsx";
 import styles from "./MediaGallery.module.css";
 
 export const GALLERY_LABELS = {
@@ -18,6 +20,10 @@ export const GALLERY_LABELS = {
   pause: "Pause video",
   soundOn: "Turn sound on",
   soundOff: "Turn sound off",
+  popOut: "Play in a small window",
+  enlarge: "Enlarge video",
+  nextVideo: "Next video",
+  closeViewer: "Close",
   previous: "Previous",
   next: "Next",
   position: "{kind} {n} of {total}",
@@ -30,14 +36,38 @@ const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => va
 const STAGE_SIZES = "(min-width: 1024px) 50vw, 100vw";
 
 // ---- The video inside the stage. Rules live in lib/videoRules.js; this only wires them to a slide. ----
-function StageVideo({ item, active, labels, label, onDuration }) {
+const pipSupported = (el) => {
+  try {
+    if (typeof document === "undefined" || !el) return false;
+    if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function" && !el.disablePictureInPicture) return true;
+    return typeof el.webkitSupportsPresentationMode === "function" && el.webkitSupportsPresentationMode("picture-in-picture");
+  } catch {
+    return false;
+  }
+};
+
+const inPip = (el) => {
+  try {
+    return document.pictureInPictureElement === el || el?.webkitPresentationMode === "picture-in-picture";
+  } catch {
+    return false;
+  }
+};
+
+function StageVideo({ item, active, labels, label, onDuration, onNextVideo }) {
   const ref = useRef(null);
   const userStarted = useRef(false);
   const previewing = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [canPop, setCanPop] = useState(false);
+  const [viewer, setViewer] = useState(null);
   useExclusivePlayback(ref);
+
+  useEffect(() => {
+    setCanPop(pipSupported(ref.current));
+  }, [failed]);
 
   useEffect(() => {
     const el = ref.current;
@@ -51,6 +81,7 @@ function StageVideo({ item, active, labels, label, onDuration }) {
   useEffect(() => {
     if (active) return;
     const el = ref.current;
+    if (inPip(el)) return;
     safePause(el);
     userStarted.current = false;
     previewing.current = false;
@@ -67,6 +98,39 @@ function StageVideo({ item, active, labels, label, onDuration }) {
     previewing.current = false;
     if (el.paused || el.ended) safePlay(el);
     else safePause(el);
+  };
+  const popOut = async () => {
+    const el = ref.current;
+    if (!el) return;
+    try {
+      if (inPip(el)) {
+        if (document.pictureInPictureElement === el) await document.exitPictureInPicture();
+        else el.webkitSetPresentationMode("inline");
+        return;
+      }
+      userStarted.current = true;
+      if (el.paused || el.ended) safePlay(el);
+      if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function") await el.requestPictureInPicture();
+      else el.webkitSetPresentationMode("picture-in-picture");
+    } catch {
+      setCanPop(false);
+    }
+  };
+  const enlarge = () => {
+    const el = ref.current;
+    if (!el) return;
+    userStarted.current = true;
+    setViewer({ at: el.currentTime || 0, playing: !el.paused && !el.ended });
+    safePause(el);
+  };
+  const leaveViewer = (time) => {
+    setViewer(null);
+    const el = ref.current;
+    try {
+      if (el && Number.isFinite(time)) el.currentTime = time;
+    } catch {
+      return;
+    }
   };
   const toggleSound = () => {
     const el = ref.current;
@@ -105,7 +169,6 @@ function StageVideo({ item, active, labels, label, onDuration }) {
         preload={item.poster ? "none" : "metadata"}
         muted
         playsInline
-        disablePictureInPicture
         aria-label={label}
         onClick={toggle}
         onLoadedMetadata={(e) => onDuration(item.id, e.currentTarget.duration)}
@@ -116,6 +179,24 @@ function StageVideo({ item, active, labels, label, onDuration }) {
           <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
         </button>
       )}
+      <Guard>
+        <div className={styles.tools}>
+          {canPop && (
+            <button type="button" className={styles.ctrl} onClick={popOut} aria-label={labels.popOut}>
+              <FontAwesomeIcon icon={faUpRightFromSquare} aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" className={styles.ctrl} onClick={enlarge} aria-label={labels.enlarge}>
+            <FontAwesomeIcon icon={faExpand} aria-hidden="true" />
+          </button>
+          {onNextVideo && (
+            <button type="button" className={styles.ctrl} onClick={onNextVideo} aria-label={labels.nextVideo}>
+              <FontAwesomeIcon icon={faForwardStep} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {viewer && <VideoViewer item={item} startAt={viewer.at} playing={viewer.playing} label={label} closeLabel={labels.closeViewer} onClose={leaveViewer} />}
+      </Guard>
       <div className={styles.controls}>
         {playing && (
           <button type="button" className={styles.ctrl} onClick={toggle} aria-label={labels.pause}>
@@ -254,6 +335,13 @@ export default function MediaGallery({ media, images, videos, name = "", labels,
   const tabId = (n) => `${uid}-tab-${n}`;
   const panelId = (n) => `${uid}-panel-${n}`;
   const current = list[index];
+  const nextVideoFrom = (from) => {
+    for (let step = 1; step < count; step += 1) {
+      const at = (from + step) % count;
+      if (list[at].kind === "video") return at;
+    }
+    return -1;
+  };
 
   return (
     <>
@@ -278,7 +366,7 @@ export default function MediaGallery({ media, images, videos, name = "", labels,
                   inert={isActive ? undefined : ""}
                 >
                   {entry.kind === "video" ? (
-                    <StageVideo item={entry} active={isActive} labels={text} label={entry.caption || `${text.video} ${n + 1}`} onDuration={learn} />
+                    <StageVideo item={entry} active={isActive} labels={text} label={entry.caption || `${text.video} ${n + 1}`} onDuration={learn} onNextVideo={nextVideoFrom(n) >= 0 ? () => goTo(nextVideoFrom(n)) : null} />
                   ) : (
                     <button type="button" className={styles.zoom} onClick={() => setZoom(photoIndex)} aria-label={`${text.zoom} ${n + 1} / ${count}`}>
                       <LazyImage fill src={entry.url} className={styles.img} priority={n === 0} width={1200} sizes={STAGE_SIZES} />

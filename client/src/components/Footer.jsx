@@ -11,6 +11,7 @@ import { t } from "../i18n/index.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { scrollToTop } from "../lib/scrollToTop.js";
 import { Logo, Container } from "@epicmkt/ui";
+import InstallApp from "./InstallApp.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import styles from "./Footer.module.css";
 
@@ -151,6 +152,7 @@ export default function Footer() {
       </Container>
 
       <Container>
+        <InstallApp />
         <div className={styles.bottom}>
           <p className={styles.note}>{t("footer.note")}</p>
           <ThemeSwitch className={styles.theme} />
