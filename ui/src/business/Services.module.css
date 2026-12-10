@@ -104,16 +104,22 @@
   height: 100%;
 }
 
-@container biz (min-width: 45rem) {
+@container biz (min-width: 34rem) {
   .services {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
   }
 }
 
-@container biz (min-width: 80rem) {
+@container biz (min-width: 46rem) {
   .services {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container biz (min-width: 78rem) {
+  .services {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 

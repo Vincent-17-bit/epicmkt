@@ -1,6 +1,15 @@
 import { cardItemOf } from "@epicmkt/ui";
-import ItemCard from "./ItemCard.jsx";
+import ProductTile from "./ProductTile.jsx";
 
-export default function StoreItemCard({ svc, business, onSelect, ribbon, compact }) {
-  return <ItemCard item={cardItemOf(svc, business)} onSelect={onSelect} ribbon={ribbon} compact={compact} steady />;
+export default function StoreItemCard({ svc, business, onSelect, ribbon }) {
+  return (
+    <ProductTile
+      item={cardItemOf(svc, business)}
+      tag={ribbon}
+      onClick={(e) => {
+        e.preventDefault();
+        onSelect?.();
+      }}
+    />
+  );
 }

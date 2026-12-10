@@ -406,7 +406,10 @@ export const serviceOf = (row) => ({
   status: "listed",
   availability: row.availability,
   stockLeft: Number.isInteger(row.stock_left) && row.stock_left > 0 ? row.stock_left : null,
-  imageUrl: mediaUrl(row.image_paths?.[0])
+  imageUrl: mediaUrl(row.image_paths?.[0]),
+  ...(row.has_options === true ? { hasOptions: true } : {}),
+  ...(row.has_options === true && Number.isInteger(row.option_count) && row.option_count > 0 ? { optionCount: row.option_count } : {}),
+  ...(rangeOfRow(row) ? { priceRange: rangeOfRow(row) } : {})
 });
 
 // The business fields every item card carries (the home grid, Similar items, the Saved drawer): one shape, so a card looks and behaves the same
