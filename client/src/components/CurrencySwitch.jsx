@@ -16,7 +16,14 @@ export default function CurrencySwitch({ className = "" }) {
           </button>
         ))}
       </div>
-      {code !== "KES" && <p className={styles.note}>{t("footer.currency.note")}</p>}
+      {code !== "KES" && (
+        <p className={styles.note}>
+          {t("footer.currency.note")}{" "}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">
+            {t("footer.currency.credit")}
+          </a>
+        </p>
+      )}
     </div>
   );
 }

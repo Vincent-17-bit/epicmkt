@@ -24,7 +24,7 @@ import styles from "./Layout.module.css";
 const SavedDrawer = lazy(loadSavedDrawer);
 
 export default function Layout() {
-  const currency = useCurrencyStore((s) => s.code);
+  const currency = useCurrencyStore((s) => `${s.code}:${s.rate}`);
   const { pathname, hash, key } = useLocation();
   const navType = useNavigationType();
   const { state } = useLocation();
