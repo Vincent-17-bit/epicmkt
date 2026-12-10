@@ -35,10 +35,21 @@ export const isIos = () => {
   }
 };
 
+// Phones and tablets whose browser never fires the install event (Samsung Internet, Firefox, Facebook and Instagram browsers),
+// or has not yet, or was dismissed: they still get the card, with the steps to do it by hand.
+export const isMobile = () => {
+  try {
+    return /Android|Mobi|Tablet/i.test(window.navigator.userAgent ?? "") || isIos();
+  } catch {
+    return false;
+  }
+};
+
 export const installStatus = () => {
   if (installed || isStandalone()) return "installed";
   if (deferred) return "ready";
   if (isIos()) return "ios";
+  if (isMobile()) return "manual";
   return "unavailable";
 };
 

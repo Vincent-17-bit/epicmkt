@@ -43,4 +43,12 @@ describe("InstallApp", () => {
     fireEvent.click(screen.getByRole("button", { name: "Install app" }));
     expect(screen.getByRole("status")).toHaveTextContent("Add to Home Screen");
   });
+
+  it("explains the browser menu on an Android phone that has not offered an install", () => {
+    window.matchMedia = vi.fn(() => ({ matches: false }));
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+    render(<InstallApp />);
+    fireEvent.click(screen.getByRole("button", { name: "Install app" }));
+    expect(screen.getByRole("status")).toHaveTextContent("browser menu");
+  });
 });

@@ -415,6 +415,7 @@ export default {
   "footer.install.hint": "Add it to your home screen. It opens in one tap and keeps working on a weak connection.",
   "footer.install.button": "Install app",
   "footer.install.ios": "Tap the Share button in your browser, then choose Add to Home Screen.",
+  "footer.install.manual": "Open your browser menu (the three dots), then choose Install app or Add to Home screen. Inside Facebook or Instagram, open this page in Chrome first.",
   "saved.word": "Saved",
   "saved.button": "Saved items, {count}",
   "saved.buttonNone": "Saved items, none yet",
