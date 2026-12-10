@@ -170,8 +170,8 @@
 .heroCard {
   position: relative;
   display: grid;
-  gap: var(--space-3);
-  padding: 3.5rem var(--space-4) var(--space-4);
+  gap: var(--space-2);
+  padding: 3.25rem var(--space-3) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -180,7 +180,7 @@
 .logo {
   position: absolute;
   top: -2.25rem;
-  inset-inline-start: var(--space-4);
+  inset-inline-start: var(--space-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -207,8 +207,9 @@
 
 .followBtn {
   position: absolute;
-  top: var(--space-3);
-  inset-inline-end: var(--space-4);
+  top: var(--space-2);
+  inset-inline-end: var(--space-3);
+  padding-inline: var(--space-5);
 }
 
 .followBtn:disabled {
@@ -218,7 +219,7 @@
 
 .chipRow {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .followers {
@@ -306,7 +307,7 @@
 
 .titles {
   display: grid;
-  gap: var(--space-1);
+  gap: 0.125rem;
   min-width: 0;
 }
 
@@ -424,7 +425,8 @@
 
 .h2 {
   min-width: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
+  line-height: 1.25;
   font-weight: 700;
 }
 
