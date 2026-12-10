@@ -1,7 +1,7 @@
 // Measured quantity: the price is per unit of measure (KES 800 per kg), the buyer picks an amount (1.5 kg).
 // Total = price per unit x amount, rounded half up to a whole shilling, with the amount held in thousandths (see lineTotal).
 //   800 per kg x 1.5 kg = 1,200        750 per kg x 0.25 kg = 187.5 -> 188        450 per m x 2.75 m = 1,237.5 -> 1,238
-import { formatKes } from "../utils.js";
+import { formatMoney, formatNative } from "../money/display.js";
 import { checkQuantity, quantityModeOf } from "../quantity.js";
 import { lineTotal, wholeAmount } from "./money.js";
 
@@ -15,14 +15,17 @@ const unitWord = (amount, unit) => (Number(amount) === 1 ? unit : PLURAL_UNITS[S
 
 export const amountText = (amount, unit) => `${formatAmount(amount)}${unit ? ` ${unitWord(amount, unit)}` : ""}`;
 
-/** "KES 800 per kg". */
-export const perUnitText = (unitPrice, unit) => `${formatKes(unitPrice)}${unit ? ` per ${unit}` : ""}`;
+/** "KES 800 per kg", in the visitor's currency (an estimate, "≈ KES 800 per kg", when the shop prices in another). */
+export const perUnitText = (unitPrice, unit, currency) => `${formatMoney(unitPrice, currency)}${unit ? ` per ${unit}` : ""}`;
+
+/** The same in the shop's own currency, never converted: for what is sent to the seller. */
+export const perUnitTextNative = (unitPrice, unit, currency) => `${formatNative(unitPrice, currency)}${unit ? ` per ${unit}` : ""}`;
 
 /** The price of an amount: integer, half up. */
 export const measureTotal = (unitPrice, amount) => lineTotal(wholeAmount(unitPrice) ?? 0, amount);
 
-/** The line the seller receives: "Beef, 1.5 kg, KES 1,200". */
-export const measuredMessage = ({ name, amount, unit, total }) => `${name}, ${amountText(amount, unit)}, ${formatKes(total)}`;
+/** The line the seller receives: "Beef, 1.5 kg, KES 1,200". In the seller's own currency, never an estimate. */
+export const measuredMessage = ({ name, amount, unit, total, currency }) => `${name}, ${amountText(amount, unit)}, ${formatNative(total, currency)}`;
 
 /**
  * One order line for a measured item. `item` carries quantityMode or quantity { min, step, unit }; `unitPrice` is the price per unit of measure
@@ -34,5 +37,5 @@ export function measuredLine(item, unitPrice, typed, { stock = null } = {}) {
   const checked = checkQuantity(mode, typed, { quantity: item?.quantity, stock });
   const unit = mode === "measure" ? (item?.quantity?.unit ?? item?.unit ?? null) : null;
   const total = measureTotal(unitPrice, checked.value);
-  return { amount: checked.value, unit, total, message: measuredMessage({ name: item?.name ?? "", amount: checked.value, unit, total }), reason: checked.reason };
+  return { amount: checked.value, unit, total, message: measuredMessage({ name: item?.name ?? "", amount: checked.value, unit, total, currency: item?.currency }), reason: checked.reason };
 }

@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildChanges, changeCount, formatKes, outcome, rowRules, toRows, undoRows } from "@epicmkt/shared";
+import { buildChanges, changeCount, formatShop, outcome, rowRules, toRows, undoRows } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
 import { errorText } from "../../../lib/errors.js";
 import Modal from "./Modal.jsx";
@@ -41,7 +41,7 @@ const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, o
           </label>
         ) : (
           <span className={styles.locked}>
-            {item.price !== null && item.price !== undefined ? formatKes(item.price) : "No price"}
+            {item.price !== null && item.price !== undefined ? formatShop(item.price) : "No price"}
             <small>{rules.price.reason}</small>
           </span>
         )}
@@ -243,7 +243,7 @@ export default function PriceTable({ items, refresh }) {
               {changes.map((c) => (
                 <tr key={c.id}>
                   <td>{c.name}</td>
-                  <td>{c.price ? `${formatKes(c.price.from)} to ${formatKes(c.price.to)}` : "No change"}</td>
+                  <td>{c.price ? `${formatShop(c.price.from)} to ${formatShop(c.price.to)}` : "No change"}</td>
                   <td>{c.stock ? `${c.stock.from ? "In stock" : "Out"} to ${c.stock.to ? "in stock" : "out"}` : "No change"}</td>
                 </tr>
               ))}

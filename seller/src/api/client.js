@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { schemaTolerantFetch } from "@epicmkt/shared";
 
 const url = import.meta.env?.VITE_SUPABASE_URL;
 const key = import.meta.env?.VITE_SUPABASE_ANON_KEY;
@@ -16,7 +17,11 @@ export const timedFetch = (input, init = {}) => {
   return fetch(input, { ...init, signal });
 };
 
+// A request the database refuses for a missing currency column is repeated without it (the database may be a release behind the code).
+const schemaState = { legacy: false };
+const guarded = schemaTolerantFetch(timedFetch, schemaState);
+
 export const supabase = url && key
   // db.retry is off because the data client retries a rejected GET up to 3 times, which would turn one 30 second timeout into minutes of "Loading".
-  ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true }, db: { retry: false }, global: { fetch: timedFetch } })
+  ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true }, db: { retry: false }, global: { fetch: guarded } })
   : null;

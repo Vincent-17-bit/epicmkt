@@ -1,4 +1,4 @@
-import { formatKes } from "@epicmkt/shared";
+import { formatMoney } from "@epicmkt/shared";
 import { isPreview } from "../preview.js";
 import { FeaturedMark, OpenStatus, VerifiedMark } from "./Marks.jsx";
 import PromoChip from "./PromoChip.jsx";
@@ -72,7 +72,7 @@ export default function StoreTile({
             {hasPrice && (
               <span className={styles.price}>
                 <span className={styles.from}>{text.from} </span>
-                {formatKes(business.fromPriceKes)}
+                {formatMoney(business.fromPriceKes, business.currency)}
               </span>
             )}
           </p>

@@ -20,14 +20,14 @@ export function unitPricesFor(option, item, shown) {
     const pay = Number.isFinite(v.salePrice) && v.salePrice < v.price ? v.salePrice : v.price;
     for (const axis of option.axes ?? []) {
       const size = axis.values?.find((x) => x.id === option.choice?.[axis.key])?.label;
-      const found = size ? unitPrices(pay, size, policy) : [];
+      const found = size ? unitPrices(pay, size, { ...policy, currency: item?.pricing?.currency ?? item?.currency }) : [];
       if (found.length) return found;
     }
   }
   const size = sizeInItemName(item?.name, { measure: policy.nameMeasure });
   const base = v && Number.isFinite(v.price) ? v : shown;
   const price = Number.isFinite(base?.salePrice) && base.salePrice < base.price ? base.salePrice : base?.price;
-  return size && Number.isFinite(price) ? unitPrices(price, size, policy) : [];
+  return size && Number.isFinite(price) ? unitPrices(price, size, { ...policy, currency: item?.pricing?.currency ?? item?.currency }) : [];
 }
 
 export const unitPriceFor = (option, item, shown) => unitPricesFor(option, item, shown)[0] ?? null;

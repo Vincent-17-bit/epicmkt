@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getShopCurrency } from "@epicmkt/shared";
 import { subscriptionView } from "@epicmkt/shared/billing";
 import * as api from "../../api/index.js";
 import Banners from "../../components/Banners.jsx";
@@ -104,6 +105,12 @@ export default function Subscription() {
     <div className={ui.page}>
       <div className={ui.pageHead}>
         <h1>Subscription</h1>
+        {getShopCurrency() !== "KES" && (
+          <p role="note" className={ui.card} data-testid="billing-in-kes">
+            Plans are billed in Kenyan shillings (KES), whatever currency your shop prices in. M-Pesa is the quickest way to pay if you have it. If you do not, contact
+            support to pay by card or bank transfer: we confirm the payment and switch your plan on. Your shop prices and what buyers pay you are not affected.
+          </p>
+        )}
         <p className={ui.muted}>{business.name}</p>
       </div>
 

@@ -52,6 +52,10 @@
 }
 
 .brand {
+  min-height: 0;
+}
+
+.brand {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -71,6 +75,33 @@
   }
 }
 
-.locate {
-  display: contents;
+/* The currency chip beside Saved: wide screens only (a phone has it in the strip under the header). */
+.cur {
+  display: none;
+}
+
+/* The location next to the logo: wide screens only (a phone has it in the strip under the header). */
+.place {
+  display: none;
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    justify-content: flex-start;
+  }
+
+  .place {
+    display: flex;
+    align-items: center;
+  }
+
+  .cur {
+    display: flex;
+    align-items: center;
+  }
+
+  .tools {
+    margin-left: auto;
+  }
 }

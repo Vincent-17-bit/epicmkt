@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import { checkMeasurements, customPrice, customSizeMessage, formatKes } from "@epicmkt/shared";
+import { checkMeasurements, customPrice, customSizeMessage, formatKes, formatMoney } from "@epicmkt/shared";
 import styles from "./CustomSize.module.css";
 
 // "Made to measure" (Prompt 3.7). Shown when the seller turned it on for an option: the buyer gives the measurements the seller asked
@@ -41,7 +41,7 @@ export default function CustomSize({ config, itemName = "", onChange }) {
         })}
       </div>
       <div className={styles.result} role="status" aria-live="polite">
-        {price !== null ? <><strong className={styles.price}>{formatKes(price, { decimals: 0 })}</strong><span className={styles.summary}>{message}</span></> : <span className={styles.summary}>Fill in the measurements to see the price.</span>}
+        {price !== null ? <><strong className={styles.price}>{formatMoney(price, "KES", { decimals: 0 })}</strong><span className={styles.summary}>{message}</span></> : <span className={styles.summary}>Fill in the measurements to see the price.</span>}
       </div>
     </fieldset>
   );

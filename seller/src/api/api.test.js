@@ -499,3 +499,39 @@ test("works with saves on a switched-on type and says feature_off on any other",
   const off = await mock.saveItem(null, { ...base, name: "Plain bread", productTypeId: "other" });
   await assert.rejects(() => mock.saveItemPage(off, { worksWith: w }), { code: "feature_off" });
 });
+
+test("a shop outside Kenya can place its pin anywhere real, and a Kenyan shop still cannot leave Kenya", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  // The demo shop is Kenyan: Chicago is refused.
+  await assert.rejects(mock.setLocation({ lat: 41.8781, lng: -87.6298 }), { code: "invalid_location" });
+  // A shop that has priced nothing can choose its country and currency, then place its pin there.
+  mock.__mock.setItems([]);
+  mock.__mock.state.offers = [];
+  mock.__mock.state.flash = [];
+  await mock.setCurrency("USD", "US");
+  const out = await mock.setLocation({ lat: 41.8781, lng: -87.6298, address: "N Clark St, Chicago" });
+  assert.deepEqual(out, { lat: 41.8781, lng: -87.6298, address: "N Clark St, Chicago" });
+  for (const bad of [{ lat: 0, lng: 0 }, { lat: 95, lng: 10 }, { lat: 10, lng: 200 }, { lat: Number.NaN, lng: 5 }, {}]) {
+    await assert.rejects(mock.setLocation(bad), { code: "invalid_location" }, JSON.stringify(bad));
+  }
+});
+
+test("a shop's currency can be chosen before anything is priced and never after", async () => {
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  await assert.rejects(mock.setCurrency("USD", "US"), { code: "currency_locked" });           // the demo shop has items
+  mock.__mock.setItems([]);
+  mock.__mock.state.offers = [];
+  mock.__mock.state.flash = [];
+  assert.deepEqual(await mock.setCurrency("usd", "us"), { currency: "USD", country: "US" });
+  assert.equal((await mock.getBusinessFacts()).currency, "USD");
+  assert.equal((await mock.getShopPreview()).shop.currency, "USD");
+  await assert.rejects(mock.setCurrency("EUR", "FR"), { code: "invalid_currency" });
+  await assert.rejects(mock.setCurrency("USD", "USA"), { code: "invalid_country" });
+  assert.equal((await mock.getCurrencyRates()).rates.KES, 129.2);
+  // choosing the same currency again is always fine, even once the shop has prices
+  mock.resetMock();
+  await mock.login("es100001", "Demo-Passw0rd");
+  assert.deepEqual(await mock.setCurrency("KES", "KE"), { currency: "KES", country: "KE" });
+});

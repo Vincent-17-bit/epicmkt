@@ -9,6 +9,8 @@ export const SELLER_API = [
   "setLoginPhone",
   "updateProfile",
   "setTimezone",
+  "setCurrency",
+  "getCurrencyRates",
   "saveWeeklyHours",
   "setLocation",
   "setDelivery",

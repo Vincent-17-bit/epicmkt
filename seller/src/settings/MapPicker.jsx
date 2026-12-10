@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { viewFor } from "@epicmkt/shared";
 import styles from "./map.module.css";
 
-const KENYA = [0.0236, 37.9062];
 const STEP = 0.0001;
 
 const pin = L.divIcon({
@@ -38,7 +38,8 @@ function Resize() {
   return null;
 }
 
-export default function MapPicker({ value, onChange }) {
+export default function MapPicker({ value, onChange, country = "KE" }) {
+  const [startLat, startLng, startZoom] = viewFor(country);
   const wrap = useRef(null);
   const has = value && Number.isFinite(value.lat) && Number.isFinite(value.lng);
 
@@ -49,7 +50,7 @@ export default function MapPicker({ value, onChange }) {
     if (!delta) return;
     e.preventDefault();
     const step = e.shiftKey ? STEP * 10 : STEP;
-    const base = has ? value : { lat: KENYA[0], lng: KENYA[1] };
+    const base = has ? value : { lat: startLat, lng: startLng };
     pick(base.lat + delta[0] * step, base.lng + delta[1] * step);
   };
 
@@ -63,8 +64,8 @@ export default function MapPicker({ value, onChange }) {
       onKeyDown={onKeyDown}
     >
       <MapContainer
-        center={has ? [value.lat, value.lng] : KENYA}
-        zoom={has ? 16 : 6}
+        center={has ? [value.lat, value.lng] : [startLat, startLng]}
+        zoom={has ? 16 : startZoom}
         keyboard={false}
         className={styles.map}
         scrollWheelZoom={false}

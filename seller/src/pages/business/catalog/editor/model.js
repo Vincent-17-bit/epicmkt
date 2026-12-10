@@ -1,4 +1,4 @@
-import { ITEM_DETAIL_LIMITS, SPEC_LIMITS, VARIANT_LIMITS, formatKes, statusFromCount } from "@epicmkt/shared";
+import { ITEM_DETAIL_LIMITS, SPEC_LIMITS, VARIANT_LIMITS, formatShop, statusFromCount } from "@epicmkt/shared";
 import { PRICED, parseKes } from "./fields.js";
 import { qualityChecks } from "./checks/index.js";
 
@@ -127,11 +127,11 @@ export const priceSummary = (form) => {
   else {
     const onSale = sale !== null && sale < price;
     const shown = onSale ? sale : price;
-    if (form.priceType === "from") parts.push(`From ${formatKes(shown)}`);
-    else if (form.priceType === "range") parts.push(max !== null && max >= price ? `${formatKes(price)} to ${formatKes(max)}` : `${formatKes(price)} to ...`);
-    else parts.push(formatKes(shown));
+    if (form.priceType === "from") parts.push(`From ${formatShop(shown)}`);
+    else if (form.priceType === "range") parts.push(max !== null && max >= price ? `${formatShop(price)} to ${formatShop(max)}` : `${formatShop(price)} to ...`);
+    else parts.push(formatShop(shown));
     if (onSale) {
-      parts[0] += ` (was ${formatKes(price)})`;
+      parts[0] += ` (was ${formatShop(price)})`;
       parts.push(`${Math.round(((price - sale) / price) * 100)}% off`);
     }
   }

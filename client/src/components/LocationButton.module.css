@@ -61,3 +61,34 @@
     max-width: 10rem;
   }
 }
+
+/* On a phone the location is a full-width strip under the header (the pill would crowd the header and cut its own name short). */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: left;
+}
+
+.stripLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a wide screen the pill next to the logo has room for the place's name. */
+@media (min-width: 48rem) {
+  .btn {
+    max-width: 16rem;
+  }
+}

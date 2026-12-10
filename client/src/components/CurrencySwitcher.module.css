@@ -1,0 +1,171 @@
+.root {
+  position: relative;
+}
+
+/* A quiet text control, like the country/language selector at the right of a shop's top bar: no border, so it does not compete with the shop and
+   the location, and it still has the full touch size. It sits at the right end of the header, next to the menu. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md, 0.75rem);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base, 1rem);
+  font-weight: 800;
+  transition: background-color var(--dur) ease, border-color var(--dur) ease;
+}
+
+.btn:hover,
+.btn[aria-expanded="true"] {
+  background: var(--primary-tint);
+  border-color: var(--border-strong);
+}
+
+.code {
+  letter-spacing: 0.02em;
+}
+
+.chev {
+  flex: none;
+  font-size: 0.7em;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 40;
+  width: min(18rem, calc(100vw - 2rem));
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md, 0.75rem);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.optCode {
+  min-width: 2.75rem;
+  font-weight: 800;
+}
+
+.optName {
+  font-size: var(--text-sm);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs, 0.8125rem);
+  line-height: 1.45;
+  color: var(--text-muted, inherit);
+}
+
+@media (max-width: 22.4375rem) {
+  .chev {
+    display: none;
+  }
+}
+
+/* In the menu: the same two choices as a pair of large buttons. */
+.menuGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.menuTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, inherit);
+}
+
+.menuRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.menuOption {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.menuOption[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+/* Under the logo: a few characters of small type ("$ ▾"), well below the logo's weight. Its touch area is still a comfortable size: the
+   ::after reaches past the text without changing the layout, so the header does not grow. */
+/* The small chip: beside "Saved" on a wide screen, at the right end of the location strip on a phone. A bordered pill with a coins icon, so it
+   reads as a control, with the full touch height. */
+.compact .btn {
+  min-height: 2.25rem;
+  gap: 6px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1;
+}
+
+.coin {
+  flex: none;
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+
+.compact .chev {
+  font-size: 0.6rem;
+}
+
+.compact .menu {
+  right: 0;
+  left: auto;
+  top: calc(100% + var(--space-1));
+}

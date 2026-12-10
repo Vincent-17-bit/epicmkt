@@ -5,6 +5,8 @@ import { useUiStore } from "../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../hooks/useFocusTrap.js";
 import { Logo, Container, IconButton } from "@epicmkt/ui";
 import LocationButton from "./LocationButton.jsx";
+import CurrencySwitcher from "./CurrencySwitcher.jsx";
+import { useCurrencyStore } from "../stores/currency.js";
 import { MENU_ID, SEARCH_ID } from "./panelIds.js";
 import HeaderSaved from "./saved/HeaderSaved.jsx";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
@@ -22,6 +24,7 @@ export default function Header() {
   const searchOpen = useUiStore((s) => s.searchOpen);
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const { isOpen: savedOpen } = useSavedDrawer();
+  const fxVersion = useCurrencyStore((s) => s.version);
   const rootRef = useRef(null);
   const toggleRef = useRef(null);
   const panelRef = useRef(null);
@@ -142,13 +145,18 @@ export default function Header() {
       <div ref={rootRef} className={styles.root} inert={savedOpen ? "" : undefined} aria-hidden={savedOpen ? true : undefined}>
         <header className={styles.header}>
           <Container className={styles.bar}>
-            <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+<Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
             <div id="header-actions" className={styles.actionsSlot} />
+            {/* Wide screens: the location sits next to the logo. A phone shows it in a strip under the header instead (LocationStrip), where it has room. */}
+            <div className={styles.place} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+              <LocationButton />
+            </div>
             <div className={styles.tools}>
-              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
-                <LocationButton />
+              {/* Wide screens: a small currency chip sits beside Saved (a phone shows it in the strip under the header). */}
+              <div className={styles.cur} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+                <CurrencySwitcher compact />
               </div>
               <HeaderSaved />
               <IconButton
@@ -168,7 +176,7 @@ export default function Header() {
           )}
         </div>
       </div>
-      {panels && <panels.Search open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} />}
+      {panels && <panels.Search key={fxVersion} open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} />}
     </>
   );
 }

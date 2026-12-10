@@ -1,4 +1,4 @@
-import { formatKes } from "@epicmkt/shared";
+import { formatMoney } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
 import { cardBlurb, coverUrl } from "../lib/media.js";
@@ -39,11 +39,11 @@ export default function ProductCard({ item, onSelect, className = "", labels = D
         <span className={styles.meta}>
           {pricing ? (
             <span className={styles.prices}>
-              <span className={styles.price}>{formatKes(pricing.salePrice)}</span>
+              <span className={styles.price}>{formatMoney(pricing.salePrice, pricing.currency ?? item.currency)}</span>
               {onSale && (
                 <s className={styles.was}>
                   <span className="sr-only">{labels.was} </span>
-                  {formatKes(pricing.regularPrice)}
+                  {formatMoney(pricing.regularPrice, pricing.currency ?? item.currency)}
                 </s>
               )}
             </span>

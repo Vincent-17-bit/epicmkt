@@ -1,10 +1,10 @@
-import { formatKes } from "@epicmkt/shared";
+import { formatMoney } from "@epicmkt/shared";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
 
 // The Options slot as it is today: the single list of variants (item.pricing.variants) as a radio group. Renders nothing when there are none.
 // The newer option axes (colour, size, storage...) are a different payload and are drawn by their own picker; this stays for items that have the old list.
-export default function ItemOptions({ item, activeId = null, onVariant, t = itemT, money = formatKes }) {
+export default function ItemOptions({ item, activeId = null, onVariant, t = itemT, money = (n) => formatMoney(n, item.currency) }) {
   const variants = item.pricing?.variants ?? [];
   if (variants.length === 0) return null;
   return (

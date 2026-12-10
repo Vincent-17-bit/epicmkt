@@ -128,13 +128,14 @@ const findBusiness = async (ref) => {
   return unwrap(await supabase.from("public_businesses").select("*").eq(columnFor(ref), ref).maybeSingle());
 };
 
-const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
+const CARD_COLUMNS = "id,business_id,name,description,price,currency,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
 
 const itemRow = (row, business) =>
   itemOf({
     id: row.id,
     businessId: row.business_id,
     businessSlug: business.slug,
+    currency: business.currency,
     name: row.name,
     description: row.description,
     shortDescription: row.short_description,
@@ -257,7 +258,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   const pricing = entry
     ? { ...entry.pricing, variants: variantPricing(item.variants, (price) => flashPrice(discount.type, discount.value, price)) }
     : Number.isFinite(item.regularPrice)
-      ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants)
+      ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants, undefined, null, item.currency)
       : null;
   const card = cardOfBusiness(business, origin);
   return withTiers({
@@ -295,7 +296,7 @@ export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed =
 const SIMILAR_STORES = 100;
 const SIMILAR_POOL = 120;
 const SIMILAR_FEATURED_POOL = 60;
-const SIMILAR_STORE_COLUMNS = "id,slug,name,category_id,tags,county,town,lat,lng,verification_level,plan_key,hours,exceptions,timezone";
+const SIMILAR_STORE_COLUMNS = "id,slug,name,category_id,tags,county,town,lat,lng,verification_level,plan_key,hours,exceptions,timezone,currency,country";
 // The card columns plus the brand (which the ranking strips from names) and the product type (the strongest evidence of what an item is).
 // Never the heavy fields (specs, highlights, terms).
 const SIMILAR_ITEM_COLUMNS = `${CARD_COLUMNS},brand,product_type_id`;
@@ -598,7 +599,7 @@ export async function getAllProducts() {
   });
 }
 
-const SHOWCASE_COLUMNS = "id,business_id,name,price,price_type,unit,section,availability,image_paths,created_at";
+const SHOWCASE_COLUMNS = "id,business_id,name,price,currency,price_type,unit,section,availability,image_paths,created_at";
 
 // One store's products as a random window, never the whole catalogue: ask for the first window and the total, and
 // only when the store has more than a window's worth ask again from a random start. Ordering by id (random uuids)

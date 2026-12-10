@@ -39,6 +39,9 @@ import { parseRequest } from "./_lib/productParams.js";
 import { parseSearch, searchProducts } from "../../shared/src/search/search.js";
 import { cached } from "./_lib/redis.js";
 import { configured, restAll, rpc } from "./_lib/supabase.js";
+import { DEFAULT_CURRENCY } from "../../shared/src/money/index.js";
+import { fxFor } from "./_lib/fx.js";
+import { currencyParam } from "./_lib/productParams.js";
 
 export const config = { runtime: "edge" };
 
@@ -55,11 +58,13 @@ const shorten = (text) => {
 
 // `range` is { min, max } when the item's combinations are priced differently (migration 0096), else null. priceMin is the lowest price a
 // buyer pays now: the flash price while a sale runs (it is the lowest flash price of the item), else the lowest combination, else the price.
-const pricing = (regular, sale, priceType, unit, range = null) => {
+// `currency` is what every amount here is in: the shop's (whole storage units: shillings, or cents).
+const pricing = (regular, sale, priceType, unit, range = null, currency = DEFAULT_CURRENCY) => {
   const ranged = range && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min < range.max;
   return {
     regularPrice: regular,
     salePrice: sale,
+    currency,
     savings: regular - sale,
     discountPercent: regular > 0 ? Math.round(((regular - sale) / regular) * 100) : 0,
     unit: unit ?? null,
@@ -86,10 +91,10 @@ async function fromRpc() {
 async function fromViews() {
   const [rows, businesses, sales, sizeValues] = await Promise.all([
     restAll(
-      "public_items?select=id,business_id,name,description,section,price,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count&order=created_at.desc,id.asc",
+      "public_items?select=id,business_id,name,description,section,price,currency,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count&order=created_at.desc,id.asc",
       { max: MAX_ITEMS }
     ),
-    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone&order=id"),
+    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone,currency,country&order=id"),
     restAll("public_flash_sales?select=id,item_id,sale_price,starts_at,ends_at,headline&order=id").catch(() => []),
     // The stored scale values of every item's sizes, in one call (migration 0110), so the Size filter keeps working on this path. If the
     // function is missing or slow there are simply no size facets; nothing else changes.
@@ -149,6 +154,8 @@ function buildSnapshot({ items, businesses, truncated }) {
         verified: b.verification_level === "verified",
         featured: PLAN_FEATURES[b.plan_key]?.featured === true,
         categoryId: b.category_id,
+        currency: b.currency ?? DEFAULT_CURRENCY,
+        country: b.country ?? "KE",
         town: b.town ?? "",
         county: b.county ?? "",
         isOpen: false,
@@ -192,7 +199,8 @@ function buildSnapshot({ items, businesses, truncated }) {
       hasOptions: row.has_options === true,
       ...(Number.isInteger(row.option_count) && row.option_count > 0 ? { optionCount: row.option_count } : {}),
       ...(rangeOf(row) ? { priceRange: rangeOf(row) } : {}),
-      pricing: regular === null ? null : pricing(regular, regular, row.price_type, row.unit, rangeOf(row)),
+      currency: store.shared.currency,
+      pricing: regular === null ? null : pricing(regular, regular, row.price_type, row.unit, rangeOf(row), store.shared.currency),
       flash: null,
       business: store.shared,
       hay: normalizeText(`${row.name} ${description} ${row.section ?? ""} ${store.shared.name ?? ""} ${store.shared.town ?? ""}`)
@@ -215,7 +223,7 @@ function buildSnapshot({ items, businesses, truncated }) {
     }
     products.push(product);
   }
-  return { products, flashing, stores: [...stores.values()], minute: -1, truncated, summary: null };
+  return { products, flashing, stores: [...stores.values()], minute: -1, truncated, summaries: null };
 }
 
 // Once per minute: open/closed for every store, and whether each flash sale is running right now.
@@ -238,14 +246,14 @@ function tick(snap, now) {
     const running = f.startMs <= now && now < f.endMs && f.salePrice > 0 && f.salePrice < f.product.regularPrice;
     const p = f.product;
     if (running) {
-      p.pricing = pricing(p.regularPrice, f.salePrice, p.priceType, p.unit, p.priceRange);
+      p.pricing = pricing(p.regularPrice, f.salePrice, p.priceType, p.unit, p.priceRange, p.currency);
       p.flash = { sale: f.sale, pricing: p.pricing, remainingMs: f.endMs - now };
     } else {
-      p.pricing = pricing(p.regularPrice, p.regularPrice, p.priceType, p.unit, p.priceRange);
+      p.pricing = pricing(p.regularPrice, p.regularPrice, p.priceType, p.unit, p.priceRange, p.currency);
       p.flash = null;
     }
   }
-  snap.summary = null;
+  snap.summaries = null;
 }
 
 // What product search and the colour filter read beyond the snapshot (migration 0127): spec rows, highlights, short description,
@@ -540,6 +548,12 @@ export default async function handler(req) {
       const now = Date.now();
       tick(snap, now);
       let search = parseSearch(params);
+      // The visitor's currency: the price range, the price filters and the price sort are compared in it. A page of cards alone (view=items) with no
+      // price in the question needs no rates.
+      const currency = currencyParam(params.get("cur"));
+      const itemsOnly = params.get("view") === "items";
+      const priced = !itemsOnly || search.min !== null || search.max !== null || Boolean(search.price) || String(search.sort).startsWith("price_");
+      const fx = priced ? await fxFor(currency) : { currency, rates: null, now: Date.now };
       let products = snap.products;
       let extra = {};
       // A catalogue bigger than the snapshot: the indexed search finds what the snapshot cannot hold (older products), and the
@@ -553,7 +567,7 @@ export default async function handler(req) {
           extra = { matchedAll: found.matched };
           // Nothing for what was typed, but the database corrected a misspelling ("mlik" -> "milk"): answer the corrected query,
           // and say so, the way big shops do ("Showing results for milk").
-          if (found.corrected && !searchProducts(snap.products, { ...search, page: 1 }).total) {
+          if (found.corrected && !searchProducts(snap.products, { ...search, page: 1 }, { fx }).total) {
             search = { ...search, q: found.corrected };
             extra.corrected = found.corrected;
           }
@@ -562,15 +576,14 @@ export default async function handler(req) {
         }
       }
       // view=items: the next page of a list already on screen, which needs only its cards, not the filters again.
-      const itemsOnly = params.get("view") === "items";
-      let result = searchProducts(products, search, { itemsOnly });
+      let result = searchProducts(products, search, { itemsOnly, fx });
       // Still nothing: correct each unknown word against the snapshot's own words ("mlik" -> "milk") and try once more.
       if (!result.total && search.q.trim() && !extra.corrected) {
         snap.suggest ??= buildSuggestIndex(snap.products);
         const typed = suggestKey(search.q);
         const fixed = typed.split(" ").map((w) => correctWord(snap.suggest, w) ?? w).join(" ");
         if (fixed !== typed) {
-          const again = searchProducts(products, { ...search, q: fixed }, { itemsOnly });
+          const again = searchProducts(products, { ...search, q: fixed }, { itemsOnly, fx });
           if (again.total) {
             result = again;
             extra.corrected = fixed;
@@ -612,12 +625,17 @@ export default async function handler(req) {
     const snap = await snapshot();
     const now = Date.now();
     tick(snap, now);
-    const { op, filters, page, pageSize } = parsed;
+    const { op, filters, page, pageSize, currency } = parsed;
+    const fx = await fxFor(currency);
     if (op === "facets") {
-      snap.summary ??= facetsSummary(snap.products);
-      return reply(snap.summary, 200, FACET_CACHE);
+      // The price range depends on the currency and the rates, so it is remembered per currency and per rates snapshot.
+      const key = `${currency}:${fx.rates?.fetchedAt ?? "none"}`;
+      snap.summaries ??= new Map();
+      if (!snap.summaries.has(key)) snap.summaries.set(key, facetsSummary(snap.products, fx));
+      if (snap.summaries.size > 8) snap.summaries.delete(snap.summaries.keys().next().value);
+      return reply(snap.summaries.get(key), 200, FACET_CACHE);
     }
-    if (op === "counts") return reply(countsSummary(snap.products, filters), 200, PAGE_CACHE);
+    if (op === "counts") return reply(countsSummary(snap.products, filters, fx), 200, PAGE_CACHE);
     const epoch = clampEpoch(parsed.epoch, now);
     const variant = clampVariant(parsed.variant);
     // The unfiltered recommended feed: the hour's pool, when the database has it and it is big enough to be worth it.
@@ -632,7 +650,7 @@ export default async function handler(req) {
         console.warn(`[products] products_feed_pool unavailable (${error?.message ?? error}); blending the snapshot`);
       }
     }
-    const result = pageOf(snap.products, filters ?? EMPTY_FILTERS, { page, pageSize, epoch, variant });
+    const result = pageOf(snap.products, filters ?? EMPTY_FILTERS, { page, pageSize, epoch, variant, fx });
     return reply({ ...result, items: await withTierFrom(result.items.map(outgoing)), serverNow: new Date(now).toISOString() }, 200, PAGE_CACHE);
   } catch (error) {
     console.error(`[products] unavailable: ${error?.message ?? error}`);
