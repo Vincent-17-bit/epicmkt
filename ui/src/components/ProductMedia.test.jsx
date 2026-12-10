@@ -49,6 +49,16 @@ describe("ProductMedia (C07)", () => {
     expect(document.querySelector("video").closest("[hidden]")).not.toBeNull();
   });
 
+  it("shows no photo zoom while the stage is playing a video, and brings it back with the photos", () => {
+    render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
+    const zoomLayer = () => document.querySelector("[class*='lens']");
+    expect(zoomLayer()).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
+    expect(zoomLayer()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Photo 2 of 2" }));
+    expect(zoomLayer()).not.toBeNull();
+  });
+
   it("offers next video in the stage, cycling through the clips", () => {
     render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
     fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
