@@ -92,12 +92,6 @@
   color: var(--text-muted, inherit);
 }
 
-@media (max-width: 22.4375rem) {
-  .chev {
-    display: none;
-  }
-}
-
 /* In the menu: the same two choices as a pair of large buttons. */
 .menuGroup {
   display: flex;
