@@ -1,7 +1,7 @@
 import { useState } from "react";
 import usePastHero from "./usePastHero.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationArrow, faLocationDot, faFlag } from "@fortawesome/free-solid-svg-icons";
+import { faLocationArrow, faLocationDot, faFlag, faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import { directionsLink, formatDistance, telLink, whatsappLink } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import slots from "../slots.module.css";
@@ -67,6 +67,7 @@ export default function BusinessPage({
   onOpenItem,
   onReport,
   renderSave,
+  renderCard,
   mode = "live",
   container,
   overlay,
@@ -153,6 +154,8 @@ export default function BusinessPage({
             mode={mode}
             onOpenItem={onOpenItem}
             renderSave={renderSave}
+            renderCard={renderCard}
+            business={business}
             departments={departments}
             departmentLabels={departmentLabels}
             Pager={Pager}
@@ -229,10 +232,10 @@ export default function BusinessPage({
           <NearbyStores title={nearbyTitle} stores={nearby} mode={mode} onOpen={onOpenStore} />
 
           <div className={styles.endRow}>
-            <Button variant="secondary" {...act.button(onShare)}>
+            <Button variant="secondary" size="sm" icon={faShareNodes} {...act.button(onShare)}>
               Share store
             </Button>
-            <Button variant="secondary" icon={faFlag} aria-label="Report a problem" {...act.button(onReport)}>
+            <Button variant="secondary" size="sm" icon={faFlag} aria-label="Report a problem" {...act.button(onReport)}>
               Report
             </Button>
           </div>

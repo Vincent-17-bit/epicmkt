@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_FILTERS, NEW_DAYS, applyServiceFilters, buildFacets, featuredRows, isNew, sortOptions, countActive } from "./serviceFilters.js";
+import { EMPTY_FILTERS, NEW_DAYS, applyServiceFilters, brandsOf, buildFacets, featuredRows, isNew, sortOptions, countActive, tidyLabel } from "./serviceFilters.js";
+import { cardItemOf } from "./cardItem.js";
 
 const NOW = Date.parse("2026-12-09T00:00:00Z");
 const day = (n) => new Date(NOW - n * 86400000).toISOString();
@@ -137,5 +138,37 @@ describe("filters", () => {
     expect(f.offers).toBe(false);
     expect(f.fresh).toBe(false);
     expect(f.price).toBeNull();
+  });
+});
+
+describe("brands held as one comma-joined seller string", () => {
+  const mk = (id, brand) => ({ id, name: id, brand, priceKes: 1 });
+
+  it("splits them, merges case, and counts each brand once per item", () => {
+    expect(brandsOf(mk("a", "Superfoam, MoKo , Dr.Mattress,, moko"))).toEqual(["Superfoam", "MoKo", "Dr.Mattress"]);
+    expect(brandsOf(mk("a", null))).toEqual([]);
+    const f = buildFacets([mk("a", "Superfoam, MoKo"), mk("b", "moko"), mk("c", "Bobmil")]);
+    expect(f.brands).toEqual([{ name: "Bobmil", count: 1 }, { name: "MoKo", count: 2 }, { name: "Superfoam", count: 1 }]);
+  });
+
+  it("matches an item on any one of its brands without caring about case", () => {
+    const list = [mk("a", "Superfoam, MoKo"), mk("b", "Bobmil")];
+    expect(applyServiceFilters(list, { ...EMPTY_FILTERS, brands: ["moko"] }).map((s) => s.id)).toEqual(["a"]);
+  });
+
+  it("shows a lowercase category in sentence case and leaves the rest alone", () => {
+    expect(tidyLabel("cookies")).toBe("Cookies");
+    expect(tidyLabel("  living   room ")).toBe("Living room");
+    expect(tidyLabel("TVs")).toBe("TVs");
+  });
+});
+
+describe("cardItemOf", () => {
+  it("gives a store item the shape the home card reads", () => {
+    const card = cardItemOf({ id: "a", name: "A", priceKes: 250, imageUrl: "https://x/y.jpg" }, { id: "b1", slug: "shop", name: "Shop", categoryId: "c" });
+    expect(card.pricing).toEqual({ regularPrice: 250, salePrice: 250, savings: 0, discountPercent: 0 });
+    expect(card.businessSlug).toBe("shop");
+    expect(card.business.name).toBe("Shop");
+    expect(cardItemOf({ id: "x", name: "X" }).pricing).toBeNull();
   });
 });

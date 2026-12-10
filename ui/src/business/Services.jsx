@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSliders } from "@fortawesome/free-solid-svg-icons";
 import { listedOnly, slugify } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
-import BottomSheet from "../components/BottomSheet.jsx";
+import ItemCard from "../ItemCard.jsx";
 import StoreSearch from "./StoreSearch.jsx";
-import StoreCard from "./StoreCard.jsx";
 import FeaturedRows from "./FeaturedRows.jsx";
-import FilterPanel from "./FilterPanel.jsx";
+import FilterBar from "./FilterBar.jsx";
+import { cardItemOf } from "./cardItem.js";
 import ActiveChips from "./ActiveChips.jsx";
 import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, deptKey, effectiveSort, featuredRows, inDepartment, isNew, productsLabel, rankServices, sortOptions } from "./serviceFilters.js";
 import { EMPTY_STORE, activeChips, removeChip } from "./storeParams.js";
 import styles from "./Services.module.css";
 
 const DEPT_DEFAULTS = { all: "All", other: "Other", label: "Browse this shop by department" };
-const SHEET_QUERY = "(min-width: 45rem)";
+const ARRIVAL = "New arrival";
 
-export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, Pager, store, onStore }) {
-  const listed = useMemo(() => listedOnly(all), [all]);
+export default function Services({ services: all, count, hitSection, focusSection, focusItem, mode = "live", onOpenItem, labels, departments = [], departmentLabels, renderSave, renderCard, business, Pager, store, onStore }) {
+  const listed = useMemo(() => listedOnly(all).filter((svc) => svc && svc.id && String(svc.name ?? "").trim() !== ""), [all]);
   const dept = { ...DEPT_DEFAULTS, ...departmentLabels };
   const preview = isPreview(mode);
   const act = actionProps(preview);
@@ -27,7 +25,6 @@ export default function Services({ services: all, count, hitSection, focusSectio
   latest.current = state;
   const commit = (next, options = {}) => (onStore ? onStore(next, options) : setOwn(next));
   const [text, setText] = useState(state.query);
-  const [sheet, setSheet] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
   const [now] = useState(() => Date.now());
 
@@ -106,35 +103,23 @@ export default function Services({ services: all, count, hitSection, focusSectio
   };
 
   const suggestions = useMemo(() => (searching ? ranked.slice(0, 5) : []), [searching, ranked]);
-  const panel = (inSheet) => (
-    <FilterPanel facets={facets} filters={filters} departments={chips} dept={dept} total={filtered.length} disabled={preview} onChange={change} onClear={clearAll} active={active + (searching ? 1 : 0)} sheet={inSheet} onDone={() => setSheet(false)} />
-  );
-  const showRail = canFilter && (chips.length > 0 || facets.sections.length > 1 || facets.price || facets.brands.length > 0 || facets.offers || facets.fresh);
+  const showBar = canFilter && (chips.length > 0 || facets.sections.length > 1 || facets.price || facets.brands.length > 0 || facets.offers || facets.fresh);
+  const card = (svc, extra = {}) => (renderCard ? renderCard(svc, { onSelect: () => onOpenItem?.(svc.id), ...extra }) : <ItemCard item={cardItemOf(svc, business)} onSelect={() => onOpenItem?.(svc.id)} labels={labels} disabled={preview} steady {...extra} />);
   const anyActive = narrowed || searching;
 
   return (
-    <section className={styles.shop} id="services" aria-labelledby="services-title" data-rail={showRail ? "" : undefined}>
-      {showRail && (
-        <aside className={styles.rail} aria-label="Filters">
-          {panel(false)}
-        </aside>
-      )}
+    <section className={styles.shop} id="services" aria-labelledby="services-title">
       <div className={styles.results}>
+        <FeaturedRows rows={rows} renderCard={card} disabled={preview} arrivalLabel={ARRIVAL} onSeeNew={() => change({ ...EMPTY_FILTERS, dept: filters.dept, fresh: true, sort: "newest" })} />
         <header className={styles.head}>
           <h2 id="services-title" className={styles.title}>{`All products (${filters.dept ? scoped.length : total})`}</h2>
           {canFilter && (
             <StoreSearch value={text} onChange={setText} onSubmit={submit} onClear={clearText} suggestions={suggestions} total={ranked.length} onPick={onOpenItem} disabled={preview} pending={text.trim() !== query.trim()} />
           )}
         </header>
+        {showBar && <FilterBar facets={facets} filters={filters} departments={chips} dept={dept} disabled={preview} onChange={change} />}
         {canFilter && (
           <div className={styles.bar}>
-            {showRail && (
-              <button type="button" className={styles.filterBtn} disabled={preview} aria-haspopup="dialog" onClick={() => setSheet(true)}>
-                <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-                <span>Filters</span>
-                {active > 0 && <span className={styles.badge}>{active}</span>}
-              </button>
-            )}
             <span className={styles.found} role="status">{productsLabel(filtered.length)}</span>
             <label className={styles.sort}>
               <span>Sort by</span>
@@ -147,7 +132,6 @@ export default function Services({ services: all, count, hitSection, focusSectio
           </div>
         )}
         {canFilter && <ActiveChips chips={appliedChips} disabled={preview} onRemove={(chip) => (chip.kind === "query" ? clearText() : change(removeChip(filters, chip)))} onClearAll={clearAll} />}
-        <FeaturedRows rows={rows} isNew={(svc) => isNew(svc, now)} preview={preview} act={act} onOpen={onOpenItem} labels={labels} renderSave={renderSave} />
         {listed.length === 0 && <p className={styles.empty}>No products listed yet.</p>}
         {listed.length > 0 && filtered.length === 0 && (
           <div className={styles.empty} role="status">
@@ -161,8 +145,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
             {visible.map((svc) => {
               const sectionId = firstOfSection.get(svc.id);
               return (
-                <li key={svc.id} className={styles.slot}>
-                  <StoreCard svc={svc} fresh={isNew(svc, now)} preview={preview} act={act} onOpen={onOpenItem} labels={labels} save={renderSave && !preview ? renderSave(svc) : null} anchor={sectionId ? `section-${sectionId}` : undefined} hit={Boolean(sectionId) && sectionId === hitSection} />
+                <li key={svc.id} className={styles.slot} id={sectionId ? `section-${sectionId}` : undefined} data-hit={Boolean(sectionId) && sectionId === hitSection ? "" : undefined}>
+                  {card(svc, isNew(svc, now) ? { ribbon: ARRIVAL } : {})}
                 </li>
               );
             })}
@@ -175,16 +159,6 @@ export default function Services({ services: all, count, hitSection, focusSectio
           </button>
         )}
       </div>
-      {showRail && (
-        <BottomSheet open={sheet} onClose={() => setSheet(false)} labelledBy="filters-title" closeAbove={SHEET_QUERY} className={styles.still}>
-          {sheet && (
-            <div className={styles.sheet}>
-              <h2 id="filters-title" className={styles.sheetTitle}>Filters</h2>
-              {panel(true)}
-            </div>
-          )}
-        </BottomSheet>
-      )}
     </section>
   );
 }

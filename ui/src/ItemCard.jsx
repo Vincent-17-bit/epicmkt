@@ -24,6 +24,10 @@ export default function ItemCard({
   dimmed = false,
   selected = false,
   action = null,
+  ribbon = null,
+  compact = false,
+  steady = false,
+  disabled = false,
 }) {
   const pricing = item.pricing;
   const tierLow = pricing && Number.isFinite(item.tierFrom?.price) && item.tierFrom.price < pricing.salePrice ? item.tierFrom.price : null;
@@ -37,8 +41,12 @@ export default function ItemCard({
       className={`${styles.card} ${className}`}
       onClick={() => onSelect?.(item)}
       aria-haspopup="dialog"
+      data-compact={compact ? "" : undefined}
+      data-steady={steady ? "" : undefined}
+      disabled={disabled || undefined}
     >
-      <span className={styles.media}>
+      <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>
+        {ribbon && <span className={styles.ribbon}>{ribbon}</span>}
         <LazyImage fill src={coverUrl(item)} className={styles.img} />
         {onSale && <span className={styles.chip}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flashChip)}

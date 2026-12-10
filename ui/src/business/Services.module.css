@@ -16,42 +16,10 @@
   background: var(--surface);
 }
 
-.rail {
-  display: none;
-}
-
-@container biz (min-width: 45rem) {
-  .shop[data-rail] {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  .rail {
-    display: block;
-    position: sticky;
-    top: calc(var(--header-h) + 1rem);
-    max-height: calc(100dvh - var(--header-h) - 2rem);
-    overflow-y: auto;
-    padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-  }
-
-  .filterBtn {
-    display: none;
-  }
-
-}
-
 @container biz (min-width: 80rem) {
   .head {
     grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
     align-items: center;
-  }
-
-  .shop[data-rail] {
-    grid-template-columns: 16.25rem minmax(0, 1fr);
   }
 }
 
@@ -116,41 +84,6 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-}
-
-.filterBtn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.filterBtn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.375rem;
-  height: 1.375rem;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--text-xs);
 }
 
 .services {
@@ -220,20 +153,8 @@
   cursor: pointer;
 }
 
-.sheet {
-  display: grid;
-  gap: var(--space-3);
-  max-height: 88dvh;
-  overflow-y: auto;
-  scroll-padding-bottom: 5rem;
-  padding: var(--space-4) var(--space-4) 0;
-}
-
-dialog.still[open] {
-  animation: none;
-}
-
-.sheetTitle {
-  font-size: var(--text-lg);
-  font-weight: 700;
+.slot[data-hit] {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-card);
 }

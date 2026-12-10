@@ -22,7 +22,7 @@ import Delivery, { FulfilmentChips } from "../components/item/Delivery.jsx";
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import FlashStrip from "../components/FlashStrip.jsx";
 import QrCode from "../components/QrCode.jsx";
-import SaveForService from "../components/saved/SaveForService.jsx";
+import StoreItemCard from "../components/StoreItemCard.jsx";
 import ReportDialog from "../components/ReportDialog.jsx";
 import NotFound from "./NotFound.jsx";
 import { shareLabels } from "../lib/shareLabels.js";
@@ -201,7 +201,7 @@ export default function Business() {
       nearbyTitle={userOrigin ? "Stores near you" : `Stores near ${data.name}`}
       onOpenStore={(store) => navigate(`/b/${store.slug}`)}
       onOpenItem={openItem}
-      renderSave={(svc) => <SaveForService svc={svc} business={data} />}
+      renderCard={(svc, extra) => <StoreItemCard svc={svc} business={data} {...extra} />}
       onReport={() => { setReportItem(null); setReporting(true); }}
     >
       {itemId && (

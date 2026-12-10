@@ -55,10 +55,32 @@ export const deptKey = (svc) => svc.departmentId ?? "other";
 
 export const inDepartment = (services, dept) => (dept ? services.filter((svc) => deptKey(svc) === dept) : services);
 
+const brandKey = (name) => name.trim().toLowerCase();
+
+export function brandsOf(svc) {
+  if (typeof svc?.brand !== "string") return [];
+  const seen = new Set();
+  const out = [];
+  for (const part of svc.brand.split(/[,;|]/)) {
+    const name = part.trim().replace(/\s+/g, " ");
+    if (name && !seen.has(brandKey(name))) {
+      seen.add(brandKey(name));
+      out.push(name);
+    }
+  }
+  return out;
+}
+
+export const tidyLabel = (text) => {
+  const flat = String(text ?? "").trim().replace(/\s+/g, " ");
+  return flat && flat === flat.toLowerCase() ? flat.charAt(0).toUpperCase() + flat.slice(1) : flat;
+};
+
 export function buildFacets(services, now = Date.now()) {
   const sections = [];
   const sectionCounts = {};
   const brandCounts = new Map();
+  const brandNames = new Map();
   const prices = [];
   let offers = false;
   let fresh = false;
@@ -67,7 +89,11 @@ export function buildFacets(services, now = Date.now()) {
       if (!(svc.section in sectionCounts)) sections.push(svc.section);
       sectionCounts[svc.section] = (sectionCounts[svc.section] ?? 0) + 1;
     }
-    if (typeof svc.brand === "string" && svc.brand.trim()) brandCounts.set(svc.brand, (brandCounts.get(svc.brand) ?? 0) + 1);
+    for (const name of brandsOf(svc)) {
+      const key = brandKey(name);
+      if (!brandNames.has(key)) brandNames.set(key, name);
+      brandCounts.set(key, (brandCounts.get(key) ?? 0) + 1);
+    }
     if (svc.offer) offers = true;
     if (isNew(svc, now)) fresh = true;
     if (Number.isFinite(svc.priceKes)) prices.push(svc.priceKes);
@@ -75,7 +101,7 @@ export function buildFacets(services, now = Date.now()) {
   return {
     sections,
     sectionCounts,
-    brands: brandCounts.size > 1 ? [...brandCounts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)) : [],
+    brands: brandCounts.size > 1 ? [...brandCounts].map(([key, count]) => ({ name: brandNames.get(key), count })).sort((a, b) => a.name.localeCompare(b.name)) : [],
     offers,
     fresh,
     price: prices.length > 1 && Math.min(...prices) !== Math.max(...prices) ? { min: Math.min(...prices), max: Math.max(...prices) } : null
@@ -133,10 +159,11 @@ export function applyServiceFilters(services, f, { now = Date.now(), searching =
   const max = f.max === "" ? null : Number(f.max);
   const lo = min != null && max != null ? Math.min(min, max) : min;
   const hi = min != null && max != null ? Math.max(min, max) : max;
+  const wanted = new Set(f.brands.map(brandKey));
   const out = services.filter((svc) => {
     if (f.dept && deptKey(svc) !== f.dept) return false;
     if (f.section && svc.section !== f.section) return false;
-    if (f.brands.length && !f.brands.includes(svc.brand)) return false;
+    if (wanted.size && !brandsOf(svc).some((name) => wanted.has(brandKey(name)))) return false;
     if (f.offer && !svc.offer) return false;
     if (f.fresh && !isNew(svc, now)) return false;
     if (lo != null || hi != null) {

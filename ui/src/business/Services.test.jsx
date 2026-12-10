@@ -4,6 +4,11 @@ import Services from "./Services.jsx";
 
 const svc = (id, name, over = {}) => ({ id, name, priceKes: 100, section: "Cuts", availability: "available", imageUrl: null, ...over });
 
+const menu = (list, name) => {
+  fireEvent.click(list.getByRole("button", { name: new RegExp(`^${name}`) }));
+  return within(screen.getByRole("dialog", { name }));
+};
+
 const view = (services) => {
   render(<Services services={services} />);
   return within(screen.getByRole("region", { name: /^All products/ }));
@@ -122,15 +127,14 @@ describe("Services on the store page", () => {
       svc("b", "Beard trim", { section: "Shaves", brand: "Zed", priceKes: 100 }),
       svc("c", "Wax", { section: "Shaves", brand: "Acme", priceKes: 200 })
     ]);
-    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
-    fireEvent.click(rail.getByRole("button", { name: /Shaves/, hidden: true }));
+    fireEvent.click(menu(list, "Category").getByRole("option", { name: /Shaves/ }).querySelector("button"));
     expect(list.queryByText("Fade cut")).toBeNull();
     expect(list.getByText("2 products")).toBeInTheDocument();
     fireEvent.change(list.getByLabelText("Sort by"), { target: { value: "price_asc" } });
     expect(list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent)[0]).toMatch(/Beard/);
     fireEvent.change(list.getByLabelText("Sort by"), { target: { value: "price_desc" } });
     expect(list.getAllByRole("button", { name: /Beard|Wax/ }).map((b) => b.textContent)[0]).toMatch(/Wax/);
-    fireEvent.click(rail.getByRole("checkbox", { name: /Acme/, hidden: true }));
+    fireEvent.click(menu(list, "Brand").getByRole("button", { name: /Acme/ }));
     expect(list.queryByText("Beard trim")).toBeNull();
     expect(list.getByText("Wax")).toBeInTheDocument();
     expect(list.getByText("1 product")).toBeInTheDocument();
@@ -154,20 +158,19 @@ describe("Services on the store page", () => {
 
   it("filters by price range and shows it as a chip", () => {
     const list = view([svc("a", "Cheap", { priceKes: 100 }), svc("b", "Mid", { priceKes: 500 }), svc("c", "Dear", { priceKes: 900 })]);
-    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
-    fireEvent.change(rail.getByLabelText("Min"), { target: { value: "200" } });
-    fireEvent.blur(rail.getByLabelText("Min"));
-    fireEvent.change(rail.getByLabelText("Max"), { target: { value: "600" } });
-    fireEvent.blur(rail.getByLabelText("Max"));
+    const price = menu(list, "Price");
+    fireEvent.change(price.getByLabelText("Min (KSh)"), { target: { value: "200" } });
+    fireEvent.change(price.getByLabelText("Max (KSh)"), { target: { value: "600" } });
+    fireEvent.click(price.getByRole("button", { name: "Apply" }));
+    expect(screen.queryByRole("dialog", { name: "Price" })).toBeNull();
     expect(list.getByText("1 product")).toBeInTheDocument();
     expect(list.getByRole("button", { name: "Remove filter: KSh 200 to 600" })).toBeInTheDocument();
   });
 
   it("says so when the filters leave nothing", () => {
     const list = view([svc("a", "A", { brand: "X", offer: { label: "Offer" } }), svc("b", "B", { brand: "Y" })]);
-    const rail = within(list.getByLabelText("Filters", { selector: "aside" }));
-    fireEvent.click(rail.getByRole("checkbox", { name: /On offer/, hidden: true }));
-    fireEvent.click(rail.getByRole("checkbox", { name: /Y/, hidden: true }));
+    fireEvent.click(list.getByRole("button", { name: "On offer" }));
+    fireEvent.click(menu(list, "Brand").getByRole("button", { name: /Y/ }));
     expect(list.getByText("No products match those filters.")).toBeInTheDocument();
     fireEvent.click(list.getAllByRole("button", { name: "Clear all" })[0]);
     expect(list.getByText("2 products")).toBeInTheDocument();
@@ -187,15 +190,15 @@ describe("Services on the store page", () => {
     const fresh = (i, over = {}) => svc(`n${i}`, `Fresh ${i}`, { createdAt: new Date(Date.now() - i * 86400000).toISOString(), views: 10 + i, ...over });
     render(<Services services={[fresh(1, { offer: { label: "10% off" } }), fresh(2), fresh(3), svc("old", "Old one", { createdAt: "2020-01-01T00:00:00Z" })]} />);
     expect(screen.getByRole("heading", { name: "Popular" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "New" })).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-new]").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole("heading", { name: "New arrivals" })).toBeInTheDocument();
+    expect(screen.getAllByText("New arrival").length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText("10% off").length).toBeGreaterThan(0);
   });
 
   it("hides a featured row with fewer than 3 items", () => {
     render(<Services services={[svc("a", "A", { views: 9 }), svc("b", "B", { views: 8 }), svc("c", "C")]} />);
     expect(screen.queryByRole("heading", { name: "Popular" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "New" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "New arrivals" })).toBeNull();
   });
 
   it("shows no search or paging for a one item store", () => {
@@ -230,53 +233,80 @@ describe("Services: browse the shop by department", () => {
 
   it("filters to one department, counts it, and goes back to all", () => {
     render(<Services services={items} departments={depts} />);
-    const group = within(screen.getByLabelText("Filters", { selector: "aside" })).getByRole("navigation", { name: /department/i, hidden: true });
-    expect(within(group).getByRole("button", { name: "All", hidden: true })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(within(group).getByRole("button", { name: /Fashion/, hidden: true }));
-    expect(within(group).getByRole("button", { name: /Fashion/, hidden: true })).toHaveAttribute("aria-pressed", "true");
+    const open = () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Department/ }));
+      return within(screen.getByRole("dialog", { name: "Department" }));
+    };
+    expect(open().getByRole("option", { name: /All/ })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(open().getByRole("option", { name: /Fashion/ }).querySelector("button"));
     expect(screen.getByText("Dress")).toBeInTheDocument();
     expect(screen.queryByText("Phone")).toBeNull();
     expect(screen.getByRole("region", { name: "All products (2)" })).toBeInTheDocument();
-    fireEvent.click(within(group).getByRole("button", { name: /Other/, hidden: true }));
+    fireEvent.click(open().getByRole("option", { name: /Other/ }).querySelector("button"));
     expect(screen.getByText("Gift card")).toBeInTheDocument();
     expect(screen.queryByText("Dress")).toBeNull();
-    fireEvent.click(within(group).getByRole("button", { name: "All", hidden: true }));
+    fireEvent.click(open().getByRole("option", { name: /All/ }).querySelector("button"));
     expect(screen.getByText("Phone")).toBeInTheDocument();
   });
 
   it("uses the caller's words", () => {
-    render(<Services services={items} departments={depts} departmentLabels={{ all: "Zote", other: "Nyingine", label: "Idara" }} />);
-    const group = screen.getByLabelText("Idara");
-    expect(within(group).getByRole("button", { name: "Zote", hidden: true })).toBeInTheDocument();
-    expect(within(group).getByRole("button", { name: /Nyingine/, hidden: true })).toBeInTheDocument();
+    render(<Services services={items} departments={depts} departmentLabels={{ all: "Zote", other: "Nyingine", title: "Idara" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Idara/ }));
+    const list = within(screen.getByRole("dialog", { name: "Idara" }));
+    expect(list.getByRole("option", { name: /Zote/ })).toBeInTheDocument();
+    expect(list.getByRole("option", { name: /Nyingine/ })).toBeInTheDocument();
   });
 });
 
-describe("Services with a Save heart", () => {
-  const heart = (svc) => <button type="button" aria-label={`Save ${svc.name}`}>♥</button>;
-
-  it("puts the heart beside each item's button, never inside it", () => {
-    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} renderSave={heart} />);
-    const hearts = screen.getAllByRole("button", { name: /^Save / });
-    expect(hearts).toHaveLength(2);
-    for (const h of hearts) {
-      const card = h.closest("[data-save]");
-      const itemButton = card.querySelector("button[aria-haspopup='dialog']");
-      expect(itemButton).not.toBeNull();
-      expect(itemButton.contains(h)).toBe(false);
-      expect(itemButton.parentElement).toBe(card);
-    }
+describe("Services cards", () => {
+  it("draws each card with the card the caller gives, so the heart is the caller's", () => {
+    const renderCard = (svc, extra) => (
+      <div data-save="">
+        <button type="button" aria-haspopup="dialog" onClick={extra.onSelect}>{svc.name}</button>
+        <button type="button" aria-label={`Save ${svc.name}`}>♥</button>
+      </div>
+    );
+    const open = vi.fn();
+    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} renderCard={renderCard} onOpenItem={open} />);
+    expect(screen.getAllByRole("button", { name: /^Save / })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Beard trim" }));
+    expect(open).toHaveBeenCalledWith("b");
   });
 
-  it("is hidden in the seller's preview", () => {
-    render(<Services services={[svc("a", "Fade cut")]} renderSave={heart} mode="preview" />);
-    expect(screen.queryByRole("button", { name: /^Save / })).toBeNull();
+  it("opens an item from the home card", () => {
+    const open = vi.fn();
+    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} onOpenItem={open} />);
+    fireEvent.click(screen.getByRole("button", { name: /Beard trim/ }));
+    expect(open).toHaveBeenCalledWith("b");
   });
 
-  it("renders exactly as before when no heart is passed", () => {
-    const { container } = render(<Services services={[svc("a", "Fade cut")]} />);
-    expect(container.querySelector("[data-save]")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Save / })).toBeNull();
+  it("never draws an empty card or leaves a gap in the grid", () => {
+    render(<Services services={[svc("a", "One"), svc("b", ""), { id: "", name: "No id" }, svc("c", "   "), svc("d", "Two")]} />);
+    const cells = [...document.querySelectorAll("ul > li[class*='slot']")];
+    expect(cells).toHaveLength(2);
+    for (const cell of cells) expect(cell.textContent.trim()).not.toBe("");
+  });
+
+  it("puts the New arrival band on a card that is new", () => {
+    const made = new Date(Date.now() - 86400000).toISOString();
+    render(<Services services={[svc("a", "Fresh", { createdAt: made }), svc("b", "Old", { createdAt: "2020-01-01T00:00:00Z" })]} />);
+    const fresh = screen.getByRole("button", { name: /Fresh/ });
+    expect(within(fresh).getByText("New arrival")).toBeInTheDocument();
+    expect(within(screen.getByRole("button", { name: /Old/ })).queryByText("New arrival")).toBeNull();
+  });
+
+  it("shows a New arrivals strip with a scroller, a tile and compact cards", () => {
+    const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
+    render(<Services services={[1, 2, 3, 4].map((n) => svc(`n${n}`, `Fresh ${n}`, { createdAt: day(n) }))} />);
+    const strip = document.querySelector("[data-row='new']");
+    expect(within(strip).getByRole("button", { name: /New arrivals/ })).toBeInTheDocument();
+    expect(strip.querySelector("button[aria-label='Scroll new arrivals forward']")).not.toBeNull();
+    expect(strip.querySelector("button[aria-label='Scroll new arrivals back']")).not.toBeNull();
+    expect(strip.querySelectorAll("[data-compact]")).toHaveLength(4);
+    fireEvent.click(within(strip).getByRole("button", { name: /New arrivals/ }));
+    expect(screen.getByRole("button", { name: "Remove filter: New arrivals" })).toBeInTheDocument();
   });
 });
 
