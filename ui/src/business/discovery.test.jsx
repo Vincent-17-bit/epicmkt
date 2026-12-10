@@ -24,10 +24,10 @@ describe("new arrivals", () => {
 describe("featured rows", () => {
   const many = Array.from({ length: 10 }, (_, i) => item(`p${i}`, { views: 100 - i, createdAt: day(i) }));
 
-  it("builds Popular from views and New from the created date, 6 each", () => {
+  it("builds New arrivals from the created date (up to 12) and Popular from views (6)", () => {
     const rows = featuredRows(many, NOW);
-    expect(rows.map((r) => r.id)).toEqual(["popular", "new"]);
-    expect(rows[0].items.map((s) => s.id)).toEqual(["p0", "p1", "p2", "p3", "p4", "p5"]);
+    expect(rows.map((r) => r.id)).toEqual(["new", "popular"]);
+    expect(rows[0].items.map((s) => s.id)).toEqual(many.map((s) => s.id));
     expect(rows[1].items.map((s) => s.id)).toEqual(["p0", "p1", "p2", "p3", "p4", "p5"]);
   });
 
@@ -38,16 +38,24 @@ describe("featured rows", () => {
     expect(rows.find((r) => r.id === "new").items.map((s) => s.id)).toEqual(["b", "c", "a"]);
   });
 
-  it("hides a row with fewer than 3 items", () => {
+  it("shows New arrivals for even one new item, and hides Popular under 3", () => {
     const few = [item("a", { views: 9, createdAt: day(1) }), item("b", { views: 8, createdAt: day(2) }), item("c", { views: 0, createdAt: day(60) })];
-    expect(featuredRows(few, NOW).map((r) => r.id)).toEqual(["new"].filter(() => false));
-    const three = [...few, item("d", { views: 7, createdAt: day(70) })];
-    expect(featuredRows(three, NOW).map((r) => r.id)).toEqual(["popular"]);
+    expect(featuredRows(few, NOW).map((r) => r.id)).toEqual(["new"]);
+    const one = [item("a", { createdAt: day(1) }), item("b", { createdAt: day(60) }), item("c", { createdAt: day(70) })];
+    expect(featuredRows(one, NOW).map((r) => [r.id, r.items.length])).toEqual([["new", 1]]);
+  });
+
+  it("falls back to the latest products when nothing is new, but only with 3 dated items", () => {
+    const old = [item("a", { createdAt: day(40) }), item("b", { createdAt: day(30) }), item("c", { createdAt: day(90) })];
+    const rows = featuredRows(old, NOW);
+    expect(rows.map((r) => r.id)).toEqual(["latest"]);
+    expect(rows[0].items.map((s) => s.id)).toEqual(["b", "a", "c"]);
+    expect(featuredRows(old.slice(0, 2), NOW)).toEqual([]);
   });
 
   it("ignores items with no views for Popular", () => {
     const none = Array.from({ length: 5 }, (_, i) => item(`n${i}`, { views: 0 }));
-    expect(featuredRows(none, NOW)).toEqual([]);
+    expect(featuredRows(none, NOW).map((r) => r.id)).not.toContain("popular");
   });
 
   it("returns nothing for no items", () => {

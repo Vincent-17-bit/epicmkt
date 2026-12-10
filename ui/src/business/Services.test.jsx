@@ -292,8 +292,9 @@ describe("Services cards", () => {
   it("puts the New arrival band on a card that is new", () => {
     const made = new Date(Date.now() - 86400000).toISOString();
     render(<Services services={[svc("a", "Fresh", { createdAt: made }), svc("b", "Old", { createdAt: "2020-01-01T00:00:00Z" })]} />);
-    const fresh = screen.getByRole("button", { name: /Fresh/ });
-    expect(within(fresh).getByText("New arrival")).toBeInTheDocument();
+    const fresh = screen.getAllByRole("button", { name: /Fresh/ });
+    expect(fresh).toHaveLength(2);
+    fresh.forEach((card) => expect(within(card).getByText("New arrival")).toBeInTheDocument());
     expect(within(screen.getByRole("button", { name: /Old/ })).queryByText("New arrival")).toBeNull();
   });
 

@@ -5,6 +5,7 @@ import { faChevronLeft, faChevronRight, faPlay, faXmark } from "@fortawesome/fre
 import { resizedUrl } from "../lib/imageUrl.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import HoverZoom from "./HoverZoom.jsx";
+import InlineVideo from "./InlineVideo.jsx";
 import styles from "./ProductMedia.module.css";
 
 // How many photo thumbnails the rail shows before the "N+" tile takes over.
@@ -28,7 +29,11 @@ export const PRODUCT_MEDIA_LABELS = {
   viewer: "{name}: photos and videos",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
-  zoomHint: "Move to look around. Click to see the whole photo."
+  zoomHint: "Move to look around. Click to see the whole photo.",
+  popOut: "Play in a small window",
+  nextVideo: "Next video",
+  enlargeVideo: "Enlarge video",
+  videoError: "This video could not be loaded."
 };
 const fill = (text, values) => Object.entries(values).reduce((out, [k, v]) => out.replace(`{${k}}`, String(v)), text);
 
@@ -48,7 +53,10 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
   const photos = useMemo(() => list.filter((m) => m.kind === "image"), [list]);
   const clips = useMemo(() => list.filter((m) => m.kind === "video"), [list]);
   const [active, setActive] = useState(0);
-  const [viewer, setViewer] = useState(null); // { tab: "images" | "videos", index }
+  const [viewer, setViewer] = useState(null); // { tab: "images" | "videos", index, at? }
+  const [inline, setInline] = useState(null); // index of the clip playing in the stage, or null
+  const [started, setStarted] = useState(false);
+  const [clipAt, setClipAt] = useState(0);
   const trackRef = useRef(null);
   const openerRef = useRef(null);
   const index = Math.min(active, Math.max(photos.length - 1, 0));
@@ -60,10 +68,16 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
   }, [focus?.id, focus?.n]);
 
   const show = (n) => {
+    setInline(null);
     const next = Math.min(Math.max(n, 0), photos.length - 1);
     setActive(next);
     const track = trackRef.current;
     if (track?.clientWidth) track.scrollTo?.({ left: next * track.clientWidth, behavior: "instant" });
+  };
+  const play = (n) => {
+    setStarted(true);
+    setClipAt(n);
+    setInline(n);
   };
   const open = (tab, at, event) => {
     openerRef.current = event?.currentTarget ?? null;
@@ -88,7 +102,7 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
             <button
               type="button"
               className={styles.thumb}
-              aria-current={i === index ? "true" : undefined}
+              aria-current={inline === null && i === index ? "true" : undefined}
               aria-label={fill(text.photo, { n: i + 1, total: photos.length })}
               onMouseEnter={() => show(i)}
               onFocus={() => show(i)}
@@ -108,7 +122,7 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
         )}
         {clips.length > 0 && (
           <div role="listitem" className={styles.videoTileWrap}>
-            <button type="button" className={`${styles.thumb} ${styles.videoTile}`} aria-label={clips.length === 1 ? text.videoCountOne : fill(text.videoCount, { n: clips.length })} onClick={(e) => open("videos", 0, e)}>
+            <button type="button" className={`${styles.thumb} ${styles.videoTile}`} aria-label={clips.length === 1 ? text.videoCountOne : fill(text.videoCount, { n: clips.length })} onClick={() => play(0)}>
               {clips[0].poster ? <img src={resizedUrl(clips[0].poster, 160)} alt="" loading="lazy" decoding="async" /> : <span className={styles.videoBlank} />}
               <span className={styles.play} aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
             </button>
@@ -120,6 +134,16 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
       <div className={styles.stageCol}>
         {photos.length > 0 ? (
           <div className={styles.stage}>
+            {started && clips.length > 0 && (
+              <InlineVideo
+                clip={clips[Math.min(clipAt, clips.length - 1)]}
+                visible={inline !== null}
+                hasNext={clips.length > 1}
+                onNext={() => play((clipAt + 1) % clips.length)}
+                onEnlarge={(at, playing) => setViewer({ tab: "videos", index: clipAt, at, playing })}
+                text={text}
+              />
+            )}
             <div ref={trackRef} className={styles.track} onScroll={onTrackScroll}>
               {photos.map((p, i) => (
                 <button
@@ -143,10 +167,22 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
             )}
           </div>
         ) : (
-          <button type="button" className={styles.stage} onClick={(e) => open("videos", 0, e)} aria-label={text.videos}>
-            {clips[0].poster && <img src={clips[0].poster} alt="" />}
-            <span className={styles.bigPlay} aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
-          </button>
+          <div className={styles.stage}>
+            {started && (
+              <InlineVideo
+                clip={clips[Math.min(clipAt, clips.length - 1)]}
+                visible={inline !== null}
+                hasNext={clips.length > 1}
+                onNext={() => play((clipAt + 1) % clips.length)}
+                onEnlarge={(at, playing) => setViewer({ tab: "videos", index: clipAt, at, playing })}
+                text={text}
+              />
+            )}
+            <button type="button" className={styles.stageButton} onClick={() => play(0)} aria-label={text.videos}>
+              {clips[0].poster && <img src={clips[0].poster} alt="" />}
+              <span className={styles.bigPlay} aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
+            </button>
+          </div>
         )}
         <button type="button" className={styles.fullView} onClick={(e) => open(photos.length ? "images" : "videos", photos.length ? index : 0, e)}>
           {text.fullView}
@@ -349,7 +385,7 @@ export function MediaViewer({ name, variantLabel, photos, clips, start, text, on
           <div id={`${uid}-panel-videos`} role="tabpanel" aria-labelledby={`${uid}-tab-videos`} className={styles.viewerBody}>
             <div className={styles.viewerMain}>
               <div className={styles.player}>
-                <video key={video.id} src={video.url} poster={video.poster} controls autoPlay playsInline preload="auto" className={styles.video} />
+                <video key={video.id} src={video.url} poster={video.poster} controls autoPlay={start.playing !== false} playsInline preload="auto" className={styles.video} onLoadedMetadata={(e) => { if (start.at > 0 && clip === start.index) e.currentTarget.currentTime = start.at; }} />
               </div>
               <div className={styles.videoMeta}>
                 <h2 className={styles.videoTitle}>{video.caption || name}</h2>

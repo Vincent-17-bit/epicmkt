@@ -55,3 +55,31 @@ export function useExclusivePlayback(ref) {
     };
   }, [ref]);
 }
+
+export const pipSupported = (el) => {
+  try {
+    if (typeof document === "undefined" || !el) return false;
+    if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function" && !el.disablePictureInPicture) return true;
+    return typeof el.webkitSupportsPresentationMode === "function" && el.webkitSupportsPresentationMode("picture-in-picture");
+  } catch {
+    return false;
+  }
+};
+
+export const inPip = (el) => {
+  try {
+    return document.pictureInPictureElement === el || el?.webkitPresentationMode === "picture-in-picture";
+  } catch {
+    return false;
+  }
+};
+
+export async function togglePip(el) {
+  if (inPip(el)) {
+    if (document.pictureInPictureElement === el) await document.exitPictureInPicture();
+    else el.webkitSetPresentationMode("inline");
+    return;
+  }
+  if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function") await el.requestPictureInPicture();
+  else el.webkitSetPresentationMode("picture-in-picture");
+}

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { seriousViolations } from "../test/axe.js";
 import ProductMedia from "./ProductMedia.jsx";
@@ -36,15 +36,62 @@ describe("ProductMedia (C07)", () => {
     expect(grid.find((b) => b.getAttribute("aria-current") === "true")?.getAttribute("aria-label")).toBe("Photo 6 of 9");
   });
 
-  it("the videos tile opens VIDEOS with the first video playing and a list to switch between them", () => {
+  it("the videos tile plays the first video in the stage itself, and a photo brings the stage back", () => {
     render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
     fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("tab", { name: "Videos" })).toHaveAttribute("aria-selected", "true");
-    const video = dialog.querySelector("video");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const video = document.querySelector("video");
     expect(video).toHaveAttribute("src", "https://x.test/a.mp4");
     expect(video.autoplay).toBe(true);
     expect(video.controls).toBe(true);
+    expect(video.closest("[hidden]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Photo 2 of 2" }));
+    expect(document.querySelector("video").closest("[hidden]")).not.toBeNull();
+  });
+
+  it("offers next video in the stage, cycling through the clips", () => {
+    render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
+    fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next video" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", "https://x.test/b.mp4");
+    fireEvent.click(screen.getByRole("button", { name: "Next video" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", "https://x.test/a.mp4");
+  });
+
+  it("has no next video for a single clip", () => {
+    render(<ProductMedia name="JBL Flip 6" media={[...photos(2), clips[0]]} />);
+    fireEvent.click(screen.getByRole("button", { name: "1 video" }));
+    expect(screen.queryByRole("button", { name: "Next video" })).toBeNull();
+  });
+
+  it("pops the stage video out where the browser can, and hides the button where it cannot", async () => {
+    render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
+    fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
+    expect(screen.queryByRole("button", { name: "Play in a small window" })).toBeNull();
+    cleanup();
+    document.pictureInPictureEnabled = true;
+    const request = vi.fn(() => Promise.resolve());
+    HTMLVideoElement.prototype.requestPictureInPicture = request;
+    try {
+      render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
+      fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Play in a small window" }));
+      });
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+      delete HTMLVideoElement.prototype.requestPictureInPicture;
+      delete document.pictureInPictureEnabled;
+    }
+  });
+
+  it("enlarges the stage video into the full view, on the Videos tab, with its list", () => {
+    render(<ProductMedia name="JBL Flip 6" media={[...photos(2), ...clips]} />);
+    fireEvent.click(screen.getByRole("button", { name: "2 videos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enlarge video" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("tab", { name: "Videos" })).toHaveAttribute("aria-selected", "true");
+    expect(dialog.querySelector("video")).toHaveAttribute("src", "https://x.test/a.mp4");
     expect(within(dialog).getAllByText("JBL Kenya").length).toBeGreaterThan(0);
     fireEvent.click(within(dialog).getByRole("button", { name: /Colours/ }));
     expect(dialog.querySelector("video")).toHaveAttribute("src", "https://x.test/b.mp4");

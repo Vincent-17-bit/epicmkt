@@ -38,17 +38,23 @@ export const isNew = (svc, now = Date.now()) => {
   return age >= 0 && age <= NEW_DAYS * DAY;
 };
 
+const ROW_SIZE_NEW = 12;
+
 const viewsOf = (svc) => (Number.isFinite(svc.views) && svc.views > 0 ? svc.views : 0);
 const byNewest = (a, b) => (stamp(b) ?? 0) - (stamp(a) ?? 0);
 const byPopular = (a, b) => viewsOf(b) - viewsOf(a) || byNewest(a, b);
 
 export function featuredRows(services, now = Date.now()) {
   const popular = services.filter((svc) => viewsOf(svc) > 0).sort(byPopular).slice(0, ROW_SIZE);
-  const fresh = services.filter((svc) => isNew(svc, now)).sort(byNewest).slice(0, ROW_SIZE);
-  return [
-    { id: "popular", title: "Popular", items: popular },
-    { id: "new", title: "New", items: fresh }
-  ].filter((row) => row.items.length >= ROW_MIN);
+  const fresh = services.filter((svc) => isNew(svc, now)).sort(byNewest);
+  const rows = [];
+  if (fresh.length >= 1) rows.push({ id: "new", title: "New arrivals", items: fresh.slice(0, ROW_SIZE_NEW) });
+  else {
+    const dated = services.filter((svc) => stamp(svc) !== null);
+    if (dated.length >= ROW_MIN) rows.push({ id: "latest", title: "Latest products", items: dated.sort(byNewest).slice(0, ROW_SIZE_NEW) });
+  }
+  if (popular.length >= ROW_MIN) rows.push({ id: "popular", title: "Popular", items: popular });
+  return rows;
 }
 
 export const deptKey = (svc) => svc.departmentId ?? "other";

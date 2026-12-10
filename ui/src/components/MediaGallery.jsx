@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faExpand, faForwardStep, faPause, faPlay, faUpRightFromSquare, faVolumeHigh, faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
 import { resizedUrl } from "../lib/imageUrl.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
-import { canHoverPreview, safePause, safePlay, safeRewind, useExclusivePlayback } from "../lib/videoRules.js";
+import { canHoverPreview, inPip, pipSupported, safePause, safePlay, safeRewind, togglePip, useExclusivePlayback } from "../lib/videoRules.js";
 import LazyImage from "./LazyImage.jsx";
 import Guard from "./Guard.jsx";
 import Lightbox from "./Lightbox.jsx";
@@ -36,24 +36,6 @@ const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => va
 const STAGE_SIZES = "(min-width: 1024px) 50vw, 100vw";
 
 // ---- The video inside the stage. Rules live in lib/videoRules.js; this only wires them to a slide. ----
-const pipSupported = (el) => {
-  try {
-    if (typeof document === "undefined" || !el) return false;
-    if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function" && !el.disablePictureInPicture) return true;
-    return typeof el.webkitSupportsPresentationMode === "function" && el.webkitSupportsPresentationMode("picture-in-picture");
-  } catch {
-    return false;
-  }
-};
-
-const inPip = (el) => {
-  try {
-    return document.pictureInPictureElement === el || el?.webkitPresentationMode === "picture-in-picture";
-  } catch {
-    return false;
-  }
-};
-
 function StageVideo({ item, active, labels, label, onDuration, onNextVideo }) {
   const ref = useRef(null);
   const userStarted = useRef(false);
@@ -103,15 +85,9 @@ function StageVideo({ item, active, labels, label, onDuration, onNextVideo }) {
     const el = ref.current;
     if (!el) return;
     try {
-      if (inPip(el)) {
-        if (document.pictureInPictureElement === el) await document.exitPictureInPicture();
-        else el.webkitSetPresentationMode("inline");
-        return;
-      }
       userStarted.current = true;
-      if (el.paused || el.ended) safePlay(el);
-      if (document.pictureInPictureEnabled && typeof el.requestPictureInPicture === "function") await el.requestPictureInPicture();
-      else el.webkitSetPresentationMode("picture-in-picture");
+      if (!inPip(el) && (el.paused || el.ended)) safePlay(el);
+      await togglePip(el);
     } catch {
       setCanPop(false);
     }
