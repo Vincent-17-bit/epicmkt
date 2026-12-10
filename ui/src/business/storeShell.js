@@ -22,8 +22,8 @@ export const stripText = (business) => {
 };
 
 export const tabsFor = ({ hasOffers }) => [
-  { key: "products", label: "Products", target: "services" },
   ...(hasOffers ? [{ key: "offers", label: "Offers", target: "offers" }] : []),
+  { key: "products", label: "Products", target: "services" },
   { key: "about", label: "About", target: "about" }
 ];
 

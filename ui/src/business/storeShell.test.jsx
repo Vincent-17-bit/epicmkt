@@ -35,23 +35,23 @@ describe("offer strip dismissal", () => {
 describe("tabs", () => {
   it("hides Offers when the shop has none", () => {
     expect(tabsFor({ hasOffers: false }).map((t) => t.key)).toEqual(["products", "about"]);
-    expect(tabsFor({ hasOffers: true }).map((t) => t.key)).toEqual(["products", "offers", "about"]);
+    expect(tabsFor({ hasOffers: true }).map((t) => t.key)).toEqual(["offers", "products", "about"]);
   });
 
   it("targets the section ids that exist on the page", () => {
-    expect(tabsFor({ hasOffers: true }).map((t) => t.target)).toEqual(["services", "offers", "about"]);
+    expect(tabsFor({ hasOffers: true }).map((t) => t.target)).toEqual(["offers", "services", "about"]);
   });
 
   it("marks the last section whose top passed the line", () => {
     const tabs = tabsFor({ hasOffers: true });
-    expect(activeTab(tabs, { services: 400, offers: 900, about: 1500 }, 100)).toBe("products");
-    expect(activeTab(tabs, { services: -300, offers: 50, about: 1500 }, 100)).toBe("offers");
-    expect(activeTab(tabs, { services: -900, offers: -500, about: 20 }, 100)).toBe("about");
+    expect(activeTab(tabs, { offers: 400, services: 900, about: 1500 }, 100)).toBe("offers");
+    expect(activeTab(tabs, { offers: -300, services: 50, about: 1500 }, 100)).toBe("products");
+    expect(activeTab(tabs, { offers: -900, services: -500, about: 20 }, 100)).toBe("about");
   });
 
   it("picks by section position, not tab order", () => {
     const tabs = tabsFor({ hasOffers: true });
-    expect(activeTab(tabs, { services: 100, offers: -400, about: 3000 }, 120)).toBe("products");
+    expect(activeTab(tabs, { offers: -400, services: 100, about: 3000 }, 120)).toBe("products");
   });
 
   it("scrolls to a target minus the offset, and reports a missing one", () => {

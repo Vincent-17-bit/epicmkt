@@ -8,13 +8,13 @@ import styles from "./StoreTabs.module.css";
 export default function StoreTabs({ hasOffers, mode = "live", name, past, onBack, callHref, onCall }) {
   const act = actionProps(isPreview(mode));
   const tabs = tabsFor({ hasOffers });
-  const [active, setActive] = useState(tabs[0].key);
+  const [active, setActive] = useState(tabs.find((t) => t.key === "products")?.key ?? tabs[0].key);
 
   useEffect(() => {
     const list = tabsFor({ hasOffers });
     const read = () => {
       const bar = document.getElementById("store-tabs");
-      const line = bar ? bar.getBoundingClientRect().bottom + 16 : 0;
+      const line = bar ? bar.getBoundingClientRect().bottom + Math.min(160, window.innerHeight * 0.2) : 0;
       const tops = {};
       for (const tab of list) tops[tab.target] = document.getElementById(tab.target)?.getBoundingClientRect().top;
       setActive(activeTab(list, tops, line));
