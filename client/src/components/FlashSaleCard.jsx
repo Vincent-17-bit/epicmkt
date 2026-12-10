@@ -7,7 +7,7 @@ import { LazyImage, SaveButton } from "@epicmkt/ui";
 import { useCardLife } from "../hooks/useCardLife.js";
 import { useLiveStatus } from "../hooks/useLiveStatus.js";
 import { useCountdownLabel, useUrgency } from "../hooks/useCountdown.js";
-import { URGENCY, discountBadge, saleHref, urgencyLabel } from "../lib/flash.js";
+import { URGENCY, discountBadge, kes, saleHref, urgencyLabel } from "../lib/flash.js";
 import { t } from "../i18n/index.js";
 import { useSaveAction } from "./saved/useSave.js";
 import CountdownTiles from "./CountdownTiles.jsx";
@@ -15,7 +15,6 @@ import FuseBar from "./FuseBar.jsx";
 import Starburst from "./Starburst.jsx";
 import styles from "./FlashSaleCard.module.css";
 
-const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 // A store logo is a 32 px circle: 96 px covers 3x screens, 160 px anything beyond. The default 240-1600 px list would send a 480 px file.
 const LOGO_WIDTHS = [96, 160];
 
