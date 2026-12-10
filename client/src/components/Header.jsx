@@ -145,15 +145,15 @@ export default function Header() {
       <div ref={rootRef} className={styles.root} inert={savedOpen ? "" : undefined} aria-hidden={savedOpen ? true : undefined}>
         <header className={styles.header}>
           <Container className={styles.bar}>
-<Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+            <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
             <div id="header-actions" className={styles.actionsSlot} />
-            {/* Wide screens: the location sits next to the logo. A phone shows it in a strip under the header instead (LocationStrip), where it has room. */}
-            <div className={styles.place} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
-              <LocationButton />
-            </div>
             <div className={styles.tools}>
+              {/* Wide screens: the location sits right beside the currency chip. A phone shows it in a strip under the header instead (LocationStrip), where it has room. */}
+              <div className={styles.place} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+                <LocationButton />
+              </div>
               {/* Wide screens: a small currency chip sits beside Saved (a phone shows it in the strip under the header). */}
               <div className={styles.cur} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <CurrencySwitcher compact />
