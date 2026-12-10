@@ -4,6 +4,7 @@ import { savedScroll, saveScroll } from "../lib/resultsMemory.js";
 import { useUiStore } from "../stores/ui.js";
 import { onSavedOpenRequest } from "../stores/savedUi.js";
 import { useGeoStore } from "../stores/geo.js";
+import { useCurrencyStore } from "../stores/currency.js";
 import { useRouteSeo } from "../hooks/useRouteSeo.js";
 import LocationDialog from "./LocationDialog.jsx";
 import Toaster from "./Toaster.jsx";
@@ -23,6 +24,7 @@ import styles from "./Layout.module.css";
 const SavedDrawer = lazy(loadSavedDrawer);
 
 export default function Layout() {
+  const currency = useCurrencyStore((s) => s.code);
   const { pathname, hash, key } = useLocation();
   const navType = useNavigationType();
   const { state } = useLocation();
@@ -76,7 +78,7 @@ export default function Layout() {
       <NeonStrip />
       <SeasonAmbient />
       <Header />
-      <div className={styles.content} {...behind}>
+      <div key={currency} className={styles.content} {...behind}>
         <SeasonRibbon />
         <OfflineBanner />
         <main id="main" tabIndex={-1} className={styles.main}>

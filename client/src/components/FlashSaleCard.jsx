@@ -2,7 +2,7 @@ import { memo, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faBolt, faCircleCheck, faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
-import { formatDistance } from "@epicmkt/shared";
+import { formatDistance, getDisplayCurrency } from "@epicmkt/shared";
 import { LazyImage, SaveButton } from "@epicmkt/ui";
 import { useCardLife } from "../hooks/useCardLife.js";
 import { useLiveStatus } from "../hooks/useLiveStatus.js";
@@ -54,7 +54,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
   const price = (
     <span className={styles.prices}>
       <span className={styles.sale}>
-        <span className={styles.cur}>{t("flash.currency")}</span>
+        <span className={styles.cur}>{getDisplayCurrency()}</span>
         {kes(pricing.salePrice)}
       </span>
       {pricing.savings > 0 && (
@@ -124,7 +124,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
           <span className={styles.tags}>
             {pricing.savings > 0 && (
               <span className={styles.save}>
-                {t("flash.save")} {t("flash.currency")} {kes(pricing.savings)}
+                {t("flash.save")} {getDisplayCurrency()} {kes(pricing.savings)}
               </span>
             )}
             {sale.quantityNote && <span className={styles.note}>{sale.quantityNote}</span>}

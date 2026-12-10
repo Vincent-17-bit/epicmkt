@@ -1,6 +1,8 @@
+import { fromKes, getDisplayCurrency } from "./currency.js";
 import { BUSINESS_TIME_ZONE, startOfDayUtcIso, zonedParts } from "./time.js";
 import { safeShopZone, shopDayInViewer, shopIntervalView, shopZoneLabel } from "./shopTime.js";
 import { addDays } from "./seller/exceptions.js";
+
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -62,13 +64,17 @@ export const directionsLink = (lat, lng) =>
  *   the data, not a missing value, so it returns `invalid` ("–") instead of
  *   passing for "KES 0".
  */
-export function formatKes(amount, { decimals = 2, empty = "KES 0", invalid = "–" } = {}) {
-  if (amount === null || amount === undefined) return empty;
+export function formatKes(amount, { decimals = 2, empty, invalid = "–" } = {}) {
+  const code = getDisplayCurrency();
+  if (amount === null || amount === undefined) return empty ?? `${code} 0`;
   const value = Number(amount);
   if (!Number.isFinite(value)) return invalid;
-  const rounded = Number(value.toFixed(decimals));
-  const places = Number.isInteger(rounded) ? 0 : decimals;
-  return `KES ${rounded.toLocaleString("en-KE", { minimumFractionDigits: places, maximumFractionDigits: places })}`;
+  // Stored in shillings; shown in the buyer's chosen currency. Dollars always keep cents, whatever `decimals` says.
+  const shown = fromKes(value, code);
+  const places2 = code === "KES" ? decimals : 2;
+  const rounded = Number(shown.toFixed(places2));
+  const places = Number.isInteger(rounded) ? 0 : places2;
+  return `${code} ${rounded.toLocaleString("en-KE", { minimumFractionDigits: places, maximumFractionDigits: places })}`;
 }
 
 export function distanceKm(a, b) {

@@ -1,4 +1,4 @@
-import { formatKes, isListed } from "@epicmkt/shared";
+import { formatKes, getDisplayCurrency, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot, faPlay, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
@@ -116,9 +116,9 @@ export default function ProductTile({
               {showFrom && <span className={styles.from}>{text.from}</span>}
               {showFrom && " "}
               <span className={styles.price}>
-                <span className={styles.cur}>KES</span>
+                <span className={styles.cur}>{getDisplayCurrency()}</span>
                 <span className="sr-only"> </span>
-                {formatKes(amount).replace(/^KES\s?/, "")}
+                {formatKes(amount).replace(/^[A-Z]{3}\s?/, "")}
                 {item.unit && <span className={styles.unit}>/{item.unit}</span>}
               </span>
               {onSale && !showFrom && (

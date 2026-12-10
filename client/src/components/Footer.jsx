@@ -12,6 +12,7 @@ import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { scrollToTop } from "../lib/scrollToTop.js";
 import { Logo, Container } from "@epicmkt/ui";
 import InstallApp from "./InstallApp.jsx";
+import CurrencySwitch from "./CurrencySwitch.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import styles from "./Footer.module.css";
 
@@ -152,6 +153,7 @@ export default function Footer() {
       </Container>
 
       <Container>
+        <CurrencySwitch />
         <InstallApp />
         <div className={styles.bottom}>
           <p className={styles.note}>{t("footer.note")}</p>

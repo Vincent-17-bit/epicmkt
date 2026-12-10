@@ -411,6 +411,8 @@ export default {
   "footer.whatsapp": "WhatsApp",
   "footer.support": "Support:",
   "footer.rights": "All rights reserved.",
+  "footer.currency.label": "Show prices in",
+  "footer.currency.note": "Converted from Kenya shillings at an approximate rate. You pay the seller in the price they listed.",
   "footer.install.title": "Get the EpicMKT app",
   "footer.install.hint": "Add it to your home screen. It opens in one tap and keeps working on a weak connection.",
   "footer.install.button": "Install app",
