@@ -229,8 +229,8 @@
   align-items: center;
   justify-content: center;
   height: 1.375rem;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: #ff0000;
+  color: #ffffff;
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -274,4 +274,13 @@
 
 .card[data-steady][data-compact] .price {
   font-size: 1rem;
+}
+
+.media[data-ribbon] .img {
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+.media[data-ribbon] {
+  background: #ffffff;
 }
