@@ -7,7 +7,7 @@ import FeaturedRows from "./FeaturedRows.jsx";
 import FilterBar from "./FilterBar.jsx";
 import { cardItemOf } from "./cardItem.js";
 import ActiveChips from "./ActiveChips.jsx";
-import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, deptKey, effectiveSort, featuredRows, inDepartment, isNew, productsLabel, rankServices, sortOptions } from "./serviceFilters.js";
+import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, deptKey, effectiveSort, featuredRows, inDepartment, isNew, productsLabel, rankServices, sortOptions, tidyLabel } from "./serviceFilters.js";
 import { EMPTY_STORE, activeChips, removeChip } from "./storeParams.js";
 import styles from "./Services.module.css";
 
@@ -44,6 +44,17 @@ export default function Services({ services: all, count, hitSection, focusSectio
   }, [text]);
 
   useEffect(() => setShown(PAGE_SIZE), [query, state.filters]);
+
+  const headRef = useRef(null);
+  const seen = useRef(query);
+  useEffect(() => {
+    if (seen.current === query) return;
+    seen.current = query;
+    const head = headRef.current;
+    if (!head || typeof head.getBoundingClientRect !== "function") return;
+    const top = head.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.5) head.scrollIntoView?.({ block: "start" });
+  }, [query]);
 
   const scoped = useMemo(() => inDepartment(listed, filters.dept), [listed, filters.dept]);
   const facets = useMemo(() => buildFacets(scoped, now), [scoped, now]);
@@ -96,7 +107,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
     commit({ ...state, page: n });
     document.getElementById("services")?.scrollIntoView?.({ block: "start" });
   };
-  const submit = () => commit({ ...state, query: text, page: 1 });
+  const submit = (word) => commit({ ...state, query: typeof word === "string" ? word : text, page: 1 });
   const clearText = () => {
     setText("");
     commit({ ...state, query: "", page: 1 });
@@ -105,16 +116,17 @@ export default function Services({ services: all, count, hitSection, focusSectio
   const suggestions = useMemo(() => (searching ? ranked.slice(0, 5) : []), [searching, ranked]);
   const showBar = canFilter && (chips.length > 0 || facets.sections.length > 1 || facets.price || facets.brands.length > 0 || facets.offers || facets.fresh);
   const card = (svc, extra = {}) => (renderCard ? renderCard(svc, { onSelect: () => onOpenItem?.(svc.id), ...extra }) : <ItemCard item={cardItemOf(svc, business)} onSelect={() => onOpenItem?.(svc.id)} labels={labels} disabled={preview} steady {...extra} />);
+  const tryCategories = useMemo(() => (searching && ranked.length === 0 ? buildFacets(listed, now).sections.slice(0, 5) : []), [searching, ranked, listed, now]);
   const anyActive = narrowed || searching;
 
   return (
     <section className={styles.shop} id="services" aria-labelledby="services-title">
       <div className={styles.results}>
         <FeaturedRows rows={rows} renderCard={card} disabled={preview} arrivalLabel={ARRIVAL} onSeeNew={() => change({ ...EMPTY_FILTERS, dept: filters.dept, fresh: true, sort: "newest" })} />
-        <header className={styles.head}>
+        <header className={styles.head} ref={headRef}>
           <h2 id="services-title" className={styles.title}>{`All products (${filters.dept ? scoped.length : total})`}</h2>
           {canFilter && (
-            <StoreSearch value={text} onChange={setText} onSubmit={submit} onClear={clearText} suggestions={suggestions} total={ranked.length} onPick={onOpenItem} disabled={preview} pending={text.trim() !== query.trim()} />
+            <StoreSearch value={text} onChange={setText} onSubmit={submit} onClear={clearText} suggestions={suggestions} total={ranked.length} onPick={onOpenItem} disabled={preview} pending={text.trim() !== query.trim()} storeId={business?.id ?? "store"} />
           )}
         </header>
         {showBar && <FilterBar facets={facets} filters={filters} departments={chips} dept={dept} disabled={preview} onChange={change} />}
@@ -138,6 +150,18 @@ export default function Services({ services: all, count, hitSection, focusSectio
             <p className={styles.emptyTitle}>{searching && ranked.length === 0 ? `No products match “${query.trim()}” in this store.` : "No products match those filters."}</p>
             <p>{searching && ranked.length === 0 ? "Check the spelling or try a more general word." : "Remove a filter to see more."}</p>
             {anyActive && <button type="button" className={styles.reset} onClick={clearAll}>Clear all</button>}
+            {tryCategories.length > 0 && (
+              <div className={styles.try}>
+                <span>Browse instead</span>
+                <ul className={styles.tryList}>
+                  {tryCategories.map((name) => (
+                    <li key={name}>
+                      <button type="button" className={styles.reset} onClick={() => { setText(""); commit({ query: "", page: 1, filters: { ...EMPTY_FILTERS, section: name, sort: state.filters.sort } }); }}>{tidyLabel(name)}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
         {visible.length > 0 && (

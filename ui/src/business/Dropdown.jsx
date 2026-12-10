@@ -19,8 +19,8 @@ export default function Dropdown({ label, value = "", count = 0, disabled = fals
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const room = window.innerWidth - EDGE * 2;
-    const w = Math.min(width, room);
-    const left = Math.max(EDGE, Math.min(rect.left, window.innerWidth - w - EDGE));
+    const w = window.innerWidth < 520 ? room : Math.min(width, room);
+    const left = w === room ? EDGE : Math.max(EDGE, Math.min(rect.left, window.innerWidth - w - EDGE));
     setPos({ left, top: rect.bottom + GAP, width: w, maxHeight: Math.max(160, window.innerHeight - rect.bottom - GAP - EDGE) });
   }, [width]);
 

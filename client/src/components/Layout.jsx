@@ -49,7 +49,7 @@ export default function Layout() {
 
   useEffect(() => {
     // Changing a filter rewrites the address in place; the page must stay where the shopper is reading.
-    if (navType === "REPLACE" && state?.keepScroll) return undefined;
+    if (navType !== "POP" && state?.keepScroll) return undefined;
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView();
       return undefined;

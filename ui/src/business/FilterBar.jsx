@@ -5,7 +5,7 @@ import styles from "./FilterBar.module.css";
 
 const FIND_AT = 8;
 
-function Options({ options, selected, multi, onPick, find, label }) {
+function Options({ options, selected, multi, onPick, find, label, onDone }) {
   const [text, setText] = useState("");
   const uid = useId();
   const shown = useMemo(() => {
@@ -32,6 +32,11 @@ function Options({ options, selected, multi, onPick, find, label }) {
         })}
         {shown.length === 0 && <li className={styles.none}>Nothing found</li>}
       </ul>
+      {multi && (
+        <div className={styles.actions}>
+          <button type="button" className={styles.apply} onClick={onDone}>Done</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -94,7 +99,7 @@ export default function FilterBar({ facets, filters, departments, dept, disabled
     ),
     brandOptions.length > 0 && (
       <Dropdown key="brand" label="Brand" count={filters.brands.length} disabled={disabled}>
-        <Options options={brandOptions} selected={filters.brands} multi label="Brand" find={brandOptions.length > FIND_AT} onPick={(v) => set({ brands: filters.brands.includes(v) ? filters.brands.filter((b) => b !== v) : [...filters.brands, v] })} />
+        {(close) => <Options options={brandOptions} selected={filters.brands} multi label="Brand" find={brandOptions.length > FIND_AT} onDone={close} onPick={(v) => set({ brands: filters.brands.includes(v) ? filters.brands.filter((b) => b !== v) : [...filters.brands, v] })} />}
       </Dropdown>
     ),
     facets.offers && (

@@ -330,3 +330,48 @@ describe("Services with a pager", () => {
     expect(screen.queryByText("Item 0")).toBeNull();
   });
 });
+
+describe("Services search behaviour", () => {
+  const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+
+  it("brings the results into view when a search lands while the page is scrolled elsewhere", async () => {
+    const scrolled = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrolled;
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ top: -400, bottom: 0, left: 0, right: 0, width: 0, height: 0 });
+    try {
+      render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} />);
+      fireEvent.change(screen.getByPlaceholderText("Search this store"), { target: { value: "beard" } });
+      await settle();
+      expect(scrolled).toHaveBeenCalled();
+    } finally {
+      rect.mockRestore();
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("offers categories to browse when nothing matches", async () => {
+    render(<Services services={[svc("a", "Fade cut", { section: "cuts" }), svc("b", "Wax", { section: "styling" })]} />);
+    fireEvent.change(screen.getByPlaceholderText("Search this store"), { target: { value: "helicopter" } });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Styling" }));
+    expect(screen.getByRole("button", { name: "Remove filter: styling" })).toBeInTheDocument();
+    expect(screen.getByText("1 product")).toBeInTheDocument();
+  });
+
+  it("remembers recent searches per store and runs one again", async () => {
+    window.localStorage.clear();
+    render(<Services services={[svc("a", "Fade cut"), svc("b", "Beard trim")]} business={{ id: "shop-1" }} />);
+    const box = screen.getByRole("combobox", { name: "Search this store" });
+    fireEvent.change(box, { target: { value: "beard" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    fireEvent.focus(box);
+    const recent = within(screen.getByRole("list", { name: "Recent searches" }));
+    fireEvent.click(recent.getByRole("button", { name: /beard/ }));
+    await settle();
+    expect(screen.getByText("1 product")).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem("epicmkt.recent.shop-1"))).toEqual(["beard"]);
+  });
+});

@@ -26,6 +26,7 @@
 .head {
   display: grid;
   gap: var(--space-3);
+  scroll-margin-top: calc(var(--header-h, 4rem) + 7rem);
 }
 
 .title {
@@ -157,4 +158,20 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
   border-radius: var(--radius-card);
+}
+
+.try {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tryList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

@@ -56,6 +56,7 @@ export default function Business() {
     queryKey: ["business", slug],
     queryFn: () => getBusiness(slug),
     retry: false,
+    staleTime: 30_000,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true
   });
@@ -99,7 +100,7 @@ export default function Business() {
   }, [data, location.hash]);
 
   const store = useMemo(() => parseStore(searchParams), [searchParams]);
-  const setStore = (next, { replace = false } = {}) => setSearchParams((prev) => writeStore(prev, next), { replace, state: location.state });
+  const setStore = (next, { replace = false } = {}) => setSearchParams((prev) => writeStore(prev, next), { replace, state: { ...location.state, keepScroll: true } });
 
   const openItem = (id) =>
     setSearchParams(

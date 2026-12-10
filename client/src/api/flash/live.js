@@ -673,12 +673,15 @@ const viewsByItem = async (businessId) => {
 let categoriesCache = null;
 
 export async function getBusiness(ref, origin = null) {
+  categoriesCache ??= getCategories();
   const row = await findBusiness(ref);
   if (!row) throw new NotFoundError("Business not found");
-  categoriesCache ??= getCategories();
-  const [categories, items, chips, deals, photos, staff, slots, views] = await Promise.all([
+  const itemsRead = supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
+  const lowsRead = itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id)));
+  const [categories, items, lows, chips, deals, photos, staff, slots, views] = await Promise.all([
     categoriesCache,
-    supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap),
+    itemsRead,
+    lowsRead,
     chipsByItem(row.id),
     dealsForStore(row.id, row.timezone),
     optionalRows("public_gallery_photos", row.id, "sort"),
@@ -686,7 +689,6 @@ export async function getBusiness(ref, origin = null) {
     optionalRows("public_timetable", row.id, "start_time"),
     viewsByItem(row.id)
   ]);
-  const lows = await tierFromFor((items ?? []).map((item) => item.id));
   const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null, views: views.get(item.id) ?? 0 }));
   const team = teamOf(staff, services);
   const business = businessOf(row, {
