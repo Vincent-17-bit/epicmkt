@@ -487,3 +487,17 @@
 .tileSave .offerLow {
   top: calc(clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px + 1.75em);
 }
+
+.tileSave:has([data-ribbon]) .save {
+  top: calc(1.375rem + clamp(4px, 2.6cqw, 8px));
+}
+
+.tileSave:has([data-ribbon]) .tag,
+.tileSave:has([data-ribbon]) .offer {
+  top: calc(1.375rem + clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px);
+}
+
+.tileSave:has([data-ribbon]) .tag + .offer,
+.tileSave:has([data-ribbon]) .offerLow {
+  top: calc(1.375rem + clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px + 1.75em);
+}
