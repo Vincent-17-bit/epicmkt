@@ -48,6 +48,40 @@
   user-select: none;
 }
 
+.ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.375rem;
+  background: #ff0000;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.media[data-ribbon] {
+  background: #ffffff;
+}
+
+.media[data-ribbon] .img {
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+.media[data-ribbon] .sale,
+.media[data-ribbon] .offer,
+.media[data-ribbon] .tag {
+  top: calc(1.375rem + clamp(6px, 3.6cqw, 10px));
+}
+
 .sale {
   position: absolute;
   top: clamp(6px, 3.6cqw, 10px);

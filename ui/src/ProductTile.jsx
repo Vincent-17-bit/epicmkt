@@ -79,6 +79,7 @@ export default function ProductTile({
   priority = false,
   onClick,
   tag = null,
+  ribbon = null,
   action = null,
   className = ""
 }) {
@@ -132,7 +133,8 @@ export default function ProductTile({
           );
 
   const picture = (
-      <span className={styles.media}>
+      <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>
+        {ribbon && <span className={styles.ribbon}>{ribbon}</span>}
         <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} />
         {onSale && !showFrom && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flash)}

@@ -5,7 +5,7 @@ export default function StoreItemCard({ svc, business, onSelect, ribbon }) {
   return (
     <ProductTile
       item={cardItemOf(svc, business)}
-      tag={ribbon}
+      ribbon={ribbon}
       onClick={(e) => {
         e.preventDefault();
         onSelect?.();
