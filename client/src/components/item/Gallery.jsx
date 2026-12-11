@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ItemGallery } from "@epicmkt/ui";
 import { focusMediaId, zoomOptions } from "@epicmkt/shared";
 import { useZoomSettings } from "../../api/zoomSettings.js";
+import { PhotoSave } from "./SaveItem.jsx";
 
 // Gallery slot: the item's photos and videos. `slot` is what ItemView hands every part it draws (item, t). Nothing to show without an item.
 // When the buyer picks a size, type or colour that has its own photo, the gallery jumps to it (focusMediaId says which one wins).
@@ -20,5 +21,10 @@ export default function Gallery({ ctx, slot }) {
     })
     .filter(Boolean)
     .join(" · ");
-  return <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} />;
+  return (
+    <div style={{ position: "relative" }}>
+      <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} />
+      {ctx && <PhotoSave ctx={ctx} />}
+    </div>
+  );
 }

@@ -25,6 +25,16 @@ export function FooterSave({ ctx, icon = false }) {
   );
 }
 
+export function PhotoSave({ ctx }) {
+  const s = useItemSave(ctx);
+  if (!s) return null;
+  return (
+    <button type="button" className={styles.photoBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-testid="save-photo">
+      <Heart filled={s.saved} size={22} />
+    </button>
+  );
+}
+
 // Save, in the seller card, beside Share and Report price.
 export function CardSave({ ctx, className }) {
   const s = useItemSave(ctx);
