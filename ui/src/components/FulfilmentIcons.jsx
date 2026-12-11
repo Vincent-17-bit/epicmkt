@@ -7,25 +7,27 @@ const ICONS = { delivery: faTruckFast, overseas: faPlaneDeparture, pickup: faLoc
 
 export const FULFILMENT_LABELS = {
   group: "Ways to get it",
-  delivery: "Local delivery",
+  delivery: "Local dispatch",
   overseas: "Ships overseas",
   pickup: "Pickup"
 };
 
 /**
- * The ways a buyer can get an item, as icons only: a truck (local dispatch), a plane (overseas), a pin (pickup). A pickup-only item
- * shows just the pin. Each icon carries its words for screen readers and as a tooltip, so nothing depends on colour or on guessing.
- * Draws nothing when the shop's setting did not reach the card (see fulfilmentOf).
+ * How a buyer can get an item, as a line under the store name: a coloured icon, with its short words when there is room.
+ * truck = local dispatch, plane = overseas, pin = pickup. One way always carries its words ("Local dispatch"); two or three
+ * show icons only on a narrow phone card and add the words as the card widens (container query, see the css). The words are
+ * always in the page for screen readers. Draws nothing when the shop's setting did not reach the card (see fulfilmentOf).
  */
 export default function FulfilmentIcons({ business, item, labels = FULFILMENT_LABELS, className = "" }) {
   const ways = fulfilmentOf({ business, item });
   if (ways.length === 0) return null;
   const text = { ...FULFILMENT_LABELS, ...labels };
   return (
-    <span className={`${styles.row} ${className}`} role="group" aria-label={text.group} data-fulfilment={ways.join(" ")}>
+    <span className={`${styles.row} ${className}`} role="group" aria-label={text.group} data-count={ways.length} data-fulfilment={ways.join(" ")}>
       {ways.map((way) => (
-        <span key={way} className={styles.icon} data-way={way} title={text[way]} role="img" aria-label={text[way]}>
-          <FontAwesomeIcon icon={ICONS[way]} aria-hidden="true" />
+        <span key={way} className={styles.way} data-way={way} title={text[way]}>
+          <FontAwesomeIcon icon={ICONS[way]} aria-hidden="true" className={styles.glyph} />
+          <span className={styles.label}>{text[way]}</span>
         </span>
       ))}
     </span>

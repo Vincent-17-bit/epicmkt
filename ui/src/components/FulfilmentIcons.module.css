@@ -1,36 +1,70 @@
 /*
- * Delivery icons on a product card: one frosted pill holding up to three bare icons (truck, plane, pin), laid over the picture so the
- * text below never gets an extra row. Sized from the card's own width (cqw): a two-up phone card and a five-up desktop card both read.
- * The pill's own surface keeps the icons legible on any photo, light or dark.
+ * The delivery line of a product card, under the store name. Each way is a tinted pill: a coloured icon, and its short words
+ * when there is room. Sized from the card's own width (cqw), never wraps, and holds one fixed height so cards line up.
+ *
+ *   one way           icon + words on every card ("Local dispatch")
+ *   two or three      icons only on a narrow phone card; words join as the card widens (min 200px for two, 300px for three)
  */
 .row {
-  --h: clamp(24px, 14cqw, 30px);
-  display: inline-flex;
+  --h: clamp(22px, 11.5cqw, 26px);
+  display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: clamp(7px, 4.6cqw, 10px);
-  height: var(--h);
-  padding: 0 clamp(9px, 5.4cqw, 12px);
-  border-radius: var(--radius-pill, 999px);
-  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.04);
-  backdrop-filter: blur(6px);
-  font-size: calc(var(--h) * 0.5);
-  pointer-events: none;
+  gap: clamp(4px, 2.4cqw, 6px);
+  min-width: 0;
+  min-height: var(--h);
 }
 
-.icon {
-  display: grid;
+.way {
+  --tone: var(--text-muted);
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  color: var(--text-muted);
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: var(--h);
+  height: var(--h);
+  padding: 0 calc(var(--h) * 0.27);
+  border-radius: var(--radius-pill, 999px);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-size: clamp(0.6875rem, 5.2cqw, 0.78rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* Meaning by shape first; colour only helps. */
-.icon[data-way="delivery"] {
-  color: var(--status-ok);
+.way[data-way="delivery"] { --tone: var(--status-ok); }
+.way[data-way="overseas"] { --tone: var(--primary); }
+.way[data-way="pickup"] { --tone: var(--text-muted); }
+
+.glyph {
+  flex: none;
+  font-size: calc(var(--h) * 0.5);
 }
 
-.icon[data-way="overseas"] {
-  color: var(--primary);
+/* The words: visually hidden but still read aloud, until there is room for them. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row[data-count="1"] .label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+@container (min-width: 200px) {
+  .row[data-count="2"] .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
+@container (min-width: 300px) {
+  .row[data-count="3"] .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }

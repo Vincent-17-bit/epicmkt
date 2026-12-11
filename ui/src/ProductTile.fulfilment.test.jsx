@@ -13,7 +13,7 @@ const item = (business, over = {}) => ({
   business: { name: "Mama Pima Kitchen", ...business },
   ...over
 });
-const ways = () => screen.queryAllByRole("img").map((n) => n.getAttribute("aria-label"));
+const ways = () => screen.queryAllByRole("group", { name: "Ways to get it" }).flatMap((g) => [...g.querySelectorAll("[data-way]")].map((n) => n.getAttribute("title")));
 
 describe("ProductTile delivery icons", () => {
   it("shows only the pin for a pickup-only shop", () => {
@@ -23,7 +23,7 @@ describe("ProductTile delivery icons", () => {
 
   it("shows truck, plane and pin for a shop with local dispatch, overseas and pickup", () => {
     render(<ProductTile item={item({ delivery: { offers: true, overseas: OVERSEAS } })} href="/x" />);
-    expect(ways()).toEqual(["Local delivery", "Ships overseas", "Pickup"]);
+    expect(ways()).toEqual(["Local dispatch", "Ships overseas", "Pickup"]);
   });
 
   it("shows only the pin for an item marked pickup only, whatever its shop offers", () => {
