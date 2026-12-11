@@ -86,10 +86,10 @@ async function fromRpc() {
 async function fromViews() {
   const [rows, businesses, sales, sizeValues] = await Promise.all([
     restAll(
-      "public_items?select=id,business_id,name,description,section,price,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count&order=created_at.desc,id.asc",
+      "public_items?select=id,business_id,name,description,section,price,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count,delivery,local_only,blocked_countries&order=created_at.desc,id.asc",
       { max: MAX_ITEMS }
     ),
-    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone&order=id"),
+    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone,delivery&order=id"),
     restAll("public_flash_sales?select=id,item_id,sale_price,starts_at,ends_at,headline&order=id").catch(() => []),
     // The stored scale values of every item's sizes, in one call (migration 0110), so the Size filter keeps working on this path. If the
     // function is missing or slow there are simply no size facets; nothing else changes.
@@ -126,6 +126,9 @@ async function fromViews() {
       has_price_range: r.price_min !== null && r.price_min !== undefined && r.price_high !== null && r.price_high !== undefined ? Number(r.price_min) < Number(r.price_high) : false,
       has_options: r.has_options === true,
       option_count: Number.isInteger(r.option_count) && r.option_count > 0 ? r.option_count : null,
+      delivery_override: r.delivery ?? null,
+      local_only: r.local_only === true,
+      blocked_countries: Array.isArray(r.blocked_countries) ? r.blocked_countries : [],
       size_values: Array.isArray(sizeValues[r.id]) && sizeValues[r.id].length ? sizeValues[r.id] : null,
       sale_id: s?.id ?? null,
       sale_price: s?.sale_price ?? null,
@@ -154,7 +157,10 @@ function buildSnapshot({ items, businesses, truncated }) {
         isOpen: false,
         // Open round the clock every day: the "Open 24 hours" filter. Fixed by the weekly hours, so read once here.
         open24: isOpenAllDay(b.hours ?? {}),
-        statusLine: ""
+        statusLine: "",
+        // The shop's own delivery and overseas setting, as the database public_businesses gives it: what the card's delivery icons read.
+        // Left out (not guessed) when the database did not send it, so a card then draws no icon rather than a wrong one.
+        ...(b.delivery && typeof b.delivery === "object" ? { delivery: b.delivery } : {})
       },
       hours: b.hours,
       exceptions: b.exceptions
@@ -185,6 +191,11 @@ function buildSnapshot({ items, businesses, truncated }) {
       videoPaths: Array.isArray(row.video_paths) ? row.video_paths : [],
       // Stored scale values of the item's sizes (migration 0110): what the Size filter groups and counts. Absent for an item with none.
       ...(Array.isArray(row.size_values) && row.size_values.length ? { sizeValues: row.size_values } : {}),
+      // How this item can be had, beside its shop's setting (business.delivery): the item's own mode (custom: delivered, none: pickup
+      // only), and its Kenya-only / blocked-country choices for overseas. Only what the seller set is sent.
+      ...(row.delivery_override && typeof row.delivery_override === "object" ? { deliveryOverride: row.delivery_override } : {}),
+      ...(row.local_only === true ? { localOnly: true } : {}),
+      ...(Array.isArray(row.blocked_countries) && row.blocked_countries.length ? { blockedCountries: row.blocked_countries } : {}),
       priceType: row.price_type ?? "fixed",
       unit: row.unit ?? null,
       regularPrice: regular,

@@ -88,6 +88,8 @@ export * from "./planLimits.js";
 
 export * from "./delivery.js";
 export * from "./shipping.js";
+// Which ways a buyer can get an item (delivery, overseas, pickup), for the icons on a product card.
+export * from "./fulfilment.js";
 // Item page sections the seller sets: delivery for one item, notes, picture gallery, "From the brand", "What's included" names (migration 0138).
 export * from "./item/page.js";
 export * from "./demand.js";

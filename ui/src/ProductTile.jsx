@@ -8,6 +8,7 @@ import { cardBlurb, coverUrl } from "./lib/media.js";
 import LazyImage from "./components/LazyImage.jsx";
 import StockTag from "./components/StockTag.jsx";
 import SaveButton from "./components/SaveButton.jsx";
+import FulfilmentIcons from "./components/FulfilmentIcons.jsx";
 import styles from "./ProductTile.module.css";
 
 const DEFAULT_LABELS = {
@@ -52,6 +53,8 @@ const SWATCHES = 5;
  *   facts      ["30 W", "12 h playtime"]  one muted line under the name
  *   swatches   [{ label, color }]        up to five dots and "+3"
  *   delivery   { kind: "delivery" | "pickup" | "place", text }   a truck for delivery, a pin otherwise
+ *   fulfilment true (default) draws the delivery icons read from the item and its shop: truck (local dispatch), plane (overseas),
+ *              pin (pickup). Pass false for a listing that is not a product (a service).
  *   cta        "See options"             a quiet button at the foot (hidden on narrow cards)
  *   titleLines 2 (default) or 3;  blurb false hides the short description after the name;  priority loads the picture first
  *   onClick    called when the card is opened (search logs the position)
@@ -73,6 +76,7 @@ export default function ProductTile({
   facts = null,
   swatches = null,
   delivery = null,
+  fulfilment = true,
   cta = null,
   titleLines = 2,
   blurb: showBlurb = true,
@@ -175,6 +179,7 @@ export default function ProductTile({
 
         <span className={styles.foot}>
           {priceBlock}
+          {fulfilment && <FulfilmentIcons business={store} item={item} className={styles.fulfilment} />}
           {delivery?.text && (
             <span className={styles.delivery} data-kind={delivery.kind}>
               <FontAwesomeIcon icon={delivery.kind === "delivery" ? faTruck : faLocationDot} aria-hidden="true" className={styles.lineIcon} />

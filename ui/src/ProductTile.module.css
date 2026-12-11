@@ -501,3 +501,8 @@
 .tileSave:has([data-ribbon]) .offerLow {
   top: calc(1.375rem + clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px + 1.75em);
 }
+
+/* ---- delivery icons ---- */
+.fulfilment {
+  margin-top: clamp(1px, 1cqw, 3px);
+}
