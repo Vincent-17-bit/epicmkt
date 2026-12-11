@@ -33,7 +33,7 @@
 }
 
 /* On the narrowest phones the pin alone is the button; the full name stays in its accessible label. */
-@media (max-width: 24.9375rem) {
+@media (max-width: 29.9375rem) {
   .btn {
     position: relative;
     justify-content: center;

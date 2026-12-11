@@ -5,8 +5,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   height: 22px;
-  padding: 0 6px;
+  padding: 0 7px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
@@ -17,6 +18,23 @@
   line-height: 1;
   letter-spacing: 0.03em;
   transition: background-color var(--dur) ease;
+}
+
+.icon {
+  flex: none;
+  font-size: 0.5625rem;
+  opacity: 0.65;
+}
+
+/* The very narrowest phones keep just the code. */
+@media (max-width: 22.4375rem) {
+  .icon {
+    display: none;
+  }
+
+  .btn {
+    padding: 0 6px;
+  }
 }
 
 .btn::after {

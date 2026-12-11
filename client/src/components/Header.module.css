@@ -78,3 +78,15 @@
 .locate {
   display: contents;
 }
+
+/* On phones the mark is a little smaller, so the tools breathe. */
+@media (max-width: 24.9375rem) {
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand > span {
+    gap: 0.5rem;
+  }
+}
