@@ -1,36 +1,36 @@
 /*
- * Delivery icons on a product card. Icons only, at most three, never wrapping: sized from the card's own width (cqw), so a card
- * two-up on a 320 px phone and one five-up on a desktop both read well. The row has a fixed height, so cards in a row line up
- * whether it is drawn or not.
+ * Delivery icons on a product card: one frosted pill holding up to three bare icons (truck, plane, pin), laid over the picture so the
+ * text below never gets an extra row. Sized from the card's own width (cqw): a two-up phone card and a five-up desktop card both read.
+ * The pill's own surface keeps the icons legible on any photo, light or dark.
  */
 .row {
-  --size: clamp(20px, 12.5cqw, 26px);
-  display: flex;
+  --h: clamp(24px, 14cqw, 30px);
+  display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: clamp(4px, 2.6cqw, 6px);
-  min-height: var(--size);
+  gap: clamp(7px, 4.6cqw, 10px);
+  height: var(--h);
+  padding: 0 clamp(9px, 5.4cqw, 12px);
+  border-radius: var(--radius-pill, 999px);
+  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.04);
+  backdrop-filter: blur(6px);
+  font-size: calc(var(--h) * 0.5);
+  pointer-events: none;
 }
 
 .icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: var(--surface-2, color-mix(in srgb, var(--text) 7%, transparent));
   color: var(--text-muted);
-  font-size: calc(var(--size) * 0.46);
 }
 
-/* Meaning by shape first; colour only helps: dispatch is the "yes, it comes to you" green, the others stay quiet. */
+/* Meaning by shape first; colour only helps. */
 .icon[data-way="delivery"] {
-  background: color-mix(in srgb, var(--status-ok) 14%, transparent);
   color: var(--status-ok);
 }
 
 .icon[data-way="overseas"] {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
   color: var(--primary);
 }

@@ -145,6 +145,7 @@ export default function ProductTile({
         {tag && <span className={styles.tag}>{tag}</span>}
         <OfferChip offer={item.offer} className={`${styles.offer} ${tag ? styles.offerLow : ""} ${onSale && !showFrom ? styles.offerBesideSale : ""}`} labels={text.offerChip} />
         <StockTag item={item} labels={text} className={styles.stockTag} onPicture lifted={Boolean(item.flash?.sale)} />
+        {fulfilment && <FulfilmentIcons business={store} item={item} className={styles.onPicture} />}
         {hasVideo && (
           <span className={styles.video} title={text.videos}>
             <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
@@ -179,7 +180,6 @@ export default function ProductTile({
 
         <span className={styles.foot}>
           {priceBlock}
-          {fulfilment && <FulfilmentIcons business={store} item={item} className={styles.fulfilment} />}
           {delivery?.text && (
             <span className={styles.delivery} data-kind={delivery.kind}>
               <FontAwesomeIcon icon={delivery.kind === "delivery" ? faTruck : faLocationDot} aria-hidden="true" className={styles.lineIcon} />

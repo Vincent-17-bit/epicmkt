@@ -502,7 +502,25 @@
   top: calc(1.375rem + clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px + 1.75em);
 }
 
-/* ---- delivery icons ---- */
-.fulfilment {
-  margin-top: clamp(1px, 1cqw, 3px);
+/* ---- delivery icons: a frosted pill on the picture's bottom right. Bottom left already holds the flash timer and stock tag, top
+   left the discount, top right the heart and offer. A video's play mark rides above the pill when both are there. ---- */
+.onPicture {
+  position: absolute;
+  right: clamp(6px, 3.6cqw, 10px);
+  bottom: clamp(6px, 3.6cqw, 10px);
+  z-index: 2;
+}
+
+.tile:has(.onPicture) .video {
+  bottom: calc(clamp(6px, 3.6cqw, 10px) + clamp(24px, 14cqw, 30px) + 6px);
+}
+
+/* A stock tag or flash timer holds the bottom left: the pill rises above it instead of running into it on a narrow card. */
+.tile:has([data-stock-tag]) .onPicture,
+.tile:has(.flash) .onPicture {
+  bottom: calc(clamp(6px, 3.6cqw, 10px) + clamp(24px, 14cqw, 30px) + 6px);
+}
+
+.tile:has(.onPicture):is(:has([data-stock-tag]), :has(.flash)) .video {
+  bottom: calc(clamp(6px, 3.6cqw, 10px) + 2 * (clamp(24px, 14cqw, 30px) + 6px));
 }
