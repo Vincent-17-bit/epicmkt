@@ -16,7 +16,7 @@ function fullList() {
   return promise;
 }
 
-export const STRONG = 0.6;
+export const STRONG = 0.78;
 
 export async function searchByImage(embedding, { limit = 48 } = {}) {
   if (!isLive()) return { products: [], demo: true };
