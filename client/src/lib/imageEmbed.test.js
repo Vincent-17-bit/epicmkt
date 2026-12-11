@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { DIM, ImageError, checkFile, cropBox, embedImage, normalize, squareLayout } from "./imageEmbed.js";
+
+const file = (name, type, size = 1000) => ({ name, type, size });
+
+describe("checkFile", () => {
+  it("accepts common photo types", () => {
+    for (const f of [file("a.jpg", "image/jpeg"), file("a.png", "image/png"), file("a.webp", "image/webp"), file("camera", "image/jpeg")]) {
+      expect(checkFile(f)).toBe(f);
+    }
+  });
+  it("accepts a pasted image with no name", () => {
+    expect(() => checkFile(file("", "image/png"))).not.toThrow();
+  });
+  it("names HEIC clearly", () => {
+    expect(() => checkFile(file("IMG_1.HEIC", ""))).toThrow(expect.objectContaining({ code: "heic" }));
+    expect(() => checkFile(file("a", "image/heif"))).toThrow(expect.objectContaining({ code: "heic" }));
+  });
+  it("rejects non-images, empty and huge files", () => {
+    expect(() => checkFile(file("a.pdf", "application/pdf"))).toThrow(expect.objectContaining({ code: "type" }));
+    expect(() => checkFile(file("a.jpg", "image/jpeg", 0))).toThrow(expect.objectContaining({ code: "empty" }));
+    expect(() => checkFile(file("a.jpg", "image/jpeg", 16 * 1024 * 1024))).toThrow(expect.objectContaining({ code: "size" }));
+    expect(() => checkFile(null)).toThrow(ImageError);
+  });
+});
+
+describe("squareLayout", () => {
+  it("pads a wide photo and keeps all of it", () => {
+    expect(squareLayout(400, 200, 224)).toEqual({ dx: 0, dy: 56, dw: 224, dh: 112 });
+  });
+  it("pads a tall photo", () => {
+    expect(squareLayout(100, 400, 224)).toEqual({ dx: 84, dy: 0, dw: 56, dh: 224 });
+  });
+  it("fills a square photo", () => {
+    expect(squareLayout(500, 500, 224)).toEqual({ dx: 0, dy: 0, dw: 224, dh: 224 });
+  });
+  it("never produces a zero side", () => {
+    const l = squareLayout(10000, 1, 224);
+    expect(l.dh).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("cropBox", () => {
+  it("is the whole photo without a crop", () => {
+    expect(cropBox(800, 600, null)).toEqual({ sx: 0, sy: 0, sw: 800, sh: 600 });
+  });
+  it("maps a normalised box to pixels and clamps it inside the photo", () => {
+    expect(cropBox(1000, 500, { x: 0.5, y: 0.2, w: 0.25, h: 0.5 })).toEqual({ sx: 500, sy: 100, sw: 250, sh: 250 });
+    expect(cropBox(1000, 500, { x: 0.9, y: 0.9, w: 0.5, h: 0.5 })).toEqual({ sx: 900, sy: 450, sw: 100, sh: 50 });
+    expect(cropBox(100, 100, { x: -1, y: 2, w: 0, h: 0 }).sw).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("normalize", () => {
+  it("returns a unit vector", () => {
+    const v = normalize([3, 4]);
+    expect(v[0]).toBeCloseTo(0.6);
+    expect(Math.hypot(...v)).toBeCloseTo(1);
+  });
+  it("rejects a zero vector", () => {
+    expect(() => normalize([0, 0])).toThrow(ImageError);
+  });
+});
+
+describe("embedImage", () => {
+  const vector = Array.from({ length: DIM }, (_, i) => i / DIM);
+  it("runs prepare then the embedder and checks the size", async () => {
+    const calls = [];
+    const out = await embedImage(file("a.jpg", "image/jpeg"), {
+      crop: { x: 0, y: 0, w: 1, h: 1 },
+      prepare: async (f, c) => (calls.push(c), "canvas"),
+      embedder: async (canvas) => (calls.push(canvas), vector)
+    });
+    expect(out).toHaveLength(DIM);
+    expect(calls[1]).toBe("canvas");
+  });
+  it("fails on a wrong-sized vector", async () => {
+    await expect(embedImage(file("a.jpg", "image/jpeg"), { prepare: async () => 1, embedder: async () => [1, 2] })).rejects.toMatchObject({ code: "embed" });
+  });
+  it("fails before decoding when the file is bad", async () => {
+    await expect(embedImage(file("a.pdf", "application/pdf"), { prepare: async () => 1, embedder: async () => vector })).rejects.toMatchObject({ code: "type" });
+  });
+});
