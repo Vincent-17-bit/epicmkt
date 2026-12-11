@@ -30,12 +30,14 @@ export default function FeaturedRows({ rows, renderCard, onSeeAll, disabled, arr
         return (
           <section key={row.id} className={`${styles.row} ${strip ? styles.stripRow : ""}`} data-row={row.id} aria-labelledby={`featured-${row.id}`}>
             <h3 id={`featured-${row.id}`} className={strip ? styles.hidden : styles.title}>{row.title}</h3>
-            <Scroller label={row.title.toLowerCase()} className={strip ? styles.small : styles.normal}>
-              {strip && <ArrivalsTile key="tile" onSeeAll={() => onSeeAll?.(row.id)} disabled={disabled} title={row.title} hint={fresh ? "Just added to this store" : "The newest in this store"} action="See all" />}
-              {row.items.map((svc) => (
-                <div key={svc.id} className={styles.slot}>{renderCard(svc, fresh ? { ribbon: arrivalLabel, compact: true } : strip ? { compact: true } : {})}</div>
-              ))}
-            </Scroller>
+            <div className={strip ? styles.stripBody : styles.normal}>
+              {strip && <ArrivalsTile onSeeAll={() => onSeeAll?.(row.id)} disabled={disabled} title={row.title} hint={fresh ? "Just added to this store" : "The newest in this store"} action="See all" />}
+              <Scroller label={row.title.toLowerCase()}>
+                {row.items.map((svc) => (
+                  <div key={svc.id} className={styles.slot}>{renderCard(svc, strip ? { ribbon: arrivalLabel, compact: true } : {})}</div>
+                ))}
+              </Scroller>
+            </div>
           </section>
         );
       })}

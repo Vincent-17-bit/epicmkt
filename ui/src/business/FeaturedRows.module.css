@@ -34,10 +34,15 @@
   height: 100%;
 }
 
-.small {
+.stripBody {
   --cell: 8.75rem;
   --scroll-gap: var(--space-1);
   --tile-pad: clamp(5px, 3.4cqw, 9px);
+  display: grid;
+  grid-template-columns: var(--cell) minmax(0, 1fr);
+  gap: var(--space-1);
+  align-items: stretch;
+  min-width: 0;
 }
 
 .normal {
@@ -45,7 +50,7 @@
 }
 
 @container biz (min-width: 45rem) {
-  .small {
+  .stripBody {
     --cell: 9.5rem;
   }
 
