@@ -9,14 +9,19 @@ export const FULFILMENT_LABELS = {
   group: "Ways to get it",
   delivery: "Local dispatch",
   overseas: "Ships overseas",
-  pickup: "Pickup"
+  pickup: "Pickup",
+  // The shorter words used beside the "+N" chip on a narrow phone card, where the full words would not fit
+  deliveryShort: "Dispatch",
+  overseasShort: "Overseas",
+  pickupShort: "Pickup"
 };
 
 /**
- * How a buyer can get an item, as a line under the store name: a coloured icon, with its short words when there is room.
- * truck = local dispatch, plane = overseas, pin = pickup. One way always carries its words ("Local dispatch"); two or three
- * show icons only on a narrow phone card and add the words as the card widens (container query, see the css). The words are
- * always in the page for screen readers. Draws nothing when the shop's setting did not reach the card (see fulfilmentOf).
+ * How a buyer can get an item, as a line under the store name. truck = local dispatch, plane = overseas, pin = pickup.
+ * The first way always carries its words, so the line never reads as a row of unlabelled icons. Beside it, by card width
+ * (container queries, see the css): a narrow phone card adds a "+N" chip; a medium card adds the rest as icons; a wide card
+ * spells every way out. The words of every way are always in the page for screen readers. Draws nothing when the shop's setting
+ * did not reach the card (see fulfilmentOf).
  */
 export default function FulfilmentIcons({ business, item, labels = FULFILMENT_LABELS, className = "" }) {
   const ways = fulfilmentOf({ business, item });
@@ -27,9 +32,13 @@ export default function FulfilmentIcons({ business, item, labels = FULFILMENT_LA
       {ways.map((way) => (
         <span key={way} className={styles.way} data-way={way} title={text[way]}>
           <FontAwesomeIcon icon={ICONS[way]} aria-hidden="true" className={styles.glyph} />
-          <span className={styles.label}>{text[way]}</span>
+          <span className={styles.label}>
+            <span className={styles.full}>{text[way]}</span>
+            <span className={styles.short} aria-hidden="true">{text[`${way}Short`]}</span>
+          </span>
         </span>
       ))}
+      {ways.length > 1 && <span className={styles.more} aria-hidden="true">+{ways.length - 1}</span>}
     </span>
   );
 }

@@ -1,9 +1,11 @@
 /*
- * The delivery line of a product card, under the store name. Each way is a tinted pill: a coloured icon, and its short words
- * when there is room. Sized from the card's own width (cqw), never wraps, and holds one fixed height so cards line up.
+ * The delivery line of a product card, under the store name. Each way is a tinted pill: a coloured icon and, for the first way,
+ * always its short words, so the line is never a row of unlabelled icons. Sized from the card's own width (cqw), never wraps, and
+ * holds one fixed height so cards line up.
  *
- *   one way           icon + words on every card ("Local dispatch")
- *   two or three      icons only on a narrow phone card; words join as the card widens (min 200px for two, 300px for three)
+ *   narrow card (phone, two-up)   first way with its words, then a "+N" chip for the others
+ *   from 190px                    first way with its words, the others as icons
+ *   wide enough for all           every way spelled out (two ways from 210px, three from 420px)
  */
 .row {
   --h: clamp(22px, 11.5cqw, 26px);
@@ -15,8 +17,8 @@
   min-height: var(--h);
 }
 
-.way {
-  --tone: var(--text-muted);
+.way,
+.more {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -26,12 +28,16 @@
   height: var(--h);
   padding: 0 calc(var(--h) * 0.27);
   border-radius: var(--radius-pill, 999px);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
-  color: var(--tone);
   font-size: clamp(0.6875rem, 5.2cqw, 0.78rem);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+}
+
+.way {
+  --tone: var(--text-muted);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
 }
 
 .way[data-way="delivery"] { --tone: var(--status-ok); }
@@ -43,28 +49,63 @@
   font-size: calc(var(--h) * 0.5);
 }
 
-/* The words: visually hidden but still read aloud, until there is room for them. */
-.label {
+.more {
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  color: var(--text-muted);
+}
+
+/* Visually hidden but still read aloud. */
+.way:not(:first-child),
+.way:not(:first-child) .label,
+.label.quiet {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
+  padding: 0;
+  border: 0;
 }
 
-.row[data-count="1"] .label {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
+.way:first-child .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+
+/* Beside the "+N" chip (narrow card, two or three ways) the first way uses its shorter word; its full words stay for screen readers. */
+.short { display: none; }
+.row:not([data-count="1"]) .way:first-child .short { display: inline; }
+.row:not([data-count="1"]) .way:first-child .full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-@container (min-width: 200px) {
-  .row[data-count="2"] .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+@container (min-width: 190px) {
+  .more { display: none; }
+  .row:not([data-count="1"]) .way:first-child .short { display: none; }
+  .row:not([data-count="1"]) .way:first-child .full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .way:not(:first-child) {
+    position: static;
+    width: auto;
+    height: var(--h);
+    overflow: visible;
+    clip-path: none;
+    padding: 0 calc(var(--h) * 0.27);
+  }
+  /* the others are icons only: their words stay for screen readers */
+  .way:not(:first-child) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
-@container (min-width: 300px) {
-  .row[data-count="3"] .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+@container (min-width: 210px) {
+  .row[data-count="2"] .way:not(:first-child) .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
+@container (min-width: 420px) {
+  .row[data-count="3"] .way:not(:first-child) .label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
