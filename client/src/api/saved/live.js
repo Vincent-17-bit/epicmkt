@@ -65,6 +65,8 @@ async function readRows(ids) {
 
 export async function getSavedLive(ids) {
   const wanted = [...new Set(ids)].filter(isLiveId).slice(0, 200);
+  const liveRead = liveEntries().catch(() => ({ now: Date.now(), entries: [] }));
+  const chipsRead = chipsByItem().catch(() => new Map());
   let { rows, extras } = await readRows(wanted);
 
   // An item the seller merged into another: read the one it points at too, so the line can follow it.
@@ -84,19 +86,16 @@ export async function getSavedLive(ids) {
   }
 
   const shopIds = [...new Set(rows.map((r) => r.business_id))];
-  const shopRows = [];
-  for (const part of chunks(shopIds, CHUNK)) shopRows.push(...(unwrap(await supabase.from("public_businesses").select(SHOP_COLUMNS).in("id", part)) ?? []));
-  const shops = new Map(shopRows.map((b) => [b.id, b]));
-
-  // Flash prices and offer chips are decoration: if either cannot be read the lines keep their regular prices.
-  let live = { now: Date.now(), entries: [] };
-  let chips = new Map();
-  try { live = await liveEntries(); } catch { /* regular prices */ }
-  try { chips = await chipsByItem(); } catch { /* no chips */ }
-  const sales = new Map(live.entries.map((e) => [e.item.id, e]));
-
+  const shopsRead = (async () => {
+    const out = [];
+    for (const part of chunks(shopIds, CHUNK)) out.push(...(unwrap(await supabase.from("public_businesses").select(SHOP_COLUMNS).in("id", part)) ?? []));
+    return out;
+  })();
   const modes = new Map();
-  await pool([...new Set(rows.map((r) => r.product_type_id).filter(Boolean))], async (typeId) => modes.set(typeId, await typeQuantity(typeId)));
+  const modesRead = pool([...new Set(rows.map((r) => r.product_type_id).filter(Boolean))], async (typeId) => modes.set(typeId, await typeQuantity(typeId)));
+  const [shopRows, live, chips] = await Promise.all([shopsRead, liveRead, chipsRead, modesRead]);
+  const shops = new Map(shopRows.map((b) => [b.id, b]));
+  const sales = new Map(live.entries.map((e) => [e.item.id, e]));
 
   const items = {};
   const cards = {};

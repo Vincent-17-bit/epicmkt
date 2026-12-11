@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsis, faTrashCan, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Heart from "./Heart.jsx";
 import { formatKes } from "@epicmkt/shared";
-import { items } from "../../api/index.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { savedList } from "../../lib/savedList.js";
 import { useSaved } from "../../stores/saved.js";
@@ -12,6 +11,7 @@ import { showToast } from "../../stores/toast.js";
 import { announce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { buildView, fill } from "./model.js";
+import { savedIds, savedQueryOptions } from "./savedQuery.js";
 import ShopGroup from "./ShopGroup.jsx";
 import UnavailableSection from "./UnavailableSection.jsx";
 import { SAVED_ID, useSavedDrawer } from "./useSavedDrawer.js";
@@ -54,13 +54,11 @@ export default function SavedDrawer() {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
 
-  const ids = useMemo(() => [...new Set(entries.map((e) => e.itemId))].sort(), [entries]);
+  const ids = useMemo(() => savedIds(entries), [entries]);
   const query = useQuery({
-    queryKey: ["saved", ids],
-    queryFn: () => items.getSaved(ids),
+    ...savedQueryOptions(ids),
     enabled: ids.length > 0,
-    staleTime: 30_000,
-    refetchOnMount: "always",
+    refetchOnMount: true,
     refetchOnWindowFocus: true,
     retry: 1,
     placeholderData: keepPreviousData
