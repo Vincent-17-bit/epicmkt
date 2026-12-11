@@ -1,0 +1,141 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: rgb(17 17 17 / 0.5);
+}
+
+.box {
+  width: min(32rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.box:focus-visible {
+  outline: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.close:focus-visible,
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  text-align: center;
+  transition: background-color var(--dur) ease, border-color var(--dur) ease;
+}
+
+.drop[data-over] {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.icon {
+  font-size: 2.25rem;
+  color: var(--text-muted);
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
+
+.or {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--text);
+  color: var(--text-inverse);
+}
+
+.secondary {
+  border: 2px solid var(--text);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.paste {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--danger, #b91c1c);
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--primary-pressed);
+  }
+  .close:hover {
+    background: var(--surface-2);
+  }
+}
