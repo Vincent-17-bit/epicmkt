@@ -220,16 +220,27 @@
 .optionHint {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
+  position: relative;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--text);
   font: inherit;
   font-size: 12px;
+  font-weight: 600;
   text-align: start;
   cursor: pointer;
+}
+
+.option::before,
+.optionHint::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
 }
 
 .optionHint {
