@@ -45,7 +45,7 @@
 .photoBtn {
   position: absolute;
   top: var(--space-2);
-  right: var(--space-2);
+  left: var(--space-2);
   z-index: 6;
   display: inline-flex;
   align-items: center;
