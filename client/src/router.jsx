@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
           // The home page with the Saved drawer open (links, an app shortcut). Closing it goes to / with replace; not indexed.
           { path: "saved", element: <Home /> },
           { path: "products", lazy: async () => ({ Component: (await import("./pages/ProductSearch.jsx")).default }) },
+          { path: "products/image", lazy: async () => ({ Component: (await import("./pages/ImageSearch.jsx")).default }) },
           { path: "flash", lazy: async () => ({ Component: (await import("./pages/FlashSales.jsx")).default }) },
           { path: "offers", lazy: async () => ({ Component: (await import("./pages/Offers.jsx")).default }) },
           { path: "featured", lazy: async () => ({ Component: (await import("./pages/Featured.jsx")).default }) },
