@@ -15,6 +15,7 @@ import ThemeSwitch from "./ThemeSwitch.jsx";
 import { useSavedCount } from "../stores/saved.js";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
 import { MENU_ID } from "./panelIds.js";
+import CurrencyButton from "./CurrencyButton.jsx";
 import styles from "./MenuPanel.module.css";
 
 
@@ -61,6 +62,9 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
       >
         <Container className={styles.inner}>
           <div className={`${styles.areaSearch} ${styles.searchStack}`}>
+            <div className={styles.currencyNarrow}>
+              <CurrencyButton />
+            </div>
             <button type="button" className={styles.savedLink} onClick={saved.open} data-testid="menu-saved">
               <span>Saved</span>
               {savedCount > 0 && <span className={styles.savedCount}>{savedCount}</span>}

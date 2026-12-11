@@ -74,3 +74,14 @@
 .locate {
   display: contents;
 }
+
+/* On the narrowest phones (under 360 px) there is no room for it here: the same switch is in the menu. */
+.currency {
+  display: contents;
+}
+
+@media (max-width: 22.4375rem) {
+  .currency {
+    display: none;
+  }
+}

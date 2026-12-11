@@ -1,0 +1,57 @@
+.btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transition: background-color var(--dur) ease, transform var(--dur) ease;
+}
+
+/* Prices are converted: say so at a glance. */
+.btn[data-set="true"] {
+  background: var(--primary-tint);
+}
+
+.icon {
+  flex: none;
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+
+/* The narrowest phones keep just the code. */
+@media (max-width: 23.4375rem) {
+  .btn {
+    padding: 0 var(--space-2);
+  }
+
+  .icon {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--primary-tint);
+    transform: translateY(-2px);
+  }
+}
+
+.btn:active {
+  background: var(--primary);
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

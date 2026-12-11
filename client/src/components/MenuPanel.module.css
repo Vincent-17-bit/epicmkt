@@ -458,3 +458,14 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Only on phones under 360 px, where the header has no room for it. */
+.currencyNarrow {
+  display: none;
+}
+
+@media (max-width: 22.4375rem) {
+  .currencyNarrow {
+    display: flex;
+  }
+}
