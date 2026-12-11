@@ -1,20 +1,29 @@
+/* A small pill, but the tap area is still 44 px: the ::after reaches out past the border. */
 .btn {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 2px solid var(--border-strong);
+  height: 28px;
+  min-width: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: 0.75rem;
   font-weight: 700;
-  transition: background-color var(--dur) ease, transform var(--dur) ease;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition: background-color var(--dur) ease;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
 }
 
 /* Prices are converted: say so at a glance. */
@@ -22,33 +31,21 @@
   background: var(--primary-tint);
 }
 
-.icon {
-  flex: none;
-  font-size: 0.75em;
-  opacity: 0.7;
-}
-
-/* The narrowest phones keep just the code. */
-@media (max-width: 23.4375rem) {
+@media (max-width: 22.4375rem) {
   .btn {
-    padding: 0 var(--space-2);
-  }
-
-  .icon {
-    display: none;
+    min-width: 0;
+    padding: 0 6px;
   }
 }
 
 @media (hover: hover) {
   .btn:hover {
     background: var(--primary-tint);
-    transform: translateY(-2px);
   }
 }
 
 .btn:active {
   background: var(--primary);
-  transform: scale(0.97);
 }
 
 .btn:focus-visible {

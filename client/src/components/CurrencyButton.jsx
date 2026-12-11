@@ -1,5 +1,3 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRightArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { CURRENCIES } from "@epicmkt/shared";
 import { useCurrencyStore } from "../stores/currency.js";
 import styles from "./CurrencyButton.module.css";
@@ -12,8 +10,7 @@ export default function CurrencyButton() {
 
   return (
     <button type="button" className={styles.btn} data-set={code !== "KES"} aria-label={`Prices in ${code}. Switch to ${next}`} onClick={() => setCode(next)}>
-      <span className={styles.code}>{code}</span>
-      <FontAwesomeIcon icon={faArrowRightArrowLeft} className={styles.icon} aria-hidden="true" />
+      {code}
     </button>
   );
 }

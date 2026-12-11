@@ -151,9 +151,7 @@ export default function Header() {
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />
               </div>
-              <div className={styles.currency}>
-                <CurrencyButton />
-              </div>
+              <CurrencyButton />
               <HeaderSaved />
               <IconButton
                 ref={toggleRef}

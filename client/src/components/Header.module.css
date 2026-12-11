@@ -46,6 +46,10 @@
 
 /* The very narrowest phones need every pixel: the three buttons sit 4 px apart. */
 @media (max-width: 22.4375rem) {
+  .bar {
+    gap: var(--space-2);
+  }
+
   .tools {
     gap: 4px;
   }
@@ -73,15 +77,4 @@
 
 .locate {
   display: contents;
-}
-
-/* On the narrowest phones (under 360 px) there is no room for it here: the same switch is in the menu. */
-.currency {
-  display: contents;
-}
-
-@media (max-width: 22.4375rem) {
-  .currency {
-    display: none;
-  }
 }

@@ -35,8 +35,25 @@
 /* On the narrowest phones the pin alone is the button; the full name stays in its accessible label. */
 @media (max-width: 24.9375rem) {
   .btn {
+    position: relative;
     justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
+    border-width: 1.5px;
+  }
+
+  /* Smaller to look at, still 44 px to tap. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  .icon {
+    font-size: 0.8rem;
   }
 
   .label {
