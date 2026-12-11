@@ -127,6 +127,7 @@ export default function HoverZoom({ src: wanted, fallback = null, options }) {
     };
     const move = (event) => {
       const cfg = optRef.current;
+      if (event.target.closest?.("[data-no-zoom]")) return hide();
       if (!window.matchMedia(FINE_HOVER).matches || window.innerWidth < cfg.minWidth) return hide();
       const img = host.querySelector('[tabindex="0"] img') ?? host.querySelector("img");
       const area = img ? contentRect(img) : null;

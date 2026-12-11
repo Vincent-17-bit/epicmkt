@@ -29,7 +29,7 @@ export function PhotoSave({ ctx }) {
   const s = useItemSave(ctx);
   if (!s) return null;
   return (
-    <button type="button" className={styles.photoBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-testid="save-photo">
+    <button type="button" className={styles.photoBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-no-zoom="" data-testid="save-photo">
       <Heart filled={s.saved} size={22} />
     </button>
   );

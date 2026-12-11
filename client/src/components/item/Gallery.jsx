@@ -21,10 +21,5 @@ export default function Gallery({ ctx, slot }) {
     })
     .filter(Boolean)
     .join(" · ");
-  return (
-    <div style={{ position: "relative" }}>
-      <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} />
-      {ctx && <PhotoSave ctx={ctx} />}
-    </div>
-  );
+  return <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} overlay={ctx ? <PhotoSave ctx={ctx} /> : null} />;
 }

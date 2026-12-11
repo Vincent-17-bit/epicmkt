@@ -47,7 +47,7 @@ const fill = (text, values) => Object.entries(values).reduce((out, [k, v]) => ou
  *   zoom: hover zoom beside the photo on desktop. false turns it off; an object sets scale, width, height, lensColor, lensOpacity,
  *     borderColor, background (see HOVER_ZOOM_DEFAULTS).
  */
-export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, variantLabel = "", zoom = null, className = "" }) {
+export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, variantLabel = "", zoom = null, overlay = null, className = "" }) {
   const text = { ...PRODUCT_MEDIA_LABELS, ...labels };
   const list = useMemo(() => normalizeMedia(media ? { media } : { images, videos }), [media, images, videos]);
   const photos = useMemo(() => list.filter((m) => m.kind === "image"), [list]);
@@ -134,6 +134,7 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
       <div className={styles.stageCol}>
         {photos.length > 0 ? (
           <div className={styles.stage}>
+            {overlay}
             {started && clips.length > 0 && (
               <InlineVideo
                 clip={clips[Math.min(clipAt, clips.length - 1)]}
