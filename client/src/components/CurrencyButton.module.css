@@ -1,41 +1,33 @@
-/* A small pill, but the tap area is still 44 px: the ::after reaches out past the border. */
+/* As small and plain as it gets: just the code on a faint chip. The tap area is still 44 px (the ::after reaches past the chip). */
 .btn {
   position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  min-width: 2.5rem;
-  padding: 0 var(--space-2);
-  border: 1.5px solid var(--border-strong);
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   transition: background-color var(--dur) ease;
 }
 
 .btn::after {
   content: "";
   position: absolute;
-  inset: -8px -4px;
+  inset: -11px -6px;
 }
 
 /* Prices are converted: say so at a glance. */
 .btn[data-set="true"] {
   background: var(--primary-tint);
-}
-
-@media (max-width: 22.4375rem) {
-  .btn {
-    min-width: 0;
-    padding: 0 6px;
-  }
 }
 
 @media (hover: hover) {
