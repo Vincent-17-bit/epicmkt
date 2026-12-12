@@ -128,10 +128,27 @@ export async function embedWithModel(canvas, onProgress) {
   return normalize(image_embeds.data);
 }
 
-export async function embedImage(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareCanvas } = {}) {
+export function flipCanvas(canvas) {
+  const flipped = document.createElement("canvas");
+  flipped.width = canvas.width;
+  flipped.height = canvas.height;
+  const ctx = flipped.getContext("2d");
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(canvas, 0, 0);
+  return flipped;
+}
+
+export function averageVectors(vectors) {
+  const sum = new Array(vectors[0].length).fill(0);
+  for (const vector of vectors) for (let i = 0; i < sum.length; i += 1) sum[i] += vector[i];
+  return normalize(sum);
+}
+
+export async function embedImage(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareCanvas, flip = flipCanvas } = {}) {
   checkFile(file);
   const canvas = await prepare(file, crop);
-  const vector = await embedder(canvas, onProgress);
-  if (!Array.isArray(vector) || vector.length !== DIM) throw new ImageError("embed", "Could not read this photo.");
-  return vector;
+  const vectors = [await embedder(canvas, onProgress), await embedder(flip(canvas), onProgress)];
+  if (vectors.some((v) => !Array.isArray(v) || v.length !== DIM)) throw new ImageError("embed", "Could not read this photo.");
+  return averageVectors(vectors);
 }

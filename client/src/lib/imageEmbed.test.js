@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { DIM, ImageError, checkFile, cropBox, embedImage, normalize, squareLayout } from "./imageEmbed.js";
+import { describe, expect, it, vi } from "vitest";
+import { DIM, ImageError, averageVectors, checkFile, cropBox, embedImage, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -69,15 +69,63 @@ describe("embedImage", () => {
     const out = await embedImage(file("a.jpg", "image/jpeg"), {
       crop: { x: 0, y: 0, w: 1, h: 1 },
       prepare: async (f, c) => (calls.push(c), "canvas"),
-      embedder: async (canvas) => (calls.push(canvas), vector)
+      embedder: async (canvas) => (calls.push(canvas), vector),
+      flip: (canvas) => `${canvas}-flipped`
     });
     expect(out).toHaveLength(DIM);
     expect(calls[1]).toBe("canvas");
+    expect(calls[2]).toBe("canvas-flipped");
+  });
+  it("averages the photo and its mirror image into one unit vector", async () => {
+    const a = Array.from({ length: DIM }, (_, i) => (i === 0 ? 1 : 0));
+    const b = Array.from({ length: DIM }, (_, i) => (i === 1 ? 1 : 0));
+    const out = await embedImage(file("a.jpg", "image/jpeg"), {
+      prepare: async () => "c",
+      flip: () => "f",
+      embedder: async (canvas) => (canvas === "c" ? a : b)
+    });
+    expect(out[0]).toBeCloseTo(Math.SQRT1_2);
+    expect(out[1]).toBeCloseTo(Math.SQRT1_2);
+    expect(Math.hypot(...out)).toBeCloseTo(1);
+  });
+  it("fails when the mirrored embedding is the wrong size", async () => {
+    let n = 0;
+    await expect(
+      embedImage(file("a.jpg", "image/jpeg"), { prepare: async () => 1, flip: () => 2, embedder: async () => (n++ ? [1] : vector) })
+    ).rejects.toMatchObject({ code: "embed" });
   });
   it("fails on a wrong-sized vector", async () => {
-    await expect(embedImage(file("a.jpg", "image/jpeg"), { prepare: async () => 1, embedder: async () => [1, 2] })).rejects.toMatchObject({ code: "embed" });
+    await expect(embedImage(file("a.jpg", "image/jpeg"), { prepare: async () => 1, flip: () => 2, embedder: async () => [1, 2] })).rejects.toMatchObject({ code: "embed" });
   });
   it("fails before decoding when the file is bad", async () => {
     await expect(embedImage(file("a.pdf", "application/pdf"), { prepare: async () => 1, embedder: async () => vector })).rejects.toMatchObject({ code: "type" });
+  });
+});
+
+describe("averageVectors", () => {
+  it("returns the normalised mean", () => {
+    const out = averageVectors([[1, 0], [0, 1]]);
+    expect(out[0]).toBeCloseTo(Math.SQRT1_2);
+    expect(out[1]).toBeCloseTo(Math.SQRT1_2);
+  });
+  it("rejects opposite vectors that cancel out", () => {
+    expect(() => averageVectors([[1, 0], [-1, 0]])).toThrow(ImageError);
+  });
+});
+
+describe("flipCanvas", () => {
+  it("draws the source mirrored onto a canvas of the same size", () => {
+    const calls = [];
+    const ctx = { translate: (...a) => calls.push(["translate", ...a]), scale: (...a) => calls.push(["scale", ...a]), drawImage: (...a) => calls.push(["draw", a.length]) };
+    const made = { getContext: () => ctx };
+    const spy = vi.spyOn(document, "createElement").mockReturnValue(made);
+    try {
+      const out = flipCanvas({ width: 30, height: 20 });
+      expect(out).toBe(made);
+      expect([made.width, made.height]).toEqual([30, 20]);
+      expect(calls).toEqual([["translate", 30, 0], ["scale", -1, 1], ["draw", 3]]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
