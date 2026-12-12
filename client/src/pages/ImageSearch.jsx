@@ -6,7 +6,8 @@ import { faCamera, faCropSimple } from "@fortawesome/free-solid-svg-icons";
 import { Container } from "@epicmkt/ui";
 import { embedImage } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
-import { STRONG, searchByImage } from "../api/products/imageSearch.js";
+import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
+import { filterByType, pickBest, typeGroups } from "../lib/imageResults.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import ResultRow from "../components/search/ResultRow.jsx";
@@ -59,10 +60,15 @@ export default function ImageSearch() {
   const [pick, setPick] = useState(false);
   const [progress, setProgress] = useState(null);
   const { crop, draft, on, setOn, setCrop, handlers } = useCrop();
+  const [typeId, setTypeId] = useState(null);
 
   useEffect(() => {
     setCrop(null);
   }, [token]);
+
+  useEffect(() => {
+    setTypeId(null);
+  }, [token, crop]);
 
   const query = useQuery({
     queryKey: ["image-search", token, crop],
@@ -82,7 +88,10 @@ export default function ImageSearch() {
     }
   });
 
-  const products = query.data?.products ?? [];
+  const found = query.data?.products ?? [];
+  const lead = pickBest(found, { strong: STRONG, margin: BEST_MARGIN });
+  const groups = lead ? [] : typeGroups(found);
+  const products = lead ? lead.rest : filterByType(found, groups.length ? typeId : null);
   const close = products.filter((p) => p.similarity >= STRONG);
   const similar = products.filter((p) => p.similarity < STRONG);
   const shown = draft ?? crop;
@@ -138,14 +147,40 @@ export default function ImageSearch() {
               <div className={styles.status}>
                 <p className={styles.statusTitle}>Image search runs on the live catalogue.</p>
               </div>
-            ) : !products.length ? (
+            ) : !found.length ? (
               <div className={styles.status}>
                 <p className={styles.statusTitle}>No matching products</p>
                 <p className={styles.statusNote}>Try a clearer photo with the item in the middle, or focus on part of it.</p>
               </div>
             ) : (
               <div className={results.results}>
-                {close.length > 0 && (
+                {lead && (
+                  <>
+                    <h2 className={results.resultsTitle}>Best match</h2>
+                    <ol className={`${results.list} ${styles.best}`}>
+                      <ResultRow item={lead.best} position={1} />
+                    </ol>
+                    {products.length > 0 && <h2 className={`${results.resultsTitle} ${styles.second}`}>Other matches</h2>}
+                    {products.length > 0 && (
+                      <ol className={results.list}>
+                        {products.map((item, i) => <ResultRow key={item.id} item={item} position={i + 2} />)}
+                      </ol>
+                    )}
+                  </>
+                )}
+                {groups.length > 0 && (
+                  <nav className={results.tabs} aria-label="Filter by type">
+                    <button type="button" className={typeId ? results.tab : results.tabOn} aria-pressed={!typeId} onClick={() => setTypeId(null)}>
+                      All <span className={results.tabCount}>{found.length}</span>
+                    </button>
+                    {groups.map((g) => (
+                      <button key={g.id} type="button" className={typeId === g.id ? results.tabOn : results.tab} aria-pressed={typeId === g.id} onClick={() => setTypeId(g.id)}>
+                        {g.name} <span className={results.tabCount}>{g.count}</span>
+                      </button>
+                    ))}
+                  </nav>
+                )}
+                {!lead && close.length > 0 && (
                   <>
                     <h2 className={results.resultsTitle}>Closest matches</h2>
                     <ol className={results.list}>
@@ -153,7 +188,7 @@ export default function ImageSearch() {
                     </ol>
                   </>
                 )}
-                {similar.length > 0 && (
+                {!lead && similar.length > 0 && (
                   <>
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>{close.length ? "Similar items" : "Similar items we found"}</h2>
                     <ol className={results.list}>

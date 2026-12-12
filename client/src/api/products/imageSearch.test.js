@@ -21,6 +21,11 @@ describe("searchByImage", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it("carries the product type from the server, null when it sends none", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [{ id: "b", similarity: 0.9, typeId: "bottle", typeName: "Bottles" }, { id: "a", similarity: 0.8 }] })));
+    const { products } = await searchByImage(new Array(512).fill(0.1));
+    expect(products.map((p) => [p.typeId, p.typeName])).toEqual([["bottle", "Bottles"], [null, null]]);
+  });
   it("keeps the order and similarity from the server and drops unknown ids", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [{ id: "b", similarity: 0.9 }, { id: "zz", similarity: 0.8 }, { id: "a", similarity: 0.5 }] })));
     const { products } = await searchByImage(new Array(512).fill(0.1));

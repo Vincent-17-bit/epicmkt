@@ -17,6 +17,7 @@ function fullList() {
 }
 
 export const STRONG = 0.78;
+export const BEST_MARGIN = 0.05;
 
 export async function searchByImage(embedding, { limit = 48 } = {}) {
   if (!isLive()) return { products: [], demo: true };
@@ -34,7 +35,7 @@ export async function searchByImage(embedding, { limit = 48 } = {}) {
   const products = results
     .map((r) => {
       const p = byId.get(r.id);
-      return p ? { ...shapeProduct(p), similarity: r.similarity } : null;
+      return p ? { ...shapeProduct(p), similarity: r.similarity, typeId: r.typeId ?? null, typeName: r.typeName ?? null } : null;
     })
     .filter(Boolean);
   return { products, demo: false };
