@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { DIM, evaluateExtra, formatReport, leaveOneOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
+import { DIM, calibrate, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
 
 const axis = (i, tilt = 0, j = (i + 1) % DIM) => {
   const v = new Array(DIM).fill(0);
@@ -139,4 +139,43 @@ test("readLabelled embeds every image in folders named by product id and ignores
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("outcomes carry the top score and the true product score", () => {
+  const rows = [row("a", "a1", axis(0)), row("a", "a2", axis(0, 0.5)), row("b", "b1", axis(0, 1))];
+  const { results } = leaveOneOut(rows);
+  const first = results[0];
+  assert.ok(first.score >= first.trueScore);
+  assert.ok(first.trueScore > 0.8);
+  const ghost = evaluateExtra([{ itemId: "ghost", file: "g/x.jpg", vec: axis(0) }], rows)[0];
+  assert.equal(ghost.trueScore, null);
+  assert.ok(ghost.score > 0.9);
+});
+
+test("leaveProductOut returns the best score against other products only", () => {
+  const rows = [row("a", "a1", axis(0)), row("a", "a2", axis(0)), row("b", "b1", axis(0, 1)), row("c", "c1", axis(40))];
+  const scores = leaveProductOut(rows);
+  assert.equal(scores.length, 4);
+  assert.ok(scores[0] < 0.8 && scores[0] > 0.6);
+  assert.ok(Math.abs(scores[3]) < 1e-9);
+  assert.deepEqual(leaveProductOut([row("only", "o1", axis(0))]), []);
+});
+
+test("calibrate sweeps floors and recommends the lowest one with little junk", () => {
+  const results = [{ trueScore: 0.95 }, { trueScore: 0.9 }, { trueScore: 0.8 }, { trueScore: 0.6 }, { trueScore: null }];
+  const junk = [0.55, 0.6, 0.62, 0.7, 0.72, 0.75, 0.5, 0.52, 0.58, 0.66];
+  const cal = calibrate(results, junk, { maxJunk: 0.1 });
+  const at = (floor) => cal.table.find((r) => r.floor === floor);
+  assert.equal(at(0.5).matchKept, 0.8);
+  assert.equal(at(0.5).junkShown, 1);
+  assert.equal(at(0.8).matchKept, 0.6);
+  assert.equal(at(0.8).junkShown, 0);
+  assert.equal(cal.recommended, 0.725);
+  assert.match(formatCalibration(cal), /suggested IMAGE_SEARCH_MIN=0\.725/);
+});
+
+test("calibrate reports when no floor is safe", () => {
+  const cal = calibrate([{ trueScore: 0.9 }], [0.99, 0.99, 0.99], { to: 0.9, maxJunk: 0 });
+  assert.equal(cal.recommended, null);
+  assert.match(formatCalibration(cal), /no floor keeps junk/);
 });

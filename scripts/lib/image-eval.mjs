@@ -26,10 +26,10 @@ export function dot(a, b) {
   return sum;
 }
 
-export function rankItems(query, rows, skip = -1) {
+export function rankItems(query, rows, skip = -1, skipItem = null) {
   const best = new Map();
   for (let i = 0; i < rows.length; i += 1) {
-    if (i === skip) continue;
+    if (i === skip || rows[i].itemId === skipItem) continue;
     const score = dot(query, rows[i].vec);
     const prev = best.get(rows[i].itemId);
     if (prev === undefined || score > prev) best.set(rows[i].itemId, score);
@@ -45,6 +45,8 @@ function outcome(itemId, source, ranked, topK) {
     itemId,
     source,
     rank: index === -1 ? null : index + 1,
+    score: ranked[0]?.score ?? null,
+    trueScore: index === -1 ? null : ranked[index].score,
     predicted: ranked[0]?.itemId ?? null,
     top: ranked.slice(0, topK).map((r) => r.itemId)
   };
@@ -63,6 +65,27 @@ export function leaveOneOut(rows, { topK = 5 } = {}) {
     results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i), topK));
   }
   return { results, skipped };
+}
+
+export function leaveProductOut(rows) {
+  const scores = [];
+  for (const row of rows) {
+    const top = rankItems(row.vec, rows, -1, row.itemId)[0];
+    scores.push(top ? top.score : null);
+  }
+  return scores.filter((v) => v !== null);
+}
+
+export function calibrate(results, junkScores, { from = 0.5, to = 0.95, step = 0.025, maxJunk = 0.05 } = {}) {
+  const table = [];
+  for (let t = from; t <= to + 1e-9; t += step) {
+    const floor = Math.round(t * 1000) / 1000;
+    const kept = results.filter((r) => r.trueScore !== null && r.trueScore >= floor).length;
+    const junk = junkScores.filter((v) => v >= floor).length;
+    table.push({ floor, matchKept: rate(kept, results.length), junkShown: rate(junk, junkScores.length) });
+  }
+  const pick = table.find((row) => row.junkShown <= maxJunk) ?? null;
+  return { table, recommended: pick ? pick.floor : null, maxJunk };
 }
 
 export function evaluateExtra(queries, rows, { topK = 5 } = {}) {
@@ -129,6 +152,13 @@ export function formatReport(title, summary, { rows = 15 } = {}) {
     lines.push("", "most confused pairs (searched -> returned first)");
     for (const c of summary.confusions.slice(0, rows)) lines.push(`${String(c.count).padStart(3)}x  ${label(c.fromName, c.from)} -> ${label(c.toName, c.to)}`);
   }
+  return lines.join("\n");
+}
+
+export function formatCalibration(cal) {
+  const lines = ["similarity floor (IMAGE_SEARCH_MIN)", `${pad("floor", 7)} ${pad("true match kept", 16)} junk shown`];
+  for (const row of cal.table) lines.push(`${pad(row.floor.toFixed(3), 7)} ${pad(pct(row.matchKept), 16)} ${pct(row.junkShown)}`);
+  lines.push(cal.recommended === null ? `no floor keeps junk at or below ${pct(cal.maxJunk)}` : `suggested IMAGE_SEARCH_MIN=${cal.recommended.toFixed(3)} (junk at or below ${pct(cal.maxJunk)})`);
   return lines.join("\n");
 }
 

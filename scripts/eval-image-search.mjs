@@ -3,7 +3,7 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { MODEL } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
-import { evaluateExtra, formatReport, leaveOneOut, parseVector, readLabelled, summarize } from "./lib/image-eval.mjs";
+import { calibrate, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize } from "./lib/image-eval.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -49,6 +49,10 @@ const held = leaveOneOut(index);
 const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
 console.log(formatReport(`leave-one-out (${model})`, looSummary, { rows }));
 
+const junk = new Set(index.map((r) => r.itemId)).size > 1 ? leaveProductOut(index) : [];
+const calibration = junk.length ? calibrate(held.results, junk) : null;
+if (calibration) console.log(`\n${formatCalibration(calibration)}`);
+
 let extraSummary = null;
 if (extraDir) {
   const [modelId, dtype] = model.split(":");
@@ -60,5 +64,5 @@ if (extraDir) {
 
 await mkdir(outDir, { recursive: true });
 const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, extra: extraSummary }, null, 2));
+await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, extra: extraSummary }, null, 2));
 console.log(`\nwrote ${file}`);
