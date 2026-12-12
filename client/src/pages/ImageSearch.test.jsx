@@ -35,7 +35,7 @@ beforeEach(() => {
 describe("image search results", () => {
   it("asks for a photo when there is none", () => {
     mount();
-    expect(screen.getByRole("dialog", { name: "Search by image" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Search by image" })).toBeInTheDocument();
   });
 
   it("shows closest matches and similar items separately", async () => {
@@ -52,7 +52,7 @@ describe("image search results", () => {
     searchByImage.mockResolvedValue({ products: [], demo: false });
     act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
     mount();
-    expect(await screen.findByText("No close matches")).toBeInTheDocument();
+    expect(await screen.findByText("No matching products")).toBeInTheDocument();
   });
 
   it("shows a readable error and retries", async () => {

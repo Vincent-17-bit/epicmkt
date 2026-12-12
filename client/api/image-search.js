@@ -5,7 +5,7 @@ export const config = { runtime: "edge" };
 const DIM = 512;
 const floor = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MIN : undefined);
-  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.5;
+  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.7;
 };
 
 const margin = () => {

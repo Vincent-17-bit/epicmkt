@@ -36,6 +36,20 @@ describe("handler", () => {
     expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
     expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
   });
+  it("drops weak matches with a floor of 0.7 unless IMAGE_SEARCH_MIN overrides it", async () => {
+    await handler(post({ embedding: vec() }));
+    expect(rpc.mock.calls.at(-1)[1].p_min).toBe(0.7);
+    process.env.IMAGE_SEARCH_MIN = "0.8";
+    try {
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_min).toBe(0.8);
+      process.env.IMAGE_SEARCH_MIN = "nonsense";
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_min).toBe(0.7);
+    } finally {
+      delete process.env.IMAGE_SEARCH_MIN;
+    }
+  });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));
     expect((await handler(post({ embedding: vec() }))).status).toBe(502);

@@ -7,13 +7,13 @@ const photo = (name = "a.jpg", type = "image/jpeg") => new File(["x"], name, { t
 describe("image search dialog", () => {
   it("renders nothing when closed", () => {
     render(<ImageSearchDialog open={false} onClose={() => {}} onPick={() => {}} />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
   });
 
   it("hands over an uploaded photo", () => {
     const onPick = vi.fn();
     render(<ImageSearchDialog open onClose={() => {}} onPick={onPick} />);
-    expect(screen.getByRole("dialog", { name: "Search by image" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Search by image" })).toBeInTheDocument();
     const file = photo();
     fireEvent.change(screen.getByTestId("image-upload"), { target: { files: [file] } });
     expect(onPick).toHaveBeenCalledWith(file);
@@ -56,12 +56,24 @@ describe("image search dialog", () => {
     expect(onPick).not.toHaveBeenCalled();
   });
 
-  it("closes on Escape, the close button and the backdrop", () => {
+  it("closes on Escape and the close button", () => {
     const onClose = vi.fn();
     render(<ImageSearchDialog open onClose={onClose} onPick={() => {}} />);
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.mouseDown(screen.getByRole("dialog").parentElement);
-    expect(onClose).toHaveBeenCalledTimes(3);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens in place under its parent, not in a modal over the page", () => {
+    const { container } = render(
+      <div data-testid="bar">
+        <ImageSearchDialog open onClose={() => {}} onPick={() => {}} />
+      </div>
+    );
+    const group = screen.getByRole("group", { name: "Search by image" });
+    expect(container.contains(group)).toBe(true);
+    expect(screen.getByTestId("bar").contains(group)).toBe(true);
+    expect(group).not.toHaveAttribute("aria-modal");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

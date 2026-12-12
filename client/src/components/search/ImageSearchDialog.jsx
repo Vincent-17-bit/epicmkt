@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faImage, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { checkFile } from "../../lib/imageEmbed.js";
@@ -61,46 +60,43 @@ export default function ImageSearchDialog({ open, onClose, onPick }) {
     if (file) take(file);
   };
 
-  return createPortal(
-    <div className={styles.scrim} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="image-search-title" tabIndex={-1} className={styles.box}>
-        <header className={styles.head}>
-          <h2 id="image-search-title" className={styles.title}>Search by image</h2>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-          </button>
-        </header>
-        <div
-          className={styles.drop}
-          data-over={over ? "" : undefined}
-          onDragEnter={(event) => (event.preventDefault(), setOver(true))}
-          onDragOver={(event) => (event.preventDefault(), setOver(true))}
-          onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget) && setOver(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setOver(false);
-            const file = event.dataTransfer?.files?.[0];
-            if (file) take(file);
-          }}
-        >
-          <FontAwesomeIcon icon={faImage} className={styles.icon} aria-hidden="true" />
-          <p className={styles.hint}>Drag and drop a photo here</p>
-          <p className={styles.or}>or</p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={() => upload.current?.click()}>Upload a photo</button>
-            {touch() && (
-              <button type="button" className={styles.secondary} onClick={() => camera.current?.click()}>
-                <FontAwesomeIcon icon={faCamera} aria-hidden="true" /> Take a photo
-              </button>
-            )}
-          </div>
-          <p className={styles.paste}>CTRL+V to paste a copied photo</p>
+  return (
+    <div ref={box} role="group" aria-labelledby="image-search-title" tabIndex={-1} className={styles.box}>
+      <header className={styles.head}>
+        <h2 id="image-search-title" className={styles.title}>Search by image</h2>
+        <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+          <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+        </button>
+      </header>
+      <div
+        className={styles.drop}
+        data-over={over ? "" : undefined}
+        onDragEnter={(event) => (event.preventDefault(), setOver(true))}
+        onDragOver={(event) => (event.preventDefault(), setOver(true))}
+        onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget) && setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setOver(false);
+          const file = event.dataTransfer?.files?.[0];
+          if (file) take(file);
+        }}
+      >
+        <FontAwesomeIcon icon={faImage} className={styles.icon} aria-hidden="true" />
+        <p className={styles.hint}>Drag and drop a photo here</p>
+        <p className={styles.or}>or</p>
+        <div className={styles.actions}>
+          <button type="button" className={styles.primary} onClick={() => upload.current?.click()}>Upload a photo</button>
+          {touch() && (
+            <button type="button" className={styles.secondary} onClick={() => camera.current?.click()}>
+              <FontAwesomeIcon icon={faCamera} aria-hidden="true" /> Take a photo
+            </button>
+          )}
         </div>
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <input ref={upload} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" hidden onChange={choose} data-testid="image-upload" />
-        <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={choose} data-testid="image-camera" />
+        <p className={styles.paste}>CTRL+V to paste a copied photo</p>
       </div>
-    </div>,
-    document.body
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      <input ref={upload} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" hidden onChange={choose} data-testid="image-upload" />
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={choose} data-testid="image-camera" />
+    </div>
   );
 }

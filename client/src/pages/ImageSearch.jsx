@@ -140,7 +140,7 @@ export default function ImageSearch() {
               </div>
             ) : !products.length ? (
               <div className={styles.status}>
-                <p className={styles.statusTitle}>No close matches</p>
+                <p className={styles.statusTitle}>No matching products</p>
                 <p className={styles.statusNote}>Try a clearer photo with the item in the middle, or focus on part of it.</p>
               </div>
             ) : (

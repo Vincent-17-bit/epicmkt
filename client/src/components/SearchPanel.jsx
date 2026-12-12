@@ -276,7 +276,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                 className={styles.input}
               />
               {term && <IconButton icon={faCircleXmark} label="Clear search" onClick={clear} className={styles.clear} />}
-              {scope === "products" && <IconButton icon={faCamera} label="Search by image" onClick={() => setPicking(true)} className={styles.clear} />}
+              {scope === "products" && <IconButton icon={faCamera} label="Search by image" onClick={() => setPicking((on) => !on)} className={styles.clear} />}
               <button type="submit" className={styles.go}>
                 Search
               </button>
