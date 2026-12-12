@@ -715,6 +715,15 @@ const viewsByItem = async (businessId) => {
 
 let categoriesCache = null;
 
+// Just the store itself (its row and category), for pages about one product. The full getBusiness below also reads every item, the
+// tiers, offers, deals, gallery, staff, timetable and view counts of the store, which a product page never shows.
+export async function getBusinessLite(ref, origin = null) {
+  categoriesCache ??= getCategories();
+  const [row, categories] = await Promise.all([findBusiness(ref), categoriesCache]);
+  if (!row) throw new NotFoundError("Business not found");
+  return businessOf(row, { category: categories.find((c) => c.id === row.category_id) ?? null, services: [], origin });
+}
+
 export async function getBusiness(ref, origin = null) {
   categoriesCache ??= getCategories();
   const row = await findBusiness(ref);

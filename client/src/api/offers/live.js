@@ -53,6 +53,7 @@ let generation = 0;
 
 export function invalidateOffers() {
   generation += 1;
+  shopCache.clear();
   cache = null;
   inflight = null;
 }
@@ -111,12 +112,27 @@ export async function storeOffers(businessId) {
 // One store's offers. The store and item pages used to read EVERY offer of EVERY store (up to ten pages of a thousand rows, one after
 // another) to keep the few of this store; this asks only for this store's (indexed by business_id), or reuses the all-stores answer if it
 // is already in hand and fresh. Same failure rule as loadOffers: no offers, never a broken page.
+const shopCache = new Map();
 async function offersOfShop(businessId) {
   if (!businessId) return [];
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value.filter((offer) => offer.businessId === businessId);
-  try {
-    return (await fetchPaged("public_offers", "*", (q) => q.eq("business_id", businessId))).map(offerOf);
-  } catch { return []; }
+  // One read per store at a time, shared by everyone who asks within a few seconds: a page asks for the same store's offers from its
+  // deals, its chips and its product views at once, and that used to be three identical requests.
+  const held = shopCache.get(businessId);
+  if (held) return held.promise ?? held.value;
+  const started = generation;
+  const promise = fetchPaged("public_offers", "*", (q) => q.eq("business_id", businessId))
+    .then((rows) => rows.map(offerOf))
+    .catch(() => [])
+    .then((value) => {
+      if (started === generation && shopCache.get(businessId)?.promise === promise) {
+        shopCache.set(businessId, { value });
+        setTimeout(() => { if (shopCache.get(businessId)?.value === value) shopCache.delete(businessId); }, TTL_MS);
+      } else if (shopCache.get(businessId)?.promise === promise) shopCache.delete(businessId);
+      return value;
+    });
+  shopCache.set(businessId, { promise });
+  return promise;
 }
 
 /** itemId -> small chip { id, label, extra } for the products of one store (or every store) that have an offer. */

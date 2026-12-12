@@ -22,9 +22,9 @@ const detail = {
   business: { slug: "fade-kings", name: "Fade Kings", phone: "0712555101", whatsapp: "0712555101", townName: "Maseno", isOpen: true, verified: true }
 };
 
-const mocks = vi.hoisted(() => ({ getDetail: vi.fn(), getStoreSelective: vi.fn(), getBusiness: vi.fn(), getSimilar: vi.fn(), getRedirect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getDetail: vi.fn(), getStoreSelective: vi.fn(), getBusinessLite: vi.fn(), getSimilar: vi.fn(), getRedirect: vi.fn() }));
 vi.mock("../api/index.js", () => ({
-  getBusiness: mocks.getBusiness,
+  getBusinessLite: mocks.getBusinessLite,
   logContactEvent: vi.fn(),
   logEvent: vi.fn(),
   reportBusiness: vi.fn(),
@@ -51,7 +51,7 @@ const mount = (path = "/b/fade-kings/i/fade") =>
 
 describe("ItemPage", () => {
   it("shows the item as a page: its own heading, no dialog, no close button", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
@@ -63,7 +63,7 @@ describe("ItemPage", () => {
   });
 
   it("goes back to the store from the trail", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
@@ -73,7 +73,7 @@ describe("ItemPage", () => {
   });
 
   it("opens another item from the store's selection on its own page", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue(
       [0, 1].map((i) => ({ id: `s${i}`, name: `Other ${i}`, imageUrl: "b.png", availability: "available", pricing: { regularPrice: 100, salePrice: 100, savings: 0, discountPercent: 0 } }))
@@ -85,7 +85,7 @@ describe("ItemPage", () => {
   });
 
   it("says so when the store does not exist", async () => {
-    mocks.getBusiness.mockRejectedValue(Object.assign(new Error("nope"), { name: "NotFoundError" }));
+    mocks.getBusinessLite.mockRejectedValue(Object.assign(new Error("nope"), { name: "NotFoundError" }));
     mount("/b/ghost/i/x");
     expect(await screen.findByText(/not found|couldn.t find|doesn.t exist/i)).toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe("ItemPage", () => {
     Array.from({ length: n }, (_, i) => ({ id: `s${i + 1}`, name: `Other ${i + 1}`, imageUrl: "b.png", availability: "available", pricing: detail.pricing, business: { id: `b${i + 1}`, slug: `shop-${i + 1}`, name: `Shop ${i + 1}`, verified: false } }));
 
   it("puts Similar products last: after the description, the specs and the seller card, and just before the action bar", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue({ ...detail, highlights: ["Fast"], specs: [{ label: "Time", value: "30 min" }] });
     mocks.getStoreSelective.mockResolvedValue([]);
     mocks.getSimilar.mockResolvedValue(similarRows(3));
@@ -119,7 +119,7 @@ describe("ItemPage", () => {
   });
 
   it("leaves nothing behind when there are no similar items: no section, no gap", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue([]);
     mocks.getSimilar.mockResolvedValue([]);
@@ -133,7 +133,7 @@ describe("ItemPage", () => {
 
 describe("ItemPage: an item the seller combined into another", () => {
   it("opens the combined item with the old choice in the link", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue([]);
     mocks.getRedirect.mockResolvedValue({ itemId: "bread", choice: { weight: "800-g" }, param: "800-g" });
@@ -142,7 +142,7 @@ describe("ItemPage: an item the seller combined into another", () => {
   });
 
   it("leaves an item that was not combined alone", async () => {
-    mocks.getBusiness.mockResolvedValue(biz);
+    mocks.getBusinessLite.mockResolvedValue(biz);
     mocks.getDetail.mockResolvedValue(detail);
     mocks.getStoreSelective.mockResolvedValue([]);
     mocks.getRedirect.mockResolvedValue(null);

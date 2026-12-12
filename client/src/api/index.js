@@ -14,6 +14,7 @@ export const searchBusinesses = (params) => browse.searchBusinesses(params);
 export const getSearchFacets = (params) => browse.getSearchFacets(params);
 export const getSuggestions = (prefix, limit) => browse.getSuggestions(prefix, limit);
 export const getBusiness = (ref, origin) => flashApi.getBusiness(ref, origin);
+export const getBusinessLite = (ref, origin) => flashApi.getBusinessLite(ref, origin);
 export const getFeaturedBusinesses = (params) => browse.getFeaturedBusinesses(params);
 export const getNearbyBusinesses = (params) => browse.getNearbyBusinesses(params);
 export const getSimilarBusinesses = (ref, limit) => browse.getSimilarBusinesses(ref, limit);

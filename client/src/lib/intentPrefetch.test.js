@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const start = vi.fn();
 vi.mock("./earlyItem.js", () => ({ startEarlyItem: (...a) => start(...a) }));
-vi.mock("../api/index.js", () => ({ getBusiness: vi.fn() }));
+vi.mock("../api/index.js", () => ({ getBusinessLite: vi.fn() }));
 const { installIntentPrefetch, itemTarget } = await import("./intentPrefetch.js");
 
 const ID = "11111111-1111-4111-8111-111111111111";

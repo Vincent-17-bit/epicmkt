@@ -23,6 +23,13 @@ export const getBusiness = (ref, origin) =>
     () => backend.getBusiness(ref, origin)
   );
 
+// The store alone, for a product page. Falls back to the full read where there is no lighter one (the demo data).
+export const getBusinessLite = (ref, origin) =>
+  withFallback(
+    async () => (await liveAdapter()).getBusinessLite(ref, origin),
+    () => backend.getBusiness(ref, origin)
+  );
+
 export const resolveShortcode = (code) =>
   withFallback(
     async () => (await liveAdapter()).resolveShortcode(code),
