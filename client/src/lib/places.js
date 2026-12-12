@@ -1,4 +1,14 @@
-import { TOWNS, normalizeText } from "@epicmkt/shared";
+import { PLACES, normalizeText } from "@epicmkt/shared";
+
+let names = null;
+const countryLabel = (code) => {
+  try {
+    names ??= new Intl.DisplayNames(["en"], { type: "region" });
+    return names.of(code) || code;
+  } catch {
+    return code;
+  }
+};
 
 const cache = new Map();
 const MAX_SHOWN = 8;
@@ -22,14 +32,14 @@ const get = async (query, { signal, fetchFn = globalThis.fetch, timeoutMs = 4000
   }
 };
 
-/** Towns from the built-in list that match what was typed (start of the name first, then anywhere in it or its county). */
-export function matchTowns(text, towns = TOWNS) {
+/** Places from the built-in list (Kenyan towns and world cities) that match what was typed: start of the name first, then anywhere in it, its region or its country. */
+export function matchTowns(text, towns = PLACES) {
   const q = normalizeText(text);
   if (q.length < 1) return [];
-  const rows = towns.map((t) => ({ t, name: normalizeText(t.name), county: normalizeText(t.county) }));
+  const rows = towns.map((t) => ({ t, name: normalizeText(t.name), county: normalizeText(t.county), country: t.country ? normalizeText(countryLabel(t.country)) : "" }));
   const starts = rows.filter((r) => r.name.startsWith(q));
-  const within = rows.filter((r) => !r.name.startsWith(q) && (r.name.includes(q) || r.county.startsWith(q)));
-  return [...starts, ...within].map(({ t }) => ({ name: t.name, label: t.name === t.county ? t.name : `${t.name}, ${t.county}`, lat: t.lat, lng: t.lng, kind: "town" }));
+  const within = rows.filter((r) => !r.name.startsWith(q) && (r.name.includes(q) || r.county.startsWith(q) || (q.length >= 3 && r.country.startsWith(q))));
+  return [...starts, ...within].map(({ t }) => ({ name: t.name, label: [t.name, t.name === t.county ? null : t.county, t.country && t.country !== "KE" ? countryLabel(t.country) : null].filter(Boolean).join(", "), lat: t.lat, lng: t.lng, kind: "town" }));
 }
 
 /** Join towns and online results: a place the list already has (same name) is shown once, the online one only when it adds something. */

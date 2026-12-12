@@ -68,3 +68,16 @@ describe("reversePlace", () => {
     expect(await reversePlace({ lat: NaN, lng: 1 }, { fetchFn: ok([]) })).toBeNull();
   });
 });
+
+describe("worldwide places", () => {
+  it("suggests cities outside Kenya, with the country shown", async () => {
+    const { matchTowns } = await import("./places.js");
+    expect(matchTowns("lond")[0]).toMatchObject({ name: "London", label: "London, England, United Kingdom" });
+    expect(matchTowns("sao")[0].name).toBe("Sao Paulo");
+    expect(matchTowns("nairobi")[0].label).toBe("Nairobi");
+  });
+  it("finds a city by its country name", async () => {
+    const { matchTowns } = await import("./places.js");
+    expect(matchTowns("japan").map((p) => p.name)).toEqual(expect.arrayContaining(["Tokyo", "Osaka"]));
+  });
+});

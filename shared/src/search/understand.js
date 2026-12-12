@@ -11,8 +11,13 @@
 // undo a guess with one tap.
 
 import { normalizeText } from "../utils.js";
+import { WORLD_CITIES } from "../constants.js";
 
-// Towns and areas shoppers name. The catalogue's own towns and counties are added on top (see placePhrases).
+// World cities a shopper may name. Names that are also common product words are left out of the built-in list: the shop catalogue still adds them when a shop is really there.
+const AMBIGUOUS_CITY_NAMES = new Set(["lima", "nice", "reading", "doha", "kano", "perth", "rome"]);
+const WORLD_PLACES = WORLD_CITIES.map((c) => c.name.toLowerCase()).filter((n) => !AMBIGUOUS_CITY_NAMES.has(n));
+
+// Towns and areas shoppers name. World cities and the catalogue's own towns and regions are added on top (see placePhrases).
 export const STATIC_PLACES = [
   "nairobi", "mombasa", "kisumu", "nakuru", "eldoret", "thika", "kakamega", "kisii", "nyeri", "machakos", "kitale", "kericho", "bungoma", "busia",
   "migori", "homa bay", "siaya", "vihiga", "naivasha", "malindi", "embu", "meru", "nanyuki", "garissa", "kitui", "narok", "ruiru", "kikuyu", "limuru",
@@ -27,7 +32,7 @@ const GENERIC_PLACE_WORDS = new Set(["cbd", "town", "road", "street", "estate", 
 
 /** The place phrases a query may name: the static list plus the catalogue's towns and counties, longest first. */
 export function placePhrases(extra = []) {
-  const out = new Set(STATIC_PLACES.map(normalizeText));
+  const out = new Set([...STATIC_PLACES, ...WORLD_PLACES].map(normalizeText));
   for (const raw of extra) {
     const full = normalizeText(raw);
     if (!full) continue;

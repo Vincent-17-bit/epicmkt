@@ -677,7 +677,7 @@ function buildFacets(matched, search, kinds) {
       const rows = others("county");
       const names = new Map(rows.map((r) => [r.d.county, r.p.business?.county]));
       const facet = {
-        id: "county", label: "County", type: "checkbox",
+        id: "county", label: "Region", type: "checkbox",
         values: [...countBy(rows, (r) => [r.d.county])].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ id, label: names.get(id), count, selected: search.counties.includes(id) }))
       };
       show(facet, atLeastTwo(facet));
