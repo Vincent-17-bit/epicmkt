@@ -13,7 +13,7 @@ const item = (business, over = {}) => ({
   business: { name: "Mama Pima Kitchen", ...business },
   ...over
 });
-const ways = () => screen.queryAllByRole("group", { name: "Ways to get it" }).flatMap((g) => [...g.querySelectorAll("[data-way]")].map((n) => n.getAttribute("title")));
+const ways = () => screen.queryAllByRole("group", { name: "Ways to get it" }).flatMap((g) => [...g.querySelectorAll(":scope > [data-way]")].map((n) => n.getAttribute("title")));
 
 describe("ProductTile delivery icons", () => {
   it("shows only the pin for a pickup-only shop", () => {
