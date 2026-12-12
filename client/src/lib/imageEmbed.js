@@ -1,6 +1,8 @@
-export const MODEL_ID = "Xenova/clip-vit-base-patch32";
-export const MODEL_DTYPE = "q8";
-export const DIM = 512;
+import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
+
+export const MODEL_ID = IMAGE_MODEL_ID;
+export const MODEL_DTYPE = IMAGE_MODEL_DTYPE;
+export const DIM = IMAGE_EMBEDDING_DIM;
 export const SIDE = 224;
 export const MAX_BYTES = 15 * 1024 * 1024;
 

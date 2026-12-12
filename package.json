@@ -23,6 +23,8 @@
     "sync:shared": "node scripts/sync-shared.mjs",
     "migrate:images": "node --env-file=scripts/.env scripts/migrate-images-to-cloudinary.mjs",
     "test:tz": "node scripts/test-tz.mjs",
+    "compare:image-models": "node --env-file=scripts/.env scripts/compare-image-models.mjs",
+    "index:product-text": "node --env-file=scripts/.env scripts/index-product-text.mjs",
     "eval:image-search": "node --env-file=scripts/.env scripts/eval-image-search.mjs",
     "seed:types": "node --env-file=scripts/.env scripts/seed-types.mjs",
     "seed:sellers": "node --env-file=scripts/.env scripts/seed-sellers.mjs",

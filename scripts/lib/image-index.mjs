@@ -1,5 +1,7 @@
-export const MODEL = "Xenova/clip-vit-base-patch32:q8";
-export const DIM = 512;
+import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL } from "../../shared/src/imageSearchModel.js";
+
+export const MODEL = IMAGE_MODEL;
+export const DIM = IMAGE_EMBEDDING_DIM;
 
 const literal = (vector) => `[${vector.join(",")}]`;
 
