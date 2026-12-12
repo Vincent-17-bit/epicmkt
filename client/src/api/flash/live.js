@@ -7,7 +7,7 @@ import { takeEarlyFlashRows, takeEarlyShopFlashRows } from "./early.js";
 import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
 import { mediaUrl, businessOf, galleryOf, teamOf, timetableOf, cardOfBusiness, cardBusinessOf, statusCard, entryOf, flashParts, itemOf, pricingOf, cardPricing, rangeOfRow, serviceOf } from "./shape.js";
-import { chipsByItem, dealsForStore, viewsForItem } from "../offers/live.js";
+import { chipsByItem, chipsForShops, dealsForStore, viewsForItem } from "../offers/live.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HOUR_MS = 3600000;
@@ -319,7 +319,7 @@ export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed =
   const business = await findBusiness(ref);
   if (!business) return [];
   const rows = unwrap(await supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", business.id).order("sort").order("created_at", { ascending: false })) ?? [];
-  const [{ now, entries }, chips, lows] = await Promise.all([liveEntries(), chipsByItem(business.id), tierFromFor(rows.map((row) => row.id))]);
+  const [{ now, entries }, chips, lows] = await Promise.all([shopEntries(business.id), chipsByItem(business.id), tierFromFor(rows.map((row) => row.id))]);
   const current = rows.find((row) => row.id === excludeItemId);
   const shaped = rows
     // The view already leaves sold-out items out; this keeps an older database (before migration 0046) from showing one.
@@ -431,13 +431,14 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
   // Sale prices and offer chips are decoration: if either cannot be read the items still show at their regular price.
   let live = { now: Date.now(), entries: [] };
   let chips = new Map();
+  // Only these candidates' sales and these stores' offers: not every sale and every offer in the marketplace.
   try {
-    live = await liveEntries();
+    live = await flashForItems(usable.map((row) => row.id));
   } catch {
     // keep regular prices
   }
   try {
-    chips = await chipsByItem();
+    chips = await chipsForShops(usable.map((row) => row.business_id));
   } catch {
     // no chips
   }
@@ -537,7 +538,7 @@ export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = n
   const stores = new Map((unwrap(await read(supabase.from("public_businesses").select(SIMILAR_STORE_COLUMNS).in("id", storeIds))) ?? []).map((b) => [b.id, b]));
   let live = { now: Date.now(), entries: [] };
   try {
-    live = await liveEntries();
+    live = await flashForItems(ids);
   } catch {
     // regular prices
   }
@@ -667,16 +668,16 @@ export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = M
   if (!ids.length) return {};
   const businesses = unwrap(await supabase.from("public_businesses").select("id,slug").in("id", ids)) ?? [];
   const slugOf = new Map(businesses.map((b) => [b.id, b.slug]));
+  const windows = await Promise.all(
+    ids.filter((id) => slugOf.has(id)).map(async (id) => [id, await showcaseWindow(id, pool, rng)])
+  );
   let live = { now: Date.now(), entries: [] };
   try {
-    live = await liveEntries();
+    live = await flashForItems(windows.flatMap(([, { rows }]) => rows.map((row) => row.id)));
   } catch {
     // keep regular prices
   }
   const sales = new Map(live.entries.map((entry) => [entry.item.id, entry]));
-  const windows = await Promise.all(
-    ids.filter((id) => slugOf.has(id)).map(async (id) => [id, await showcaseWindow(id, pool, rng)])
-  );
   const lows = await tierFromFor(windows.flatMap(([, { rows }]) => rows.map((row) => row.id)));
   return Object.fromEntries(
     windows.map(([id, { rows, total }]) => [
