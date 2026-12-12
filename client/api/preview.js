@@ -9,7 +9,7 @@
 // (This cannot be a Supabase edge function: on the default domain those return HTML as text/plain, which crawlers ignore.)
 
 import { categories } from "../src/data/categories.js";
-import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath } from "./_lib/meta.js";
+import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath, variantLabel } from "./_lib/meta.js";
 import { cloudinaryCloud, configured, rest, rpc, siteOrigin, supabaseUrl } from "./_lib/supabase.js";
 
 export const config = { runtime: "edge" };
@@ -48,7 +48,8 @@ export default async function handler(req) {
     const categoryName = cat?.name ?? categories.find((c) => c.id === business.category_id)?.name ?? "";
     const options = item && variant ? await rpc("public_item_options", { p_item: item.id }, { timeoutMs: 2500 }).catch(() => null) : null;
     const variantPath = options ? variantImagePath({ options, param: variant, media: item.media }) : null;
-    const page = injectHead(shell, buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath }));
+    const variantName = options ? variantLabel({ options, param: variant }) : "";
+    const page = injectHead(shell, buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath, variantName, variantParam: variantName ? variant : "" }));
     return html(page, 200, "public, s-maxage=300, stale-while-revalidate=86400");
   } catch {
     return html(shell, 200, "no-store");

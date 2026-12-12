@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMeta, buildSitemap, clip, esc, headTags, injectHead, isUuid, kes, notFoundMeta, priceLine, robotsTxt, variantImagePath, llmsTxt, ardManifest } from "./meta.js";
+import { buildMeta, buildSitemap, clip, esc, headTags, injectHead, isUuid, kes, notFoundMeta, priceLine, robotsTxt, variantImagePath, variantLabel, llmsTxt, ardManifest } from "./meta.js";
 
 const origin = "https://epicmkt.example";
 const supabaseUrl = "https://x.supabase.co";
@@ -308,5 +308,82 @@ describe("buildMeta with a variant photo", () => {
 
   it("falls back to the first photo without one", () => {
     expect(buildMeta({ origin, supabaseUrl, business, item, variantPath: null }).image).toBe(buildMeta({ origin, supabaseUrl, business, item }).image);
+  });
+});
+
+// The link a wishlist or Order button sends ends in ?v=<option>; WhatsApp builds its card from the page that link opens.
+describe("a link that names an option (orange juice: Pure orange, Orange, Mango)", () => {
+  const PURE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  const PLAIN = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const media = [{ id: PURE, kind: "image", path: "p/pure-orange.webp" }, { id: PLAIN, kind: "image", path: "p/orange.webp" }];
+  const options = {
+    options: [{ key: "flavour", label: "Flavour", values: [{ id: "pure-orange", label: "Pure orange", mediaId: PURE }, { id: "orange", label: "Orange", mediaId: PLAIN }, { id: "mango", label: "Mango" }] }],
+    optionVariants: ["pure-orange", "orange", "mango"].map((id) => ({ id: `v-${id}`, choice: { flavour: id }, status: "available", mediaIds: [] }))
+  };
+  const juice = { ...item, name: "Fresh juice 1L", media };
+  const cardFor = (param, over = {}) =>
+    buildMeta({
+      origin, supabaseUrl, business, item: { ...juice, ...over },
+      variantPath: variantImagePath({ options, param, media }), variantName: variantLabel({ options, param }), variantParam: variantLabel({ options, param }) ? param : ""
+    });
+
+  it("shows the picture of the option the link names, each option its own", () => {
+    expect(cardFor("pure-orange").image).toContain("p/pure-orange.webp");
+    expect(cardFor("orange").image).toContain("p/orange.webp");
+    expect(cardFor("pure-orange").image).not.toBe(cardFor("orange").image);
+  });
+
+  it("falls back to the item's first picture when that option has no picture of its own", () => {
+    const card = cardFor("mango");
+    expect(card.image).toContain(item.image_paths[0]);
+    expect(card.image).not.toContain("p/pure-orange.webp");
+  });
+
+  it("falls back to the shop's cover when the item has no picture at all, and to the site icon when the shop has none either", () => {
+    expect(cardFor("mango", { image_paths: [] }).image).toContain(business.cover_path);
+    const bare = buildMeta({ origin, supabaseUrl, business: { ...business, cover_path: null, logo_path: null }, item: { ...juice, image_paths: [] }, variantPath: null });
+    expect(bare.image).toBe(`${origin}/icon-512.png`);
+  });
+
+  it("names the option in the card title and picture text, whether or not it has its own picture", () => {
+    expect(cardFor("pure-orange").title).toBe("Fresh juice 1L (Pure orange) | Fade Kings Barbershop | EpicMKT");
+    expect(cardFor("mango").title).toBe("Fresh juice 1L (Mango) | Fade Kings Barbershop | EpicMKT");
+    expect(cardFor("orange").imageAlt).toBe("Fresh juice 1L (Orange)");
+  });
+
+  it("gives each option its own og:url, while the canonical link stays the item's single page", () => {
+    const pure = cardFor("pure-orange");
+    const plain = cardFor("orange");
+    expect(pure.canonical).toBe(`${origin}/b/fade-kings/i/${ID}`);
+    expect(plain.canonical).toBe(pure.canonical);
+    expect(pure.shareUrl).toBe(`${pure.canonical}?v=pure-orange`);
+    expect(plain.shareUrl).toBe(`${pure.canonical}?v=orange`);
+    const tags = headTags(pure);
+    expect(tags).toContain(`<link rel="canonical" href="${pure.canonical}" />`);
+    expect(tags).toContain(`<meta property="og:url" content="${pure.canonical}?v=pure-orange" />`);
+  });
+
+  it("changes nothing for a link with no option, a partial one, or one that does not exist", () => {
+    const plain = buildMeta({ origin, supabaseUrl, business, item: juice });
+    for (const param of ["", "no-such-flavour", "pure-orange.extra"]) {
+      const card = cardFor(param);
+      expect(card.title).toBe(plain.title);
+      expect(card.shareUrl).toBe(plain.canonical);
+      expect(card.image).toBe(plain.image);
+    }
+  });
+
+  it("variantLabel says the words for a whole, existing combination and nothing else", () => {
+    expect(variantLabel({ options, param: "pure-orange" })).toBe("Pure orange");
+    expect(variantLabel({ options, param: "mango" })).toBe("Mango");
+    expect(variantLabel({ options, param: "nope" })).toBe("");
+    expect(variantLabel({ options: null, param: "mango" })).toBe("");
+  });
+
+  it("cannot be broken by an option name from a seller", () => {
+    const evil = { ...options, options: [{ key: "flavour", label: "Flavour", values: [{ id: "x", label: '"><script>alert(1)</script>' }] }], optionVariants: [{ id: "v", choice: { flavour: "x" }, status: "available", mediaIds: [] }] };
+    const card = buildMeta({ origin, supabaseUrl, business, item: juice, variantName: variantLabel({ options: evil, param: "x" }), variantParam: "x" });
+    const html = injectHead("<html><head><title>x</title></head><body></body></html>", card);
+    expect(html).not.toContain("<script>alert(1)</script>");
   });
 });

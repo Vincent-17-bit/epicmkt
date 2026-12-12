@@ -256,9 +256,20 @@ describe("listMessage", () => {
     ]);
   });
 
-  it("puts the item's page under each line, so the shop sees which product and option is meant", () => {
-    const text = listMessage({ business: shop, lines: [line({ link: "https://epicmkt.example/b/nyumbani/i/table?v=walnut" })] });
-    expect(rows(text).slice(2, 5)).toEqual(["1. *Wooden coffee table* (Walnut)", "   KES 8,500", "   https://epicmkt.example/b/nyumbani/i/table?v=walnut"]);
+  it("puts the item's page last when there is one item, so the card WhatsApp draws sits above a clean message", () => {
+    const link = "https://epicmkt.example/b/nyumbani/i/table?v=walnut";
+    const text = listMessage({ business: shop, lines: [line({ link })] });
+    expect(rows(text).at(-1)).toBe(link);
+    expect(rows(text).at(-2)).toBe("Sent from EpicMKT");
+    expect(rows(text).slice(2, 4)).toEqual(["1. *Wooden coffee table* (Walnut)", "   KES 8,500"]);
+    expect(text.split(link)).toHaveLength(2);
+  });
+
+  it("puts each item's page under it when there are several, so the shop sees which product and option is meant", () => {
+    const text = listMessage({ business: shop, lines: [line({ link: "https://epicmkt.example/i/a?v=walnut" }), line({ name: "Lamp", optionLabel: "", total: 900, link: "https://epicmkt.example/i/b" })] });
+    expect(rows(text).slice(2, 7)).toEqual(["1. *Wooden coffee table* (Walnut)", "   KES 8,500", "   https://epicmkt.example/i/a?v=walnut", "2. *Lamp*", "   KES 900"]);
+    expect(rows(text)).toContain("   https://epicmkt.example/i/b");
+    expect(rows(text).at(-1)).toBe("Sent from EpicMKT");
   });
 
   it("says it/it for one item and they/them for several", () => {

@@ -3,7 +3,7 @@
 
 import { imageUrl } from "../../../shared/src/seller/images.js";
 import { focusMediaId } from "../../../shared/src/options/optionPhotos.js";
-import { choiceFromParam } from "../../../shared/src/options/selection.js";
+import { choiceFromParam, choiceLabel } from "../../../shared/src/options/selection.js";
 import { variantForChoice } from "../../../shared/src/options/dependent.js";
 
 export const BRAND = "EpicMKT";
@@ -55,6 +55,18 @@ export function variantImagePath({ options, param, media }) {
   return hit?.path ?? null;
 }
 
+// The words for the option a link names ("Pure orange", "Blue / 256 GB"), when it names one whole combination that exists; "" otherwise.
+// The share card says it in its title, so a message about the pure orange juice shows the pure orange juice.
+export function variantLabel({ options, param }) {
+  const axes = Array.isArray(options?.options) ? options.options : [];
+  const variants = Array.isArray(options?.optionVariants) ? options.optionVariants : [];
+  const choice = choiceFromParam(axes, param);
+  if (axes.length === 0 || Object.keys(choice).length !== axes.length) return "";
+  const variant = variantForChoice(axes, variants, choice);
+  if (!variant) return "";
+  return String(variant.label || choiceLabel(axes, choice) || "").trim();
+}
+
 export function priceLine(item) {
   if (!item || item.price === null || item.price === undefined) return item?.price_type === "free" ? "Free" : "";
   const price = Number(item.price);
@@ -68,13 +80,18 @@ export function priceLine(item) {
 const where = (business) => [business.town, business.county].filter(Boolean).join(", ");
 
 // One object describing everything the head needs. `business` and `item` are rows of public_businesses / public_items.
-export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item = null, categoryName = "", variantPath = null }) {
+// `variantPath` is the stored picture of the option the link names (its own photo, if it has one); `variantName` and `variantParam` say which option
+// that is. The picture is that option's, else the item's first picture, else the shop's cover, else the site icon. With an option named, the card
+// title and picture text say it, and og:url is that option's own address (canonical stays the item's, so search engines see one page).
+export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item = null, categoryName = "", variantPath = null, variantName = "", variantParam = "" }) {
   const home = `${origin}/`;
   const fallbackImage = `${origin}/icon-512.png`;
   const place = where(business);
 
   if (item) {
     const canonical = `${origin}/b/${business.slug}/i/${encodeURIComponent(item.id)}`;
+    const named = variantName && variantParam ? `${item.name} (${variantName})` : item.name;
+    const shareUrl = variantName && variantParam ? `${canonical}?v=${encodeURIComponent(variantParam)}` : canonical;
     const image = mediaUrl(supabaseUrl, variantPath, cloudName) ?? mediaUrl(supabaseUrl, item.image_paths?.[0], cloudName) ?? mediaUrl(supabaseUrl, business.cover_path, cloudName) ?? mediaUrl(supabaseUrl, business.logo_path, cloudName) ?? fallbackImage;
     const price = priceLine(item);
     const about = item.short_description || item.description;
@@ -103,7 +120,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
           }
         : {})
     };
-    return { title: `${item.name} | ${business.name} | ${BRAND}`, description, canonical, image, imageAlt: item.name, type: "product", jsonLd, noindex: false };
+    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image, imageAlt: named, type: "product", jsonLd, noindex: false };
   }
 
   const canonical = `${origin}/b/${business.slug}`;
@@ -151,7 +168,7 @@ export function headTags(meta) {
     `<meta property="og:type" content="${esc(meta.type)}" />`,
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
-    `<meta property="og:url" content="${esc(meta.canonical)}" />`,
+    `<meta property="og:url" content="${esc(meta.shareUrl ?? meta.canonical)}" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,
     `<meta property="og:locale" content="en_KE" />`,
