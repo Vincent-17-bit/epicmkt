@@ -1,7 +1,7 @@
 import { faAddressCard, faCar, faPassport, faIdBadge } from "@fortawesome/free-solid-svg-icons";
 
 // One place that knows how each kind of ID is labelled and uploaded. ID formats differ in every country, so the number is only
-// checked for being plausible (4 to 30 letters or digits); the reviewer compares it with the photo.
+// checked for being plausible (4 to 30 letters or digits in any script; separators such as dots, dashes and slashes are ignored); the reviewer compares it with the photo.
 // The same rules are enforced again on the server (supabase/functions/_shared/validate.ts).
 export const ID_TYPES = {
   passport: {
@@ -52,11 +52,11 @@ export const ID_ORDER = ["passport", "national_id", "drivers_licence", "residenc
 export const idTypeOf = (key) => ID_TYPES[key] ?? ID_TYPES.national_id;
 
 /** Keep letters and digits only, in capitals, so a stray space or dash never causes an error. */
-export const cleanIdNumber = (_key, raw) => String(raw ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 30);
+export const cleanIdNumber = (_key, raw) => String(raw ?? "").replace(/[^\p{L}\p{N}]/gu, "").toUpperCase().slice(0, 30);
 
 /** The message for an implausible ID number, or "" when it is fine. Mirrors the server rule. */
 export function idNumberError(_key, raw) {
-  const value = String(raw ?? "").replace(/[\s-]/g, "").toUpperCase();
+  const value = String(raw ?? "").replace(/[\s\-./\\·]/g, "").toUpperCase();
   if (!value) return "Enter your ID number";
-  return /^[A-Z0-9]{4,30}$/.test(value) ? "" : "Enter the number exactly as printed on the document (4 to 30 letters or digits)";
+  return /^[\p{L}\p{N}]{4,30}$/u.test(value) ? "" : "Enter the number exactly as printed on the document (4 to 30 letters or digits; dots, dashes and spaces are fine)";
 }

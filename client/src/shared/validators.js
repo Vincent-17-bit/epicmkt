@@ -61,7 +61,7 @@ export const applicationSchema = z
       fullName: text(3, 80).refine(noLinks, 'No links').refine(noEmoji, 'No emoji'),
       idType: z.enum([...ID_TYPES, ...LEGACY_ID_TYPES]),
       idCountry: iso2,
-      idNumber: z.string().transform((v) => v.replace(/[\s\-]/g, '').toUpperCase()),
+      idNumber: z.string().transform((v) => v.replace(/[\s\-./\\·]/g, '').toUpperCase()),
     }),
     phone,
     altPhone: optionalPhone,
@@ -97,8 +97,8 @@ export const applicationSchema = z
   })
   .superRefine((p, ctx) => {
     // Any government ID in the world: formats differ by country, so we only check it is a plausible number.
-    if (!/^[A-Z0-9]{4,30}$/.test(p.owner.idNumber))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['owner', 'idNumber'], message: 'Enter the number exactly as printed on the document (4 to 30 letters or digits)' });
+    if (!/^[\p{L}\p{N}]{4,30}$/u.test(p.owner.idNumber))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['owner', 'idNumber'], message: 'Enter the number exactly as printed on the document (4 to 30 letters or digits; dots, dashes and spaces are fine)' });
   });
 
 const catDocs = (cat) => cat.extraDocs ?? cat.extra_docs ?? [];

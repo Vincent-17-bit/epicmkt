@@ -64,6 +64,33 @@ describe('applicationSchema', () => {
     }
   });
 
+  it('accepts applicants from every region: any script in names, ID numbers with dots or slashes, local phone formats', () => {
+    const cases = [
+      ['BR', 'João da Silva', 'national_id', '123.456.789-09', '+5511987654321'],
+      ['JP', '山田 太郎', 'residence_permit', 'AB12345678CD', '+819012345678'],
+      ['CN', '王小明', 'national_id', '11010519491231002X', '+8613812345678'],
+      ['SA', 'محمد العتيبي', 'national_id', '1234567890', '+966512345678'],
+      ['EG', 'أحمد حسن', 'national_id', '٢٩٠٠١٠١١٢٣٤٥٦٧', '+201001234567'],
+      ['IN', 'अनिल कुमार', 'national_id', '2345 6789 0123', '+919876543210'],
+      ['RU', 'Иван Петров', 'passport', '1234 567890', '+79123456789'],
+      ['PK', 'محمد علی', 'national_id', '35202-1234567-1', '+923001234567'],
+      ['MX', 'José Hernández', 'national_id', 'HEGJ800101HDFRRN09', '+525512345678'],
+      ['US', 'Maria Garcia', 'drivers_licence', 'D123-4567-8901', '+14155552671'],
+      ['ZA', 'Thabo Mokoena', 'national_id', '8001015009087', '+27821234567'],
+      ['NG', 'Chinedu Okafor', 'national_id', '12345678901', '+2348012345678'],
+      ['NZ', 'Aroha Ngata', 'drivers_licence', 'AB123456', '+64211234567'],
+      ['ET', 'አበበ በቀለ', 'national_id', '1234567890123456', '+251911234567'],
+    ];
+    for (const [c, fullName, idType, idNumber, ph] of cases) {
+      const a = base();
+      a.owner = { fullName, idType, idCountry: c, idNumber };
+      a.location = { country: c, town: 'Town', address: '1 Main Street', lat: -33.9, lng: 151.2 };
+      a.phone = ph; a.contacts = { businessPhones: [ph], whatsapp: ph, socials: {} };
+      const r = applicationSchema.safeParse(a);
+      expect(r.success, `${c} ${JSON.stringify(r.error?.issues)}`).toBe(true);
+    }
+  });
+
   it('still reads a Maisha Card from an older application', () => {
     const a = base();
     a.owner.idType = 'maisha_card';

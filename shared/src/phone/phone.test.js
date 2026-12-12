@@ -111,7 +111,8 @@ test("guessCountry reads the country from the browser language and falls back to
   const { guessCountry, DEFAULT_COUNTRY } = await import("./index.js");
   assert.equal(guessCountry(["en-GB"]), "GB");
   assert.equal(guessCountry(["en", "pt-BR"]), "BR");
-  assert.equal(guessCountry(["fr"]), DEFAULT_COUNTRY);
+  assert.equal(guessCountry(["fr"]), "FR");
+  assert.equal(guessCountry(["ja"]), "JP");
   assert.equal(guessCountry(["not a tag", "es-MX"]), "MX");
   assert.equal(guessCountry([]), DEFAULT_COUNTRY);
 });

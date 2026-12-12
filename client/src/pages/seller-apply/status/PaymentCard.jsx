@@ -50,7 +50,7 @@ export default function PaymentCard({ app, session, onDone, onExpired }) {
         <p>
           We received your payment{pay?.code ? <> (code <strong>{pay.code}</strong>)</> : null}
           {pay?.months > 1 ? <>, which covers <strong>{pay.months} months</strong></> : null}. We are setting up your business page now and will send your
-          login details by SMS. You do not need to do anything else.
+          login details by SMS and email. You do not need to do anything else.
         </p>
       </section>
     );
