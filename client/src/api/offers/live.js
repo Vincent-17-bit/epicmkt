@@ -78,6 +78,30 @@ export async function loadOffers() {
   return promise;
 }
 
+/**
+ * itemId -> chip for the products of THESE stores only (the Saved list). chipsByItem() reads every offer of every store, up to ten pages
+ * of a thousand rows, to decorate a handful of saved items; this asks the database only for the stores the items belong to. It uses the
+ * all-stores answer instead if that is already in hand and fresh.
+ */
+export async function chipsForShops(businessIds) {
+  const ids = [...new Set(businessIds)].filter(Boolean);
+  if (!ids.length) return new Map();
+  const at = nowMs();
+  let offers;
+  if (cache && Date.now() - cache.at < TTL_MS) {
+    offers = cache.value.filter((o) => ids.includes(o.businessId));
+  } else {
+    const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, (i + 1) * 100));
+    offers = (await Promise.all(parts.map((part) => fetchPaged("public_offers", "*", (q) => q.in("business_id", part))))).flat().map(offerOf);
+  }
+  const chips = new Map();
+  for (const [itemId, list] of offersByItem(offers)) {
+    const chip = chipOf(list, at);
+    if (chip) chips.set(itemId, { id: chip.top.id, label: chip.label, extra: chip.extra });
+  }
+  return chips;
+}
+
 /** The running offers, newest data, for one store. */
 export async function storeOffers(businessId) {
   const at = nowMs();

@@ -56,7 +56,7 @@ export const items = {
   getRelated: (itemId, opts) => flashApi.getRelatedPage(itemId, opts),
   getAll: () => flashApi.getAllProducts(),
   // The Saved drawer: today's data for a list of item ids, { items, redirects, shops, now, fetchedAt } (api/saved.js live, flash/mock.js in demo mode).
-  getSaved: (ids) => savedApi.getSaved(ids),
+  getSaved: (ids, hint) => savedApi.getSaved(ids, hint),
   // The home grid asks the server for one page at a time, plus the filter options and live option counts.
   getPage: (filters, opts) => products.getPage(filters, opts),
   getFacets: () => products.getFacets(),

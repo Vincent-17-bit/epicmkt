@@ -3,7 +3,7 @@ import { tierFromFor as lowTiers, tierFromOf } from "../tierFrom.js";
 import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
-import { takeEarlyFlashRows } from "./early.js";
+import { takeEarlyFlashRows, takeEarlyShopFlashRows } from "./early.js";
 import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
 import { mediaUrl, businessOf, galleryOf, teamOf, timetableOf, cardOfBusiness, cardBusinessOf, statusCard, entryOf, flashParts, itemOf, pricingOf, cardPricing, rangeOfRow, serviceOf } from "./shape.js";
@@ -47,8 +47,28 @@ const liveEntries = async (origin = null) => {
   };
 };
 
-const shopEntries = async (businessId, origin = null) => {
-  const rows = unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+const shopEntries = async (businessId, origin = null, slug = null) => {
+  // The page asked for this store's sales while it was still loading (see early.js); use that answer once if it is this store's.
+  const early = await takeEarlyShopFlashRows(slug);
+  const usable = early && early.rows.every((row) => row.business_id === businessId) ? early : null;
+  const rows = usable ? usable.rows : unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+  const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
+  const snap = { rows, fetchedAt: usable ? usable.receivedAt : Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
+  const now = nowOf(snap);
+  return { now, entries: rows.filter((row) => Date.parse(row.ends_at) > now).map((row) => entryOf(row, { origin, now })) };
+};
+
+/**
+ * The running sales for just these items (the Saved list), however many shops they are from: { now, entries }. The all-shops read
+ * above is up to 500 rows of a view that joins items, shops and variant prices, and a saved list needs a handful of them.
+ * Filtered by item_id (indexed), in chunks of 100 ids read side by side. Entries come back in the same order as the all-shops read
+ * (ending soonest first), so a caller that keeps the last sale per item keeps the same one.
+ */
+const flashForItems = async (itemIds, origin = null) => {
+  const ids = [...new Set(itemIds)].filter(Boolean);
+  const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, (i + 1) * 100));
+  const batches = await Promise.all(parts.map(async (part) => unwrap(await supabase.from("public_flash_sales").select("*").in("item_id", part).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? []));
+  const rows = batches.flat().sort((a, b) => Date.parse(a.ends_at) - Date.parse(b.ends_at));
   const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
   const snap = { rows, fetchedAt: Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
   const now = nowOf(snap);
@@ -80,9 +100,10 @@ export async function list({
   sort = "ending",
   limit = 12,
   offset = 0,
-  origin = null
+  origin = null,
+  businessSlug = null
 } = {}) {
-  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin) : await liveEntries(origin);
+  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin, businessSlug) : await liveEntries(origin);
   const window = WINDOWS[endsWithin] ?? null;
   const rows = entries.filter((entry) => {
     if (businessId && entry.business.id !== businessId && entry.business.slug !== businessId) return false;
@@ -218,16 +239,30 @@ const tiersFor = async (itemId) => {
 };
 // The quantity mode of the item's product type (units, measure or none; migration 0091). No type, or any failure, means no mode: the page
 // then behaves exactly as it did before quantities, with no stepper.
+const quantityOfType = (data) => {
+  const mode = data?.quantity_mode;
+  const x = data?.extras ?? {};
+  const rule = Number(x.measureStep) > 0 ? { min: Number(x.measureMin) > 0 ? Number(x.measureMin) : Number(x.measureStep), step: Number(x.measureStep), unit: typeof x.measureUnit === "string" ? x.measureUnit : null } : null;
+  return { mode: mode === "units" || mode === "measure" || mode === "none" ? mode : null, rule };
+};
 const typeQuantity = async (typeId) => {
   if (!typeId) return { mode: null, rule: null };
   try {
     const found = await supabase.from("product_types").select("quantity_mode,extras").eq("id", typeId).maybeSingle();
-    const data = found.error ? null : found.data;
-    const mode = data?.quantity_mode;
-    const x = data?.extras ?? {};
-    const rule = Number(x.measureStep) > 0 ? { min: Number(x.measureMin) > 0 ? Number(x.measureMin) : Number(x.measureStep), step: Number(x.measureStep), unit: typeof x.measureUnit === "string" ? x.measureUnit : null } : null;
-    return { mode: mode === "units" || mode === "measure" || mode === "none" ? mode : null, rule };
+    return quantityOfType(found.error ? null : found.data);
   } catch { return { mode: null, rule: null }; }
+};
+// Many types in ONE request (the Saved list used to ask once per type): Map(typeId -> { mode, rule }). Any failure is "no mode" for all of
+// them, exactly as the one-at-a-time read treats a failure.
+const typeQuantities = async (typeIds) => {
+  const ids = [...new Set(typeIds)].filter(Boolean);
+  const out = new Map(ids.map((id) => [id, { mode: null, rule: null }]));
+  if (!ids.length) return out;
+  try {
+    const found = await supabase.from("product_types").select("id,quantity_mode,extras").in("id", ids);
+    if (!found.error && Array.isArray(found.data)) for (const row of found.data) out.set(row.id, quantityOfType(row));
+  } catch { /* no mode for any of them */ }
+  return out;
 };
 const quantityModeFor = async (typeId) => (await typeQuantity(typeId)).mode;
 const measuredBy = (item, quantity) => {
@@ -730,4 +765,4 @@ export function subscribe(onEvent, onStatus) {
 
 
 // Read by api/saved.js (the Saved drawer), which loads items the way getItemDetail does but for many ids at once.
-export { itemRow, liveEntries, optionsFor, tiersFor, quantityModeFor, typeQuantity, measuredBy, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };
+export { itemRow, liveEntries, flashForItems, typeQuantities, optionsFor, tiersFor, quantityModeFor, typeQuantity, measuredBy, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };
