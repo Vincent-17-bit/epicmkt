@@ -5,8 +5,8 @@ import { flashPrice, variantPricing } from "@epicmkt/shared";
 import { supabase } from "../applications/supabaseClient";
 import { cardOfBusiness, flashParts, pricingOf } from "../flash/shape.js";
 import { withTiers } from "../flash/tiers.js";
-import { chipsByItem } from "../offers/live.js";
-import { CARD_COLUMNS, MISSING_FUNCTION, failure, itemRow, liveEntries, measuredBy, optionsFor, tiersFor, typeQuantity, unwrap } from "../flash/live.js";
+import { chipsForShops } from "../offers/live.js";
+import { CARD_COLUMNS, MISSING_FUNCTION, failure, flashForItems, itemRow, measuredBy, optionsFor, tiersFor, typeQuantities, unwrap } from "../flash/live.js";
 import { emptyOptions } from "@epicmkt/shared";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,10 +63,28 @@ async function readRows(ids) {
   return { rows, extras };
 }
 
-export async function getSavedLive(ids) {
+/**
+ * Today's data for the saved ids, in as few round trips as the data allows. Everything that does not depend on the answer to "which items
+ * are these" starts at once, beside it:
+ *   the items (one function call)       the shops, which the saved lines already name (hint.shopIds)
+ *   the running sales of just these ids  the offers of just those shops
+ * and only what needs the items' rows (the product types' quantity modes, one request) waits for them. Before, it was the items, then the
+ * shops, then one request per product type, beside a read of EVERY running sale and EVERY offer of every shop in the marketplace.
+ * `hint.shopIds` is only a head start: a shop the items turn out to need that was not named is read afterwards.
+ */
+export async function getSavedLive(ids, hint = {}) {
   const wanted = [...new Set(ids)].filter(isLiveId).slice(0, 200);
-  const liveRead = liveEntries().catch(() => ({ now: Date.now(), entries: [] }));
-  const chipsRead = chipsByItem().catch(() => new Map());
+  const named = [...new Set(hint.shopIds ?? [])].filter(isLiveId);
+
+  const shops = new Map();
+  const readShops = async (list) => {
+    const need = list.filter((id) => !shops.has(id));
+    for (const part of chunks(need, CHUNK)) for (const b of unwrap(await supabase.from("public_businesses").select(SHOP_COLUMNS).in("id", part)) ?? []) shops.set(b.id, b);
+  };
+  const shopsRead = readShops(named);
+  shopsRead.catch(() => {}); // awaited below, where a failure still stops the read; this only keeps it from being "unhandled" while the items load
+  const liveRead = flashForItems(wanted).catch(() => ({ now: Date.now(), entries: [] }));
+  const chipsRead = chipsForShops(named).catch(() => new Map());
   let { rows, extras } = await readRows(wanted);
 
   // An item the seller merged into another: read the one it points at too, so the line can follow it.
@@ -79,23 +97,24 @@ export async function getSavedLive(ids) {
       if (!wanted.includes(r.itemId)) targets.push(r.itemId);
     }
   }
+  let targetSales = null;
   if (targets.length) {
-    const more = await readRows([...new Set(targets)]);
+    const unique = [...new Set(targets)];
+    targetSales = flashForItems(unique).catch(() => ({ now: Date.now(), entries: [] }));
+    const more = await readRows(unique);
     rows = [...rows, ...more.rows];
     for (const [k, v] of more.extras) extras.set(k, v);
   }
 
+  // Whatever the items need that the saved lines did not already name.
   const shopIds = [...new Set(rows.map((r) => r.business_id))];
-  const shopsRead = (async () => {
-    const out = [];
-    for (const part of chunks(shopIds, CHUNK)) out.push(...(unwrap(await supabase.from("public_businesses").select(SHOP_COLUMNS).in("id", part)) ?? []));
-    return out;
-  })();
-  const modes = new Map();
-  const modesRead = pool([...new Set(rows.map((r) => r.product_type_id).filter(Boolean))], async (typeId) => modes.set(typeId, await typeQuantity(typeId)));
-  const [shopRows, live, chips] = await Promise.all([shopsRead, liveRead, chipsRead, modesRead]);
-  const shops = new Map(shopRows.map((b) => [b.id, b]));
-  const sales = new Map(live.entries.map((e) => [e.item.id, e]));
+  const unnamed = shopIds.filter((id) => !named.includes(id));
+  const lateChips = unnamed.length ? chipsForShops(unnamed).catch(() => new Map()) : null;
+  const modesRead = typeQuantities(rows.map((r) => r.product_type_id));
+  const [, live, chipsNamed, modes, targetLive, chipsLate] = await Promise.all([shopsRead.then(() => readShops(shopIds)), liveRead, chipsRead, modesRead, targetSales, lateChips]);
+  const chips = new Map([...chipsNamed, ...(chipsLate ?? [])]);
+  const entries = [...live.entries, ...(targetLive?.entries ?? [])];
+  const sales = new Map(entries.map((e) => [e.item.id, e]));
 
   const items = {};
   const cards = {};

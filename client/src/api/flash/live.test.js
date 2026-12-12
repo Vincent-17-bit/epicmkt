@@ -159,8 +159,17 @@ describe("flash adapters", () => {
   it("shares one request between simultaneous callers", async () => {
     db().sales = [row(1)];
     db().calls = [];
-    await Promise.all([live.list(), live.facets(), live.getForItem("x"), live.list({ sort: "newest" })]);
+    await Promise.all([live.list(), live.facets(), live.list({ sort: "newest" })]);
     expect(db().calls.filter((c) => c === "public_flash_sales")).toHaveLength(1);
+  });
+
+  it("asks for one item's sale on its own instead of reading every shop's sales", async () => {
+    db().sales = [row(1)];
+    db().calls = [];
+    await live.getForItem("x");
+    expect(db().calls.filter((c) => c === "public_flash_sales")).toHaveLength(1);
+    await live.list(); // the all-shops snapshot was not warmed by the single-item read
+    expect(db().calls.filter((c) => c === "public_flash_sales")).toHaveLength(2);
   });
 
   it("reports a missing view as an error instead of inventing data", async () => {

@@ -1,3 +1,4 @@
+import { earlyFlashScript } from "./build/earlyFlashScript.js";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -87,8 +88,7 @@ const earlyFlashFetch = () => {
     },
     transformIndexHtml: (html) => {
       if (!url || !key) return html;
-      const target = `${url}/rest/v1/public_flash_sales?select=*&order=ends_at.asc&limit=500`;
-      const script = `<script>(function(){try{var s=Date.now();window.__epicFlash={sent:s,promise:fetch(${JSON.stringify(target)},{headers:{apikey:${JSON.stringify(key)},Authorization:"Bearer "+${JSON.stringify(key)}}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){return{rows:rows,receivedAt:Date.now()}}).catch(function(){return null})}}catch(e){}})();</script>`;
+      const script = earlyFlashScript({ url, key });
       return html.replace("</title>", `</title>\n    ${script}`);
     }
   };

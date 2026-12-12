@@ -25,8 +25,8 @@ function SeeAllTile({ to }) {
   );
 }
 
-function FlashStrip({ id = "flash-strip", businessId = null, categoryId = null, heat = true, heading = null }) {
-  const { entries, isPending, isError, refetch } = useFlashStrip({ businessId, categoryId });
+function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null, categoryId = null, heat = true, heading = null }) {
+  const { entries, isPending, isError, refetch } = useFlashStrip({ businessId, businessSlug, categoryId });
   const desktop = useMediaQuery("(min-width: 1024px)");
   const online = useOnlineStatus();
   const seeAll = categoryId ? `/flash?category=${encodeURIComponent(categoryId)}` : "/flash";

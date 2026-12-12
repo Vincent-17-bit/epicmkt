@@ -84,7 +84,7 @@ describe("SavedDrawer", () => {
     expect(screen.getByText("2 items · 2 shops")).toBeInTheDocument();
     expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 11,500");
     expect(screen.getByText("Shops confirm final prices.")).toBeInTheDocument();
-    expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"]);
+    expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"], { shopIds: ["bA", "bB"] });
   });
 
   it("shows the first four lines of a shop, then Show more", async () => {
