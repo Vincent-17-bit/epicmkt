@@ -34,6 +34,7 @@ describe("handler", () => {
     const res = await handler(post({ embedding: vec(), limit: 9999 }));
     expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7 }] });
     expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
+    expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
   });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));
