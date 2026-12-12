@@ -13,6 +13,7 @@ import "./lib/installPrompt.js";
 import CountdownProvider from "./components/CountdownProvider.jsx";
 import { useUiStore } from "./stores/ui.js";
 import { watchSystem } from "./lib/theme.js";
+import { installIntentPrefetch } from "./lib/intentPrefetch.js";
 
 // Smaller copies of stored pictures. Off until the Supabase project has image transformations (a paid-plan feature).
 setImageTransform(import.meta.env.VITE_IMAGE_TRANSFORMS === "true");
@@ -20,6 +21,7 @@ setImageTransform(import.meta.env.VITE_IMAGE_TRANSFORMS === "true");
 watchSystem(() => useUiStore.getState().theme);
 
 recoverFromStaleBuild();
+installIntentPrefetch(queryClient);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

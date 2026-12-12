@@ -1,6 +1,6 @@
 /*
  * The delivery line of a product card, under the store name. Every way to get the item is always shown, as a tinted pill with a
- * coloured icon. How much of each pill's words are drawn is decided in FulfilmentIcons.jsx from the card's real width:
+ * coloured icon, in the same three colours as the product page's delivery section (--go, --ship, --primary-pressed). How much of each pill's words are drawn is decided in FulfilmentIcons.jsx from the card's real width:
  * full words if they fit, a short word if not, the icon alone as the last step (data-level 2, 1, 0). Never wraps, one fixed height.
  */
 .row {
@@ -34,9 +34,9 @@
   white-space: nowrap;
 }
 
-.way[data-way="delivery"] { --tone: var(--status-ok); }
-.way[data-way="overseas"] { --tone: var(--primary); }
-.way[data-way="pickup"] { --tone: var(--text-muted); }
+.way[data-way="delivery"] { --tone: var(--go); }
+.way[data-way="overseas"] { --tone: var(--ship); }
+.way[data-way="pickup"] { --tone: var(--primary-pressed); }
 
 .glyph {
   flex: none;

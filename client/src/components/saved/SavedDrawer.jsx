@@ -11,7 +11,7 @@ import { showToast } from "../../stores/toast.js";
 import { announce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { buildView, fill } from "./model.js";
-import { savedIds, savedQueryOptions } from "./savedQuery.js";
+import { savedIds, savedQueryOptions, savedShopIds } from "./savedQuery.js";
 import ShopGroup from "./ShopGroup.jsx";
 import UnavailableSection from "./UnavailableSection.jsx";
 import { SAVED_ID, useSavedDrawer } from "./useSavedDrawer.js";
@@ -55,8 +55,9 @@ export default function SavedDrawer() {
   const [confirm, setConfirm] = useState(false);
 
   const ids = useMemo(() => savedIds(entries), [entries]);
+  const shopIds = useMemo(() => savedShopIds(entries), [entries]);
   const query = useQuery({
-    ...savedQueryOptions(ids),
+    ...savedQueryOptions(ids, shopIds),
     enabled: ids.length > 0,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
