@@ -3,9 +3,9 @@
 
 export const SITE_NAME = "EpicMKT";
 export const SITE_SLOGAN = "Digitize. Scale. Thrive.";
-export const SITE_ALT_NAMES = ["Epic MKT", "EpicMKT Kenya", "EpicMKT App"];
+export const SITE_ALT_NAMES = ["Epic MKT", "EpicMKT App"];
 export const SITE_DESCRIPTION =
-  "Find barbershops, water refill points, chemists, agrovets, gyms and more near you in Kenya. Call, WhatsApp or get directions.";
+  "Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Call, WhatsApp or get directions in one tap.";
 
 // What the app is, in a line, for search engines that describe an installable web app.
 export const APP_FEATURES = [
@@ -19,17 +19,15 @@ export const APP_FEATURES = [
 export const KEYWORDS = [
   "EpicMKT",
   "Epic MKT",
-  "EpicMKT Kenya",
-  "local business directory Kenya",
+  "local business directory",
   "find businesses near me",
   "barbershop near me",
-  "water refill station",
-  "chemist near me",
-  "agrovet",
-  "gym Kenya",
+  "pharmacy near me",
+  "restaurant near me",
+  "gym near me",
   "call WhatsApp directions",
-  "list your business in Kenya",
-  "flash sales Kenya"
+  "list your business online",
+  "local flash sales"
 ];
 
 // The address people reach the site on. In order of preference:
@@ -65,7 +63,7 @@ export function buildSiteJsonLd({ site, socials = [], email = "", phone = "" }) 
         name: SITE_NAME,
         alternateName: SITE_ALT_NAMES,
         description: SITE_DESCRIPTION,
-        inLanguage: "en-KE",
+        inLanguage: "en",
         publisher: { "@id": org },
         potentialAction: {
           "@type": "SearchAction",
@@ -83,9 +81,9 @@ export function buildSiteJsonLd({ site, socials = [], email = "", phone = "" }) 
         image: `${site}/og-image.png`,
         slogan: SITE_SLOGAN,
         description: SITE_DESCRIPTION,
-        areaServed: { "@type": "Country", name: "Kenya" },
+        areaServed: "Worldwide",
         ...(sameAs.length ? { sameAs } : {}),
-        ...(contact.length ? { contactPoint: contact.map((c) => ({ "@type": "ContactPoint", contactType: "customer support", areaServed: "KE", availableLanguage: ["English"], ...c })) } : {})
+        ...(contact.length ? { contactPoint: contact.map((c) => ({ "@type": "ContactPoint", contactType: "customer support", areaServed: "Worldwide", availableLanguage: ["English"], ...c })) } : {})
       },
       {
         "@type": "WebApplication",
@@ -96,7 +94,7 @@ export function buildSiteJsonLd({ site, socials = [], email = "", phone = "" }) 
         applicationCategory: "LifestyleApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript",
-        inLanguage: "en-KE",
+        inLanguage: "en",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "KES" },
         featureList: APP_FEATURES,

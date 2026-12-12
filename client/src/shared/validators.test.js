@@ -91,6 +91,16 @@ describe('applicationSchema', () => {
     }
   });
 
+  it('takes the shop time zone from the device, and rejects an unknown one', () => {
+    const a = base();
+    a.timezone = 'Asia/Tokyo';
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+    a.timezone = 'Mars/Olympus';
+    expect(paths(applicationSchema.safeParse(a))).toContain('timezone');
+    delete a.timezone;
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+  });
+
   it('still reads a Maisha Card from an older application', () => {
     const a = base();
     a.owner.idType = 'maisha_card';

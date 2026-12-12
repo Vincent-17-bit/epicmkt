@@ -87,6 +87,11 @@ export function templatePayload(cat, values = {}) {
   return out;
 }
 
+/** The device's own time zone, which is the shop's unless the seller changes it later. */
+const deviceZone = () => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; } catch { return undefined; }
+};
+
 export function toPayload(values, cat) {
   const b = values.business;
   const raw = {
@@ -109,6 +114,7 @@ export function toPayload(values, cat) {
       website: values.contacts.website,
       socials: values.contacts.socials
     },
+    timezone: deviceZone(),
     templateValues: templatePayload(cat, values.templateValues),
     conditionalDocs: values.conditionalDocs,
     termsVersion: values.termsVersion,

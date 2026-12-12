@@ -8,7 +8,7 @@ import { variantForChoice } from "../../../shared/src/options/dependent.js";
 
 export const BRAND = "EpicMKT";
 export const DEFAULT_DESCRIPTION =
-  "Find barbershops, water refill points, chemists, agrovets, gyms and more near you in Kenya. Call, WhatsApp or get directions.";
+  "Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Call, WhatsApp or get directions in one tap.";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value) => UUID.test(String(value ?? ""));
@@ -31,7 +31,7 @@ export function clip(text, max = 160) {
   return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[,;:.\s]+$/, "")}…`;
 }
 
-export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-KE")}`;
+export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-US")}`;
 
 // Link previews (WhatsApp, Facebook, Google) show a picture of roughly this width, so ask Cloudinary for exactly that instead of the 4K master.
 const PREVIEW_WIDTH = 1200;
@@ -139,7 +139,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
     ...(image !== fallbackImage ? { image } : {}),
     ...(business.phone ? { telephone: business.phone } : {}),
     ...(business.address || business.town || business.county
-      ? { address: { "@type": "PostalAddress", ...(business.address ? { streetAddress: business.address } : {}), ...(business.town ? { addressLocality: business.town } : {}), ...(business.county ? { addressRegion: business.county } : {}), addressCountry: "KE" } }
+      ? { address: { "@type": "PostalAddress", ...(business.address ? { streetAddress: business.address } : {}), ...(business.town ? { addressLocality: business.town } : {}), ...(business.county ? { addressRegion: business.county } : {}), ...(/^[A-Za-z]{2}$/.test(String(business.country ?? "")) ? { addressCountry: String(business.country).toUpperCase() } : {}) } }
       : {}),
     ...(Number.isFinite(Number(business.lat)) && Number.isFinite(Number(business.lng)) && business.lat !== null && business.lng !== null
       ? { geo: { "@type": "GeoCoordinates", latitude: Number(business.lat), longitude: Number(business.lng) } }
@@ -171,7 +171,7 @@ export function headTags(meta) {
     `<meta property="og:url" content="${esc(meta.shareUrl ?? meta.canonical)}" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,
-    `<meta property="og:locale" content="en_KE" />`,
+    `<meta property="og:locale" content="en_US" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
@@ -223,7 +223,7 @@ export function buildSitemap({ origin, businesses, items, categoryIds = [] }) {
 export const llmsTxt = (origin) =>
   `# EpicMKT
 
-> Find local businesses in Kenya: barbershops, water refill points, chemists, agrovets, gyms and more near you. Shoppers call, WhatsApp or get directions straight from a business page.
+> Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Shoppers call, WhatsApp or get directions straight from a business page.
 
 ## Browse
 

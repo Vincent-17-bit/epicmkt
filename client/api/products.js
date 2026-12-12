@@ -192,7 +192,7 @@ function buildSnapshot({ items, businesses, truncated }) {
       // Stored scale values of the item's sizes (migration 0110): what the Size filter groups and counts. Absent for an item with none.
       ...(Array.isArray(row.size_values) && row.size_values.length ? { sizeValues: row.size_values } : {}),
       // How this item can be had, beside its shop's setting (business.delivery): the item's own mode (custom: delivered, none: pickup
-      // only), and its Kenya-only / blocked-country choices for overseas. Only what the seller set is sent.
+      // only), and its country choices for overseas. Only what the seller set is sent.
       ...(row.delivery_override && typeof row.delivery_override === "object" ? { deliveryOverride: row.delivery_override } : {}),
       ...(row.local_only === true ? { localOnly: true } : {}),
       ...(Array.isArray(row.blocked_countries) && row.blocked_countries.length ? { blockedCountries: row.blocked_countries } : {}),

@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0200). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0201). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -614,7 +614,17 @@ end $$;
 alter table public.payments
   add constraint payments_mpesa_code_check check (mpesa_code ~ '^[A-Z0-9]{6,40}$');
 
-$m_0200_other_payment_methods$)
+$m_0200_other_payment_methods$),
+    ('0201_application_timezone', $m_0201_application_timezone$
+-- 0201_application_timezone.sql
+-- Opening hours follow the shop's own clock (businesses.timezone). A new shop used to get Nairobi time whatever country it was in.
+-- The application now records the applicant's device time zone, and the shop is created with it. Older rows keep NULL, which
+-- leaves the existing default in place. Safe to run more than once.
+
+alter table public.applications add column if not exists timezone text
+  check (timezone is null or length(timezone) <= 64);
+
+$m_0201_application_timezone$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

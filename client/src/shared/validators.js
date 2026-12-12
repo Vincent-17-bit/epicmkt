@@ -33,6 +33,7 @@ export const isRealPhone = (raw) => {
   return !!n && isValidPhone(n);
 };
 
+const isZone = (v) => { try { new Intl.DateTimeFormat('en', { timeZone: v }); return true; } catch { return false; } };
 const text = (min, max) => z.string().transform(clean).pipe(z.string().min(min).max(max));
 
 const phone = z.string().max(24).transform((v, ctx) => {
@@ -87,6 +88,8 @@ export const applicationSchema = z
       website: optionalUrl,
       socials: z.record(z.string().max(200)).default({}),
     }),
+    // The shop's own clock (an IANA name such as Asia/Tokyo), taken from the applicant's device. Opening hours follow it.
+    timezone: z.string().max(64).refine(isZone, 'Unknown time zone').optional(),
     templateValues: z.record(z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, 'Too large'),
     conditionalDocs: z.record(z.boolean()).default({}),
     termsVersion: z.string().max(40),

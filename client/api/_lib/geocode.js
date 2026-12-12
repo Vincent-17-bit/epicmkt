@@ -1,9 +1,9 @@
-export const KENYA = Object.freeze({ south: -4.9, north: 5.1, west: 33.8, east: 41.95 });
 export const MAX_QUERY = 80;
 export const MIN_QUERY = 2;
 export const MAX_RESULTS = 8;
 
-export const inKenya = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= KENYA.south && lat <= KENYA.north && lng >= KENYA.west && lng <= KENYA.east;
+/** A position that exists on Earth. (The location search used to accept only points inside Kenya.) */
+export const onEarth = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 
 const text = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const first = (obj, keys) => keys.map((k) => text(obj?.[k])).find(Boolean) ?? "";
@@ -13,7 +13,7 @@ export function parseRequest(params) {
   const q = text(params.get("q") ?? "");
   const lat = Number(params.get("lat"));
   const lng = Number(params.get("lng"));
-  const hasPoint = params.get("lat") !== null && params.get("lng") !== null && inKenya(lat, lng);
+  const hasPoint = params.get("lat") !== null && params.get("lng") !== null && onEarth(lat, lng);
   if (q) {
     if (q.length < MIN_QUERY || q.length > MAX_QUERY) return { error: "bad_query" };
     // A position next to a search only ranks nearer places first. It is rounded to about 11 km so searches from one area share a cache entry.
@@ -25,7 +25,7 @@ export function parseRequest(params) {
 
 export const searchUrl = (base, q, near = null) => {
   const url = new URL("/api/", base);
-  const query = { q, limit: "20", lang: "en", bbox: `${KENYA.west},${KENYA.south},${KENYA.east},${KENYA.north}` };
+  const query = { q, limit: "20", lang: "en" };
   if (near) Object.assign(query, { lat: String(near.lat), lon: String(near.lng), location_bias_scale: "0.4" });
   url.search = new URLSearchParams(query).toString();
   return url.toString();
@@ -49,7 +49,7 @@ const kindOf = (value) => KIND_WORDS[value] ?? (value && !["yes", "no"].includes
  *  (a named building or shop, else the road, then the area and town); `area` is the short form ("Kilimani, Nairobi") for the header. */
 export function placeFromReverse(body) {
   const a = body?.address;
-  if (!a || String(a.country_code ?? "").toLowerCase() !== "ke") return null;
+  if (!a) return null;
   const area = first(a, ["neighbourhood", "suburb", "quarter", "city_district", "hamlet", "village"]);
   const town = first(a, ["city", "town", "municipality", "county", "state"]);
   const named = text(body?.name);
@@ -61,8 +61,8 @@ export function placeFromReverse(body) {
   return { name: specific || area || town, label, area: short || label };
 }
 
-/** Kenyan places from a Photon (GeoJSON) answer, best first, without duplicates: [{ name, label, lat, lng, kind }].
- *  Anything with a name and a position in Kenya counts: areas, estates, schools, hospitals, markets, bars, churches, bus stations, streets, houses. */
+/** Places from a Photon (GeoJSON) answer, best first, without duplicates: [{ name, label, lat, lng, kind }].
+ *  Anything with a name and a position counts: areas, estates, schools, hospitals, markets, bars, churches, bus stations, streets, houses. */
 export function placesFromSearch(body) {
   const seen = new Set();
   const out = [];
@@ -70,7 +70,7 @@ export function placesFromSearch(body) {
     const p = f?.properties ?? {};
     const [lng, lat] = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates.map(Number) : [];
     const name = text(p.name) || [text(p.housenumber), text(p.street)].filter(Boolean).join(" ");
-    if (!name || String(p.countrycode ?? "").toUpperCase() !== "KE" || p.type === "country" || !inKenya(lat, lng)) continue;
+    if (!name || p.type === "country" || !onEarth(lat, lng)) continue;
     const label = join([name, first(p, ["district", "locality", "suburb"]), first(p, ["city", "county", "state"])]);
     const key = label.toLowerCase();
     if (seen.has(key)) continue;

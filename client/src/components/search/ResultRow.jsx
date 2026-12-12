@@ -1,7 +1,7 @@
 import ProductTile from "../ProductTile.jsx";
 import styles from "./ProductSearch.module.css";
 
-const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
+const kes = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 export const itemHref = (item, valueId = null) => `/b/${item.business?.slug ?? item.businessSlug}/i/${encodeURIComponent(item.id)}${valueId ? `?v=${encodeURIComponent(valueId)}` : ""}`;
 
 // A service is not picked up: it is done at the shop, or the shop comes to you.

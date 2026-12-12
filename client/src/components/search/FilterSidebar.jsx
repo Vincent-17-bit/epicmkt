@@ -166,7 +166,7 @@ const plainNumber = (v) => {
   const t = String(v).trim().replace(/,/g, "");
   return /^\d{1,7}(?:\.\d{1,3})?$/.test(t) ? Number(t) : null;
 };
-const fmt = (n) => Number(n).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+const fmt = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 // Your own min and max, with the unit beside the boxes ("kg", "L", "GB", "cc").
 function MinMax({ id, unit, bounds, value, onSubmit, label, wholeNumbers = false }) {

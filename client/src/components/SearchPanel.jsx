@@ -37,7 +37,7 @@ import styles from "./SearchPanel.module.css";
 //     the arrow button beside a phrase does the same with a tap;
 //   * a misspelling is corrected ("mlik" -> showing "milk") instead of showing nothing.
 const DEBOUNCE_MS = 120;
-const fmt = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 });
+const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const price = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `KES ${fmt.format(Number(n))}` : null);
 const thumb = (url) => (url ? resizeImageUrl(url, 96) : null);
 

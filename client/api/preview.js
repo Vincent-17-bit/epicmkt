@@ -14,7 +14,7 @@ import { cloudinaryCloud, configured, rest, rpc, siteOrigin, supabaseUrl } from 
 
 export const config = { runtime: "edge" };
 
-const BUSINESS = "id,slug,name,category_id,tagline,description,phone,socials,county,town,address,lat,lng,logo_path,cover_path";
+const BUSINESS = "id,slug,name,category_id,tagline,description,phone,socials,country,county,town,address,lat,lng,logo_path,cover_path";
 const ITEM = "id,business_id,name,description,short_description,price,price_max,price_type,availability,image_paths,media";
 
 const html = (body, status, cache) =>

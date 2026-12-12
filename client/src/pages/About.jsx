@@ -9,7 +9,7 @@ export default function About() {
   return (
     <InfoPage
       title="About EpicMKT"
-      intro="EpicMKT is a directory of local businesses in Kenya, built so you can find what you need nearby and reach the business in one tap."
+      intro="EpicMKT is a worldwide directory of local businesses, built so you can find what you need nearby and reach the business in one tap."
     >
       <p>
         Search for barbershops, water refill points, chemists, agrovets, small gyms and more. Every listing has buttons to call, message on

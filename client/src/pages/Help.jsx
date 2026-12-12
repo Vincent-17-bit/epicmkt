@@ -53,7 +53,7 @@ export default function Help() {
     <LegalPage
       eyebrow="Help"
       title="Help centre"
-      intro="Find answers, report a problem or ask the EpicMKT team. Everything here is for people using EpicMKT in Kenya."
+      intro="Find answers, report a problem or ask the EpicMKT team. Everything here is for people using EpicMKT, wherever they are."
       highlights={highlights}
       sections={sections}
       contact={HELP_CONTACT}

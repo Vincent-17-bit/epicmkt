@@ -191,9 +191,9 @@ export default defineConfig(({ mode }) => {
         manifest: {
           // A fixed id keeps the installed app the same app even if the start url ever changes.
           id: "/",
-          name: "EpicMKT: Find local businesses in Kenya",
+          name: "EpicMKT: Find local businesses near you, worldwide",
           short_name: "EpicMKT",
-          description: "Find barbershops, water refill points, chemists, agrovets, gyms and more near you in Kenya. Call, WhatsApp or get directions.",
+          description: "Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Call, WhatsApp or get directions in one tap.",
           lang: "en",
           dir: "ltr",
           start_url: "/",

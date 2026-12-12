@@ -26,6 +26,7 @@ export function normalizePhone(raw: string): string | null {
   return m ? `+${m[1]}` : null;
 }
 
+const isZone = (v: string) => { try { new Intl.DateTimeFormat("en", { timeZone: v }); return true; } catch { return false; } };
 const text = (min: number, max: number) => z.string().transform(clean).pipe(z.string().min(min).max(max));
 
 const phone = z.string().max(24).transform((v, ctx) => {
@@ -80,6 +81,7 @@ export const applicationSchema = z
       website: optionalUrl,
       socials: z.record(z.string().max(200)).default({}),
     }),
+    timezone: z.string().max(64).refine(isZone, "Unknown time zone").optional(),
     templateValues: z.record(z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, "Too large"),
     conditionalDocs: z.record(z.boolean()).default({}),
     termsVersion: z.string().max(40),

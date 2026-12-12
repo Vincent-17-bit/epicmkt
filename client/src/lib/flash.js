@@ -62,7 +62,7 @@ export function urgencyLabel(urgency) {
 // Amounts are stored in shillings and shown in the buyer's chosen currency.
 export const kes = (n) => {
   const v = fromKes(Number(n));
-  return v.toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(v.toFixed(2))) ? 0 : 2, maximumFractionDigits: 2 });
+  return v.toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(v.toFixed(2))) ? 0 : 2, maximumFractionDigits: 2 });
 };
 
 export const kesText = (n) => `${getDisplayCurrency()} ${kes(n)}`;

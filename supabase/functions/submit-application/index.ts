@@ -86,6 +86,7 @@ Deno.serve(async (req) => {
     short_description: p.business.shortDescription ?? null,
     template_values: p.templateValues,
     conditional_docs: p.conditionalDocs,
+    timezone: p.timezone ?? null,
     country: p.location.country,
     region: p.location.region ?? null,
     county: p.location.region ?? null,

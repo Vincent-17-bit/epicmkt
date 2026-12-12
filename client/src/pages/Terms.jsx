@@ -40,7 +40,7 @@ const sections = [
     body: (
       <>
         <p>
-          EpicMKT is an online directory that helps people in Kenya discover local businesses and contact them by telephone, WhatsApp or by
+          EpicMKT is an online directory that helps people discover local businesses anywhere in the world and contact them by telephone, WhatsApp or by
           following directions. We provide the platform on which businesses publish their details; we do not own, operate, supply or control the
           businesses listed.
         </p>
@@ -317,7 +317,7 @@ export default function Terms() {
       current="Terms of Service"
       eyebrow="Legal"
       title="Terms of Service"
-      intro="The terms that apply when you use EpicMKT to find, compare and contact local businesses across Kenya."
+      intro="The terms that apply when you use EpicMKT to find, compare and contact local businesses near you."
       highlights={shown.highlights}
       sections={shown.sections}
     />

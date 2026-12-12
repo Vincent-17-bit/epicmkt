@@ -104,8 +104,8 @@ const sections = [
       <>
         <p className="callout">You pay nothing until your application is approved.</p>
         <p>
-          When we approve you, we send the payment details by SMS and email. Pay your first month by M-Pesa Paybill, using the reference we give you
-          as the account number. If you pay less than the full amount, the money is kept and we tell you how much more is needed.
+          When we approve you, we send the payment details by SMS and email. Pay your first month by M-Pesa Paybill in Kenya, or by the bank transfer details we send you anywhere else, using the reference we give you
+          as the payment reference. If you pay less than the full amount, the money is kept and we tell you how much more is needed.
         </p>
         <p>Once your payment is confirmed, we create your seller login and send it to you, and your listing goes live.</p>
         <p>

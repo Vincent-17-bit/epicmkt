@@ -87,7 +87,10 @@ describe("buildMeta for a business", () => {
     expect(meta.jsonLd.telephone).toBe("+254700000000");
     expect(meta.jsonLd.sameAs).toEqual(["https://instagram.com/fadekings"]);
     expect(meta.jsonLd.geo.latitude).toBe(-0.0053);
-    expect(meta.jsonLd.address.addressCountry).toBe("KE");
+    // The country is the shop's own, never a guess: none recorded, none claimed.
+    expect(meta.jsonLd.address).not.toHaveProperty("addressCountry");
+    const jp = buildMeta({ origin, supabaseUrl, business: { ...business, country: "jp" } });
+    expect(jp.jsonLd.address.addressCountry).toBe("JP");
   });
   it("leaves out geo when the store has no coordinates", () => {
     const noGeo = buildMeta({ origin, supabaseUrl, business: { ...business, lat: null, lng: null } });

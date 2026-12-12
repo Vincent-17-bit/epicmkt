@@ -45,7 +45,7 @@ export function mergePlaces(local, remote) {
   }).slice(0, MAX_SHOWN);
 }
 
-/** Kenyan areas for what was typed: [{ name, label, lat, lng, kind }]. Never throws; an offline or failed lookup gives []. */
+/** Places for what was typed: [{ name, label, lat, lng, kind }]. Never throws; an offline or failed lookup gives []. */
 export async function searchPlaces(text, options = {}) {
   const q = String(text ?? "").trim();
   if (q.length < 2) return [];

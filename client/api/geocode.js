@@ -1,4 +1,4 @@
-// /api/geocode: area names for the location sheet. ?q=kilimani finds Kenyan areas; ?lat=..&lng=.. names the area a position is in.
+// /api/geocode: area names for the location sheet. ?q=kilimani finds places anywhere in the world; ?lat=..&lng=.. names the area a position is in.
 // Only a text or a position rounded to about 11 m goes upstream (OpenStreetMap's Photon and Nominatim, or your own: GEOCODE_SEARCH_URL,
 // GEOCODE_REVERSE_URL), with our own User-Agent and nothing from the visitor. Answers are cached by the CDN for a day, so a busy area costs
 // one lookup. No key is needed.

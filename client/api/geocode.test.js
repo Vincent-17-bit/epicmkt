@@ -39,7 +39,7 @@ describe("/api/geocode", () => {
   it("refuses bad requests without asking upstream", async () => {
     upstream({});
     expect((await call("q=k")).status).toBe(400);
-    expect((await call("lat=51&lng=0")).status).toBe(400);
+    expect((await call("lat=95&lng=0")).status).toBe(400);
     expect((await call("q=kilimani", "POST")).status).toBe(405);
     expect(fetch).not.toHaveBeenCalled();
   });
