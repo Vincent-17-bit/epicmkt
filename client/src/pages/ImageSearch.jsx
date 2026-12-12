@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faCropSimple } from "@fortawesome/free-solid-svg-icons";
 import { Container } from "@epicmkt/ui";
+import { boostResults, ocrTerms } from "@epicmkt/shared/ocrMatch";
 import { embedImage } from "../lib/imageEmbed.js";
+import { readText } from "../lib/ocr.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { STRONG, searchByImage } from "../api/products/imageSearch.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
@@ -75,7 +77,10 @@ export default function ImageSearch() {
       try {
         const embedding = await embedImage(file, { crop, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);
-        return await searchByImage(embedding);
+        const found = await searchByImage(embedding);
+        if (!found.products.length || found.products.some((p) => p.similarity >= STRONG)) return found;
+        const terms = await readText(file).then(ocrTerms, () => []);
+        return terms.length ? { ...found, products: boostResults(found.products, terms) } : found;
       } finally {
         setProgress(null);
       }

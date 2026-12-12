@@ -14,6 +14,7 @@
     "./openState": "./src/openState.js",
     "./time": "./src/time.js",
     "./imageSearchModel": "./src/imageSearchModel.js",
+    "./ocrMatch": "./src/ocrMatch.js",
     "./constants": "./src/constants.js",
     "./template": "./src/template.js",
     "./options": "./src/options/index.js",
