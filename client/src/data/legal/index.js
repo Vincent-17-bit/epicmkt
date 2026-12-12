@@ -15,10 +15,10 @@ export const legalDocs = [
       'We may reject, suspend or remove a listing that breaks these terms.',
     ],
     body: `1. About EpicMKT
-EpicMKT is a free online directory that helps customers in Kenya find local businesses. Customers contact businesses directly by call, WhatsApp or directions. EpicMKT does not take orders, process payments between customers and businesses, or deliver goods.
+EpicMKT is a free online directory that helps customers find local businesses near them, anywhere in the world. Customers contact businesses directly by call, WhatsApp or directions. EpicMKT does not take orders, process payments between customers and businesses, or deliver goods.
 
 2. Who can apply
-You may apply if you are at least 18 years old, you own or are authorised to act for the business, and the business operates in Kenya. By applying you confirm that you are authorised to submit the application on behalf of the business.
+You may apply if you are at least 18 years old, you own or are authorised to act for the business, and the business is a real, operating business in any country. By applying you confirm that you are authorised to submit the application on behalf of the business.
 
 3. The application
 You must give true, complete and current information and upload genuine documents. Giving false information, forged documents or another person's identity is grounds for immediate rejection and removal, and may be reported to the authorities. Submitting an application does not guarantee a listing.
@@ -48,7 +48,7 @@ EpicMKT provides the directory as is. We are not a party to any dealings between
 We may update these terms. When we do, the version changes and you will be asked to accept the new version before submitting a new application.
 
 12. Governing law
-These terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction over any dispute.`,
+These terms are governed by the laws of Kenya, where EpicMKT is based. If you are a consumer, nothing here removes the mandatory consumer-protection rights, or the right to go to the courts, that the law of your own country gives you.`,
   },
   {
     key: 'privacy',
@@ -62,7 +62,7 @@ These terms are governed by the laws of Kenya, and the courts of Kenya have juri
       'You can ask to see, correct or delete your data.',
     ],
     body: `1. Who we are
-EpicMKT operates a free business directory for Kenya. We are the data controller for the information you give us when you apply to become a seller. This notice follows the Data Protection Act, 2019 of Kenya.
+EpicMKT operates a free business directory that serves people worldwide. We are the data controller for the information you give us when you apply to become a seller. We handle it under the data-protection laws that apply to you, which may include the GDPR, the UK GDPR, US state privacy laws and the Kenya Data Protection Act, 2019. Your documents may be processed outside your country, with safeguards such as standard contractual clauses where the law requires them.
 
 2. What we collect
 We collect your full name, ID or passport number, phone numbers, email address, business name and registration details, KRA PIN, Single Business Permit details, business address and map location, social and website links, and the documents you upload. We also keep a one-way hash of your network address and your browser type to prevent abuse.
@@ -83,7 +83,7 @@ We do not sell your personal data. We share it only with service providers who h
 We keep an application and its documents while we review it and for as long as your listing is active. If we reject an application, we keep it for 90 days to handle appeals and prevent repeat fraud, then delete it. After a listing ends we delete your documents unless the law requires us to keep them.
 
 8. Your rights
-You may ask us to tell you what data we hold about you, to correct it, to delete it, to restrict or object to its use, and to give you a copy. Use the contact details on our Contact page. You also have the right to complain to the Office of the Data Protection Commissioner.
+You may ask us to tell you what data we hold about you, to correct it, to delete it, to restrict or object to its use, and to give you a copy. Use the contact details on our Contact page. You also have the right to complain to the data-protection authority in your country, or to the Office of the Data Protection Commissioner of Kenya.
 
 9. Security
 We use access controls, encrypted connections and private storage to protect your data. No system is perfectly secure, so please keep your reference number and seller credentials private.
