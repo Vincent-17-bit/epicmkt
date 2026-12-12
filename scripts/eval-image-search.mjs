@@ -1,0 +1,64 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
+import { MODEL } from "./lib/image-index.mjs";
+import { createEmbedder } from "./lib/image-embed-node.mjs";
+import { evaluateExtra, formatReport, leaveOneOut, parseVector, readLabelled, summarize } from "./lib/image-eval.mjs";
+
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (scripts/.env).");
+  process.exit(1);
+}
+const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const model = arg("model", MODEL);
+const extraDir = arg("extra", "");
+const outDir = arg("out", "scripts/.eval-output");
+const rows = Number(arg("rows", 15)) || 15;
+const db = createClient(url, key, { auth: { persistSession: false } });
+
+async function pages(table, columns, order, filter) {
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    let q = db.from(table).select(columns);
+    if (filter) q = filter(q);
+    for (const col of order) q = q.order(col);
+    q = q.range(from, from + 999);
+    const { data, error } = await q;
+    if (error) throw new Error(`${table}: ${error.message}`);
+    all.push(...data);
+    if (data.length < 1000) return all;
+  }
+}
+
+const embeddingRows = await pages("item_image_embeddings", "item_id,image_path,embedding", ["item_id", "image_path"], (q) => q.eq("model", model));
+if (!embeddingRows.length) {
+  console.error(`No embeddings for model ${model}. Run the indexer first.`);
+  process.exit(1);
+}
+const index = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding) }));
+
+const items = await pages("items", "id,name,business_id", ["id"]);
+const businesses = await pages("businesses", "id,category_id", ["id"]);
+const categoryOf = new Map(businesses.map((b) => [b.id, b.category_id]));
+const names = new Map(items.map((i) => [i.id, i.name]));
+const categories = new Map(items.map((i) => [i.id, categoryOf.get(i.business_id) ?? null]));
+
+const held = leaveOneOut(index);
+const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
+console.log(formatReport(`leave-one-out (${model})`, looSummary, { rows }));
+
+let extraSummary = null;
+if (extraDir) {
+  const [modelId, dtype] = model.split(":");
+  const embed = await createEmbedder({ modelId, dtype });
+  const queries = await readLabelled(extraDir, embed);
+  extraSummary = summarize(evaluateExtra(queries, index), { names, categories });
+  console.log(`\n${formatReport(`extra photos (${extraDir})`, extraSummary, { rows })}`);
+}
+
+await mkdir(outDir, { recursive: true });
+const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, extra: extraSummary }, null, 2));
+console.log(`\nwrote ${file}`);

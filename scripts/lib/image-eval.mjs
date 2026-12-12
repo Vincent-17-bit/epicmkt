@@ -1,0 +1,146 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
+export const DIM = 512;
+const IMAGE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+
+export function normalize(values) {
+  let sum = 0;
+  for (const v of values) sum += v * v;
+  const norm = Math.sqrt(sum);
+  if (!norm || !Number.isFinite(norm)) throw new Error("zero vector");
+  return Float32Array.from(values, (v) => v / norm);
+}
+
+export function parseVector(value) {
+  const list = typeof value === "string" ? JSON.parse(value) : value;
+  if (!Array.isArray(list) || list.length !== DIM || list.some((v) => typeof v !== "number" || !Number.isFinite(v))) {
+    throw new Error("bad vector");
+  }
+  return normalize(list);
+}
+
+export function dot(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 1) sum += a[i] * b[i];
+  return sum;
+}
+
+export function rankItems(query, rows, skip = -1) {
+  const best = new Map();
+  for (let i = 0; i < rows.length; i += 1) {
+    if (i === skip) continue;
+    const score = dot(query, rows[i].vec);
+    const prev = best.get(rows[i].itemId);
+    if (prev === undefined || score > prev) best.set(rows[i].itemId, score);
+  }
+  return [...best.entries()]
+    .map(([itemId, score]) => ({ itemId, score }))
+    .sort((a, b) => b.score - a.score || (a.itemId < b.itemId ? -1 : 1));
+}
+
+function outcome(itemId, source, ranked, topK) {
+  const index = ranked.findIndex((r) => r.itemId === itemId);
+  return {
+    itemId,
+    source,
+    rank: index === -1 ? null : index + 1,
+    predicted: ranked[0]?.itemId ?? null,
+    top: ranked.slice(0, topK).map((r) => r.itemId)
+  };
+}
+
+export function leaveOneOut(rows, { topK = 5 } = {}) {
+  const counts = new Map();
+  for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
+  const results = [];
+  let skipped = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    if (counts.get(rows[i].itemId) < 2) {
+      skipped += 1;
+      continue;
+    }
+    results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i), topK));
+  }
+  return { results, skipped };
+}
+
+export function evaluateExtra(queries, rows, { topK = 5 } = {}) {
+  return queries.map((q) => outcome(q.itemId, q.file, rankItems(q.vec, rows), topK));
+}
+
+const rate = (hit, total) => (total ? hit / total : 0);
+
+function tally(list) {
+  const total = list.length;
+  const top1 = list.filter((r) => r.rank === 1).length;
+  const top5 = list.filter((r) => r.rank !== null && r.rank <= 5).length;
+  return { queries: total, top1: rate(top1, total), top5: rate(top5, total) };
+}
+
+function group(results, keyOf) {
+  const map = new Map();
+  for (const r of results) {
+    const key = keyOf(r);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(r);
+  }
+  return map;
+}
+
+export function summarize(results, { names = new Map(), categories = new Map(), skipped = 0, pairLimit = 20 } = {}) {
+  const products = [...group(results, (r) => r.itemId).entries()]
+    .map(([itemId, list]) => ({ itemId, name: names.get(itemId) ?? null, category: categories.get(itemId) ?? null, ...tally(list) }))
+    .sort((a, b) => a.top1 - b.top1 || b.queries - a.queries || (a.itemId < b.itemId ? -1 : 1));
+  const byCategory = [...group(results, (r) => categories.get(r.itemId) ?? "unknown").entries()]
+    .map(([category, list]) => ({ category, products: new Set(list.map((r) => r.itemId)).size, ...tally(list) }))
+    .sort((a, b) => a.top1 - b.top1 || (a.category < b.category ? -1 : 1));
+  const pairs = new Map();
+  for (const r of results) {
+    if (r.rank === 1 || r.predicted === null) continue;
+    const key = `${r.itemId}|${r.predicted}`;
+    pairs.set(key, (pairs.get(key) ?? 0) + 1);
+  }
+  const confusions = [...pairs.entries()]
+    .map(([key, count]) => {
+      const [from, to] = key.split("|");
+      return { from, fromName: names.get(from) ?? null, to, toName: names.get(to) ?? null, count };
+    })
+    .sort((a, b) => b.count - a.count || (a.from < b.from ? -1 : 1))
+    .slice(0, pairLimit);
+  return { ...tally(results), skipped, products, categories: byCategory, confusions };
+}
+
+const pct = (n) => `${(n * 100).toFixed(1)}%`;
+const label = (name, id) => (name ? `${name} (${id.slice(0, 8)})` : id);
+const pad = (text, width) => (text.length >= width ? text.slice(0, width) : text + " ".repeat(width - text.length));
+
+export function formatReport(title, summary, { rows = 15 } = {}) {
+  const lines = [`${title}`, `queries ${summary.queries}   top-1 ${pct(summary.top1)}   top-5 ${pct(summary.top5)}   skipped ${summary.skipped}`];
+  if (summary.categories.length) {
+    lines.push("", "by category", `${pad("category", 28)} ${pad("products", 9)} ${pad("queries", 8)} ${pad("top-1", 7)} top-5`);
+    for (const c of summary.categories) lines.push(`${pad(c.category, 28)} ${pad(String(c.products), 9)} ${pad(String(c.queries), 8)} ${pad(pct(c.top1), 7)} ${pct(c.top5)}`);
+  }
+  if (summary.products.length) {
+    lines.push("", `weakest products (${Math.min(rows, summary.products.length)} of ${summary.products.length})`, `${pad("product", 44)} ${pad("queries", 8)} ${pad("top-1", 7)} top-5`);
+    for (const p of summary.products.slice(0, rows)) lines.push(`${pad(label(p.name, p.itemId), 44)} ${pad(String(p.queries), 8)} ${pad(pct(p.top1), 7)} ${pct(p.top5)}`);
+  }
+  if (summary.confusions.length) {
+    lines.push("", "most confused pairs (searched -> returned first)");
+    for (const c of summary.confusions.slice(0, rows)) lines.push(`${String(c.count).padStart(3)}x  ${label(c.fromName, c.from)} -> ${label(c.toName, c.to)}`);
+  }
+  return lines.join("\n");
+}
+
+export async function readLabelled(dir, embed) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const out = [];
+  for (const folder of entries.filter((e) => e.isDirectory()).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const files = (await readdir(path.join(dir, folder.name))).filter((f) => IMAGE.test(f)).sort();
+    for (const file of files) {
+      const vector = await embed(await readFile(path.join(dir, folder.name, file)));
+      out.push({ itemId: folder.name, file: `${folder.name}/${file}`, vec: normalize(vector) });
+    }
+  }
+  return out;
+}

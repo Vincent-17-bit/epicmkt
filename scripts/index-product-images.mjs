@@ -4,10 +4,9 @@
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
 import { createClient } from "@supabase/supabase-js";
-import sharp from "sharp";
-import { CLIPVisionModelWithProjection, AutoProcessor, RawImage } from "@huggingface/transformers";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL, indexImages } from "./lib/image-index.mjs";
+import { createEmbedder } from "./lib/image-embed-node.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -20,28 +19,7 @@ const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINA
 const db = createClient(url, key, { auth: { persistSession: false } });
 
 const [modelId, dtype] = MODEL.split(":");
-const model = await CLIPVisionModelWithProjection.from_pretrained(modelId, { dtype });
-const processor = await AutoProcessor.from_pretrained(modelId);
-
-const SIDE = 224;
-const squareRaw = async (buffer) => {
-  const { data, info } = await sharp(buffer)
-    .rotate()
-    .flatten({ background: "#ffffff" })
-    .resize(SIDE, SIDE, { fit: "contain", background: "#ffffff" })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return new RawImage(new Uint8ClampedArray(data), info.width, info.height, 3);
-};
-
-const embed = async (buffer) => {
-  const inputs = await processor(await squareRaw(buffer));
-  const { image_embeds } = await model(inputs);
-  const values = Array.from(image_embeds.data);
-  const norm = Math.sqrt(values.reduce((s, v) => s + v * v, 0));
-  return values.map((v) => v / norm);
-};
+const embed = await createEmbedder({ modelId, dtype });
 
 const out = await indexImages({
   db: {
