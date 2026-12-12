@@ -137,7 +137,7 @@ export async function facets() {
 }
 
 export async function getForItem(itemId, businessId) {
-  const { now, entries } = await liveEntries();
+  const { now, entries } = await flashForItems([itemId]);
   const entry = entries.find((e) => e.item.id === itemId && (!businessId || e.business.id === businessId || e.business.slug === businessId));
   return entry ? { ...flashParts(entry, now), item: entry.item, business: entry.business } : null;
 }
@@ -286,7 +286,9 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   const business = unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
   if (!business || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
   const item = itemRow(row, business);
-  const [{ now, entries }, options, tiers, typeQty, customSize] = await Promise.all([liveEntries(), optionsFor(itemId), tiersFor(itemId), typeQuantity(row.product_type_id), customSizeFor(itemId)]);
+  const card = cardOfBusiness(business, origin);
+  // Only this item's sale (not every running sale in the marketplace), and its offers, beside the options, tiers and type: all start together.
+  const [{ now, entries }, options, tiers, typeQty, customSize, offers] = await Promise.all([flashForItems([itemId]), optionsFor(itemId), tiersFor(itemId), typeQuantity(row.product_type_id), customSizeFor(itemId), viewsForItem(item.id, business.id, card)]);
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry
@@ -294,7 +296,6 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
     : Number.isFinite(item.regularPrice)
       ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants)
       : null;
-  const card = cardOfBusiness(business, origin);
   return withTiers({
     ...item,
     ...options,
@@ -304,7 +305,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
     business: card,
     pricing,
     flash: entry ? flashParts(entry, now) : null,
-    offers: await viewsForItem(item.id, business.id, card)
+    offers
   }, tiers);
 }
 
