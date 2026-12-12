@@ -281,14 +281,20 @@ const customSizeFor = async (itemId) => {
 };
 export async function getItemDetail(itemId, { businessId, origin } = {}) {
   if (!isLiveId(itemId)) throw new NotFoundError("Item not found");
+  // Round trip 1, all at once: the item, its store (when the caller knows the store's id or slug, which the item page always does), and
+  // everything that needs only the item's id. Before, the item came first, then the store, and only then the rest.
+  const knownShop = businessId ? findBusiness(businessId) : null;
+  knownShop?.catch(() => {});
+  const early = Promise.all([flashForItems([itemId]), optionsFor(itemId), tiersFor(itemId), customSizeFor(itemId)]);
+  early.catch(() => {});
   const row = unwrap(await supabase.from("public_items").select("*").eq("id", itemId).maybeSingle());
   if (!row) throw new NotFoundError("Item not found");
-  const business = unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
-  if (!business || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
+  const business = knownShop ? await knownShop : unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
+  if (!business || business.id !== row.business_id || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
   const item = itemRow(row, business);
   const card = cardOfBusiness(business, origin);
-  // Only this item's sale (not every running sale in the marketplace), and its offers, beside the options, tiers and type: all start together.
-  const [{ now, entries }, options, tiers, typeQty, customSize, offers] = await Promise.all([flashForItems([itemId]), optionsFor(itemId), tiersFor(itemId), typeQuantity(row.product_type_id), customSizeFor(itemId), viewsForItem(item.id, business.id, card)]);
+  // Round trip 2: the two that need the first answer (the item's product type, the store's offers). The rest is already on its way or here.
+  const [[{ now, entries }, options, tiers, customSize], typeQty, offers] = await Promise.all([early, typeQuantity(row.product_type_id), viewsForItem(item.id, business.id, card)]);
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry
