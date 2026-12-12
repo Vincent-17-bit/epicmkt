@@ -5,7 +5,7 @@ import { faArrowRight, faCircleExclamation, faRightFromBracket } from "@fortawes
 import { routes } from "../../../config/routes.js";
 import { Button } from "@epicmkt/ui";
 import { formatPrice } from "../../../shared/billing.js";
-import { docSlot, isDocPath } from "../../../shared/statusPaths.js";
+import { LEGACY_PATHS, docSlot, isDocPath } from "../../../shared/statusPaths.js";
 import { resubmitApplication, saveCorrections } from "../../../api/applications/index.js";
 import { LABELS } from "../formModel.js";
 import { useCatalog } from "../useCatalog.js";
@@ -13,7 +13,7 @@ import PaymentCard from "./PaymentCard.jsx";
 import Timeline from "./Timeline.jsx";
 import { DocRow, Row, flagState } from "./Rows.jsx";
 import { countryName } from "@epicmkt/shared/phone";
-import { DOC_LABELS, ID_TYPE, STATUS_META } from "./statusMeta.js";
+import { DOC_LABELS, ID_TYPE, REG_TYPE, STATUS_META } from "./statusMeta.js";
 import styles from "./status.module.css";
 
 // Where sellers sign in: the first address in VITE_SELLER_URL (a custom domain), else the seller site on Vercel.
@@ -72,7 +72,7 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
   const known = new Set([
     "owner.fullName", "owner.idNumber", "phone", "altPhone", "email", "business.name", "business.regNumber",
     "business.taxId", "business.yearEstablished", "business.shortDescription",
-    "location.region", "location.town", "location.address", "location.lat", "location.lng", "contacts.businessPhones",
+    "location.region", "location.town", ...LEGACY_PATHS, "location.address", "location.lat", "location.lng", "contacts.businessPhones",
     "contacts.whatsapp", "contacts.website"
   ]);
   const templatePaths = Object.keys(app.templateValues ?? {}).map((k) => `templateValues.${k}`);
@@ -209,6 +209,11 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
           {b.regNumber && R("business.regNumber", "Registration number", b.regNumber)}
           {b.taxId && R("business.taxId", "Tax ID", b.taxId)}
           {b.yearEstablished && R("business.yearEstablished", "Year established", b.yearEstablished)}
+          {/* Only older applications hold these. They are shown so a correction requested on one can still be made. */}
+          {b.regType && R("business.regType", "Registration type", REG_TYPE[b.regType] ?? b.regType)}
+          {b.kraPin && R("business.kraPin", "Tax PIN", b.kraPin)}
+          {b.sbpNumber && R("business.sbpNumber", "Business permit number", b.sbpNumber)}
+          {b.sbpExpiry && R("business.sbpExpiry", "Permit expiry date", b.sbpExpiry)}
           {R("business.shortDescription", "Short description", b.shortDescription)}
           {Object.entries(app.templateValues ?? {}).map(([k, v]) => R(`templateValues.${k}`, tplLabel(k), v))}
         </dl>
@@ -219,6 +224,7 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
         <dl className={styles.list}>
           {l.country && <div className={styles.row}><dt>Country</dt><dd><span className={styles.value}>{countryName(l.country)}</span></dd></div>}
           {l.region && R("location.region", "State or region", l.region)}
+          {flagFor.has("location.county") && R("location.county", "County", l.county)}
           {R("location.town", "City or town", l.town)}
           {R("location.address", "Address or landmark", l.address)}
           {R("location.lat", "Map pin latitude", l.lat)}

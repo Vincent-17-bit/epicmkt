@@ -27513,7 +27513,306 @@ alter table public.businesses add column if not exists country text
   check (country is null or country ~ '^[A-Z]{2}$');
 update public.businesses set country = 'KE' where country is null;
 
-$m_0194_global_seller_application$)
+$m_0194_global_seller_application$),
+    ('0195_image_search', $m_0195_image_search$
+create extension if not exists vector with schema extensions;
+
+create table if not exists public.item_image_embeddings (
+  item_id uuid not null references public.items(id) on delete cascade,
+  image_path text not null,
+  model text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now(),
+  primary key (item_id, image_path)
+);
+
+alter table public.item_image_embeddings enable row level security;
+revoke all on public.item_image_embeddings from public, anon, authenticated;
+grant all on public.item_image_embeddings to service_role;
+
+create index if not exists item_image_embeddings_hnsw
+  on public.item_image_embeddings using hnsw (embedding extensions.vector_cosine_ops);
+
+create or replace function public.search_items_by_image(p_embedding extensions.vector(512), p_limit int default 48, p_min real default 0.2)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim from near n group by n.item_id
+  )
+  select b.item_id, b.sim::real
+  from best b
+  join public.public_items pi on pi.id = b.item_id
+  where b.sim >= p_min
+  order by b.sim desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real) to anon, authenticated, service_role;
+
+create or replace function public.items_missing_embeddings(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, m.path
+  from public.items i
+  join lateral (
+    select m2.path from public.item_media m2
+    where m2.item_id = i.id and m2.kind = 'image'
+    order by m2.sort, m2.created_at, m2.id
+    limit 4
+  ) m on true
+  where i.visible and not i.draft
+    and not exists (
+      select 1 from public.item_image_embeddings e
+      where e.item_id = i.id and e.image_path = m.path and e.model = p_model
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_embeddings(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_embeddings(text, int) to service_role;
+
+$m_0195_image_search$),
+    ('0196_image_search_margin', $m_0196_image_search_margin$
+drop function if exists public.search_items_by_image(extensions.vector, int, real);
+
+create or replace function public.search_items_by_image(p_embedding extensions.vector(512), p_limit int default 48, p_min real default 0.5, p_margin real default 0.06)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), top as (
+    select max(sim) as sim from best
+  )
+  select b.item_id, b.sim::real
+  from best b, top t
+  where b.sim >= p_min and b.sim >= t.sim - greatest(coalesce(p_margin, 0.06), 0)
+  order by b.sim desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real) to anon, authenticated, service_role;
+
+$m_0196_image_search_margin$),
+    ('0197_image_search_more_photos', $m_0197_image_search_more_photos$
+create or replace function public.items_missing_embeddings(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, m.path
+  from public.items i
+  join lateral (
+    select r.path
+    from (
+      select m2.path,
+        row_number() over (order by m2.sort, m2.created_at, m2.id) as pos,
+        exists (select 1 from public.item_variants v where v.item_id = m2.item_id and m2.id = any (v.media_ids)) as variant
+      from public.item_media m2
+      where m2.item_id = i.id and m2.kind = 'image'
+    ) r
+    order by (r.pos <= 4) desc, r.variant desc, r.pos
+    limit 8
+  ) m on true
+  where i.visible and not i.draft
+    and not exists (
+      select 1 from public.item_image_embeddings e
+      where e.item_id = i.id and e.image_path = m.path and e.model = p_model
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_embeddings(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_embeddings(text, int) to service_role;
+
+$m_0197_image_search_more_photos$),
+    ('0198_image_search_text', $m_0198_image_search_text$
+create table if not exists public.item_text_embeddings (
+  item_id uuid primary key references public.items(id) on delete cascade,
+  model text not null,
+  source_hash text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.item_text_embeddings enable row level security;
+revoke all on public.item_text_embeddings from public, anon, authenticated;
+grant all on public.item_text_embeddings to service_role;
+
+create or replace function public.items_missing_text(p_model text, p_limit int default 200)
+returns table (item_id uuid, name text, brand text, category text, variants text[], source_hash text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with src as (
+    select i.id as item_id, i.name, i.brand, c.name as category,
+      coalesce((
+        select array_agg(distinct x.val order by x.val)
+        from public.item_variants v, jsonb_each_text(v.choice) x(key, val)
+        where v.item_id = i.id
+      ), '{}'::text[]) as variants
+    from public.items i
+    join public.businesses b on b.id = i.business_id
+    left join public.categories c on c.id = b.category_id
+    where i.visible and not i.draft
+  ), hashed as (
+    select s.*, md5(concat_ws('|', s.name, s.brand, s.category, array_to_string(s.variants, ','))) as source_hash
+    from src s
+  )
+  select h.item_id, h.name, h.brand, h.category, h.variants, h.source_hash
+  from hashed h
+  where not exists (
+    select 1 from public.item_text_embeddings t
+    where t.item_id = h.item_id and t.model = p_model and t.source_hash = h.source_hash
+  )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_text(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_text(text, int) to service_role;
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null
+)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), scored as (
+    select b.item_id, b.sim as image_sim,
+      (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) as score
+    from best b
+    cross join (select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  )
+  select s.item_id, s.score::real
+  from scored s, top t
+  where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+  order by s.score desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text) to anon, authenticated, service_role;
+
+$m_0198_image_search_text$),
+    ('0199_global_category_documents', $m_0199_global_category_documents$
+-- 0199_global_category_documents.sql
+-- Category documents named Kenyan regulators (PPB, KMPDC, PCPB, KVB, EPRA, NTSA, TRA, PSRA, KEBS, "county ..."). The form is now
+-- global, so the same documents are described by what they are. Only the label, reason and condition text change: the keys stay,
+-- so documents already uploaded keep working. Matches on the old label, so a label an admin has already edited is left alone.
+-- Safe to run more than once.
+
+create temporary table _doc_text(old_label text, new_label text, new_why text, new_cond text) on commit drop;
+insert into _doc_text values
+  ('KEBS mark certificate', 'Product quality mark certificate', 'Confirms the quality or standards mark you display.', 'My water or containers carry a quality or standards mark'),
+  ('EPRA LPG licence', 'LPG retail licence', 'LPG retail needs a licence from your energy regulator.', NULL),
+  ('PPB premises licence', 'Pharmacy premises licence', 'Pharmacies must hold a licence from the national pharmacy regulator.', NULL),
+  ('KMPDC facility licence', 'Health facility licence', 'Health facilities must be licensed by the health authority.', NULL),
+  ('PCPB licence', 'Agrochemical sales licence', 'Agrochemical sellers must be licensed by the pesticide regulator.', NULL),
+  ('Kenya Veterinary Board registration', 'Veterinary registration', 'Veterinary sellers and services must be registered with the veterinary regulator.', NULL),
+  ('County environment or water permit', 'Local environment or water permit', NULL, NULL),
+  ('County public health certificate', 'Local public health certificate', NULL, NULL),
+  ('County liquor licence', 'Liquor licence', 'Selling alcohol needs a liquor licence from your local authority.', NULL),
+  ('Tourism Regulatory Authority licence', 'Tourism or accommodation licence', 'Hotels and lodges need a tourism licence.', NULL),
+  ('Estate Agents Registration Board certificate', 'Estate agent registration certificate', 'Agents need to be registered with their regulator.', NULL),
+  ('NTSA licence for the service', 'Transport operator licence', 'Public service and goods vehicles need a transport licence.', NULL),
+  ('EPRA solar licence', 'Solar installer licence', 'Solar installation needs a licence or certification.', NULL),
+  ('Private Security Regulatory Authority licence', 'Security services licence', 'Monitoring and guard services need a security licence.', NULL),
+  ('Proof of agent or till authorisation', 'Proof of agent or payment-point authorisation', NULL, NULL);
+
+update public.categories c
+   set extra_docs = (
+         select coalesce(jsonb_agg(
+                  case when t.old_label is null then d.doc
+                       else d.doc
+                            || jsonb_build_object('label', t.new_label)
+                            || case when t.new_why  is not null then jsonb_build_object('why', t.new_why) else '{}'::jsonb end
+                            || case when t.new_cond is not null and d.doc ? 'condition' then jsonb_build_object('condition', t.new_cond) else '{}'::jsonb end
+                  end order by d.ord), '[]'::jsonb)
+           from jsonb_array_elements(c.extra_docs) with ordinality as d(doc, ord)
+           left join _doc_text t on t.old_label = d.doc->>'label'
+       ),
+       updated_at = now()
+ where exists (
+         select 1 from jsonb_array_elements(c.extra_docs) e where e->>'label' in (select old_label from _doc_text)
+       );
+
+$m_0199_global_category_documents$),
+    ('0200_other_payment_methods', $m_0200_other_payment_methods$
+-- 0200_other_payment_methods.sql
+-- Sellers outside Kenya cannot pay by M-Pesa. An admin can now describe another way to pay (bank transfer, a payment link, ...) in
+-- site_settings key 'payment_other' (see supabase/set-payment-other.sql), and confirm a payment with any reference.
+--
+-- The payment reference used to have to be a 10-character M-Pesa code. It may now be 6 to 40 letters or digits; every old
+-- 10-character code still passes. Safe to run more than once.
+
+alter table public.payments drop constraint if exists payments_mpesa_code_check;
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+            where conrelid = 'public.payments'::regclass and contype = 'c'
+              and pg_get_constraintdef(oid) ilike '%mpesa_code%' loop
+    execute format('alter table public.payments drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.payments
+  add constraint payments_mpesa_code_check check (mpesa_code ~ '^[A-Z0-9]{6,40}$');
+
+$m_0200_other_payment_methods$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

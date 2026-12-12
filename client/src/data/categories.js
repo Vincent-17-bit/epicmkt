@@ -30,7 +30,7 @@ export const categories = [
     ],
     extraDocs: [
       doc('public_health_cert', 'Public health or water quality certificate', 'required', 'Confirms the water is safe to drink.'),
-      doc('kebs_mark', 'KEBS mark certificate', 'conditional', 'Confirms the standardization mark you display.', 'My water or containers carry a KEBS mark'),
+      doc('kebs_mark', 'Product quality mark certificate', 'conditional', 'Confirms the quality or standards mark you display.', 'My water or containers carry a quality or standards mark'),
     ],
   },
   {
@@ -44,7 +44,7 @@ export const categories = [
       deliveryArea(),
     ],
     extraDocs: [
-      doc('epra_licence', 'EPRA LPG licence', 'required', 'LPG retail needs an EPRA licence.'),
+      doc('epra_licence', 'LPG retail licence', 'required', 'LPG retail needs a licence from your energy regulator.'),
       doc('fire_safety_cert', 'Fire safety certificate', 'required', 'Gas storage must meet fire safety rules.'),
     ],
   },
@@ -132,7 +132,7 @@ export const categories = [
       bool('open24h', 'Open 24 hours', { filterable: true, showOnCard: true }),
     ],
     extraDocs: [
-      doc('ppb_premises_licence', 'PPB premises licence', 'required', 'Pharmacies must hold a Pharmacy and Poisons Board licence.'),
+      doc('ppb_premises_licence', 'Pharmacy premises licence', 'required', 'Pharmacies must hold a licence from the national pharmacy regulator.'),
       doc('pharmacist_registration', 'Pharmacist registration certificate', 'required', 'Confirms a registered pharmacist runs the premises.'),
     ],
   },
@@ -146,7 +146,7 @@ export const categories = [
       bool('lab', 'On-site laboratory'),
     ],
     extraDocs: [
-      doc('kmpdc_facility_licence', 'KMPDC facility licence', 'required', 'Health facilities must be licensed.'),
+      doc('kmpdc_facility_licence', 'Health facility licence', 'required', 'Health facilities must be licensed by the health authority.'),
       doc('practitioner_registration', 'Lead practitioner registration certificate', 'required', 'Confirms the lead practitioner is registered.'),
     ],
   },
@@ -226,8 +226,8 @@ export const categories = [
       bool('adviceOffered', 'Farming advice offered', { filterable: true }),
     ],
     extraDocs: [
-      doc('pcpb_licence', 'PCPB licence', 'conditional', 'Agrochemical sellers must be licensed by the Pest Control Products Board.', 'I sell agrochemicals'),
-      doc('kvb_registration', 'Kenya Veterinary Board registration', 'conditional', 'Veterinary drug sellers must be registered.', 'I sell veterinary drugs'),
+      doc('pcpb_licence', 'Agrochemical sales licence', 'conditional', 'Agrochemical sellers must be licensed by the pesticide regulator.', 'I sell agrochemicals'),
+      doc('kvb_registration', 'Veterinary registration', 'conditional', 'Veterinary sellers and services must be registered with the veterinary regulator.', 'I sell veterinary drugs'),
     ],
   },
   {
@@ -282,7 +282,7 @@ export const categories = [
       bool('bankingAgent', 'Banking agent', { filterable: true }),
     ],
     extraDocs: [
-      doc('agent_authorisation', 'Proof of agent or till authorisation', 'required', 'Confirms you are an authorised agent.'),
+      doc('agent_authorisation', 'Proof of agent or payment-point authorisation', 'required', 'Confirms you are an authorised agent.'),
     ],
   },
   {
@@ -364,7 +364,7 @@ export const categories = [
       bool('mobileService', 'Mobile service', { filterable: true }),
     ],
     extraDocs: [
-      doc('county_permit', 'County environment or water permit', 'optional', 'Shows you follow local water rules.'),
+      doc('county_permit', 'Local environment or water permit', 'optional', 'Shows you follow local water rules.'),
     ],
   },
   {
@@ -492,7 +492,7 @@ export const categories = [
       deliveryArea(),
     ],
     extraDocs: [
-      doc('public_health_cert', 'County public health certificate', 'conditional', 'Fish handling needs a public health check.', 'I sell fresh or smoked fish'),
+      doc('public_health_cert', 'Local public health certificate', 'conditional', 'Fish handling needs a public health check.', 'I sell fresh or smoked fish'),
     ],
   },
   {
@@ -506,7 +506,7 @@ export const categories = [
       text('hours', 'Last orders'),
     ],
     extraDocs: [
-      doc('liquor_licence', 'County liquor licence', 'required', 'Selling alcohol needs a county liquor licence.'),
+      doc('liquor_licence', 'Liquor licence', 'required', 'Selling alcohol needs a liquor licence from your local authority.'),
     ],
   },
   {
@@ -558,7 +558,7 @@ export const categories = [
       text('checkIn', 'Check-in and check-out times'),
     ],
     extraDocs: [
-      doc('tourism_licence', 'Tourism Regulatory Authority licence', 'required', 'Hotels and lodges need a TRA licence.'),
+      doc('tourism_licence', 'Tourism or accommodation licence', 'required', 'Hotels and lodges need a tourism licence.'),
       doc('public_health_cert', 'Public health certificate', 'required', 'Accommodation with food service needs a public health certificate.'),
     ],
   },
@@ -572,7 +572,7 @@ export const categories = [
       bool('agentFee', 'Agent fee charged', { filterable: true }),
     ],
     extraDocs: [
-      doc('estate_agent_registration', 'Estate Agents Registration Board certificate', 'conditional', 'Agents need to be registered with the board.', 'I act as an agent for other owners'),
+      doc('estate_agent_registration', 'Estate agent registration certificate', 'conditional', 'Agents need to be registered with their regulator.', 'I act as an agent for other owners'),
     ],
   },
   {
@@ -596,7 +596,7 @@ export const categories = [
       bool('insured', 'Goods and passengers insured', { filterable: true }),
     ],
     extraDocs: [
-      doc('ntsa_licence', 'NTSA licence for the service', 'conditional', 'Public service and goods vehicles need an NTSA licence.', 'I carry passengers or goods for hire'),
+      doc('ntsa_licence', 'Transport operator licence', 'conditional', 'Public service and goods vehicles need a transport licence.', 'I carry passengers or goods for hire'),
       doc('insurance_cover', 'Insurance certificate', 'conditional', 'Insurance covers passengers and goods in transit.', 'I carry passengers or goods for hire'),
     ],
   },
@@ -623,7 +623,7 @@ export const categories = [
       bool('siteVisit', 'Free site visit', { filterable: true }),
     ],
     extraDocs: [
-      doc('epra_solar_licence', 'EPRA solar licence', 'required', 'Solar installation needs an EPRA licence.'),
+      doc('epra_solar_licence', 'Solar installer licence', 'required', 'Solar installation needs a licence or certification.'),
     ],
   },
   {
@@ -648,7 +648,7 @@ export const categories = [
       select('warranty', 'Warranty', WARRANTY),
     ],
     extraDocs: [
-      doc('psra_licence', 'Private Security Regulatory Authority licence', 'conditional', 'Monitoring and guard services need a PSRA licence.', 'I offer guarding or alarm monitoring'),
+      doc('psra_licence', 'Security services licence', 'conditional', 'Monitoring and guard services need a security licence.', 'I offer guarding or alarm monitoring'),
     ],
   },
   {
@@ -662,7 +662,7 @@ export const categories = [
       deliveryArea(),
     ],
     extraDocs: [
-      doc('kvb_registration', 'Kenya Veterinary Board registration', 'conditional', 'Veterinary services need KVB registration.', 'I offer veterinary services or sell vet drugs'),
+      doc('kvb_registration', 'Veterinary registration', 'conditional', 'Veterinary sellers and services must be registered with the veterinary regulator.', 'I offer veterinary services or sell vet drugs'),
     ],
   },
   {

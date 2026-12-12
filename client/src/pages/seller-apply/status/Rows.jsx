@@ -37,6 +37,7 @@ export function FlagNote({ flag, state }) {
 }
 
 function inputFor(path, current) {
+  if (path === "business.sbpExpiry") return { type: "date" };
   if (path === "business.yearEstablished" || path === "location.lat" || path === "location.lng") return { type: "number", step: "any" };
   if (path === "email") return { type: "email" };
   if (["phone", "altPhone", "contacts.whatsapp"].includes(path)) return { type: "tel", inputMode: "tel" };

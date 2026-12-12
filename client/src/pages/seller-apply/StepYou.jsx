@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useFormContext, useWatch } from "react-hook-form";
-import { listCountries } from "@epicmkt/shared/phone";
+import { guessCountry, isCountry, listCountries } from "@epicmkt/shared/phone";
 import { MaskedField, PhoneField, SelectField, TextField } from "./Field.jsx";
 import DocumentsStep from "./DocumentsStep.jsx";
 import { ID_ORDER, ID_TYPES, cleanIdNumber, idTypeOf } from "./idTypes.js";
@@ -15,6 +15,9 @@ export default function YouStep({ category, docs, showErrors }) {
   const { control, setValue, getValues, trigger, getFieldState } = useFormContext();
   const idType = useWatch({ control, name: "owner.idType" });
   const alt = useWatch({ control, name: "altPhone" });
+  const idCountry = useWatch({ control, name: "owner.idCountry" });
+  // New numbers start in the country of the ID once it is chosen, else the visitor's own country.
+  const phoneCountry = isCountry(idCountry) ? idCountry : guessCountry();
   const [showAlt, setShowAlt] = useState(false);
   const t = idTypeOf(idType);
 
@@ -74,7 +77,7 @@ export default function YouStep({ category, docs, showErrors }) {
         style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.04em" }}
       />
 
-      <PhoneField name="phone" label="Your phone number" hint="We may call or message this number while we review. Choose your country, then type the number." />
+      <PhoneField key={`p-${phoneCountry}`} defaultCountry={phoneCountry} name="phone" label="Your phone number" hint="We may call or message this number while we review. Choose your country, then type the number." />
       <TextField
         name="email"
         label="Email address"
@@ -88,7 +91,7 @@ export default function YouStep({ category, docs, showErrors }) {
       />
 
       {showAlt || alt ? (
-        <PhoneField name="altPhone" label="Another phone number" optional />
+        <PhoneField defaultCountry={phoneCountry} name="altPhone" label="Another phone number" optional />
       ) : (
         <button type="button" className={`${styles.addBtn} ${form.span2}`} onClick={() => setShowAlt(true)}>
           <FontAwesomeIcon icon={faPlus} /> Add another phone number

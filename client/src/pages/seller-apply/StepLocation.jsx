@@ -13,7 +13,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Button, Skeleton } from "@epicmkt/ui";
-import { listCountries } from "@epicmkt/shared/phone";
+import { guessCountry, isCountry, listCountries } from "@epicmkt/shared/phone";
 import { ErrorLine, fieldId, PhoneField, SelectField, TextField } from "./Field.jsx";
 import DocumentsStep from "./DocumentsStep.jsx";
 import form from "./form.module.css";
@@ -29,6 +29,8 @@ export default function LocationStep({ category, docs, showErrors }) {
   const lat = useWatch({ control, name: "location.lat" });
   const lng = useWatch({ control, name: "location.lng" });
   const same = useWatch({ control, name: "contacts.whatsappSame" });
+  const country = useWatch({ control, name: "location.country" });
+  const phoneCountry = isCountry(country) ? country : guessCountry();
   const [geoError, setGeoError] = useState("");
   const [locating, setLocating] = useState(false);
   const pinError = formState.errors.location?.lat?.message || formState.errors.location?.lng?.message;
@@ -128,6 +130,8 @@ export default function LocationStep({ category, docs, showErrors }) {
           {phones.map((_, i) => (
             <div key={i} className={styles.listRow}>
               <PhoneField
+                key={`${i}-${phoneCountry}`}
+                defaultCountry={phoneCountry}
                 name={`contacts.businessPhones.${i}`}
                 label={i === 0 ? "Business phone" : `Business phone ${i + 1}`}
                 className={styles.grow}
@@ -163,7 +167,7 @@ export default function LocationStep({ category, docs, showErrors }) {
             <span>Customers can also WhatsApp me on my first business phone</span>
           </label>
           {!same && (
-            <PhoneField name="contacts.whatsapp" label="WhatsApp number" />
+            <PhoneField defaultCountry={phoneCountry} name="contacts.whatsapp" label="WhatsApp number" />
           )}
         </div>
 

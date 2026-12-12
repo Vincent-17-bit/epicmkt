@@ -45,6 +45,8 @@ export const DOC_LABELS = {
   kra_pin_cert: "Tax certificate"
 };
 
+export const REG_TYPE = { sole_proprietor: "Sole proprietor", partnership: "Partnership", limited_company: "Limited company" };
+
 export const ID_TYPE = {
   passport: "Passport",
   national_id: "National ID card",

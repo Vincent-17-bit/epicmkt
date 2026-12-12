@@ -27,7 +27,7 @@ export const APPLY_STEPS = Object.freeze([
   {
     icon: faMoneyBillTransfer,
     title: "Pay",
-    text: "After approval, pay the monthly listing fee.",
+    text: "After approval, pay the monthly fee by M-Pesa or bank transfer.",
     detail: "Once you are approved, pay your plan's monthly fee. Nothing is charged before approval."
   },
   {

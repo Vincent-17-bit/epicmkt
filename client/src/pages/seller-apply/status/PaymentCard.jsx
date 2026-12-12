@@ -48,7 +48,7 @@ export default function PaymentCard({ app, session, onDone, onExpired }) {
           <FontAwesomeIcon icon={faCircleCheck} /> Payment received
         </h2>
         <p>
-          We received your M-Pesa payment{pay?.code ? <> (code <strong>{pay.code}</strong>)</> : null}
+          We received your payment{pay?.code ? <> (code <strong>{pay.code}</strong>)</> : null}
           {pay?.months > 1 ? <>, which covers <strong>{pay.months} months</strong></> : null}. We are setting up your business page now and will send your
           login details by SMS. You do not need to do anything else.
         </p>
@@ -73,6 +73,27 @@ export default function PaymentCard({ app, session, onDone, onExpired }) {
   );
 
   const isPaybill = pay?.method === "paybill" && pay?.number && pay?.account;
+  // M-Pesa only works on a Kenyan number. Everyone else is shown the other way to pay first.
+  const kenyan = String(app.phone ?? "").startsWith("+254");
+  const other = pay?.other;
+  const showMpesa = kenyan || !other;
+  const otherBlock = other ? (
+    <div className={styles.payOther}>
+      <h3>{other.title}</h3>
+      <pre className={styles.payHint} style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{other.instructions}</pre>
+      <p className={styles.payHint}>
+        Use your application reference (at the top of this page) as the payment reference. Amounts are in Kenya shillings (KES); pay the equivalent in your currency.
+      </p>
+      {other.url && (
+        <p>
+          <a href={other.url} target="_blank" rel="noopener noreferrer">Open the payment page</a>
+        </p>
+      )}
+      <p className={styles.payHint} role="status">
+        <FontAwesomeIcon icon={faHourglassHalf} /> We confirm bank transfers by hand, usually within one working day. This page updates when we do.
+      </p>
+    </div>
+  ) : null;
   const received = Number(pay?.received ?? 0);
   const balance = Number(pay?.balance ?? pay?.amount ?? 0);
   const price = Number(pay?.amount ?? 0);
@@ -107,14 +128,15 @@ export default function PaymentCard({ app, session, onDone, onExpired }) {
 
   return (
     <section className={styles.card} aria-labelledby="pay-title">
-      <h2 id="pay-title">Pay by M-Pesa</h2>
+      <h2 id="pay-title">{showMpesa ? (other ? "Pay your listing fee" : "Pay by M-Pesa") : "Pay your listing fee"}</h2>
+      {!kenyan && otherBlock}
       {received > 0 && balance > 0 && (
         <p role="status" className={styles.payHint}>
           We already received <strong>{formatPrice(received)}</strong>. Please pay the remaining <strong>{formatPrice(balance)}</strong> to finish your first month.
         </p>
       )}
 
-      {pay?.stk ? (
+      {showMpesa && (pay?.stk ? (
         <>
           {choices.length > 1 && (
             <label className={styles.payMonths}>
@@ -141,9 +163,10 @@ export default function PaymentCard({ app, session, onDone, onExpired }) {
             </details>
           )}
         </>
-      ) : isPaybill ? paybillSteps : (
-        <p>We will send you the payment details by SMS shortly.</p>
-      )}
+      ) : isPaybill ? paybillSteps : !other ? (
+        <p>We will send you the payment details by SMS and email shortly.</p>
+      ) : null)}
+      {kenyan && otherBlock}
     </section>
   );
 }

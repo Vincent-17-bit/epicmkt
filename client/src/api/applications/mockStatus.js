@@ -35,6 +35,7 @@ function paymentView(rec) {
     method: 'paybill', number: '123456', account: rec.referenceNo, name: 'EpicMKT (demo)', amount: price,
     received, balance: Math.max(price - received, 0), months: price > 0 ? Math.floor(received / price) : 0, code: rec.paymentCode ?? null,
     stk: rec.status === 'approved', maxMonths: 12,
+    other: { title: 'Pay by bank transfer or card (demo)', instructions: 'Bank: Demo Bank\nIBAN: GB00 DEMO 0000 0000 00\nSWIFT: DEMOGB2L', url: null },
   };
 }
 
@@ -202,8 +203,9 @@ export async function saveCorrections(session, patch = {}, files = []) {
       : parsed.error.issues
           .map((i) => ({ path: i.path.join('.'), message: i.message }))
           .filter((i) => paths.some((p) => i.path === p || i.path.startsWith(`${p}.`) || p.startsWith(`${i.path}.`)));
-    if (issues.length || !parsed.success) throw apiError('invalid', { issues });
-    nextPayload = parsed.data;
+    if (issues.length) throw apiError('invalid', { issues });
+    // Same as the server: a field nobody is editing may fail the new rules on an older application; that must not block the fix.
+    nextPayload = parsed.success ? parsed.data : draft;
   }
 
   if (files.length) await saveFiles(rec.referenceNo, files);

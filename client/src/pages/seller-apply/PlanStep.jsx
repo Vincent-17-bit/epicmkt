@@ -132,7 +132,7 @@ export default function PlanStep({ catalog }) {
         ))}
       </div>
       <ErrorLine message={error} />
-      <p className={styles.pay}>You pay nothing now. After we approve your application, you pay by M-Pesa and we activate your listing.</p>
+      <p className={styles.pay}>You pay nothing now. After we approve your application, you pay the monthly fee (M-Pesa in Kenya, bank transfer elsewhere) and we activate your listing.</p>
 
       <details className={styles.compare}>
         <summary>Compare all features</summary>

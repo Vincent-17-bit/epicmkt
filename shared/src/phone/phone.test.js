@@ -106,3 +106,12 @@ test("numbers are shown internationally", () => {
   assert.equal(formatInternational("nope"), "nope");
   assert.equal(formatInternational(null), "");
 });
+
+test("guessCountry reads the country from the browser language and falls back to the default", async () => {
+  const { guessCountry, DEFAULT_COUNTRY } = await import("./index.js");
+  assert.equal(guessCountry(["en-GB"]), "GB");
+  assert.equal(guessCountry(["en", "pt-BR"]), "BR");
+  assert.equal(guessCountry(["fr"]), DEFAULT_COUNTRY);
+  assert.equal(guessCountry(["not a tag", "es-MX"]), "MX");
+  assert.equal(guessCountry([]), DEFAULT_COUNTRY);
+});
