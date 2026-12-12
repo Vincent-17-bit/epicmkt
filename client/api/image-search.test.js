@@ -50,6 +50,20 @@ describe("handler", () => {
       delete process.env.IMAGE_SEARCH_MIN;
     }
   });
+  it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0", async () => {
+    await handler(post({ embedding: vec() }));
+    expect(rpc.mock.calls.at(-1)[1].p_text_weight).toBe(0);
+    process.env.IMAGE_SEARCH_TEXT_WEIGHT = "0.3";
+    try {
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_text_weight).toBe(0.3);
+      process.env.IMAGE_SEARCH_TEXT_WEIGHT = "5";
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_text_weight).toBe(0);
+    } finally {
+      delete process.env.IMAGE_SEARCH_TEXT_WEIGHT;
+    }
+  });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));
     expect((await handler(post({ embedding: vec() }))).status).toBe(502);

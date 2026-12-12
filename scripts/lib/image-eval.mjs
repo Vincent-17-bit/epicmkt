@@ -26,7 +26,7 @@ export function dot(a, b) {
   return sum;
 }
 
-export function rankItems(query, rows, skip = -1, skipItem = null) {
+export function rankItems(query, rows, skip = -1, skipItem = null, blend = null) {
   const best = new Map();
   for (let i = 0; i < rows.length; i += 1) {
     if (i === skip || rows[i].itemId === skipItem) continue;
@@ -34,8 +34,12 @@ export function rankItems(query, rows, skip = -1, skipItem = null) {
     const prev = best.get(rows[i].itemId);
     if (prev === undefined || score > prev) best.set(rows[i].itemId, score);
   }
+  const weight = blend?.weight ?? 0;
   return [...best.entries()]
-    .map(([itemId, score]) => ({ itemId, score }))
+    .map(([itemId, image]) => {
+      const text = weight > 0 ? blend.text.get(itemId) : undefined;
+      return { itemId, score: text ? (1 - weight) * image + weight * dot(query, text) : image };
+    })
     .sort((a, b) => b.score - a.score || (a.itemId < b.itemId ? -1 : 1));
 }
 
@@ -52,7 +56,7 @@ function outcome(itemId, source, ranked, topK) {
   };
 }
 
-export function leaveOneOut(rows, { topK = 5 } = {}) {
+export function leaveOneOut(rows, { topK = 5, text = null, weight = 0 } = {}) {
   const counts = new Map();
   for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
   const results = [];
@@ -62,9 +66,30 @@ export function leaveOneOut(rows, { topK = 5 } = {}) {
       skipped += 1;
       continue;
     }
-    results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i), topK));
+    results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i, null, { text, weight }), topK));
   }
   return { results, skipped };
+}
+
+export function tuneTextWeight(rows, text, weights = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]) {
+  const table = weights.map((weight) => {
+    const { results } = leaveOneOut(rows, { text, weight });
+    return { weight, ...tally(results) };
+  });
+  const base = table.find((row) => row.weight === 0) ?? table[0];
+  let best = base;
+  for (const row of table) {
+    if (row.top1 > best.top1 || (row.top1 === best.top1 && row.top5 > best.top5)) best = row;
+  }
+  const better = best.top1 > base.top1 || (best.top1 === base.top1 && best.top5 > base.top5);
+  return { table, recommended: better ? best.weight : 0, baseline: { top1: base.top1, top5: base.top5 } };
+}
+
+export function formatWeights(tuning) {
+  const lines = ["text weight (IMAGE_SEARCH_TEXT_WEIGHT)", `${pad("weight", 8)} ${pad("top-1", 8)} top-5`];
+  for (const row of tuning.table) lines.push(`${pad(row.weight.toFixed(2), 8)} ${pad(pct(row.top1), 8)} ${pct(row.top5)}`);
+  lines.push(tuning.recommended > 0 ? `suggested IMAGE_SEARCH_TEXT_WEIGHT=${tuning.recommended}` : "text does not help: keep IMAGE_SEARCH_TEXT_WEIGHT=0");
+  return lines.join("\n");
 }
 
 export function leaveProductOut(rows) {

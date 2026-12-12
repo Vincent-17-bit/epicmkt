@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { DIM, calibrate, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
+import { DIM, calibrate, formatWeights, tuneTextWeight, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
 
 const axis = (i, tilt = 0, j = (i + 1) % DIM) => {
   const v = new Array(DIM).fill(0);
@@ -178,4 +178,40 @@ test("calibrate reports when no floor is safe", () => {
   const cal = calibrate([{ trueScore: 0.9 }], [0.99, 0.99, 0.99], { to: 0.9, maxJunk: 0 });
   assert.equal(cal.recommended, null);
   assert.match(formatCalibration(cal), /no floor keeps junk/);
+});
+
+test("a text vector lifts the right product above a look-alike photo", () => {
+  const rows = [
+    row("cola", "c1", axis(0)),
+    row("cola", "c2", axis(0, 0.3)),
+    row("fizz", "f1", axis(0, 0.05)),
+    row("fizz", "f2", axis(0, 0.9))
+  ];
+  const text = new Map([["cola", axis(0)], ["fizz", axis(100)]]);
+  const plain = leaveOneOut(rows).results.filter((r) => r.itemId === "cola");
+  const blended = leaveOneOut(rows, { text, weight: 0.5 }).results.filter((r) => r.itemId === "cola");
+  assert.deepEqual(plain.map((r) => r.rank), [2, 2]);
+  assert.deepEqual(blended.map((r) => r.rank), [1, 1]);
+});
+
+test("tuneTextWeight recommends a weight when text separates look-alikes", () => {
+  const rows = [
+    row("cola", "c1", axis(0)),
+    row("cola", "c2", axis(0, 0.3)),
+    row("fizz", "f1", axis(0, 0.05)),
+    row("fizz", "f2", axis(0, 0.9))
+  ];
+  const text = new Map([["cola", axis(0)], ["fizz", axis(100)]]);
+  const tuned = tuneTextWeight(rows, text, [0, 0.5]);
+  assert.equal(tuned.table[0].top1, 0);
+  assert.equal(tuned.table[1].top1, 0.5);
+  assert.equal(tuned.recommended, 0.5);
+  assert.match(formatWeights(tuned), /suggested IMAGE_SEARCH_TEXT_WEIGHT=0\.5/);
+});
+
+test("tuneTextWeight keeps 0 when text does not help", () => {
+  const rows = [row("a", "a1", axis(0)), row("a", "a2", axis(0, 0.1)), row("b", "b1", axis(9)), row("b", "b2", axis(9, 0.1))];
+  const tuned = tuneTextWeight(rows, new Map(), [0, 0.5]);
+  assert.equal(tuned.recommended, 0);
+  assert.match(formatWeights(tuned), /keep IMAGE_SEARCH_TEXT_WEIGHT=0/);
 });

@@ -1,0 +1,39 @@
+import { DIM, MODEL } from "./image-index.mjs";
+
+const literal = (vector) => `[${vector.join(",")}]`;
+const clean = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
+
+export function buildProductText({ name, brand, category, variants } = {}) {
+  const parts = [clean(name), clean(brand), clean(category), ...(Array.isArray(variants) ? variants.map(clean) : [])].filter(Boolean);
+  const seen = new Set();
+  return parts.filter((p) => (seen.has(p.toLowerCase()) ? false : (seen.add(p.toLowerCase()), true))).join(", ").slice(0, 300);
+}
+
+export async function indexText({ db, embed, model = MODEL, batch = 200, maxBatches = 1000, log = () => {} }) {
+  const stats = { saved: 0, failed: 0 };
+  const seen = new Set();
+  for (let round = 0; round < maxBatches; round += 1) {
+    const rows = (await db.listMissing(model, batch)).filter((r) => !seen.has(`${r.item_id}|${r.source_hash}`));
+    if (!rows.length) break;
+    const done = [];
+    for (const row of rows) {
+      seen.add(`${row.item_id}|${row.source_hash}`);
+      try {
+        const text = buildProductText({ name: row.name, brand: row.brand, category: row.category, variants: row.variants });
+        if (!text) throw new Error("no text");
+        const vector = await embed(text);
+        if (!Array.isArray(vector) || vector.length !== DIM || vector.some((v) => !Number.isFinite(v))) throw new Error("bad vector");
+        done.push({ item_id: row.item_id, model, source_hash: row.source_hash, embedding: literal(vector) });
+      } catch (error) {
+        stats.failed += 1;
+        log(`skip ${row.item_id}: ${error.message}`);
+      }
+    }
+    if (done.length) {
+      await db.save(done);
+      stats.saved += done.length;
+    }
+    log(`batch ${round + 1}: ${done.length} saved, ${rows.length - done.length} skipped`);
+  }
+  return stats;
+}

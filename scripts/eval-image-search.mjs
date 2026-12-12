@@ -3,7 +3,7 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { MODEL } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
-import { calibrate, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize } from "./lib/image-eval.mjs";
+import { calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -39,19 +39,27 @@ if (!embeddingRows.length) {
 }
 const index = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding) }));
 
+const textRows = await pages("item_text_embeddings", "item_id,embedding", ["item_id"], (q) => q.eq("model", model));
+const textVectors = new Map(textRows.map((r) => [r.item_id, parseVector(r.embedding)]));
+const weight = Number(arg("text-weight", 0)) || 0;
+
 const items = await pages("items", "id,name,business_id", ["id"]);
 const businesses = await pages("businesses", "id,category_id", ["id"]);
 const categoryOf = new Map(businesses.map((b) => [b.id, b.category_id]));
 const names = new Map(items.map((i) => [i.id, i.name]));
 const categories = new Map(items.map((i) => [i.id, categoryOf.get(i.business_id) ?? null]));
 
-const held = leaveOneOut(index);
+const held = leaveOneOut(index, { text: textVectors, weight });
 const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
 console.log(formatReport(`leave-one-out (${model})`, looSummary, { rows }));
 
 const junk = new Set(index.map((r) => r.itemId)).size > 1 ? leaveProductOut(index) : [];
 const calibration = junk.length ? calibrate(held.results, junk) : null;
 if (calibration) console.log(`\n${formatCalibration(calibration)}`);
+
+const tuning = textVectors.size ? tuneTextWeight(index, textVectors) : null;
+if (tuning) console.log(`\n${formatWeights(tuning)}`);
+else console.log("\nno text embeddings yet: run index-product-text.mjs to tune the text weight");
 
 let extraSummary = null;
 if (extraDir) {
@@ -64,5 +72,5 @@ if (extraDir) {
 
 await mkdir(outDir, { recursive: true });
 const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, extra: extraSummary }, null, 2));
+await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, extra: extraSummary }, null, 2));
 console.log(`\nwrote ${file}`);

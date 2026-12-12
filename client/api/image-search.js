@@ -8,6 +8,11 @@ const floor = () => {
   return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.7;
 };
 
+const textWeight = () => {
+  const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_TEXT_WEIGHT : undefined);
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0;
+};
+
 const margin = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MARGIN : undefined);
   return Number.isFinite(n) && n >= 0 && n < 1 ? n : 0.06;
@@ -44,7 +49,7 @@ export default async function handler(req) {
   if (!embedding) return reply({ error: "bad_embedding" }, 400);
   const limit = Math.min(Math.max(Number.parseInt(body?.limit, 10) || 48, 1), 100);
   try {
-    const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin() });
+    const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight() });
     const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity) }));
     return reply({ results });
   } catch {
