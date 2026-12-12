@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BusinessPageError, BusinessPageSkeleton } from "@epicmkt/ui";
@@ -8,6 +8,7 @@ import { useGeoStore } from "../stores/geo.js";
 import ItemDetail from "../components/ItemDetail.jsx";
 import ReportDialog from "../components/ReportDialog.jsx";
 import NotFound from "./NotFound.jsx";
+import { startEarlyItem } from "../lib/earlyItem.js";
 
 // One product on a page of its own: /b/<store>/i/<item>.
 export default function ItemPage() {
@@ -15,6 +16,12 @@ export default function ItemPage() {
   const navigate = useNavigate();
   const geo = useGeoStore();
   const [reporting, setReporting] = useState(false);
+  // Ask for the item now, beside the store, instead of after the store has loaded (see lib/earlyItem.js).
+  const started = useRef("");
+  if (started.current !== `${slug}/${itemId}`) {
+    started.current = `${slug}/${itemId}`;
+    startEarlyItem(slug, itemId);
+  }
 
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["business", slug],

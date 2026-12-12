@@ -6,6 +6,7 @@ import { contactContext } from "../lib/searchContext.js";
 import { chatMessage, choiceLines, defaultVariantId, orderMessage } from "../lib/itemView.js";
 import { lineFor, optionShown } from "../lib/lineFor.js";
 import { savedList, lineKey } from "../lib/savedList.js";
+import { takeEarlyItem } from "../lib/earlyItem.js";
 import { useItemJsonLd } from "../hooks/useItemJsonLd.js";
 import { t } from "../i18n/index.js";
 import { ShareSheet, coverUrl, metaDescription } from "@epicmkt/ui";
@@ -52,7 +53,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
 
   const query = useQuery({
     queryKey: ["item", business.id, itemId],
-    queryFn: () => items.getDetail(itemId, { businessId: business.id }),
+    queryFn: async () => (await takeEarlyItem(business.slug, itemId)) ?? items.getDetail(itemId, { businessId: business.id }),
     retry: false,
     staleTime: 30_000,
     refetchInterval: 30_000,
