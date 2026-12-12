@@ -51,7 +51,7 @@ export async function activateApplication(d: AdminDeps, o: Activation) {
       category_id: a.category_id, plan_key: a.plan_key, monthly_price: unit, name: a.business_name,
       description: a.short_description ?? null, status: "live", paid_until: nairobiMidnight(paidUntil), first_paid_at: now,
       verification_level: a.verification_level, phone: a.business_phones?.[0] ?? a.phone, whatsapp: a.whatsapp ?? null,
-      email: a.email, county: a.county, town: a.town, address: a.address, lat: a.lat, lng: a.lng,
+      email: a.email, county: a.region ?? a.county ?? null, country: a.country ?? null, town: a.town, address: a.address, lat: a.lat, lng: a.lng,
       socials: a.socials ?? {}, profile, must_change_password: true,
     }).select("id").single();
     if (inserted.error || !inserted.data?.id) {

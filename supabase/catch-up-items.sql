@@ -27366,7 +27366,154 @@ end $$;
 revoke all on function public.admin_dismiss_item_type_review(uuid, text) from public, anon;
 grant execute on function public.admin_dismiss_item_type_review(uuid, text) to authenticated, service_role;
 
-$m_0190_item_type_review_admin$)
+$m_0190_item_type_review_admin$),
+    ('0191_shop_returns_and_hero_video', $m_0191_shop_returns_and_hero_video$
+alter table public.businesses add column if not exists returns_policy text;
+alter table public.businesses add column if not exists hero_video_path text;
+
+do $$
+declare
+  v_def text;
+  v_at integer;
+begin
+  select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
+  if position('returns_policy' in v_def) > 0 then return; end if;
+  v_def := rtrim(btrim(v_def), ';');
+  v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
+  if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
+  v_def := substr(v_def, 1, v_at - 1) || ', b.announcement, b.returns_policy, b.hero_video_path' || substr(v_def, v_at);
+  execute 'create or replace view public.public_businesses with (security_barrier = true) as ' || v_def;
+end $$;
+
+revoke all on public.public_businesses from public;
+grant select on public.public_businesses to anon, authenticated, service_role;
+
+$m_0191_shop_returns_and_hero_video$),
+    ('0192_item_view_counts', $m_0192_item_view_counts$
+-- 0192_item_view_counts.sql
+-- Views each public product of a shop got in the last 90 days, for the store page's Popular row and Popular sort.
+-- Reads the daily rollup business_event_daily (0082), so the cost follows the shop's days, never raw events. Only public items are
+-- returned, and only a number: nothing about who looked. Additive and safe to run again.
+
+create or replace function public.public_item_views(p_business_id uuid)
+returns table (item_id uuid, views integer)
+language sql stable security definer set search_path = public set statement_timeout = '2s' as
+$$
+  select d.item_id, least(sum(d.n), 2147483647)::integer as views
+  from public.business_event_daily d
+  join public.public_items i on i.id = d.item_id and i.business_id = d.business_id
+  where d.business_id = p_business_id
+    and d.type = 'view'
+    and d.item_id is not null
+    and d.day >= (now() at time zone 'Africa/Nairobi')::date - 90
+  group by d.item_id
+$$;
+
+revoke all on function public.public_item_views(uuid) from public;
+grant execute on function public.public_item_views(uuid) to anon, authenticated, service_role;
+
+$m_0192_item_view_counts$),
+    ('0193_card_delivery_icons', $m_0193_card_delivery_icons$
+-- Delivery icons on product cards (truck: local dispatch, plane: overseas, pin: pickup).
+--
+-- The cards are read from products_snapshot (the home grid) and products_by_ids (search), which carried the store's name, town and
+-- hours but not how the store delivers. So a card could not say "pickup only" or "ships overseas" without guessing. Now:
+--   stores   gain `delivery`   the public object of business_delivery(b): { offers, fee, ..., overseas: { ships, countries } }
+--   items    gain `delivery_override` (the item's own mode: custom = delivered, none = pickup only), `local_only`, `blocked_countries`
+-- All of it is already public (public_businesses.delivery, public_items.delivery / local_only / blocked_countries), so nothing new is
+-- exposed. Keys are only added; every existing reader of the two functions is unaffected. Re-running is a no-op.
+-- Rollback: re-run the products_snapshot and products_by_ids definitions of 0128 (and the 0121 / 0110 patches for the snapshot).
+
+do $$
+declare
+  v_name text;
+  v_def text;
+  v_new text;
+begin
+  foreach v_name in array array['products_snapshot', 'products_by_ids'] loop
+    select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = v_name;
+    v_def := replace(v_def, E'\r', '');
+    if position('delivery_override' in v_def) = 0 then
+      -- the capped item list: the public_items columns the function reads
+      v_new := regexp_replace(v_def, 'i\.has_options, i\.option_count, i\.department_id', 'i.has_options, i.option_count, i.delivery, i.local_only, i.blocked_countries, i.department_id');
+      if v_new = v_def then raise exception '% : capped item column list not found', v_name; end if;
+      v_def := v_new;
+      -- the item list sent out
+      v_new := regexp_replace(v_def, 'k\.has_options, k\.option_count, k\.department_id', 'k.has_options, k.option_count, k.delivery as delivery_override, k.local_only, k.blocked_countries, k.department_id');
+      if v_new = v_def then raise exception '% : item column list not found', v_name; end if;
+      v_def := v_new;
+      -- the store list sent out (with or without the timezone column, which 0054 added)
+      v_new := regexp_replace(v_def, '(select id, slug, name, plan_key, verification_level, category_id, town, county, hours, exceptions(, timezone)?)', '\1, delivery');
+      if v_new = v_def then raise exception '% : store column list not found', v_name; end if;
+      execute v_new;
+    end if;
+  end loop;
+end $$;
+
+$m_0193_card_delivery_icons$),
+    ('0194_global_seller_application', $m_0194_global_seller_application$
+-- 0194_global_seller_application.sql
+-- The seller application is no longer Kenya-only. Any government photo ID from any country is accepted, the Kenya-specific
+-- permit / KRA PIN / county fields are no longer asked, and the address is country + region + city.
+--
+-- Everything here only WIDENS what the table accepts, so existing applications are untouched and still read back.
+-- Safe to run more than once.
+
+-- 1. ID: any country, four document kinds. maisha_card stays valid for rows already stored.
+do $$
+declare
+  c record;
+begin
+  for c in
+    select conname
+      from pg_constraint
+     where conrelid = 'public.applications'::regclass
+       and contype = 'c'
+       and pg_get_constraintdef(oid) ilike '%owner_id_type%'
+  loop
+    execute format('alter table public.applications drop constraint %I', c.conname);
+  end loop;
+end $$;
+
+alter table public.applications
+  add constraint applications_owner_id_type_check
+  check (owner_id_type in ('national_id', 'maisha_card', 'passport', 'drivers_licence', 'residence_permit'));
+
+alter table public.applications add column if not exists owner_id_country text
+  check (owner_id_country is null or owner_id_country ~ '^[A-Z]{2}$');
+
+-- 2. Business: a generic tax ID next to the optional registration number.
+alter table public.applications add column if not exists tax_id text;
+
+-- 3. Address: country and region. `county` stays (it now holds the region) so older code and rows keep working.
+alter table public.applications add column if not exists country text
+  check (country is null or country ~ '^[A-Z]{2}$');
+alter table public.applications add column if not exists region text;
+alter table public.applications alter column county drop not null;
+
+-- 4. Kenya-only requirements are no longer collected on new applications.
+alter table public.applications alter column sbp_number drop not null;
+alter table public.applications alter column sbp_expiry drop not null;
+
+-- 5. Rows sent before this change were all Kenyan.
+update public.applications
+   set country = 'KE', region = coalesce(region, county)
+ where country is null;
+update public.applications
+   set owner_id_country = 'KE'
+ where owner_id_country is null
+   and owner_id_type in ('national_id', 'maisha_card'); -- a passport could be from anywhere, so it is left blank
+update public.applications
+   set tax_id = kra_pin
+ where tax_id is null and kra_pin is not null;
+
+-- 6. Live shops remember their country too.
+alter table public.businesses add column if not exists country text
+  check (country is null or country ~ '^[A-Z]{2}$');
+update public.businesses set country = 'KE' where country is null;
+
+$m_0194_global_seller_application$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

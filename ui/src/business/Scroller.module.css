@@ -1,0 +1,73 @@
+.frame {
+  position: relative;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--scroll-gap, var(--space-2));
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.cell {
+  flex: none;
+  width: var(--cell, 10.5rem);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.cell > * {
+  height: 100%;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-top: calc(var(--tap) / -2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.nav:disabled {
+  visibility: hidden;
+}
+
+.prev {
+  left: calc(var(--tap) / -2);
+}
+
+.next {
+  right: calc(var(--tap) / -2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav {
+    display: inline-flex;
+  }
+}
+
+.nav:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

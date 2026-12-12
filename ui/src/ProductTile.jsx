@@ -1,4 +1,4 @@
-import { formatKes, isListed } from "@epicmkt/shared";
+import { formatKes, getDisplayCurrency, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot, faPlay, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
@@ -8,6 +8,7 @@ import { cardBlurb, coverUrl } from "./lib/media.js";
 import LazyImage from "./components/LazyImage.jsx";
 import StockTag from "./components/StockTag.jsx";
 import SaveButton from "./components/SaveButton.jsx";
+import FulfilmentIcons from "./components/FulfilmentIcons.jsx";
 import styles from "./ProductTile.module.css";
 
 const DEFAULT_LABELS = {
@@ -52,6 +53,8 @@ const SWATCHES = 5;
  *   facts      ["30 W", "12 h playtime"]  one muted line under the name
  *   swatches   [{ label, color }]        up to five dots and "+3"
  *   delivery   { kind: "delivery" | "pickup" | "place", text }   a truck for delivery, a pin otherwise
+ *   fulfilment true (default) draws the delivery icons read from the item and its shop: truck (local dispatch), plane (overseas),
+ *              pin (pickup). Pass false for a listing that is not a product (a service).
  *   cta        "See options"             a quiet button at the foot (hidden on narrow cards)
  *   titleLines 2 (default) or 3;  blurb false hides the short description after the name;  priority loads the picture first
  *   onClick    called when the card is opened (search logs the position)
@@ -73,12 +76,14 @@ export default function ProductTile({
   facts = null,
   swatches = null,
   delivery = null,
+  fulfilment = true,
   cta = null,
   titleLines = 2,
   blurb: showBlurb = true,
   priority = false,
   onClick,
   tag = null,
+  ribbon = null,
   action = null,
   className = ""
 }) {
@@ -115,9 +120,9 @@ export default function ProductTile({
               {showFrom && <span className={styles.from}>{text.from}</span>}
               {showFrom && " "}
               <span className={styles.price}>
-                <span className={styles.cur}>KES</span>
+                <span className={styles.cur}>{getDisplayCurrency()}</span>
                 <span className="sr-only"> </span>
-                {formatKes(amount).replace(/^KES\s?/, "")}
+                {formatKes(amount).replace(/^[A-Z]{3}\s?/, "")}
                 {item.unit && <span className={styles.unit}>/{item.unit}</span>}
               </span>
               {onSale && !showFrom && (
@@ -132,7 +137,8 @@ export default function ProductTile({
           );
 
   const picture = (
-      <span className={styles.media}>
+      <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>
+        {ribbon && <span className={styles.ribbon}>{ribbon}</span>}
         <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} />
         {onSale && !showFrom && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flash)}
@@ -190,6 +196,7 @@ export default function ProductTile({
             )}
             {store.isOpen === true && <span className={styles.openDot} title={text.open} aria-label={text.open} role="img" />}
           </span>
+          {fulfilment && <FulfilmentIcons business={store} item={item} className={styles.fulfilment} />}
           {cta && <span className={styles.cta} aria-hidden="true">{cta}</span>}
         </span>
       </span>

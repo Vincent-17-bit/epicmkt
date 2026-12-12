@@ -5,7 +5,7 @@ import { STEPS } from "./formModel.js";
 // builds its "What do I need" answer from HAVE_READY. Change a step here and both pages follow.
 
 // What each step of the form asks about, in a sentence. A step added to the form without a phrase here still shows (its short name).
-const PHRASE = { business: "your business", you: "you", place: "your location", papers: "your documents", send: "your plan" };
+const PHRASE = { business: "your business", you: "you and your ID", place: "your location and proof", send: "your plan" };
 const formSteps = STEPS.map((s) => PHRASE[s.id] ?? s.short.toLowerCase());
 const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 const count = NUMBER[STEPS.length] ?? String(STEPS.length);
@@ -15,8 +15,8 @@ export const APPLY_STEPS = Object.freeze([
   {
     icon: faFileSignature,
     title: "Apply",
-    text: `${count.charAt(0).toUpperCase()}${count.slice(1)} short steps, about 5 minutes.`,
-    detail: `Fill in ${count} short steps: ${listed(formSteps)}. It takes about 5 minutes and is saved as you go.`
+    text: `${count.charAt(0).toUpperCase()}${count.slice(1)} short steps, about 3 minutes.`,
+    detail: `Fill in ${count} short steps: ${listed(formSteps)}. It takes about 3 minutes and is saved as you go.`
   },
   {
     icon: faClipboardCheck,
@@ -27,8 +27,8 @@ export const APPLY_STEPS = Object.freeze([
   {
     icon: faMoneyBillTransfer,
     title: "Pay",
-    text: "After approval, pay the monthly fee by M-Pesa.",
-    detail: "Once you are approved, pay your plan's monthly fee by M-Pesa. Nothing is charged before approval."
+    text: "After approval, pay the monthly listing fee.",
+    detail: "Once you are approved, pay your plan's monthly fee. Nothing is charged before approval."
   },
   {
     icon: faStore,
@@ -39,15 +39,13 @@ export const APPLY_STEPS = Object.freeze([
 ]);
 
 export const HAVE_READY = Object.freeze([
-  "Your National ID, Maisha Card or passport",
-  "Your Single Business Permit",
-  "A photo of your signboard or shop front",
-  "Your KRA PIN and registration certificate, if registered"
+  "A passport, national ID card, driver's licence or residence permit, from any country",
+  "One proof of your business: a registration or trading licence, or just a photo of your shop front or workplace"
 ]);
 
 /** "What do I need to get listed?" in one sentence, from the same list the application page shows. */
 export const haveReadyText = () => {
-  // Semicolons between the things: some of them have commas of their own ("ID, Maisha Card or passport").
+  // Semicolons between the things: some of them have commas of their own.
   const items = HAVE_READY.map((s) => s.charAt(0).toLowerCase() + s.slice(1));
   return `Have these ready: ${items.slice(0, -1).join("; ")}; and ${items[items.length - 1]}. The form also asks for your business name and category, your phone number and where customers find you.`;
 };

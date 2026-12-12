@@ -1,11 +1,52 @@
 .actions {
-  display: none;
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+.actions > a {
+  gap: var(--space-1);
+  min-width: 0;
+  position: relative;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.actions > a::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.125rem;
+}
+
+.share {
+  display: none;
+}
+
+@container biz (max-width: 23.99rem) {
+  .actions > a svg {
+    display: none;
+  }
+}
+
 @container biz (min-width: 45rem) {
-  .actions {
-    display: flex;
+  .actions > a {
+    padding-inline: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .actions > a:nth-child(3) {
+    display: none;
+  }
+}
+
+@container biz (min-width: 80rem) {
+  .actions > a:nth-child(3) {
+    display: inline-flex;
+  }
+
+  .share {
+    display: inline-flex;
   }
 }

@@ -5,6 +5,7 @@ import { useUiStore } from "../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../hooks/useFocusTrap.js";
 import { Logo, Container, IconButton } from "@epicmkt/ui";
 import LocationButton from "./LocationButton.jsx";
+import CurrencyButton from "./CurrencyButton.jsx";
 import { MENU_ID, SEARCH_ID } from "./panelIds.js";
 import HeaderSaved from "./saved/HeaderSaved.jsx";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
@@ -145,10 +146,12 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
+            <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />
               </div>
+              <CurrencyButton />
               <HeaderSaved />
               <IconButton
                 ref={toggleRef}

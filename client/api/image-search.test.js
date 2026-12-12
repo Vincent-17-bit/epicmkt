@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async () => [{ item_id: "x", similarity: 0.7 }]) }));
+
+import handler, { parseEmbedding } from "./image-search.js";
+import { rpc } from "./_lib/supabase.js";
+
+const vec = (n = 512, v = 1) => new Array(n).fill(v);
+const post = (body) => new Request("https://x.test/api/image-search", { method: "POST", body: JSON.stringify(body) });
+
+describe("parseEmbedding", () => {
+  it("normalises a valid vector", () => {
+    const out = parseEmbedding(vec());
+    expect(Math.hypot(...out)).toBeCloseTo(1);
+  });
+  it("rejects wrong length, non-numbers, NaN and zero vectors", () => {
+    expect(parseEmbedding(vec(511))).toBeNull();
+    expect(parseEmbedding([...vec(511), "1"])).toBeNull();
+    expect(parseEmbedding([...vec(511), Number.NaN])).toBeNull();
+    expect(parseEmbedding(vec(512, 0))).toBeNull();
+    expect(parseEmbedding(null)).toBeNull();
+  });
+});
+
+describe("handler", () => {
+  it("only accepts POST", async () => {
+    expect((await handler(new Request("https://x.test/api/image-search"))).status).toBe(405);
+  });
+  it("400s on a bad body", async () => {
+    expect((await handler(post({ embedding: [1] }))).status).toBe(400);
+    expect((await handler(new Request("https://x.test/api/image-search", { method: "POST", body: "nope" }))).status).toBe(400);
+  });
+  it("returns ids with similarity and clamps the limit", async () => {
+    const res = await handler(post({ embedding: vec(), limit: 9999 }));
+    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7 }] });
+    expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
+    expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
+  });
+  it("502s when the database fails", async () => {
+    rpc.mockRejectedValueOnce(new Error("x"));
+    expect((await handler(post({ embedding: vec() }))).status).toBe(502);
+  });
+});

@@ -12,7 +12,8 @@ import { useCatalog } from "../useCatalog.js";
 import PaymentCard from "./PaymentCard.jsx";
 import Timeline from "./Timeline.jsx";
 import { DocRow, Row, flagState } from "./Rows.jsx";
-import { DOC_LABELS, ID_TYPE, REG_TYPE, STATUS_META } from "./statusMeta.js";
+import { countryName } from "@epicmkt/shared/phone";
+import { DOC_LABELS, ID_TYPE, STATUS_META } from "./statusMeta.js";
 import styles from "./status.module.css";
 
 // Where sellers sign in: the first address in VITE_SELLER_URL (a custom domain), else the seller site on Vercel.
@@ -69,9 +70,9 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
   const c = app.contacts;
 
   const known = new Set([
-    "owner.fullName", "owner.idNumber", "phone", "altPhone", "email", "business.name", "business.regType", "business.regNumber",
-    "business.yearEstablished", "business.kraPin", "business.sbpNumber", "business.sbpExpiry", "business.shortDescription",
-    "location.county", "location.town", "location.address", "location.lat", "location.lng", "contacts.businessPhones",
+    "owner.fullName", "owner.idNumber", "phone", "altPhone", "email", "business.name", "business.regNumber",
+    "business.taxId", "business.yearEstablished", "business.shortDescription",
+    "location.region", "location.town", "location.address", "location.lat", "location.lng", "contacts.businessPhones",
     "contacts.whatsapp", "contacts.website"
   ]);
   const templatePaths = Object.keys(app.templateValues ?? {}).map((k) => `templateValues.${k}`);
@@ -193,7 +194,7 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
         <h2 id="you-title">About you</h2>
         <dl className={styles.list}>
           {R("owner.fullName", "Full names", app.owner.fullName)}
-          <div className={styles.row}><dt>ID type</dt><dd><span className={styles.value}>{ID_TYPE[app.owner.idType]}</span></dd></div>
+          <div className={styles.row}><dt>ID type</dt><dd><span className={styles.value}>{ID_TYPE[app.owner.idType]}{app.owner.idCountry ? `, ${countryName(app.owner.idCountry)}` : ""}</span></dd></div>
           {R("owner.idNumber", "ID or passport number", app.owner.idNumber)}
           {R("phone", "Phone", app.phone)}
           {R("altPhone", "Alternative phone", app.altPhone)}
@@ -205,13 +206,9 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
         <h2 id="biz-title">About the business</h2>
         <dl className={styles.list}>
           {R("business.name", "Business name", b.name)}
-          <div className={styles.row}><dt>Registered</dt><dd><span className={styles.value}>{b.registered ? "Registered" : "Not registered"}</span></dd></div>
-          {b.registered && R("business.regType", "Registration type", REG_TYPE[b.regType] ?? b.regType)}
-          {b.registered && R("business.regNumber", "Registration number", b.regNumber)}
-          {R("business.yearEstablished", "Year established", b.yearEstablished)}
-          {R("business.kraPin", "KRA PIN", b.kraPin)}
-          {R("business.sbpNumber", "Single Business Permit number", b.sbpNumber)}
-          {R("business.sbpExpiry", "Permit expiry date", b.sbpExpiry)}
+          {b.regNumber && R("business.regNumber", "Registration number", b.regNumber)}
+          {b.taxId && R("business.taxId", "Tax ID", b.taxId)}
+          {b.yearEstablished && R("business.yearEstablished", "Year established", b.yearEstablished)}
           {R("business.shortDescription", "Short description", b.shortDescription)}
           {Object.entries(app.templateValues ?? {}).map(([k, v]) => R(`templateValues.${k}`, tplLabel(k), v))}
         </dl>
@@ -220,8 +217,9 @@ export default function ApplicationView({ app, session, onRefresh, onExpired, on
       <section className={styles.card} aria-labelledby="loc-title">
         <h2 id="loc-title">Location and contacts</h2>
         <dl className={styles.list}>
-          {R("location.county", "County", l.county)}
-          {R("location.town", "Town or area", l.town)}
+          {l.country && <div className={styles.row}><dt>Country</dt><dd><span className={styles.value}>{countryName(l.country)}</span></dd></div>}
+          {l.region && R("location.region", "State or region", l.region)}
+          {R("location.town", "City or town", l.town)}
           {R("location.address", "Address or landmark", l.address)}
           {R("location.lat", "Map pin latitude", l.lat)}
           {R("location.lng", "Map pin longitude", l.lng)}

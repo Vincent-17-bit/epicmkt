@@ -1,76 +1,62 @@
-import { faAddressCard, faFingerprint, faPassport } from "@fortawesome/free-solid-svg-icons";
+import { faAddressCard, faCar, faPassport, faIdBadge } from "@fortawesome/free-solid-svg-icons";
 
-// One place that knows how each kind of ID looks: how it is typed, labelled, validated and uploaded.
+// One place that knows how each kind of ID is labelled and uploaded. ID formats differ in every country, so the number is only
+// checked for being plausible (4 to 30 letters or digits); the reviewer compares it with the photo.
 // The same rules are enforced again on the server (supabase/functions/_shared/validate.ts).
 export const ID_TYPES = {
-  national_id: {
-    label: "National ID",
-    blurb: "The ID card with a 7 or 8 digit number",
-    icon: faAddressCard,
-    numberLabel: "National ID number",
-    placeholder: "For example 12345678",
-    hint: "7 or 8 digits, printed on your ID",
-    inputMode: "numeric",
-    maxLength: 8,
-    digitsOnly: true,
-    hasBack: true,
-    frontLabel: "National ID, front",
-    backLabel: "National ID, back",
-    why: "The back of a National ID carries details we need to check."
-  },
-  maisha_card: {
-    label: "Maisha Card",
-    blurb: "The new digital ID card (Maisha Namba)",
-    icon: faFingerprint,
-    numberLabel: "Maisha Namba (ID number)",
-    placeholder: "For example 123456789",
-    hint: "The Maisha Namba on your card, 9 digits. If you upgraded from the old ID, it is your old 7 or 8 digit number.",
-    inputMode: "numeric",
-    maxLength: 9,
-    digitsOnly: true,
-    hasBack: true,
-    frontLabel: "Maisha Card, front",
-    backLabel: "Maisha Card, back",
-    why: "The back of the Maisha Card carries details we need to check."
-  },
   passport: {
     label: "Passport",
-    blurb: "For foreign nationals or citizens abroad",
+    blurb: "Accepted from any country",
     icon: faPassport,
     numberLabel: "Passport number",
-    placeholder: "For example A1234567",
-    hint: "6 to 9 letters or digits",
-    inputMode: "text",
-    maxLength: 9,
-    digitsOnly: false,
     hasBack: false,
     frontLabel: "Passport photo page",
     backLabel: "",
     why: "To confirm who owns the business."
+  },
+  national_id: {
+    label: "National ID card",
+    blurb: "Government-issued identity card",
+    icon: faAddressCard,
+    numberLabel: "ID number",
+    hasBack: true,
+    frontLabel: "ID card, front",
+    backLabel: "ID card, back",
+    why: "To confirm who owns the business."
+  },
+  drivers_licence: {
+    label: "Driver's licence",
+    blurb: "Photo licence from any country",
+    icon: faCar,
+    numberLabel: "Licence number",
+    hasBack: true,
+    frontLabel: "Driver's licence, front",
+    backLabel: "Driver's licence, back",
+    why: "To confirm who owns the business."
+  },
+  residence_permit: {
+    label: "Residence permit",
+    blurb: "Resident card or permit",
+    icon: faIdBadge,
+    numberLabel: "Permit number",
+    hasBack: true,
+    frontLabel: "Residence permit, front",
+    backLabel: "Residence permit, back",
+    why: "To confirm who owns the business."
   }
 };
 
-export const ID_ORDER = ["national_id", "maisha_card", "passport"];
+export const ID_ORDER = ["passport", "national_id", "drivers_licence", "residence_permit"];
 
+// Applications sent before the global form may still carry maisha_card; they read back as a national ID card.
 export const idTypeOf = (key) => ID_TYPES[key] ?? ID_TYPES.national_id;
 
-/** Keep only what the chosen ID can hold, so a wrong key press never reaches the box. */
-export function cleanIdNumber(key, raw) {
-  const t = idTypeOf(key);
-  const s = String(raw ?? "");
-  return (t.digitsOnly ? s.replace(/\D/g, "") : s.replace(/[^A-Za-z0-9]/g, "").toUpperCase()).slice(0, t.maxLength);
-}
+/** Keep letters and digits only, in capitals, so a stray space or dash never causes an error. */
+export const cleanIdNumber = (_key, raw) => String(raw ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 30);
 
-const ID_RULES = {
-  national_id: [/^\d{7,8}$/, "National ID must be 7 or 8 digits"],
-  maisha_card: [/^\d{7,9}$/, "Maisha Card number must be 7 to 9 digits"],
-  passport: [/^[A-Z0-9]{6,9}$/, "Passport number must be 6 to 9 letters or digits"]
-};
-
-/** The message for a wrong ID number, or "" when it is fine. Mirrors the server rule. */
-export function idNumberError(key, raw) {
-  const value = String(raw ?? "").replace(/\s/g, "").toUpperCase();
+/** The message for an implausible ID number, or "" when it is fine. Mirrors the server rule. */
+export function idNumberError(_key, raw) {
+  const value = String(raw ?? "").replace(/[\s-]/g, "").toUpperCase();
   if (!value) return "Enter your ID number";
-  const [pattern, message] = ID_RULES[key] ?? ID_RULES.national_id;
-  return pattern.test(value) ? "" : message;
+  return /^[A-Z0-9]{4,30}$/.test(value) ? "" : "Enter the number exactly as printed on the document (4 to 30 letters or digits)";
 }

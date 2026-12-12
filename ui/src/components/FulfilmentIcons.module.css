@@ -1,0 +1,75 @@
+/*
+ * The delivery line of a product card, under the store name. Every way to get the item is always shown, as a tinted pill with a
+ * coloured icon. How much of each pill's words are drawn is decided in FulfilmentIcons.jsx from the card's real width:
+ * full words if they fit, a short word if not, the icon alone as the last step (data-level 2, 1, 0). Never wraps, one fixed height.
+ */
+.row {
+  --h: clamp(22px, 11.5cqw, 26px);
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(4px, 2.4cqw, 6px);
+  min-width: 0;
+  min-height: var(--h);
+  overflow: hidden; /* a safety net only: the measured levels mean nothing should reach it */
+}
+
+.way {
+  --tone: var(--text-muted);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: var(--h);
+  height: var(--h);
+  padding: 0 calc(var(--h) * 0.27);
+  border-radius: var(--radius-pill, 999px);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-size: clamp(0.6875rem, 5.2cqw, 0.78rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.way[data-way="delivery"] { --tone: var(--status-ok); }
+.way[data-way="overseas"] { --tone: var(--primary); }
+.way[data-way="pickup"] { --tone: var(--text-muted); }
+
+.glyph {
+  flex: none;
+  font-size: calc(var(--h) * 0.5);
+}
+
+/* Icon only: the words stay in the page for screen readers */
+.way[data-level="0"] .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The measuring copies: laid out for their widths, but invisible, out of the flow and unreachable */
+.probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+}
+
+.probe > span {
+  display: flex;
+  gap: 0;
+}
+
+.probe .way[data-level="0"] .label {
+  position: absolute;
+}

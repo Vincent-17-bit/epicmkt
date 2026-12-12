@@ -4,6 +4,7 @@
 import { deliveryInfo, formatKes, itemDeliveryInfo, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
 import { coverUrl } from "@epicmkt/ui";
 import { savedLine } from "../../lib/lineFor.js";
+import { optionImageUrl } from "../../lib/optionImage.js";
 import { t } from "../../i18n/index.js";
 import "../../i18n/savedDrawer.en.js";
 
@@ -85,7 +86,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
     const back = reason === "soldout";
     return {
       ...base,
-      ...(back ? { name: item.name || base.name, image: coverUrl(item) || base.image, href: `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(entry.itemId)}${entry.optionParam ? `?v=${encodeURIComponent(entry.optionParam)}` : ""}` } : {}),
+      ...(back ? { name: item.name || base.name, image: optionImageUrl(item, entry.optionParam) || coverUrl(item) || base.image, href: `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(entry.itemId)}${entry.optionParam ? `?v=${encodeURIComponent(entry.optionParam)}` : ""}` } : {}),
       status: "unavailable",
       reason,
       link: back,
@@ -97,7 +98,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   }
   const sl = savedLine({ entry: { ...entry, optionParam }, item });
   const name = item.name || base.name;
-  const image = coverUrl(item) || base.image;
+  const image = optionImageUrl(item, optionParam) || coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
   const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 

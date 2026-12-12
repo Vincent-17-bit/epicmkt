@@ -1,4 +1,4 @@
-import { BUSINESS_TIME_ZONE, parseInstant, zoneLabel } from "@epicmkt/shared";
+import { BUSINESS_TIME_ZONE, fromKes, getDisplayCurrency, parseInstant, zoneLabel } from "@epicmkt/shared";
 import { shopperZone } from "./shopperZone.js";
 import { t } from "../i18n/index.js";
 
@@ -59,13 +59,17 @@ export function urgencyLabel(urgency) {
   return t("flash.label");
 }
 
-export const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
+// Amounts are stored in shillings and shown in the buyer's chosen currency.
+export const kes = (n) => {
+  const v = fromKes(Number(n));
+  return v.toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(v.toFixed(2))) ? 0 : 2, maximumFractionDigits: 2 });
+};
 
-export const kesText = (n) => `${t("flash.currency")} ${kes(n)}`;
+export const kesText = (n) => `${getDisplayCurrency()} ${kes(n)}`;
 
 export function discountBadge(discount) {
   if (discount?.type === "percent") return { kind: "percent", text: `-${discount.value}%` };
-  if (discount?.type === "amount_off") return { kind: "amount", text: `KES ${kes(discount.value)} ${t("flash.off")}` };
+  if (discount?.type === "amount_off") return { kind: "amount", text: `${getDisplayCurrency()} ${kes(discount.value)} ${t("flash.off")}` };
   return { kind: "deal", text: t("flash.deal") };
 }
 

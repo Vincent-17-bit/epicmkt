@@ -543,7 +543,7 @@ test("items and stores without details select exactly as before", async () => {
   assert.deepEqual(items.slice(0, 15), ["id", "business_id", "name", "description", "section", "price", "price_max", "price_type", "unit", "availability", "sort", "created_at", "image_paths", "video_paths", "stock_left"]);
   assert.deepEqual(items.slice(15), ["brand", "short_description", "highlights", "specs", "includes", "terms", "pack_size", "media", "variants", "price_min", "price_high", "has_options", "department_id", "product_type_id", "has_3d", "option_count", "include_media", "delivery", "notices", "gallery", "brand_page", "measure_min", "measure_step", "local_only", "blocked_countries", "works_with"]);
   const stores = await cols("public_businesses");
-  assert.deepEqual(stores.slice(-5), ["exceptions", "product_count", "timezone", "shop_settings", "delivery"]);
+  assert.deepEqual(stores.slice(-8), ["exceptions", "product_count", "timezone", "shop_settings", "delivery", "announcement", "returns_policy", "hero_video_path"]);
   const grants = await sql(c, `select grantee from information_schema.role_table_grants where table_schema = 'public' and table_name in ('public_items', 'public_businesses') and privilege_type = 'SELECT' and grantee in ('anon', 'authenticated', 'service_role')`);
   assert.equal(grants.length, 6);
   const barrier = await sql(c, `select relname from pg_class where relname in ('public_items', 'public_businesses') and 'security_barrier=true' = any (reloptions) order by relname`);

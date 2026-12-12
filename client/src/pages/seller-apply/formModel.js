@@ -1,8 +1,8 @@
 import { get, set } from "react-hook-form";
 import { applicationSchema, isRealPhone } from "../../shared/validators.js";
 import { idNumberError } from "./idTypes.js";
-import { todayISO } from "./masks.js";
 
+// Four steps. `docs` lists which document groups (see slots.js) are uploaded on that step.
 export const STEPS = [
   {
     id: "business",
@@ -10,22 +10,19 @@ export const STEPS = [
     short: "Business",
     paths: ["categoryId", "business.name", "business.shortDescription", "templateValues"]
   },
-  { id: "you", title: "About you", short: "You", paths: ["owner", "phone", "altPhone", "email"] },
-  { id: "place", title: "Where customers find you", short: "Location", paths: ["location", "contacts"] },
   {
-    id: "papers",
-    title: "Permits and documents",
-    short: "Documents",
-    paths: [
-      "business.registered",
-      "business.regType",
-      "business.regNumber",
-      "business.kraPin",
-      "business.sbpNumber",
-      "business.sbpExpiry",
-      "business.yearEstablished",
-      "conditionalDocs"
-    ]
+    id: "you",
+    title: "About you",
+    short: "You",
+    paths: ["owner", "phone", "altPhone", "email"],
+    docs: (group) => group === "You"
+  },
+  {
+    id: "place",
+    title: "Location and proof",
+    short: "Location",
+    paths: ["location", "contacts", "business.regNumber", "business.taxId", "conditionalDocs"],
+    docs: (group) => group !== "You"
   },
   { id: "send", title: "Package and send", short: "Send", paths: ["planKey", "agreeTerms", "agreePrivacy", "authorised"] }
 ];
@@ -33,22 +30,17 @@ export const STEPS = [
 export const emptyValues = () => ({
   categoryId: "",
   planKey: "",
-  owner: { fullName: "", idType: "national_id", idNumber: "" },
+  owner: { fullName: "", idType: "passport", idCountry: "", idNumber: "" },
   phone: "",
   altPhone: "",
   email: "",
   business: {
     name: "",
-    registered: null,
-    regType: "",
     regNumber: "",
-    yearEstablished: "",
-    kraPin: "",
-    sbpNumber: "",
-    sbpExpiry: "",
+    taxId: "",
     shortDescription: ""
   },
-  location: { county: "", town: "", address: "", lat: null, lng: null },
+  location: { country: "", region: "", town: "", address: "", lat: null, lng: null },
   contacts: {
     businessPhones: [""],
     whatsapp: "",
@@ -97,8 +89,6 @@ export function templatePayload(cat, values = {}) {
 
 export function toPayload(values, cat) {
   const b = values.business;
-  const registered = b.registered === true;
-  const year = blank(b.yearEstablished) ? undefined : Number(b.yearEstablished);
   const raw = {
     categoryId: values.categoryId,
     planKey: values.planKey,
@@ -108,13 +98,8 @@ export function toPayload(values, cat) {
     email: values.email,
     business: {
       name: b.name,
-      registered: b.registered === null ? undefined : registered,
-      regType: registered ? b.regType : "",
-      regNumber: registered ? b.regNumber : "",
-      yearEstablished: year,
-      kraPin: b.kraPin,
-      sbpNumber: b.sbpNumber,
-      sbpExpiry: b.sbpExpiry,
+      regNumber: b.regNumber,
+      taxId: b.taxId,
       shortDescription: b.shortDescription
     },
     location: values.location,
@@ -140,20 +125,18 @@ export const LABELS = {
   planKey: "Package",
   "owner.fullName": "Full names",
   "owner.idNumber": "ID number",
+  "owner.idCountry": "Country that issued the ID",
   phone: "Phone number",
   altPhone: "Alternative phone",
   email: "Email address",
   "business.name": "Business name",
-  "business.registered": "Registration status",
-  "business.regType": "Registration type",
-  "business.regNumber": "Registration number",
+  "business.regNumber": "Business registration number",
+  "business.taxId": "Tax ID",
   "business.yearEstablished": "Year established",
-  "business.kraPin": "KRA PIN",
-  "business.sbpNumber": "Single Business Permit number",
-  "business.sbpExpiry": "Permit expiry date",
   "business.shortDescription": "Short description",
-  "location.county": "County",
-  "location.town": "Town or area",
+  "location.country": "Country",
+  "location.region": "State, province or region",
+  "location.town": "City or town",
   "location.address": "Address or landmark",
   "location.lat": "Map pin",
   "location.lng": "Map pin",
@@ -164,11 +147,8 @@ export const LABELS = {
 
 const FORMAT = {
   "owner.fullName": "Enter your full names as on your ID",
-  "owner.idNumber": "Check the ID, Maisha Card or passport number",
+  "owner.idNumber": "Enter the number exactly as printed on the document",
   "business.name": "Use 3 to 60 characters, with no emoji or links",
-  "business.yearEstablished": "Enter a year from 1900 to this year",
-  "business.kraPin": "Enter a valid KRA PIN, for example A123456789Z",
-  "business.sbpExpiry": "Choose the expiry date on your permit",
   "business.shortDescription": "Keep it under 160 characters, with no links",
   email: "Enter a valid email address",
   "contacts.website": "Enter a full web address starting with https://"
@@ -177,7 +157,8 @@ const FORMAT = {
 const MISSING = {
   "location.lat": "Drop the pin on the map",
   "location.lng": "Drop the pin on the map",
-  "business.registered": "Choose registered or not registered",
+  "owner.idCountry": "Choose the country that issued your ID",
+  "location.country": "Choose your country",
   planKey: "Choose a package",
   categoryId: "Choose your business type",
   agreeTerms: "Open and read the Seller Terms and Rules to continue",
@@ -229,8 +210,6 @@ export function phoneErrors(contacts = {}) {
   return out;
 }
 
-const kraOk = (v) => /^[AP]\d{9}[A-Z]$/.test(String(v ?? "").trim().toUpperCase());
-
 /**
  * The schema runs its cross-field checks only once every single field is valid, so a person would fix three
  * mistakes and then be told about a fourth. These run on their own so every problem shows at once.
@@ -240,16 +219,6 @@ export function crossChecks(values) {
   const out = [];
   const idMessage = idNumberError(values.owner?.idType, values.owner?.idNumber);
   if (idMessage) out.push(["owner.idNumber", idMessage]);
-  const b = values.business ?? {};
-  const expiry = String(b.sbpExpiry ?? "");
-  if (expiry && expiry < todayISO()) out.push(["business.sbpExpiry", "Your Single Business Permit has expired"]);
-  if (b.registered === true) {
-    if (!b.regType) out.push(["business.regType", "Choose the registration type"]);
-    if (!String(b.regNumber ?? "").trim()) out.push(["business.regNumber", "Enter the registration number"]);
-    if (!kraOk(b.kraPin)) out.push(["business.kraPin", "Enter a valid KRA PIN, for example A123456789Z"]);
-  } else if (String(b.kraPin ?? "").trim() && !kraOk(b.kraPin)) {
-    out.push(["business.kraPin", "Enter a valid KRA PIN, for example A123456789Z"]);
-  }
   return out;
 }
 

@@ -6,7 +6,7 @@ import styles from "./ActionRow.module.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-export default function ActionRow({ callHref, whatsappHref, directionsHref, shareNote, mode = "live", onCall, onWhatsApp, onDirections, onShare }) {
+export default function ActionRow({ callHref, whatsappHref, directionsHref, mode = "live", onCall, onWhatsApp, onDirections, onShare }) {
   const act = actionProps(isPreview(mode));
 
   return (
@@ -14,14 +14,14 @@ export default function ActionRow({ callHref, whatsappHref, directionsHref, shar
       <Button as="a" icon={faPhone} {...act.link(callHref, onCall)}>
         Call
       </Button>
-      <Button as="a" variant="secondary" icon={faWhatsapp} {...act.link(whatsappHref, onWhatsApp, external)}>
+      <Button as="a" icon={faWhatsapp} {...act.link(whatsappHref, onWhatsApp, external)}>
         WhatsApp
       </Button>
       <Button as="a" variant="secondary" icon={faLocationArrow} {...act.link(directionsHref, onDirections, external)}>
         Directions
       </Button>
-      <Button variant="secondary" icon={faShareNodes} {...act.button(onShare)}>
-        {shareNote || "Share"}
+      <Button variant="secondary" icon={faShareNodes} className={styles.share} {...act.button(onShare)}>
+        Share
       </Button>
     </div>
   );

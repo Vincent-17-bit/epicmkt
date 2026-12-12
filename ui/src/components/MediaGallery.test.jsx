@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MediaGallery from "./MediaGallery.jsx";
 
@@ -251,5 +251,76 @@ describe("MediaGallery: zoom", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zoom photo 1 / 4" }));
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
     expect(document.querySelector("dialog figcaption")).toHaveTextContent("1 / 2");
+  });
+});
+
+describe("MediaGallery: pop out, enlarge, next video", () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+  });
+
+  afterEach(() => {
+    delete document.pictureInPictureEnabled;
+    delete document.pictureInPictureElement;
+  });
+
+  it("offers a next-video button only when another video exists, and it jumps there", () => {
+    const { container } = render(<MediaGallery media={[video(1), photo(1), video(2)]} name="Shoe" />);
+    const slides = [...container.querySelectorAll('[role="tabpanel"]')];
+    fireEvent.click(within(slides[0]).getByRole("button", { name: "Next video" }));
+    expect(screen.getByText("3 / 3")).toBeInTheDocument();
+    cleanup();
+    render(<MediaGallery media={[video(1), photo(1)]} name="Shoe" />);
+    expect(screen.queryByRole("button", { name: "Next video" })).toBeNull();
+  });
+
+  it("shows the pop-out button only where the browser can float a video, and asks it to", async () => {
+    render(<MediaGallery media={[video(1)]} name="Shoe" />);
+    expect(screen.queryByRole("button", { name: "Play in a small window" })).toBeNull();
+    cleanup();
+    document.pictureInPictureEnabled = true;
+    const request = vi.fn(() => Promise.resolve());
+    HTMLVideoElement.prototype.requestPictureInPicture = request;
+    try {
+      render(<MediaGallery media={[video(1)]} name="Shoe" />);
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Play in a small window" }));
+      });
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+      delete HTMLVideoElement.prototype.requestPictureInPicture;
+    }
+  });
+
+  it("hides the pop-out button when the browser refuses, instead of throwing", async () => {
+    document.pictureInPictureEnabled = true;
+    HTMLVideoElement.prototype.requestPictureInPicture = () => Promise.reject(new Error("no"));
+    try {
+      render(<MediaGallery media={[video(1)]} name="Shoe" />);
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Play in a small window" }));
+      });
+      expect(screen.queryByRole("button", { name: "Play in a small window" })).toBeNull();
+    } finally {
+      delete HTMLVideoElement.prototype.requestPictureInPicture;
+    }
+  });
+
+  it("enlarges a video into a viewer, pausing the stage one, and closes back to it", () => {
+    const { container } = render(<MediaGallery media={[video(1), photo(1)]} name="Shoe" />);
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enlarge video" }));
+    const viewer = container.ownerDocument.querySelector("dialog video");
+    expect(viewer).not.toBeNull();
+    expect(viewer.controls).toBe(true);
+    expect(viewer.getAttribute("src")).toBe("https://x.test/1.mp4");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(container.ownerDocument.querySelector("dialog video")).toBeNull();
+    expect(screen.getByRole("button", { name: "Play video" })).toBeInTheDocument();
   });
 });

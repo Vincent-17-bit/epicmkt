@@ -37,7 +37,7 @@ export default function SavedLine({ line, loading, goTo }) {
     <li className={styles.line} data-status={line.status} data-testid="saved-line">
       <span className={styles.pic} data-dim={gone ? "true" : undefined}>
         {line.image ? (
-          <img src={resizedUrl(line.image, 96)} width={48} height={48} loading="lazy" decoding="async" alt="" className={styles.img} />
+          <img src={resizedUrl(line.image, 160)} width={72} height={72} loading="lazy" decoding="async" alt="" className={styles.img} />
         ) : (
           <LazyImage fill src={null} className={styles.img} />
         )}

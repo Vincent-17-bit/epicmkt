@@ -54,6 +54,7 @@ export async function getLiveSeason() {
 /** Items shops tied to the live season, with their gifts: [{ item, giftTitle, giftNote }], at most 24, in the card shape. */
 export async function getSeasonPicks() {
   let ties;
+  let all;
   if (isLive()) {
     try {
       ties = ((await rpc("season_picks")) ?? []).map((r) => ({ id: r.item_id, giftTitle: r.gift_title ?? "", giftNote: r.gift_note ?? "" }));
@@ -62,10 +63,11 @@ export async function getSeasonPicks() {
     }
   } else {
     if (!mockSeasonId()) return [];
-    ties = (await getAllProducts()).slice(0, 4).map((p, i) => ({ id: p.id, giftTitle: GIFTS[i][0], giftNote: GIFTS[i][1] }));
+    all = await getAllProducts();
+    ties = all.slice(0, 4).map((p, i) => ({ id: p.id, giftTitle: GIFTS[i][0], giftNote: GIFTS[i][1] }));
   }
   if (!ties.length) return [];
-  const all = await getAllProducts();
+  all ??= await getAllProducts();
   const byId = new Map(all.map((p) => [p.id, p]));
   return ties.filter((t) => byId.has(t.id)).map((t) => ({ item: shapeProduct(byId.get(t.id)), giftTitle: t.giftTitle, giftNote: t.giftNote }));
 }

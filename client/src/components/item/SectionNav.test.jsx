@@ -59,4 +59,14 @@ describe("section bar (C10)", () => {
     expect(document.activeElement).toBe(store);
     expect(screen.getByRole("link", { name: "From the store" })).toHaveAttribute("aria-current", "true");
   });
+
+  it("on a narrow screen offers fewer, shorter links", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+    render(<Page />);
+    await flush();
+    window.matchMedia = original;
+    const links = screen.getAllByRole("link", { hidden: true }).map((a) => a.textContent);
+    expect(links).toEqual(["Overview", "Store", "Similar"]);
+  });
 });

@@ -82,14 +82,14 @@ export async function deleteAdminActivity({ ids, reason = null } = {}) {
 
 // ---- Applications --------------------------------------------------------------------------------------------
 
-const LIST_COLUMNS = "id, reference_no, business_name, owner_full_name, phone, town, county, plan_key, price_at_submission, status, verification_level, submitted_at, reviewer_id";
+const LIST_COLUMNS = "id, reference_no, business_name, owner_full_name, phone, town, county, plan_key, price_at_submission, status, verification_level, submitted_at, reviewer_id, country, region";
 
 // Everything a reviewer needs and nothing they do not: no finalize token hash, IP hash or user agent.
 const DETAIL_COLUMNS = [
   "id", "reference_no", "status", "verification_level", "completeness_hint", "category_id", "plan_key", "price_at_submission",
-  "plan_snapshot", "owner_full_name", "owner_id_type", "owner_id_number", "phone", "alt_phone", "email", "business_name",
-  "registered", "reg_type", "reg_number", "year_established", "kra_pin", "sbp_number", "sbp_expiry", "short_description",
-  "template_values", "county", "town", "address", "lat", "lng", "business_phones", "whatsapp", "website", "socials",
+  "plan_snapshot", "owner_full_name", "owner_id_type", "owner_id_country", "owner_id_number", "phone", "alt_phone", "email", "business_name",
+  "registered", "reg_type", "reg_number", "tax_id", "year_established", "kra_pin", "sbp_number", "sbp_expiry", "short_description",
+  "template_values", "country", "region", "county", "town", "address", "lat", "lng", "business_phones", "whatsapp", "website", "socials",
   "admin_note", "rejection_reason", "payment_code", "seller_id", "reviewer_id", "review_started_at", "submitted_at",
   "created_at", "updated_at", "category:categories(name)",
 ].join(", ");
@@ -102,6 +102,8 @@ const toListRow = (r) => ({
   phone: r.phone,
   town: r.town,
   county: r.county,
+  country: r.country,
+  region: r.region,
   plan: r.plan_key,
   price: r.price_at_submission,
   status: r.status,
@@ -122,6 +124,7 @@ const toApplication = (r) => ({
   planSnapshot: r.plan_snapshot ?? {},
   ownerName: r.owner_full_name,
   ownerIdType: r.owner_id_type,
+  ownerIdCountry: r.owner_id_country,
   ownerIdNumber: r.owner_id_number,
   phone: r.phone,
   altPhone: r.alt_phone,
@@ -130,6 +133,7 @@ const toApplication = (r) => ({
   registered: r.registered,
   regType: r.reg_type,
   regNumber: r.reg_number,
+  taxId: r.tax_id,
   yearEstablished: r.year_established,
   kraPin: r.kra_pin,
   sbpNumber: r.sbp_number,
@@ -137,6 +141,8 @@ const toApplication = (r) => ({
   shortDescription: r.short_description,
   templateValues: r.template_values ?? {},
   county: r.county,
+  country: r.country,
+  region: r.region,
   town: r.town,
   address: r.address,
   lat: r.lat,

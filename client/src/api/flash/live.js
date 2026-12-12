@@ -47,6 +47,14 @@ const liveEntries = async (origin = null) => {
   };
 };
 
+const shopEntries = async (businessId, origin = null) => {
+  const rows = unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+  const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
+  const snap = { rows, fetchedAt: Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
+  const now = nowOf(snap);
+  return { now, entries: rows.filter((row) => Date.parse(row.ends_at) > now).map((row) => entryOf(row, { origin, now })) };
+};
+
 const endMs = (entry) => Date.parse(entry.sale.endsAt);
 
 const SORTS = {
@@ -74,7 +82,7 @@ export async function list({
   offset = 0,
   origin = null
 } = {}) {
-  const { now, entries } = await liveEntries(origin);
+  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin) : await liveEntries(origin);
   const window = WINDOWS[endsWithin] ?? null;
   const rows = entries.filter((entry) => {
     if (businessId && entry.business.id !== businessId && entry.business.slug !== businessId) return false;
@@ -653,23 +661,35 @@ const optionalRows = async (view, businessId, order) => {
   }
 };
 
+const viewsByItem = async (businessId) => {
+  try {
+    const rows = unwrap(await supabase.rpc("public_item_views", { p_business_id: businessId })) ?? [];
+    return new Map(rows.map((r) => [r.item_id, r.views]));
+  } catch {
+    return new Map();
+  }
+};
+
 let categoriesCache = null;
 
 export async function getBusiness(ref, origin = null) {
+  categoriesCache ??= getCategories();
   const row = await findBusiness(ref);
   if (!row) throw new NotFoundError("Business not found");
-  categoriesCache ??= getCategories();
-  const [categories, items, chips, deals, photos, staff, slots] = await Promise.all([
+  const itemsRead = supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
+  const lowsRead = itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id)));
+  const [categories, items, lows, chips, deals, photos, staff, slots, views] = await Promise.all([
     categoriesCache,
-    supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap),
+    itemsRead,
+    lowsRead,
     chipsByItem(row.id),
     dealsForStore(row.id, row.timezone),
     optionalRows("public_gallery_photos", row.id, "sort"),
     optionalRows("public_staff", row.id, "sort"),
-    optionalRows("public_timetable", row.id, "start_time")
+    optionalRows("public_timetable", row.id, "start_time"),
+    viewsByItem(row.id)
   ]);
-  const lows = await tierFromFor((items ?? []).map((item) => item.id));
-  const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null }));
+  const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null, views: views.get(item.id) ?? 0 }));
   const team = teamOf(staff, services);
   const business = businessOf(row, {
     category: categories.find((c) => c.id === row.category_id) ?? null,

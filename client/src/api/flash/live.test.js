@@ -138,6 +138,7 @@ describe("flash adapters", () => {
     expect(await names({ town: "kisumu" })).toEqual(["Item 1"]);
     expect(await names({ businessId: "shop-a" })).toEqual(["Item 2", "Item 3"]);
     expect(await names({ businessId: A })).toEqual(["Item 2", "Item 3"]);
+    expect(db().calls.at(-1)).toBe("public_flash_sales");
     expect(await names({ minPrice: 400 })).toEqual(["Item 1", "Item 2"]);
     expect(await names({ maxPrice: 400 })).toEqual(["Item 3"]);
     expect(await names({ sort: "newest" })).toEqual(["Item 3", "Item 1", "Item 2"]);
@@ -782,5 +783,18 @@ describe("home products", () => {
     const items = await live.getAllProducts();
     expect(items[0].pricing).toMatchObject({ regularPrice: 1000, salePrice: 800 });
     expect(items[0].flash).not.toBeNull();
+  });
+});
+
+describe("a shop's flash sales", () => {
+  it("asks only for that shop, not every live sale", async () => {
+    const now = Date.now();
+    db().sales = [
+      row(1, { business_id: B, now, ends_at: new Date(now + HOUR).toISOString() }),
+      row(2, { business_id: A, now, ends_at: new Date(now + 5 * HOUR).toISOString() })
+    ];
+    const result = await live.list({ businessId: A });
+    expect(result.items.map((e) => e.item.name)).toEqual(["Item 2"]);
+    expect(result.total).toBe(1);
   });
 });
