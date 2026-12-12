@@ -1,7 +1,8 @@
 // Link previews for /b/:slug and /b/:slug/i/:itemId (also /b/:slug?item=:id, the form flash-sale links use).
 //
 // The app is a client-rendered SPA, so WhatsApp, Facebook, X, Telegram and most crawlers, which do not run JavaScript, only
-// ever saw the generic shell. vercel.json routes these two paths here. The handler fetches the built index.html, puts this
+// ever saw the generic shell. vercel.json routes these two paths here, for crawlers only (matched by user agent); people get the static
+// page straight from the CDN, with no function and no database read in front of it. The handler fetches the built index.html, puts this
 // page's title, description, share image and JSON-LD into its head and returns it. Everyone gets the same page, the app
 // boots as before. The head is only filled in for the crawlers' sake.
 //

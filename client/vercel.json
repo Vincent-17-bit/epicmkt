@@ -14,8 +14,8 @@
     { "source": "/sell/register", "destination": "/become-a-seller", "statusCode": 301 }
   ],
   "rewrites": [
-    { "source": "/b/:slug/i/:itemId", "destination": "/api/preview?slug=:slug&item=:itemId" },
-    { "source": "/b/:slug", "destination": "/api/preview?slug=:slug" },
+    { "source": "/b/:slug/i/:itemId", "has": [{ "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Pp]review|[Ss]lurp|facebookexternalhit|WhatsApp|Embedly|Iframely|Mastodon|SkypeUriPreview|vkShare|Google-InspectionTool|GoogleOther|ia_archiver|Applebot).*" }], "destination": "/api/preview?slug=:slug&item=:itemId" },
+    { "source": "/b/:slug", "has": [{ "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Pp]review|[Ss]lurp|facebookexternalhit|WhatsApp|Embedly|Iframely|Mastodon|SkypeUriPreview|vkShare|Google-InspectionTool|GoogleOther|ia_archiver|Applebot).*" }], "destination": "/api/preview?slug=:slug" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/llms.txt", "destination": "/api/llms" },
