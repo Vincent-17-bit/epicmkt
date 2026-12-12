@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async () => [{ item_id: "x", similarity: 0.7 }]) }));
+vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async () => [{ item_id: "x", similarity: 0.7, type_id: "bottle", type_name: "Bottles" }]) }));
 
 import handler, { parseEmbedding } from "./image-search.js";
 import { rpc } from "./_lib/supabase.js";
@@ -32,7 +32,7 @@ describe("handler", () => {
   });
   it("returns ids with similarity and clamps the limit", async () => {
     const res = await handler(post({ embedding: vec(), limit: 9999 }));
-    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7 }] });
+    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7, typeId: "bottle", typeName: "Bottles" }] });
     expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
     expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
   });
@@ -63,6 +63,24 @@ describe("handler", () => {
     } finally {
       delete process.env.IMAGE_SEARCH_TEXT_WEIGHT;
     }
+  });
+  it("passes the product type boost from IMAGE_SEARCH_TYPE_BOOST and ignores bad values", async () => {
+    await handler(post({ embedding: vec() }));
+    expect("p_type_boost" in rpc.mock.calls.at(-1)[1]).toBe(false);
+    process.env.IMAGE_SEARCH_TYPE_BOOST = "0.08";
+    try {
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_type_boost).toBe(0.08);
+      process.env.IMAGE_SEARCH_TYPE_BOOST = "3";
+      await handler(post({ embedding: vec() }));
+      expect("p_type_boost" in rpc.mock.calls.at(-1)[1]).toBe(false);
+    } finally {
+      delete process.env.IMAGE_SEARCH_TYPE_BOOST;
+    }
+  });
+  it("leaves type fields null when the database sends none", async () => {
+    rpc.mockResolvedValueOnce([{ item_id: "y", similarity: 0.8 }]);
+    expect((await (await handler(post({ embedding: vec() }))).json()).results[0]).toEqual({ id: "y", similarity: 0.8, typeId: null, typeName: null });
   });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));

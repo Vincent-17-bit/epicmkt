@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { DIM, calibrate, formatWeights, tuneTextWeight, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
+import { bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, typeProbabilities, DIM, calibrate, formatWeights, tuneTextWeight, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
 
 const axis = (i, tilt = 0, j = (i + 1) % DIM) => {
   const v = new Array(DIM).fill(0);
@@ -214,4 +214,73 @@ test("tuneTextWeight keeps 0 when text does not help", () => {
   const tuned = tuneTextWeight(rows, new Map(), [0, 0.5]);
   assert.equal(tuned.recommended, 0);
   assert.match(formatWeights(tuned), /keep IMAGE_SEARCH_TEXT_WEIGHT=0/);
+});
+
+test("typeProbabilities puts nearly all weight on the closest type and sums to 1", () => {
+  const vecs = new Map([["bottle", axis(0)], ["shirt", axis(50)]]);
+  const probs = typeProbabilities(axis(0), vecs);
+  assert.ok(probs.get("bottle") > 0.999);
+  assert.ok(Math.abs([...probs.values()].reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.equal(typeProbabilities(axis(0), new Map()).size, 0);
+});
+
+test("the type boost lifts the product whose type matches the photo", () => {
+  const rows = [
+    row("flask", "f1", axis(0)),
+    row("flask", "f2", axis(0, 0.3)),
+    row("shirt", "s1", axis(0, 0.05)),
+    row("shirt", "s2", axis(0, 0.9))
+  ];
+  const types = { vecs: new Map([["bottle", axis(0)], ["top", axis(100)]]), typeOf: new Map([["flask", "bottle"], ["shirt", "top"]]) };
+  const plain = leaveOneOut(rows).results.filter((r) => r.itemId === "flask").map((r) => r.rank);
+  const boosted = leaveOneOut(rows, { types, typeBoost: 0.2 }).results.filter((r) => r.itemId === "flask").map((r) => r.rank);
+  assert.deepEqual(plain, [2, 2]);
+  assert.deepEqual(boosted, [1, 1]);
+});
+
+test("items without a type get no boost and the score never exceeds 1", () => {
+  const rows = [row("a", "a1", axis(0)), row("a", "a2", axis(0)), row("b", "b1", axis(40)), row("b", "b2", axis(40))];
+  const types = { vecs: new Map([["t", axis(0)]]), typeOf: new Map([["a", "t"]]) };
+  const results = leaveOneOut(rows, { types, typeBoost: 0.5 }).results;
+  assert.ok(results.every((r) => r.score <= 1));
+  assert.ok(results.every((r) => r.rank === 1));
+});
+
+test("tuneTypeBoost recommends a boost only when it beats image-only and reports coverage", () => {
+  const rows = [row("flask", "f1", axis(0)), row("flask", "f2", axis(0, 0.3)), row("shirt", "s1", axis(0, 0.05)), row("shirt", "s2", axis(0, 0.9))];
+  const types = { vecs: new Map([["bottle", axis(0)], ["top", axis(100)]]), typeOf: new Map([["flask", "bottle"], ["shirt", "top"]]) };
+  const tuned = tuneTypeBoost(rows, types, [0, 0.2]);
+  assert.equal(tuned.typed, 2);
+  assert.equal(tuned.items, 2);
+  assert.equal(tuned.recommended, 0.2);
+  assert.match(formatTypeBoost(tuned), /suggested IMAGE_SEARCH_TYPE_BOOST=0\.2/);
+  const none = tuneTypeBoost(rows, { vecs: new Map(), typeOf: new Map() }, [0, 0.2]);
+  assert.equal(none.recommended, 0);
+  assert.equal(none.typed, 0);
+  assert.match(formatTypeBoost(none), /does not help/);
+});
+
+test("bestMarginTable finds the smallest gap that is reliable and reports coverage", () => {
+  const rows = [
+    row("a", "a1", axis(0)),
+    row("a", "a2", axis(0, 0.05)),
+    row("b", "b1", axis(10)),
+    row("b", "b2", axis(10, 0.05)),
+    row("c", "c1", axis(20)),
+    row("c", "c2", axis(20, 0.05))
+  ];
+  const result = bestMarginTable(rows, [0.01, 0.5]);
+  assert.equal(result.queries, 6);
+  assert.equal(result.table[0].coverage, 1);
+  assert.equal(result.table[0].precision, 1);
+  assert.equal(result.table[1].coverage, 1);
+  assert.equal(result.recommended, 0.01);
+  assert.match(formatBestMargin(result), /suggested BEST_MARGIN=0\.01/);
+});
+
+test("bestMarginTable refuses a single best match when look-alikes make it unreliable", () => {
+  const rows = [row("a", "a1", axis(0)), row("a", "a2", axis(30)), row("b", "b1", axis(0, 0.01)), row("b", "b2", axis(30, 0.01))];
+  const result = bestMarginTable(rows, [0.01, 0.05]);
+  assert.equal(result.recommended, null);
+  assert.match(formatBestMargin(result), /never show a single best match/);
 });

@@ -13,6 +13,11 @@ const textWeight = () => {
   return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0;
 };
 
+const typeBoost = () => {
+  const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_TYPE_BOOST : undefined);
+  return Number.isFinite(n) && n >= 0 && n <= 0.5 ? n : 0;
+};
+
 const margin = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MARGIN : undefined);
   return Number.isFinite(n) && n >= 0 && n < 1 ? n : 0.06;
@@ -49,8 +54,8 @@ export default async function handler(req) {
   if (!embedding) return reply({ error: "bad_embedding" }, 400);
   const limit = Math.min(Math.max(Number.parseInt(body?.limit, 10) || 48, 1), 100);
   try {
-    const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight() });
-    const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity) }));
+    const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
+    const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null }));
     return reply({ results });
   } catch {
     return reply({ error: "search_failed" }, 502);

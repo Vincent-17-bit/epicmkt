@@ -9,24 +9,26 @@ export function buildProductText({ name, brand, category, variants } = {}) {
   return parts.filter((p) => (seen.has(p.toLowerCase()) ? false : (seen.add(p.toLowerCase()), true))).join(", ").slice(0, 300);
 }
 
-export async function indexText({ db, embed, model = MODEL, batch = 200, maxBatches = 1000, log = () => {} }) {
+export const typePrompt = (row) => (clean(row.name) ? `a photo of ${clean(row.name).toLowerCase()}` : "");
+
+export async function indexText({ db, embed, model = MODEL, batch = 200, maxBatches = 1000, idKey = "item_id", textOf = buildProductText, log = () => {} }) {
   const stats = { saved: 0, failed: 0 };
   const seen = new Set();
   for (let round = 0; round < maxBatches; round += 1) {
-    const rows = (await db.listMissing(model, batch)).filter((r) => !seen.has(`${r.item_id}|${r.source_hash}`));
+    const rows = (await db.listMissing(model, batch)).filter((r) => !seen.has(`${r[idKey]}|${r.source_hash}`));
     if (!rows.length) break;
     const done = [];
     for (const row of rows) {
-      seen.add(`${row.item_id}|${row.source_hash}`);
+      seen.add(`${row[idKey]}|${row.source_hash}`);
       try {
-        const text = buildProductText({ name: row.name, brand: row.brand, category: row.category, variants: row.variants });
+        const text = textOf(row);
         if (!text) throw new Error("no text");
         const vector = await embed(text);
         if (!Array.isArray(vector) || vector.length !== DIM || vector.some((v) => !Number.isFinite(v))) throw new Error("bad vector");
-        done.push({ item_id: row.item_id, model, source_hash: row.source_hash, embedding: literal(vector) });
+        done.push({ [idKey]: row[idKey], model, source_hash: row.source_hash, embedding: literal(vector) });
       } catch (error) {
         stats.failed += 1;
-        log(`skip ${row.item_id}: ${error.message}`);
+        log(`skip ${row[idKey]}: ${error.message}`);
       }
     }
     if (done.length) {

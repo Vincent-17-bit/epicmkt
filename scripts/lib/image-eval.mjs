@@ -26,6 +26,15 @@ export function dot(a, b) {
   return sum;
 }
 
+export function typeProbabilities(query, vecs, scale = 100) {
+  const cos = [...vecs.entries()].map(([id, vec]) => [id, dot(query, vec)]);
+  if (!cos.length) return new Map();
+  const top = Math.max(...cos.map(([, c]) => c));
+  const odds = cos.map(([id, c]) => [id, Math.exp(scale * (c - top))]);
+  const total = odds.reduce((sum, [, e]) => sum + e, 0);
+  return new Map(odds.map(([id, e]) => [id, e / total]));
+}
+
 export function rankItems(query, rows, skip = -1, skipItem = null, blend = null) {
   const best = new Map();
   for (let i = 0; i < rows.length; i += 1) {
@@ -35,10 +44,14 @@ export function rankItems(query, rows, skip = -1, skipItem = null, blend = null)
     if (prev === undefined || score > prev) best.set(rows[i].itemId, score);
   }
   const weight = blend?.weight ?? 0;
+  const boost = blend?.typeBoost ?? 0;
+  const probs = boost > 0 && blend.types ? typeProbabilities(query, blend.types.vecs) : null;
   return [...best.entries()]
     .map(([itemId, image]) => {
       const text = weight > 0 ? blend.text.get(itemId) : undefined;
-      return { itemId, score: text ? (1 - weight) * image + weight * dot(query, text) : image };
+      const base = text ? (1 - weight) * image + weight * dot(query, text) : image;
+      const lift = probs ? boost * (probs.get(blend.types.typeOf.get(itemId)) ?? 0) : 0;
+      return { itemId, score: Math.min(1, base + lift) };
     })
     .sort((a, b) => b.score - a.score || (a.itemId < b.itemId ? -1 : 1));
 }
@@ -56,7 +69,7 @@ function outcome(itemId, source, ranked, topK) {
   };
 }
 
-export function leaveOneOut(rows, { topK = 5, text = null, weight = 0 } = {}) {
+export function leaveOneOut(rows, { topK = 5, text = null, weight = 0, types = null, typeBoost = 0 } = {}) {
   const counts = new Map();
   for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
   const results = [];
@@ -66,7 +79,7 @@ export function leaveOneOut(rows, { topK = 5, text = null, weight = 0 } = {}) {
       skipped += 1;
       continue;
     }
-    results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i, null, { text, weight }), topK));
+    results.push(outcome(rows[i].itemId, rows[i].path, rankItems(rows[i].vec, rows, i, null, { text, weight, types, typeBoost }), topK));
   }
   return { results, skipped };
 }
@@ -83,6 +96,54 @@ export function tuneTextWeight(rows, text, weights = [0, 0.1, 0.2, 0.3, 0.4, 0.5
   }
   const better = best.top1 > base.top1 || (best.top1 === base.top1 && best.top5 > base.top5);
   return { table, recommended: better ? best.weight : 0, baseline: { top1: base.top1, top5: base.top5 } };
+}
+
+export function tuneTypeBoost(rows, types, boosts = [0, 0.02, 0.05, 0.08, 0.12, 0.2]) {
+  const typed = new Set(rows.filter((r) => types.typeOf.has(r.itemId)).map((r) => r.itemId)).size;
+  const items = new Set(rows.map((r) => r.itemId)).size;
+  const table = boosts.map((typeBoost) => {
+    const { results } = leaveOneOut(rows, { types, typeBoost });
+    return { typeBoost, ...tally(results) };
+  });
+  const base = table.find((row) => row.typeBoost === 0) ?? table[0];
+  let best = base;
+  for (const row of table) {
+    if (row.top1 > best.top1 || (row.top1 === best.top1 && row.top5 > best.top5)) best = row;
+  }
+  const better = best.top1 > base.top1 || (best.top1 === base.top1 && best.top5 > base.top5);
+  return { table, typed, items, recommended: better ? best.typeBoost : 0, baseline: { top1: base.top1, top5: base.top5 } };
+}
+
+export function formatTypeBoost(tuning) {
+  const lines = [`product type guard (IMAGE_SEARCH_TYPE_BOOST), ${tuning.typed} of ${tuning.items} products have a type`, `${pad("boost", 8)} ${pad("top-1", 8)} top-5`];
+  for (const row of tuning.table) lines.push(`${pad(row.typeBoost.toFixed(2), 8)} ${pad(pct(row.top1), 8)} ${pct(row.top5)}`);
+  lines.push(tuning.recommended > 0 ? `suggested IMAGE_SEARCH_TYPE_BOOST=${tuning.recommended}` : "type guard does not help: keep IMAGE_SEARCH_TYPE_BOOST=0");
+  return lines.join("\n");
+}
+
+export function bestMarginTable(rows, margins = [0.01, 0.02, 0.03, 0.05, 0.08, 0.12], { minPrecision = 0.97, text = null, weight = 0, types = null, typeBoost = 0 } = {}) {
+  const counts = new Map();
+  for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
+  const gaps = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    if (counts.get(rows[i].itemId) < 2) continue;
+    const ranked = rankItems(rows[i].vec, rows, i, null, { text, weight, types, typeBoost });
+    if (ranked.length < 2) continue;
+    gaps.push({ gap: ranked[0].score - ranked[1].score, hit: ranked[0].itemId === rows[i].itemId });
+  }
+  const table = margins.map((margin) => {
+    const shown = gaps.filter((g) => g.gap >= margin);
+    return { margin, coverage: rate(shown.length, gaps.length), precision: shown.length ? shown.filter((g) => g.hit).length / shown.length : 0 };
+  });
+  const pick = table.find((row) => row.coverage > 0 && row.precision >= minPrecision) ?? null;
+  return { table, recommended: pick ? pick.margin : null, queries: gaps.length, minPrecision };
+}
+
+export function formatBestMargin(result) {
+  const lines = ["best match margin (gap between first and second)", `${pad("margin", 8)} ${pad("shown", 8)} precision`];
+  for (const row of result.table) lines.push(`${pad(row.margin.toFixed(2), 8)} ${pad(pct(row.coverage), 8)} ${pct(row.precision)}`);
+  lines.push(result.recommended === null ? `no margin reaches ${pct(result.minPrecision)} precision: never show a single best match` : `suggested BEST_MARGIN=${result.recommended}`);
+  return lines.join("\n");
 }
 
 export function formatWeights(tuning) {

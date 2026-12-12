@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DIM } from "./image-index.mjs";
-import { buildProductText, indexText } from "./text-index.mjs";
+import { buildProductText, indexText, typePrompt } from "./text-index.mjs";
 
 const vec = () => new Array(DIM).fill(0.1);
 
@@ -54,4 +54,21 @@ test("indexText never retries the same row in one run", async () => {
   let calls = 0;
   await indexText({ db, embed: async () => (calls += 1, vec()) });
   assert.equal(calls, 1);
+});
+
+test("typePrompt phrases a product type as a photo caption", () => {
+  assert.equal(typePrompt({ name: "  Water  Bottles " }), "a photo of water bottles");
+  assert.equal(typePrompt({ name: "" }), "");
+  assert.equal(typePrompt({}), "");
+});
+
+test("indexText can index product types through a custom id key and prompt", async () => {
+  const db = fakeDb([[{ product_type_id: "bottle", name: "Bottles", source_hash: "h" }]]);
+  const seen = [];
+  const out = await indexText({ db, embed: async (t) => (seen.push(t), vec()), model: "m", idKey: "product_type_id", textOf: typePrompt });
+  assert.deepEqual(seen, ["a photo of bottles"]);
+  assert.equal(out.saved, 1);
+  assert.equal(db.saved[0].product_type_id, "bottle");
+  assert.equal(db.saved[0].item_id, undefined);
+  assert.equal(db.saved[0].source_hash, "h");
 });
