@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   if (files.length === 0 || files.length > MAX_FILES) return json({ error: "invalid_files" }, 422);
   const allowed = new Set(allowedSlots(cat as any));
   const required = requiredSlots(cat as any, {
-    ownerIdType: p.owner.idType, registered: p.business.registered, conditionalDocs: p.conditionalDocs,
+    conditionalDocs: p.conditionalDocs,
   });
   const seen = new Set<string>();
   const exts: Record<string, string> = {};
@@ -73,22 +73,22 @@ Deno.serve(async (req) => {
     plan_snapshot: plan,
     owner_full_name: p.owner.fullName,
     owner_id_type: p.owner.idType,
+    owner_id_country: p.owner.idCountry,
     owner_id_number: p.owner.idNumber,
     phone: p.phone,
     alt_phone: p.altPhone ?? null,
     email: p.email,
     business_name: p.business.name,
-    registered: p.business.registered,
-    reg_type: p.business.regType ?? null,
+    registered: !!p.business.regNumber,
     reg_number: p.business.regNumber ?? null,
+    tax_id: p.business.taxId ?? null,
     year_established: p.business.yearEstablished ?? null,
-    kra_pin: p.business.kraPin ?? null,
-    sbp_number: p.business.sbpNumber,
-    sbp_expiry: p.business.sbpExpiry,
     short_description: p.business.shortDescription ?? null,
     template_values: p.templateValues,
     conditional_docs: p.conditionalDocs,
-    county: p.location.county,
+    country: p.location.country,
+    region: p.location.region ?? null,
+    county: p.location.region ?? null,
     town: p.location.town,
     address: p.location.address,
     lat: p.location.lat,

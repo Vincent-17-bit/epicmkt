@@ -113,11 +113,11 @@ describe('corrections', () => {
     await expect(resubmitApplication(session)).rejects.toThrow('flags_open');
     await saveCorrections(session, { 'owner.fullName': 'Jane Wanjiku Otieno', 'location.address': 'Opposite Maseno market gate' });
     await expect(resubmitApplication(session)).rejects.toThrow('flags_open');
-    await saveCorrections(session, {}, [{ slot: 'sbp', file: new File(['%PDF-1.4'], 'permit.pdf', { type: 'application/pdf' }) }]);
+    await saveCorrections(session, {}, [{ slot: 'business_proof', file: new File(['%PDF-1.4'], 'permit.pdf', { type: 'application/pdf' }) }]);
     const view = await getApplication(session);
     expect(view.flags.every((f) => f.addressed)).toBe(true);
     expect(view.owner.fullName).toBe('Jane Wanjiku Otieno');
-    expect(view.documents.find((d) => d.slot === 'sbp').name).toBe('permit.pdf');
+    expect(view.documents.find((d) => d.slot === 'business_proof').name).toBe('permit.pdf');
     await expect(resubmitApplication(session)).resolves.toMatchObject({ status: 'submitted' });
     expect(findApplication('EPM-2026-DEMO03').flags.every((f) => f.status === 'fixed')).toBe(true);
   });

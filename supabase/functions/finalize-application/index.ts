@@ -52,9 +52,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  const required = requiredSlots(cat as any, {
-    ownerIdType: app.owner_id_type, registered: app.registered, conditionalDocs: app.conditional_docs,
-  });
+  const required = requiredSlots(cat as any, { conditionalDocs: app.conditional_docs });
   const have = new Set((docs ?? []).filter((d: any) => !bad.some((b) => b.slot === d.slot_key)).map((d: any) => d.slot_key));
   for (const s of required) if (!have.has(s) && !bad.some((b) => b.slot === s)) bad.push({ slot: s, reason: "missing" });
 

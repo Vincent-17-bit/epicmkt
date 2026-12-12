@@ -4,7 +4,8 @@ import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import styles from "./map.module.css";
 
-const KENYA = [0.0236, 37.9062];
+// Opens on the whole world; "Use my location" or a tap zooms in.
+const WORLD = [20, 0];
 const STEP = 0.0001;
 
 const pin = L.divIcon({
@@ -38,7 +39,7 @@ export default function MapPicker({ value, onChange }) {
     if (!delta) return;
     e.preventDefault();
     const step = e.shiftKey ? STEP * 10 : STEP;
-    const base = has ? value : { lat: KENYA[0], lng: KENYA[1] };
+    const base = has ? value : { lat: WORLD[0], lng: WORLD[1] };
     pick(base.lat + delta[0] * step, base.lng + delta[1] * step);
   };
 
@@ -52,8 +53,8 @@ export default function MapPicker({ value, onChange }) {
       onKeyDown={onKeyDown}
     >
       <MapContainer
-        center={has ? [value.lat, value.lng] : KENYA}
-        zoom={has ? 16 : 6}
+        center={has ? [value.lat, value.lng] : WORLD}
+        zoom={has ? 16 : 2}
         keyboard={false}
         className={styles.map}
         scrollWheelZoom={false}

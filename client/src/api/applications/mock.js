@@ -73,7 +73,7 @@ export async function submitApplication({ payload, files, startedAt, hp }, onFil
   const allowed = new Set(allowedSlots(cat));
   if (files.some((f) => !allowed.has(f.slot))) throw apiError('invalid_file');
   const missing = requiredSlots(cat, {
-    ownerIdType: p.owner.idType, registered: p.business.registered, conditionalDocs: p.conditionalDocs,
+    conditionalDocs: p.conditionalDocs,
   }).filter((s) => !given.has(s));
   if (missing.length) throw apiError('missing_documents', { slots: missing });
 

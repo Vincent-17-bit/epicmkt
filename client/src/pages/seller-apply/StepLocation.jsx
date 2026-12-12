@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronDown,
+  faFileShield,
   faLink,
   faLocationCrosshairs,
   faLocationDot,
@@ -12,21 +13,17 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Button, Skeleton } from "@epicmkt/ui";
+import { listCountries } from "@epicmkt/shared/phone";
 import { ErrorLine, fieldId, PhoneField, SelectField, TextField } from "./Field.jsx";
+import DocumentsStep from "./DocumentsStep.jsx";
 import form from "./form.module.css";
 import styles from "./steps.module.css";
 
 const MapPicker = lazy(() => import("./MapPicker.jsx"));
 
-export const COUNTIES = [
-  "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa", "Homa Bay", "Isiolo", "Kajiado",
-  "Kakamega", "Kericho", "Kiambu", "Kilifi", "Kirinyaga", "Kisii", "Kisumu", "Kitui", "Kwale", "Laikipia", "Lamu",
-  "Machakos", "Makueni", "Mandera", "Marsabit", "Meru", "Migori", "Mombasa", "Murang'a", "Nairobi", "Nakuru", "Nandi",
-  "Narok", "Nyamira", "Nyandarua", "Nyeri", "Samburu", "Siaya", "Taita-Taveta", "Tana River", "Tharaka-Nithi",
-  "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga", "Wajir", "West Pokot"
-];
+const COUNTRY_OPTIONS = () => listCountries().map((c) => [c.iso, c.name]);
 
-export default function LocationStep() {
+export default function LocationStep({ category, docs, showErrors }) {
   const { control, setValue, getValues, register, formState } = useFormContext();
   const phones = useWatch({ control, name: "contacts.businessPhones" }) ?? [""];
   const lat = useWatch({ control, name: "location.lat" });
@@ -82,15 +79,15 @@ export default function LocationStep() {
           </div>
         </div>
         <div className={form.grid}>
-          <SelectField name="location.county" label="County" placeholder="Choose a county" options={COUNTIES} />
-          <TextField name="location.town" label="Town or area" placeholder="For example Maseno" autoComplete="address-level2" />
+          <SelectField name="location.country" label="Country" placeholder="Choose a country" options={COUNTRY_OPTIONS()} className={form.span2} autoComplete="country" />
+          <TextField name="location.region" label="State, province or region" optional autoComplete="address-level1" />
+          <TextField name="location.town" label="City or town" autoComplete="address-level2" />
           <TextField
             name="location.address"
-            label="Address or landmark"
+            label="Street address or landmark"
             className={form.span2}
-            placeholder="For example Next to Maseno market gate, opposite the chemist"
+            placeholder="Street and number, or a landmark customers will recognise"
             autoComplete="street-address"
-            hint="Describe it the way you would to a boda rider."
           />
         </div>
 
@@ -178,11 +175,36 @@ export default function LocationStep() {
             <FontAwesomeIcon icon={faChevronDown} className={form.moreChev} />
           </summary>
           <div className={`${form.grid} ${form.moreBody}`}>
-            <TextField name="contacts.website" label="Website" type="url" inputMode="url" optional placeholder="https://yourshop.co.ke" className={form.span2} autoCapitalize="off" />
+            <TextField name="contacts.website" label="Website" type="url" inputMode="url" optional placeholder="https://yourshop.com" className={form.span2} autoCapitalize="off" />
             <TextField name="contacts.socials.facebook" label="Facebook link" type="url" optional placeholder="https://facebook.com/yourshop" autoCapitalize="off" />
             <TextField name="contacts.socials.instagram" label="Instagram link" type="url" optional placeholder="https://instagram.com/yourshop" autoCapitalize="off" />
             <TextField name="contacts.socials.x" label="X link" type="url" optional placeholder="https://x.com/yourshop" autoCapitalize="off" />
             <TextField name="contacts.socials.tiktok" label="TikTok link" type="url" optional placeholder="https://tiktok.com/@yourshop" autoCapitalize="off" />
+          </div>
+        </details>
+      </section>
+
+      <section className={styles.block} aria-labelledby="proof-title">
+        <div className={styles.blockHead}>
+          <span className={styles.blockIcon} aria-hidden="true">
+            <FontAwesomeIcon icon={faFileShield} />
+          </span>
+          <div>
+            <h3 id="proof-title">Proof of your business</h3>
+            <p>Clear photos or PDFs. On a phone you can take the photo right here.</p>
+          </div>
+        </div>
+        <DocumentsStep category={category} docs={docs} showErrors={showErrors} only={(g) => g !== "You"} />
+        <details className={form.more}>
+          <summary>
+            <FontAwesomeIcon icon={faFileShield} />
+            <span>Registration and tax details</span>
+            <span className={form.moreHint}>Optional</span>
+            <FontAwesomeIcon icon={faChevronDown} className={form.moreChev} />
+          </summary>
+          <div className={`${form.grid} ${form.moreBody}`}>
+            <TextField name="business.regNumber" label="Business registration number" optional hint="If your business is registered where you operate." autoCapitalize="characters" />
+            <TextField name="business.taxId" label="Tax ID (VAT, GST, TIN or similar)" optional autoCapitalize="characters" />
           </div>
         </details>
       </section>

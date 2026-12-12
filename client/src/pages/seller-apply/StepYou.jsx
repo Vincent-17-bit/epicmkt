@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faCircleInfo, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useFormContext, useWatch } from "react-hook-form";
-import { MaskedField, PhoneField, TextField } from "./Field.jsx";
+import { listCountries } from "@epicmkt/shared/phone";
+import { MaskedField, PhoneField, SelectField, TextField } from "./Field.jsx";
+import DocumentsStep from "./DocumentsStep.jsx";
 import { ID_ORDER, ID_TYPES, cleanIdNumber, idTypeOf } from "./idTypes.js";
 import form from "./form.module.css";
 import styles from "./steps.module.css";
 
-export default function YouStep() {
+const COUNTRY_OPTIONS = () => listCountries().map((c) => [c.iso, c.name]);
+
+export default function YouStep({ category, docs, showErrors }) {
   const { control, setValue, getValues, trigger, getFieldState } = useFormContext();
   const idType = useWatch({ control, name: "owner.idType" });
   const alt = useWatch({ control, name: "altPhone" });
@@ -55,26 +59,17 @@ export default function YouStep() {
         })}
       </fieldset>
 
-      {idType === "maisha_card" && (
-        <p className={`${form.callout} ${form.span2}`}>
-          <FontAwesomeIcon icon={faCircleInfo} />
-          <span>
-            Type the <strong>Maisha Namba</strong> from your card. You will upload photos of both sides of the card on the documents step.
-          </span>
-        </p>
-      )}
+      <SelectField name="owner.idCountry" label="Country that issued it" placeholder="Choose a country" options={COUNTRY_OPTIONS()} className={form.span2} autoComplete="country" />
 
       <MaskedField
         name="owner.idNumber"
         label={t.numberLabel}
-        hint={t.hint}
         className={form.span2}
+        hint="Exactly as printed on the document. Spaces and dashes are ignored."
         mask={(v) => cleanIdNumber(idType, v)}
-        placeholder={t.placeholder}
-        inputMode={t.inputMode}
-        maxLength={t.maxLength}
+        maxLength={30}
         autoComplete="off"
-        autoCapitalize={t.digitsOnly ? "off" : "characters"}
+        autoCapitalize="characters"
         spellCheck={false}
         style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.04em" }}
       />
@@ -99,6 +94,9 @@ export default function YouStep() {
           <FontAwesomeIcon icon={faPlus} /> Add another phone number
         </button>
       )}
+      <div className={form.span2}>
+        <DocumentsStep category={category} docs={docs} showErrors={showErrors} only={(g) => g === "You"} />
+      </div>
     </div>
   );
 }

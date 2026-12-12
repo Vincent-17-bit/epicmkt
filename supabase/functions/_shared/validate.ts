@@ -1,5 +1,4 @@
 import { z } from "npm:zod@3";
-import { nairobiDay } from "./dates.ts";
 
 export const MAX_FILES = 14;
 export const SLOT_LIMITS = { image: 10 * 1024 * 1024, pdf: 8 * 1024 * 1024 };
@@ -16,7 +15,6 @@ export const MIME_BY_KIND: Record<string, string> = {
 export const clean = (s: string) => s.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 const noLinks = (s: string) => !/(https?:\/\/|www\.)/i.test(s);
 const noEmoji = (s: string) => !/\p{Extended_Pictographic}/u.test(s);
-export const nairobiToday = () => nairobiDay(new Date());
 
 export function normalizePhone(raw: string): string | null {
   const s = String(raw ?? "").replace(/[\s\-().]/g, '');
@@ -33,7 +31,7 @@ const text = (min: number, max: number) => z.string().transform(clean).pipe(z.st
 const phone = z.string().max(24).transform((v, ctx) => {
   const n = normalizePhone(v);
   if (!n) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid phone number, with country code for numbers outside Kenya" });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid phone number with its country code, for example +44 20 7946 0958" });
     return z.NEVER;
   }
   return n;
@@ -43,35 +41,38 @@ const optionalUrl = z
   .union([z.literal(""), z.undefined(), z.string().url().max(200).refine((u) => /^https?:\/\//i.test(u), "Use http or https")])
   .transform((v) => (v === "" ? undefined : v));
 
+export const ID_TYPES = ["passport", "national_id", "drivers_licence", "residence_permit"];
+// Legacy value kept so applications sent before the global form still read back and validate.
+const LEGACY_ID_TYPES = ["maisha_card"];
+const iso2 = z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Choose a country");
+
 export const applicationSchema = z
   .object({
     categoryId: z.string().regex(/^[a-z0-9-]{2,50}$/),
     planKey: z.enum(["standard", "premium"]),
     owner: z.object({
       fullName: text(3, 80).refine(noLinks, "No links").refine(noEmoji, "No emoji"),
-      idType: z.enum(["national_id", "maisha_card", "passport"]),
-      idNumber: z.string().transform((v) => v.replace(/\s/g, "").toUpperCase()),
+      idType: z.enum([...ID_TYPES, ...LEGACY_ID_TYPES] as [string, ...string[]]),
+      idCountry: iso2,
+      idNumber: z.string().transform((v) => v.replace(/[\s\-]/g, "").toUpperCase()),
     }),
     phone,
     altPhone: optionalPhone,
     email: z.string().trim().toLowerCase().email().max(120),
     business: z.object({
       name: text(3, 60).refine(noLinks, "No links").refine(noEmoji, "No emoji"),
-      registered: z.boolean(),
-      regType: z.enum(["sole_proprietor", "partnership", "limited_company"]).optional(),
       regNumber: text(0, 40).optional(),
+      taxId: text(0, 40).optional(),
       yearEstablished: z.coerce.number().int().min(1900).max(new Date().getFullYear()).optional(),
-      kraPin: z.string().trim().toUpperCase().optional(),
-      sbpNumber: text(3, 40),
-      sbpExpiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       shortDescription: text(0, 160).refine(noLinks, "No links").optional(),
     }),
     location: z.object({
-      county: text(2, 40),
+      country: iso2,
+      region: text(0, 60).optional(),
       town: text(2, 60),
       address: text(3, 160),
-      lat: z.number().min(-5).max(5.5),
-      lng: z.number().min(33.5).max(42),
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
     }),
     contacts: z.object({
       businessPhones: z.array(phone).min(1).max(3),
@@ -88,35 +89,20 @@ export const applicationSchema = z
     authorised: z.literal(true),
   })
   .superRefine((p, ctx) => {
-    const fail = (path: (string | number)[], message: string) =>
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
-    if (p.owner.idType === "national_id" && !/^\d{7,8}$/.test(p.owner.idNumber))
-      fail(["owner", "idNumber"], "National ID must be 7 or 8 digits");
-    if (p.owner.idType === "maisha_card" && !/^\d{7,9}$/.test(p.owner.idNumber))
-      fail(["owner", "idNumber"], "Maisha Card number must be 7 to 9 digits");
-    if (p.owner.idType === "passport" && !/^[A-Z0-9]{6,9}$/.test(p.owner.idNumber))
-      fail(["owner", "idNumber"], "Passport number must be 6 to 9 letters or digits");
-    if (p.business.sbpExpiry < nairobiToday())
-      fail(["business", "sbpExpiry"], "Your Single Business Permit has expired");
-    const pinOk = (v?: string) => !!v && /^[AP]\d{9}[A-Z]$/.test(v);
-    if (p.business.registered) {
-      if (!p.business.regType) fail(["business", "regType"], "Choose the registration type");
-      if (!p.business.regNumber) fail(["business", "regNumber"], "Enter the registration number");
-      if (!pinOk(p.business.kraPin)) fail(["business", "kraPin"], "Enter a valid KRA PIN, for example A123456789Z");
-    } else if (p.business.kraPin && !pinOk(p.business.kraPin)) {
-      fail(["business", "kraPin"], "Enter a valid KRA PIN, for example A123456789Z");
-    }
+    // Any government ID in the world: formats differ by country, so we only check it is a plausible number.
+    if (!/^[A-Z0-9]{4,30}$/.test(p.owner.idNumber))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["owner", "idNumber"], message: "Enter the number exactly as printed on the document (4 to 30 letters or digits)" });
   });
 
 type Cat = { extra_docs: { key: string; rule: "required" | "conditional" | "optional" }[] };
 
+// Global slots: a government photo ID and one proof of the business. The back of the ID and a workplace photo are optional.
+// Older applications used sbp / signboard / br_cert / kra_pin_cert, which stay valid slot names so they can still be corrected.
 export function requiredSlots(
   cat: Cat,
-  p: { ownerIdType: string; registered: boolean; conditionalDocs?: Record<string, boolean> },
+  p: { ownerIdType?: string; registered?: boolean; conditionalDocs?: Record<string, boolean> },
 ): string[] {
-  const slots = ["owner_id_front", "sbp", "signboard"];
-  if (p.ownerIdType === "national_id" || p.ownerIdType === "maisha_card") slots.push("owner_id_back");
-  if (p.registered) slots.push("br_cert", "kra_pin_cert");
+  const slots = ["owner_id_front", "business_proof"];
   for (const d of cat.extra_docs) {
     if (d.rule === "required") slots.push(`cat_${d.key}`);
     else if (d.rule === "conditional" && p.conditionalDocs?.[d.key]) slots.push(`cat_${d.key}`);
@@ -125,6 +111,7 @@ export function requiredSlots(
 }
 
 export function allowedSlots(cat: Cat): string[] {
-  return ["owner_id_front", "owner_id_back", "sbp", "signboard", "br_cert", "kra_pin_cert",
+  return ["owner_id_front", "owner_id_back", "business_proof", "workplace_photo",
+    "sbp", "signboard", "br_cert", "kra_pin_cert",
     ...cat.extra_docs.map((d) => `cat_${d.key}`)];
 }

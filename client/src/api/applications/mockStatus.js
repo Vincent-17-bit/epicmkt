@@ -276,11 +276,11 @@ const demoPayload = (name, extra = {}) =>
   applicationSchema.parse({
     categoryId: 'bakery',
     planKey: 'standard',
-    owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idNumber: '12345678' },
+    owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idCountry: 'KE', idNumber: '12345678' },
     phone: '0712345678',
     email: 'jane@example.com',
-    business: { name, registered: false, yearEstablished: 2019, sbpNumber: 'SBP-2026-0042', sbpExpiry: '2027-12-31' },
-    location: { county: 'Kisumu', town: 'Maseno', address: 'Next to Maseno market gate', lat: -0.0053, lng: 34.6, ...extra.location },
+    business: { name, yearEstablished: 2019, regNumber: 'REG-2026-0042' },
+    location: { country: 'KE', region: 'Kisumu', town: 'Maseno', address: 'Next to Maseno market gate', lat: -0.0053, lng: 34.6, ...extra.location },
     contacts: { businessPhones: ['0712345678'], whatsapp: '0712345678', socials: {} },
     templateValues: {},
     conditionalDocs: {},
@@ -291,7 +291,7 @@ const demoPayload = (name, extra = {}) =>
     authorised: true
   });
 
-const DOCS = ['owner_id_front', 'owner_id_back', 'sbp', 'signboard'].map((slot, i) => ({
+const DOCS = ['owner_id_front', 'owner_id_back', 'business_proof', 'workplace_photo'].map((slot, i) => ({
   slot,
   name: `${slot}.${i % 2 ? 'jpg' : 'pdf'}`,
   mime: i % 2 ? 'image/jpeg' : 'application/pdf',
@@ -312,19 +312,19 @@ export function simSeed() {
         adminNote: 'Please fix the items below and resubmit.',
         flags: [
           flag('owner.fullName', 'Write your full names exactly as on your ID.'),
-          flag('documents.sbp', 'The permit photo is blurry. Upload a clear photo or PDF.'),
+          flag('documents.business_proof', 'The proof of business photo is blurry. Upload a clear photo or PDF.'),
           flag('location.address', 'Add a landmark customers can find.')
         ]
       }
     ],
     [
       'DEMO04', 'changes_requested', 'Sunrise Bakers',
-      { flags: [flag('business.sbpNumber', 'The permit number does not match the document.', { addressedAt: now })] }
+      { flags: [flag('business.regNumber', 'The registration number does not match the document.', { addressedAt: now })] }
     ],
     ['DEMO05', 'approved', 'Dala Cakes', { adminNote: 'Welcome. Please pay to activate.' }],
     ['DEMO06', 'payment_confirming', 'Pwani Pastries', { paymentCode: 'QWE4RTY5UI', creditKes: 500 }],
     ['DEMO07', 'activated', 'Nyanza Breads', {}],
-    ['DEMO08', 'rejected', 'Quick Cakes', { rejectionReason: 'The permit has been cancelled by the county.' }]
+    ['DEMO08', 'rejected', 'Quick Cakes', { rejectionReason: 'The business could not be verified.' }]
   ];
   const kept = listApplications().filter((a) => !a.demo);
   const demos = rows.map(([tail, status, name, extra]) => ({
