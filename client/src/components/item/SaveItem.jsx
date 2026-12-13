@@ -36,3 +36,16 @@ export function CardSave({ ctx, className }) {
     </button>
   );
 }
+
+// Save, right beside "Order now": where the buyer is once they have chosen their options and quantity. It saves exactly that choice (option and
+// quantity), the same as the footer's. A square icon button on a phone, with the word from 480 px; filled and outlined in the saved colour once saved.
+export function InlineSave({ ctx }) {
+  const s = useItemSave(ctx);
+  if (!s) return null;
+  return (
+    <button type="button" className={styles.inlineBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-testid="save-inline">
+      <Heart filled={s.saved} size={20} />
+      <span className={styles.word}>{s.saved ? t("saved.itemSaved") : t("saved.itemSave")}</span>
+    </button>
+  );
+}
