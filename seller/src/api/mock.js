@@ -225,7 +225,7 @@ export const setLocation = async ({ lat, lng, address } = {}) => {
   writer();
   await wait();
   const ok = (n, lo, hi) => typeof n === "number" && Number.isFinite(n) && n >= lo && n <= hi;
-  if (!ok(lat, -5, 5.5) || !ok(lng, 33.5, 42)) throw new ApiError("invalid_location");
+  if (!ok(lat, -90, 90) || !ok(lng, -180, 180)) throw new ApiError("invalid_location");
   if (address != null && String(address).length > 200) throw new ApiError("invalid_address");
   const round = (n) => Math.round(n * 1e6) / 1e6;
   bill.business.lat = round(lat);
@@ -796,6 +796,7 @@ export const getSubscription = async () => {
     limits: { standard: { photosPerItem: 7, videosPerItem: 1, faqs: 5, activeOffers: 8, options: { axes: 3, values: 20, variants: 60 } }, premium: { photosPerItem: 15, videosPerItem: 3, faqs: 20, activeOffers: null, options: { axes: 3, values: 40, variants: 200 } } },
   };
 };
+export const getPaymentOther = async () => ({ country: "KE", other: null });
 export const getPaymentInstructions = async ({ purpose = null, targetPlan = null, category = null } = {}) => {
   signedIn();
   await wait();

@@ -1,5 +1,6 @@
 import { useCallback, useId, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { PayByPhone } from "@epicmkt/ui";
 import { formatPrice, formatDay, PAYMENT_KIND_LABELS, planLabel, renewalPlan } from "@epicmkt/shared/billing";
 import * as api from "../../api/index.js";
@@ -71,6 +72,9 @@ export default function PaymentCard({ instructions, openPayment, received, onApp
   const [paybillOpen, setPaybillOpen] = useState(false);
   // While a prompt is on the phone its amount is fixed, so the months cannot be changed under it.
   const [waiting, setWaiting] = useState(false);
+  // Outside Kenya M-Pesa cannot reach the seller: the owner's other way to pay is shown instead (when one is set).
+  const payOther = useQuery({ queryKey: ["payment-other"], queryFn: () => api.getPaymentOther(), staleTime: 5 * 60 * 1000 }).data;
+  const abroad = Boolean(payOther?.other && payOther.country && payOther.country !== "KE");
   const purpose = instructions?.purpose;
   const prepay = purpose === "first" || purpose === "renewal";
   const plan = prepay
@@ -183,7 +187,28 @@ export default function PaymentCard({ instructions, openPayment, received, onApp
     </>
   );
 
-  const ways = instructions.stk && total > 0 ? (
+  const otherWay = abroad ? (
+    <section className={styles.manual} aria-labelledby={`${id}-other`} data-testid="pay-other">
+      <h3 id={`${id}-other`} className={styles.manualTitle}>{payOther.other.title || "How to pay"}</h3>
+      <pre className={styles.payHint} style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{payOther.other.instructions}</pre>
+      <dl className={styles.pay}>
+        {account && (
+          <div>
+            <dt>Payment reference</dt>
+            <dd data-testid="pay-account"><span>{account}</span><CopyButton value={account} label="payment reference" /></dd>
+          </div>
+        )}
+        <div>
+          <dt>Amount</dt>
+          <dd data-testid="pay-amount"><span>{formatPrice(total)}</span><CopyButton value={total} label="amount" /></dd>
+        </div>
+      </dl>
+      {payOther.other.url && <p style={{ margin: 0 }}><a href={payOther.other.url} target="_blank" rel="noopener noreferrer">Open the payment page</a></p>}
+      <p className={ui.muted} style={{ margin: 0 }} role="status">Use the payment reference above so we know the payment is for your shop. We confirm it and this page updates when it is recorded.</p>
+    </section>
+  ) : null;
+
+  const ways = otherWay ? otherWay : instructions.stk && total > 0 ? (
     <>
       <PayByPhone
         key={purpose}

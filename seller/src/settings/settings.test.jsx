@@ -80,7 +80,7 @@ describe("settings page", () => {
     expect(screen.getByRole("button", { name: "Use my location" })).toBeInTheDocument();
   });
 
-  it("saves a new landmark and keeps the pin, and refuses a pin outside Kenya", async () => {
+  it("saves a new landmark and keeps the pin, accepts a pin anywhere on Earth and refuses an impossible one", async () => {
     const user = userEvent.setup();
     await open();
     const box = await screen.findByRole("textbox", { name: "Address or landmark" });
@@ -90,7 +90,8 @@ describe("settings page", () => {
     await waitFor(() => expect(useToasts.getState().toasts.some((t) => t.message === "Shop location saved")).toBe(true));
     const facts = await mock.getBusinessFacts();
     expect(facts.address).toBe("Opposite the new stage");
-    await expect(mock.setLocation({ lat: 51.5, lng: -0.12 })).rejects.toMatchObject({ code: "invalid_location" });
+    await expect(mock.setLocation({ lat: 51.5, lng: -0.12 })).resolves.toBeDefined();
+    await expect(mock.setLocation({ lat: 95, lng: -0.12 })).rejects.toMatchObject({ code: "invalid_location" });
     await expect(mock.setLocation({ lat: 0.5, lng: 34.6, address: "x".repeat(201) })).rejects.toMatchObject({ code: "invalid_address" });
   });
 

@@ -5,7 +5,7 @@ import ContactPanel, { contactRows } from "./ContactPanel.jsx";
 describe("Contact EpicMKT", () => {
   it("builds the same rows as the client footer from the same values", () => {
     const rows = contactRows({ phone: "0759217355", whatsapp: "0759217355", email: "epicmkt.app@gmail.com", url: "https://epicmkt.app" });
-    expect(rows.map((r) => r.label)).toEqual(["0759 217 355", "WhatsApp 0759 217 355", "epicmkt.app@gmail.com", "Contact page"]);
+    expect(rows.map((r) => r.label)).toEqual(["+254 759 217 355", "WhatsApp +254 759 217 355", "epicmkt.app@gmail.com", "Contact page"]);
     expect(rows[0].href).toBe("tel:+254759217355");
     expect(rows[1].href).toMatch(/^https:\/\/wa\.me\/254759217355/);
     expect(rows[2].href).toBe("mailto:epicmkt.app@gmail.com");

@@ -1,8 +1,8 @@
 import { PROOF_ERRORS } from "@epicmkt/shared";
 
 const MESSAGES = {
-  invalid_code_format: "Enter the 10 character M-Pesa code from your SMS (letters and numbers only).",
-  code_already_used: "That M-Pesa code has already been used. Check the code in your SMS.",
+  invalid_code_format: "Enter the payment reference exactly as it appears on your receipt (6 to 40 letters and numbers).",
+  code_already_used: "That payment reference has already been used. Check it on your receipt.",
   payment_already_submitted: "You already have a payment waiting for confirmation.",
   nothing_to_pay: "There is nothing to pay for this change.",
   renew_first: "Renew your subscription first, then try again.",
@@ -26,7 +26,7 @@ const MESSAGES = {
   send_failed: "We could not send the code. Try again in a moment, or choose the other option.",
   invalid_date: "Choose a valid date.",
   invalid_timezone: "Choose a time zone from the list.",
-  invalid_location: "Place the pin on the map inside Kenya, then try again.",
+  invalid_location: "Place the pin on the map, then try again.",
   invalid_address: "Keep the landmark under 200 characters.",
   date_in_past: "Choose today or a later date. Past dates cannot be added.",
   time_in_past: "That time has already passed today. Choose the current time or a later one.",
@@ -75,7 +75,7 @@ const MESSAGES = {
   tiers_need_from_price: "Quantity prices need the price type “Starting from”.",
   invalid_item_measure: "Check the smallest amount and the step. They must fit the product type: whole steps of it, never smaller.",
   countries_required: "Choose at least one country, or switch overseas shipping off.",
-  invalid_countries: "Pick countries from the list. Kenya is your home market, so it is not listed.",
+  invalid_countries: "Pick countries from the list. Your own country is not listed.",
   invalid_note: "Keep the note under 200 characters.",
   invalid_local_only: "Choose your own country only, or leave it off.",
   bands_not_ascending: "Each distance must be further than the one before it.",
