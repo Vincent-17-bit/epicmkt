@@ -3,7 +3,7 @@
 // GEOCODE_REVERSE_URL), with our own User-Agent and nothing from the visitor. Answers are cached by the CDN for a day, so a busy area costs
 // one lookup. No key is needed.
 
-import { parseRequest, placeFromReverse, placesFromSearch, reverseUrl, searchUrl } from "./_lib/geocode.js";
+import { nominatimSearchUrl, parseRequest, placeFromReverse, placesFromNominatim, placesFromSearch, reverseUrl, searchUrl } from "./_lib/geocode.js";
 
 export const config = { runtime: "edge" };
 
@@ -27,7 +27,21 @@ export default async function handler(req) {
     const res = await fetch(url, { headers: { "User-Agent": agent(), Accept: "application/json", "Accept-Language": "en" }, signal: AbortSignal.timeout(3500) });
     if (!res.ok) return json({ results: [], error: "upstream" }, 502, NONE);
     const body = await res.json();
-    if (ask.op === "search") return json({ results: placesFromSearch(body) }, 200, OK);
+    if (ask.op === "search") {
+      const found = placesFromSearch(body);
+      if (found.length) return json({ results: found }, 200, OK);
+      // Nothing from the main source: try the second one, which also knows hamlets, farms and single buildings.
+      try {
+        const second = await fetch(nominatimSearchUrl(REVERSE_BASE(), ask.q, ask.near), { headers: { "User-Agent": agent(), Accept: "application/json", "Accept-Language": "en" }, signal: AbortSignal.timeout(3500) });
+        if (second.ok) {
+          const more = placesFromNominatim(await second.json());
+          return json({ results: more }, 200, more.length ? OK : "public, s-maxage=3600");
+        }
+      } catch {
+        // the second source is only a fallback
+      }
+      return json({ results: [] }, 200, "public, s-maxage=3600");
+    }
     const place = placeFromReverse(body);
     return json({ results: place ? [{ ...place, lat: ask.lat, lng: ask.lng }] : [] }, 200, place ? OK : "public, s-maxage=3600");
   } catch {

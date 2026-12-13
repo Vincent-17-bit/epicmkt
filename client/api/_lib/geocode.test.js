@@ -66,7 +66,7 @@ describe("placesFromSearch", () => {
   it("covers the kinds of place people look for", () => {
     const kinds = { marketplace: "Market", pub: "Bar", university: "University", school: "School", hotel: "Hotel", clinic: "Clinic", mortuary: "Mortuary", place_of_worship: "Place of worship", social_facility: "Social facility", post_office: "Post office", bus_station: "Bus station", playground: "Playground", pitch: "Sports field", factory: "Factory", residential: "Estate", house: "House" };
     const features = Object.keys(kinds).map((osm_value, i) => feature({ name: `P${i}`, city: "Nairobi", osm_key: "amenity", osm_value }, [36.8 + i / 1000, -1.3]));
-    expect(placesFromSearch({ features }).map((p) => p.kind)).toEqual(Object.values(kinds).slice(0, 8));
+    expect(placesFromSearch({ features }).map((p) => p.kind)).toEqual(Object.values(kinds).slice(0, 10));
     for (const [value, kind] of Object.entries(kinds)) expect(placesFromSearch({ features: [feature({ name: "X", osm_value: value })] })[0].kind).toBe(kind);
   });
   it("names a house or street with no name from its number and street", () => {
@@ -82,9 +82,9 @@ describe("placesFromSearch", () => {
     ] });
     expect(out.map((p) => p.label)).toEqual(["Kololo, Kampala", "Kilimani Road", "Rongai, Kajiado"]);
   });
-  it("removes duplicates and keeps at most eight", () => {
+  it("removes duplicates and keeps at most ten", () => {
     const many = Array.from({ length: 12 }, (_, i) => feature({ name: `Area ${i}`, city: "Nairobi" }));
-    expect(placesFromSearch({ features: [feature({ name: "Dup", city: "N" }), feature({ name: "dup", city: "n" }), ...many] })).toHaveLength(8);
+    expect(placesFromSearch({ features: [feature({ name: "Dup", city: "N" }), feature({ name: "dup", city: "n" }), ...many] })).toHaveLength(10);
     expect(placesFromSearch({ features: [feature({ name: "Dup", city: "N" }), feature({ name: "dup", city: "n" })] })).toHaveLength(1);
   });
   it("is empty for a bad body", () => {
@@ -118,5 +118,15 @@ describe("urls and bounds", () => {
     expect(onEarth(-90, 180)).toBe(true);
     expect(onEarth(91, 0)).toBe(false);
     expect(onEarth(NaN, 0)).toBe(false);
+  });
+});
+
+describe("small places and other countries", () => {
+  it("names the country away from home and the region for a hamlet", async () => {
+    const { placeFromReverse, placesFromSearch, placesFromNominatim } = await import("./geocode.js");
+    expect(placeFromReverse({ address: { country_code: "us", country: "United States", hamlet: "Cave Creek", county: "Maricopa County", state: "Arizona" } }).label).toBe("Cave Creek, Maricopa County, United States");
+    expect(placesFromSearch({ features: [{ geometry: { coordinates: [-93.29, 37.21] }, properties: { name: "Springfield", city: "Springfield", state: "Missouri", country: "United States", countrycode: "US" } }] })[0].label).toBe("Springfield, United States");
+    const out = placesFromNominatim([{ name: "Kijiji", lat: "-3.1", lon: "37.2", type: "hamlet", address: { hamlet: "Kijiji", county: "Hai", country: "Tanzania", country_code: "tz" } }]);
+    expect(out[0]).toMatchObject({ name: "Kijiji", label: "Kijiji, Hai, Tanzania", kind: "Hamlet" });
   });
 });

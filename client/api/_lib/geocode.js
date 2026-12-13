@@ -1,6 +1,6 @@
 export const MAX_QUERY = 80;
 export const MIN_QUERY = 2;
-export const MAX_RESULTS = 8;
+export const MAX_RESULTS = 10;
 
 /** A position that exists on Earth. (The location search used to accept only points inside Kenya.) */
 export const onEarth = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
@@ -50,14 +50,17 @@ const kindOf = (value) => KIND_WORDS[value] ?? (value && !["yes", "no"].includes
 export function placeFromReverse(body) {
   const a = body?.address;
   if (!a) return null;
-  const area = first(a, ["neighbourhood", "suburb", "quarter", "city_district", "hamlet", "village"]);
-  const town = first(a, ["city", "town", "municipality", "county", "state"]);
+  const area = first(a, ["neighbourhood", "suburb", "quarter", "city_district", "borough", "hamlet", "village", "isolated_dwelling", "locality", "farm"]);
+  const town = first(a, ["city", "town", "village", "municipality", "county", "state_district", "region", "state"]);
   const named = text(body?.name);
   const road = first(a, ["road", "pedestrian", "footway"]);
   const specific = named || [text(a.house_number), road].filter(Boolean).join(" ") || "";
   const short = join([area || (specific ? "" : town), town]);
   if (!specific && !short) return null;
-  const label = join([specific, area, town]);
+  // Outside the home country the country is named too ("Springfield" exists in many), and in a small place the region is, so the place is never ambiguous.
+  const away = text(a.country_code).toLowerCase() === "ke" ? "" : text(a.country);
+  const region = !text(a.city) && !text(a.town) ? first(a, ["county", "state_district", "state"]) : "";
+  const label = join([specific, area, town, region, away]);
   return { name: specific || area || town, label, area: short || label };
 }
 
@@ -71,11 +74,42 @@ export function placesFromSearch(body) {
     const [lng, lat] = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates.map(Number) : [];
     const name = text(p.name) || [text(p.housenumber), text(p.street)].filter(Boolean).join(" ");
     if (!name || p.type === "country" || !onEarth(lat, lng)) continue;
-    const label = join([name, first(p, ["district", "locality", "suburb"]), first(p, ["city", "county", "state"])]);
+    const away = text(p.countrycode).toUpperCase() === "KE" ? "" : text(p.country);
+    const label = join([name, first(p, ["district", "locality", "suburb"]), first(p, ["city", "county", "state"]), away]);
     const key = label.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({ name, label, lat: round(lat, 5), lng: round(lng, 5), kind: kindOf(text(p.osm_value)) });
+    if (out.length >= MAX_RESULTS) break;
+  }
+  return out;
+}
+
+/** Nominatim search, the second source when the first finds nothing. It knows very small places: hamlets, farms, single buildings. */
+export const nominatimSearchUrl = (base, q, near = null) => {
+  const url = new URL("/search", base);
+  const query = { q, format: "jsonv2", addressdetails: "1", limit: "10", "accept-language": "en", dedupe: "1" };
+  if (near) Object.assign(query, { viewbox: `${near.lng - 2},${near.lat + 2},${near.lng + 2},${near.lat - 2}`, bounded: "0" });
+  url.search = new URLSearchParams(query).toString();
+  return url.toString();
+};
+
+export function placesFromNominatim(body) {
+  const seen = new Set();
+  const out = [];
+  for (const r of Array.isArray(body) ? body : []) {
+    const lat = Number(r?.lat);
+    const lng = Number(r?.lon);
+    const a = r?.address ?? {};
+    const name = text(r?.name) || text(r?.display_name).split(",")[0].trim();
+    if (!name || r?.addresstype === "country" || r?.type === "country" || !onEarth(lat, lng)) continue;
+    const near = first(a, ["suburb", "neighbourhood", "hamlet", "village", "locality"]);
+    const town = first(a, ["city", "town", "municipality", "county", "state_district", "state"]);
+    const away = text(a.country_code).toLowerCase() === "ke" ? "" : text(a.country);
+    const label = join([name, near, town, away]);
+    if (seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    out.push({ name, label, lat: round(lat, 5), lng: round(lng, 5), kind: kindOf(text(r?.type)) });
     if (out.length >= MAX_RESULTS) break;
   }
   return out;
