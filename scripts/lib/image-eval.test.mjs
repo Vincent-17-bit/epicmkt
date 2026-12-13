@@ -313,3 +313,25 @@ test("variantMarginTable never recommends a margin that is often wrong", () => {
   const rows = [vrow("a", "r1", axis(0), "red"), vrow("a", "b1", axis(0, 0.01), "blue"), vrow("a", "g1", axis(0, 0.02), "green")];
   assert.equal(variantMarginTable(rows, [0.0001], { minPrecision: 1 }).recommended, null);
 });
+
+test("leave-one-out ignores augmented copies as queries and never ranks a photo against its own copy", () => {
+  const rows = [
+    { itemId: "a", path: "1", base: "1", aug: null, vec: axis(0) },
+    { itemId: "a", path: "2", base: "2", aug: null, vec: axis(0, 0.2) },
+    { itemId: "b", path: "3", base: "3", aug: null, vec: axis(3) },
+    { itemId: "b", path: "4", base: "4", aug: null, vec: axis(3, 0.2) },
+    { itemId: "b", path: "1#aug:dim", base: "1", aug: "dim", vec: axis(0, 0.01) }
+  ];
+  const { results } = leaveOneOut(rows);
+  assert.equal(results.length, 4);
+  const first = results.find((r) => r.source === "1");
+  assert.equal(first.predicted, "a");
+});
+
+test("a lone real photo with only copies still counts as a single photo", () => {
+  const rows = [
+    { itemId: "a", path: "1", base: "1", aug: null, vec: axis(0) },
+    { itemId: "a", path: "1#aug:dim", base: "1", aug: "dim", vec: axis(0, 0.1) }
+  ];
+  assert.equal(leaveOneOut(rows).results.length, 0);
+});

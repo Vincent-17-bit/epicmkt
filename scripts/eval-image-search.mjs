@@ -3,8 +3,9 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
+import { parseAugPath } from "./lib/image-augment.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
-import { formatStress, pickSample, stressEval } from "./lib/image-stress.mjs";
+import { augmentVerdict, formatStress, pickSample, stressEval } from "./lib/image-stress.mjs";
 import { formatJunk, junkScores, readJunk, bestMarginTable, formatBestMargin, formatVariantMargin, variantMarginTable, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
 
 const url = process.env.SUPABASE_URL;
@@ -50,7 +51,10 @@ if (!embeddingRows.length) {
   console.error(`No embeddings for model ${model}. Run the indexer first.`);
   process.exit(1);
 }
-const index = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding), variantId: r.variant_id ?? null }));
+const parsed = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding), variantId: r.variant_id ?? null, ...parseAugPath(r.image_path) }));
+const realIndex = parsed.filter((r) => !r.aug);
+const augIndex = parsed.filter((r) => r.aug);
+const index = [...realIndex, ...augIndex];
 
 const textRows = await pages("item_text_embeddings", "item_id,embedding", ["item_id"], (q) => q.eq("model", model));
 const textVectors = new Map(textRows.map((r) => [r.item_id, parseVector(r.embedding)]));
@@ -72,6 +76,14 @@ const typeBoost = Number(arg("type-boost", 0)) || 0;
 const held = leaveOneOut(index, { text: textVectors, weight, types, typeBoost });
 const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
 console.log(formatReport(`leave-one-out (${model})`, looSummary, { rows }));
+
+let augmentation = null;
+if (augIndex.length) {
+  const without = summarize(leaveOneOut(realIndex).results);
+  const withAug = looSummary;
+  augmentation = { copies: augIndex.length, without: { top1: without.top1, top5: without.top5 }, with: { top1: withAug.top1, top5: withAug.top5 } };
+  console.log(`\nindex augmentation: ${augIndex.length} copies. clean top-1 ${(without.top1 * 100).toFixed(1)}% -> ${(withAug.top1 * 100).toFixed(1)}%, top-5 ${(without.top5 * 100).toFixed(1)}% -> ${(withAug.top5 * 100).toFixed(1)}%`);
+}
 
 let realJunk = null;
 if (junkDir) {
@@ -97,14 +109,14 @@ console.log(`\n${formatVariantMargin(variantMargin)}`);
 
 let stress = null;
 if (stressLimit) {
-  const sample = pickSample(index, stressLimit);
+  const sample = pickSample(realIndex, stressLimit);
   const photos = [];
   for (const entry of sample) {
     const link = imageUrl(entry.path, { cloudName, supabaseUrl: url, width: 512 });
     const res = link ? await fetch(link, { signal: AbortSignal.timeout(20000) }).catch(() => null) : null;
     if (res?.ok) photos.push({ ...entry, buffer: Buffer.from(await res.arrayBuffer()) });
   }
-  stress = await stressEval({ rows: index, photos, embed: await getEmbed() });
+  stress = await stressEval({ rows: realIndex, alt: augIndex.length ? index : null, photos, embed: await getEmbed() });
   console.log(`\n${formatStress(stress)}`);
 }
 
@@ -119,6 +131,6 @@ if (extraDir) {
 if (process.argv.includes("--report")) {
   await mkdir(outDir, { recursive: true });
   const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, variantMargin, stress, junk: realJunk, extra: extraSummary }, null, 2));
+  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, variantMargin, augmentation, augmentVerdict: stress && augIndex.length ? augmentVerdict(stress) : null, stress, junk: realJunk, extra: extraSummary }, null, 2));
   console.log(`\nwrote ${file}`);
 }

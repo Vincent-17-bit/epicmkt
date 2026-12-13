@@ -1,12 +1,13 @@
 // Embeds product photos for image search. Run after deploys and on a schedule; safe to run twice.
 //
-//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200]
+//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200] [--augment] [--drop-augmented]
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
 import { createClient } from "@supabase/supabase-js";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL, indexImages } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
+import { addAugmentations, planAugmentation, trimAugmentation } from "./lib/image-augment.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -44,3 +45,57 @@ const out = await indexImages({
   log: (line) => console.log(line)
 });
 console.log(`done: ${out.saved} photos saved for ${out.items} items, ${out.failed} skipped`);
+
+const augmented = process.argv.includes("--augment");
+const dropAugmented = process.argv.includes("--drop-augmented");
+
+async function pages(table, columns, order) {
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    let q = db.from(table).select(columns);
+    for (const col of order) q = q.order(col);
+    const { data, error } = await q.range(from, from + 999);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    all.push(...data);
+    if (data.length < 1000) return all;
+  }
+}
+
+const removeRows = async (rows) => {
+  for (const row of rows) {
+    const { error } = await db.from("item_image_embeddings").delete().eq("item_id", row.item_id).eq("image_path", row.image_path).eq("model", MODEL);
+    if (error) throw new Error(error.message);
+  }
+};
+
+if (augmented || dropAugmented) {
+  const embeddings = await pages("item_image_embeddings", "item_id,image_path,variant_id", ["item_id", "image_path"]);
+  if (dropAugmented) {
+    const copies = embeddings.filter((e) => e.image_path.includes("#aug:"));
+    await removeRows(copies);
+    console.log(`dropped ${copies.length} augmented copies`);
+  } else {
+    const dropped = trimAugmentation({ embeddings });
+    await removeRows(dropped);
+    const gone = new Set(dropped.map((d) => `${d.item_id}|${d.image_path}`));
+    const media = await pages("item_media", "id,item_id,kind,path,sort,created_at", ["item_id", "sort", "created_at", "id"]);
+    const targets = planAugmentation({ media, embeddings: embeddings.filter((e) => !gone.has(`${e.item_id}|${e.image_path}`)) });
+    const result = await addAugmentations({
+      targets,
+      download: async (path) => {
+        const res = await fetch(imageUrl(path, { cloudName, supabaseUrl: url, width: 512 }), { signal: AbortSignal.timeout(20000) });
+        if (!res.ok) throw new Error(`http ${res.status}`);
+        return Buffer.from(await res.arrayBuffer());
+      },
+      embed,
+      model: MODEL,
+      literal: (vector) => `[${vector.join(",")}]`,
+      save: async (rows) => {
+        const { error } = await db.from("item_image_embeddings").upsert(rows, { onConflict: "item_id,image_path" });
+        if (error) throw new Error(error.message);
+      },
+      log: (line) => console.log(line)
+    });
+    console.log(`augmented: ${result.saved} copies saved, ${result.failed} skipped, ${dropped.length} trimmed`);
+  }
+}

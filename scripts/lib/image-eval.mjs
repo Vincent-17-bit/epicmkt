@@ -37,8 +37,9 @@ export function typeProbabilities(query, vecs, scale = 100) {
 
 export function rankItems(query, rows, skip = -1, skipItem = null, blend = null) {
   const best = new Map();
+  const skipBase = skip >= 0 ? (rows[skip]?.base ?? null) : null;
   for (let i = 0; i < rows.length; i += 1) {
-    if (i === skip || rows[i].itemId === skipItem) continue;
+    if (i === skip || rows[i].itemId === skipItem || (skipBase !== null && rows[i].base === skipBase)) continue;
     const score = dot(query, rows[i].vec);
     const prev = best.get(rows[i].itemId);
     if (prev === undefined || score > prev) best.set(rows[i].itemId, score);
@@ -71,10 +72,11 @@ function outcome(itemId, source, ranked, topK) {
 
 export function leaveOneOut(rows, { topK = 5, text = null, weight = 0, types = null, typeBoost = 0 } = {}) {
   const counts = new Map();
-  for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
+  for (const r of rows) if (!r.aug) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
   const results = [];
   let skipped = 0;
   for (let i = 0; i < rows.length; i += 1) {
+    if (rows[i].aug) continue;
     if (counts.get(rows[i].itemId) < 2) {
       skipped += 1;
       continue;
@@ -123,10 +125,10 @@ export function formatTypeBoost(tuning) {
 
 export function bestMarginTable(rows, margins = [0.01, 0.02, 0.03, 0.05, 0.08, 0.12], { minPrecision = 0.97, text = null, weight = 0, types = null, typeBoost = 0 } = {}) {
   const counts = new Map();
-  for (const r of rows) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
+  for (const r of rows) if (!r.aug) counts.set(r.itemId, (counts.get(r.itemId) ?? 0) + 1);
   const gaps = [];
   for (let i = 0; i < rows.length; i += 1) {
-    if (counts.get(rows[i].itemId) < 2) continue;
+    if (rows[i].aug || counts.get(rows[i].itemId) < 2) continue;
     const ranked = rankItems(rows[i].vec, rows, i, null, { text, weight, types, typeBoost });
     if (ranked.length < 2) continue;
     gaps.push({ gap: ranked[0].score - ranked[1].score, hit: ranked[0].itemId === rows[i].itemId });
@@ -150,7 +152,7 @@ export function variantMarginTable(rows, margins = [0.01, 0.02, 0.03, 0.04, 0.06
   const gaps = [];
   for (let i = 0; i < rows.length; i += 1) {
     const query = rows[i];
-    if (!query.variantId) continue;
+    if (query.aug || !query.variantId) continue;
     const best = new Map();
     for (let j = 0; j < rows.length; j += 1) {
       const other = rows[j];
