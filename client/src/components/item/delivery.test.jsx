@@ -104,6 +104,11 @@ describe("delivery and overseas share one block", () => {
     mount(abroad, { localOnly: true });
     expect(screen.getByText("Kenya only")).toBeInTheDocument();
   });
+
+  it("an item limited to the shop's own country names that country", () => {
+    mount({ ...abroad, delivery: { ...abroad.delivery, country: "UG" } }, { localOnly: true });
+    expect(screen.getByText("Uganda only")).toBeInTheDocument();
+  });
 });
 
 describe("fulfilment chips", () => {

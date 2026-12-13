@@ -27822,7 +27822,197 @@ $m_0200_other_payment_methods$),
 alter table public.applications add column if not exists timezone text
   check (timezone is null or length(timezone) <= 64);
 
-$m_0201_application_timezone$)
+$m_0201_application_timezone$),
+    ('0202_image_search_product_type', $m_0202_image_search_product_type$
+create table if not exists public.product_type_text_embeddings (
+  product_type_id text primary key references public.product_types(id) on delete cascade,
+  model text not null,
+  source_hash text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.product_type_text_embeddings enable row level security;
+revoke all on public.product_type_text_embeddings from public, anon, authenticated;
+grant all on public.product_type_text_embeddings to service_role;
+
+create or replace function public.product_types_missing_text(p_model text, p_limit int default 200)
+returns table (product_type_id text, name text, source_hash text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select pt.id, pt.name, md5(pt.name)
+  from public.product_types pt
+  where pt.active and coalesce(pt.name, '') <> ''
+    and not exists (
+      select 1 from public.product_type_text_embeddings t
+      where t.product_type_id = pt.id and t.model = p_model and t.source_hash = md5(pt.name)
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.product_types_missing_text(text, int) from public, anon, authenticated;
+grant execute on function public.product_types_missing_text(text, int) to service_role;
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real, real, text);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  )
+  select s.item_id, s.score::real, s.product_type_id, s.type_name
+  from scored s, top t
+  where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+  order by s.score desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) to anon, authenticated, service_role;
+
+$m_0202_image_search_product_type$),
+    ('0203_shipping_home_country', $m_0203_shipping_home_country$
+-- 0203_shipping_home_country.sql
+-- Local dispatch and overseas shipping follow the shop's own country (businesses.country, set from the seller application),
+-- not Kenya. "Overseas" means every country except the shop's own, and any country in the world can be chosen.
+--   * shipping_codes_valid no longer rejects 'KE' (a Ugandan shop may ship to Kenya) and allows up to 250 codes.
+--   * seller_set_shipping / seller_set_item_shipping drop the shop's own country from the list instead of storing it.
+--   * business_delivery carries the shop's country, so the public pages can say "Uganda only" rather than "Kenya only".
+--   * seller_shipping returns the shop's country as `home`, for the seller screens.
+-- Shops with no country keep Kenya as their home, the same as before.
+-- Rollback: re-run shipping_codes_valid, seller_shipping, seller_set_shipping and seller_set_item_shipping from 0179 and business_delivery from 0181.
+
+create or replace function public.shipping_codes_valid(p text[]) returns boolean
+language sql immutable as $$
+  select p is not null and cardinality(p) <= 250 and not exists (select 1 from unnest(p) c where c is null or c !~ '^[A-Z]{2}$')
+    and cardinality(p) = (select count(distinct c) from unnest(p) c)
+$$;
+
+create or replace function public.business_home_country(p_business uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select upper(b.country) from public.businesses b where b.id = p_business and b.country ~ '^[A-Za-z]{2}$'), 'KE')
+$$;
+revoke all on function public.business_home_country(uuid) from public, anon;
+grant execute on function public.business_home_country(uuid) to authenticated, service_role;
+
+create or replace function public.business_delivery(b public.businesses) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with ov as (
+    select case when o.ships and cardinality(o.countries) > 0
+             then jsonb_build_object('ships', true, 'countries', to_jsonb(array_remove(o.countries, upper(coalesce(b.country, 'KE')))), 'note', nullif(btrim(o.note), '')) end as obj
+      from (select 1) x left join public.business_overseas o on o.business_id = b.id
+  )
+  select jsonb_strip_nulls(jsonb_build_object('offers', coalesce(b.delivers, false) and public.plan_feature_on(b.id, 'delivery'),
+                                              'country', upper(coalesce(nullif(b.country, ''), 'KE')), 'overseas', ov.obj))
+  from ov
+$$;
+grant execute on function public.business_delivery(public.businesses) to anon, authenticated, service_role;
+
+create or replace function public.seller_shipping() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('ships', o.ships, 'countries', to_jsonb(array_remove(o.countries, public.business_home_country(o.business_id))),
+                                             'note', coalesce(o.note, ''), 'home', public.business_home_country(o.business_id))
+                     from public.business_overseas o where o.business_id = public.my_business_id()),
+                  jsonb_build_object('ships', false, 'countries', '[]'::jsonb, 'note', '', 'home', public.business_home_country(public.my_business_id())))
+$$;
+revoke all on function public.seller_shipping() from public, anon;
+grant execute on function public.seller_shipping() to authenticated, service_role;
+
+create or replace function public.seller_set_shipping(p_ships boolean, p_countries text[], p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_home text := public.business_home_country(v_biz);
+  v_codes text[] := coalesce(array(select upper(btrim(c)) from unnest(coalesce(p_countries, '{}')) c), '{}');
+  v_note text := nullif(btrim(coalesce(p_note, '')), '');
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_ships is null then raise exception 'invalid_shipping' using errcode = 'P0001'; end if;
+  v_codes := array_remove(v_codes, v_home);
+  if not public.shipping_codes_valid(v_codes) then raise exception 'invalid_countries' using errcode = 'P0001'; end if;
+  if p_ships and cardinality(v_codes) = 0 then raise exception 'countries_required' using errcode = 'P0001'; end if;
+  if v_note is not null and char_length(v_note) > 200 then raise exception 'invalid_note' using errcode = 'P0001'; end if;
+  insert into public.business_overseas (business_id, ships, countries, note) values (v_biz, p_ships, v_codes, v_note)
+    on conflict (business_id) do update set ships = excluded.ships, countries = excluded.countries, note = excluded.note;
+  perform public.write_audit(v_biz, 'shipping_updated', 'business', v_biz::text, jsonb_build_object('ships', p_ships, 'countries', cardinality(v_codes)));
+  return public.seller_shipping();
+end $$;
+revoke all on function public.seller_set_shipping(boolean, text[], text) from public, anon;
+grant execute on function public.seller_set_shipping(boolean, text[], text) to authenticated, service_role;
+
+create or replace function public.seller_set_item_shipping(p_item uuid, p_local_only boolean, p_blocked text[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_home text := public.business_home_country(v_biz);
+  v_codes text[] := coalesce(array(select upper(btrim(c)) from unnest(coalesce(p_blocked, '{}')) c), '{}');
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_local_only is null then raise exception 'invalid_local_only' using errcode = 'P0001'; end if;
+  v_codes := array_remove(v_codes, v_home);
+  if not public.shipping_codes_valid(v_codes) then raise exception 'invalid_countries' using errcode = 'P0001'; end if;
+  update public.items set local_only = p_local_only, blocked_countries = case when p_local_only then '{}' else v_codes end
+    where id = p_item and business_id = v_biz;
+  if not found then raise exception 'item_not_found' using errcode = 'P0001'; end if;
+  perform public.write_audit(v_biz, 'item_shipping_updated', 'item', p_item::text, jsonb_build_object('localOnly', p_local_only, 'blocked', cardinality(v_codes)));
+  return public.seller_item_shipping(p_item);
+end $$;
+revoke all on function public.seller_set_item_shipping(uuid, boolean, text[]) from public, anon;
+grant execute on function public.seller_set_item_shipping(uuid, boolean, text[]) to authenticated, service_role;
+
+$m_0203_shipping_home_country$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

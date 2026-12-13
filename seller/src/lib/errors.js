@@ -77,7 +77,7 @@ const MESSAGES = {
   countries_required: "Choose at least one country, or switch overseas shipping off.",
   invalid_countries: "Pick countries from the list. Kenya is your home market, so it is not listed.",
   invalid_note: "Keep the note under 200 characters.",
-  invalid_local_only: "Choose Kenya only or leave it off.",
+  invalid_local_only: "Choose your own country only, or leave it off.",
   bands_not_ascending: "Each distance must be further than the one before it.",
   invalid_bands: "Use up to 6 distance steps.",
   unit_from_type: "The unit comes from the product type and cannot be changed here.",

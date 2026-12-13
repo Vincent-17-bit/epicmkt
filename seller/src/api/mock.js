@@ -5,7 +5,7 @@ import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, vie
 import { isValidPhone, toE164 } from "@epicmkt/shared/phone";
 import { maskPhone } from "@epicmkt/shared";
 import { ApiError } from "./errors.js";
-import { checkItemShipping, checkShipping, cleanCountries, deliveryInfo, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
+import { checkItemShipping, checkShipping, cleanCountries, deliveryInfo, homeCountryOf, flashOptionTable, similarGroups, validateTiers } from "@epicmkt/shared";
 import { WORKS_WITH_TYPES } from "@epicmkt/shared";
 import { PAGE_LIMITS, checkItemDelivery, checkNotices, checkWorksWith, isMediaId, worksWithForm } from "@epicmkt/shared";
 import { OTHER_TYPE_ID, buildAvailability, checkItemMeasure, cleanSizeChartOverride, comboKey, productTypeById, scalePrice, sellerProductTypesPayload, specIssues, storedOptions } from "@epicmkt/shared";
@@ -245,15 +245,16 @@ export const setDelivery = async ({ offers } = {}) => {
 export const getShipping = async () => {
   signedIn();
   await wait();
-  return copy(bill.business.overseas ?? { ships: false, countries: [], note: "" });
+  return copy({ ...(bill.business.overseas ?? { ships: false, countries: [], note: "" }), home: homeCountryOf(bill.business) });
 };
 export const setShipping = async ({ ships, countries, note = null } = {}) => {
   writer();
   await wait();
-  const errors = checkShipping({ ships, countries, note });
+  const home = homeCountryOf(bill.business);
+  const errors = checkShipping({ ships, countries: (countries ?? []).filter((c) => String(c).toUpperCase() !== home), note }, home);
   if (errors.length) throw new ApiError(errors[0]);
-  bill.business.overseas = { ships, countries: cleanCountries(countries), note: (note ?? "").trim() };
-  return copy(bill.business.overseas);
+  bill.business.overseas = { ships, countries: cleanCountries(countries, home), note: (note ?? "").trim() };
+  return copy({ ...bill.business.overseas, home });
 };
 export const getItemShipping = async (id) => {
   signedIn();
@@ -263,9 +264,10 @@ export const getItemShipping = async (id) => {
 export const setItemShipping = async (id, { localOnly, blocked = [] } = {}) => {
   writer();
   await wait();
-  const errors = checkItemShipping({ localOnly, blocked });
+  const home = homeCountryOf(bill.business);
+  const errors = checkItemShipping({ localOnly, blocked: (blocked ?? []).filter((c) => String(c).toUpperCase() !== home) }, home);
   if (errors.length) throw new ApiError(errors[0]);
-  bill.itemShipping = { ...(bill.itemShipping ?? {}), [id]: { localOnly, blocked: localOnly ? [] : cleanCountries(blocked) } };
+  bill.itemShipping = { ...(bill.itemShipping ?? {}), [id]: { localOnly, blocked: localOnly ? [] : cleanCountries(blocked, home) } };
   return copy(bill.itemShipping[id]);
 };
 const mockSeason = () => {
