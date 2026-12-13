@@ -3,7 +3,7 @@
 // opens its data is already on the way. One delegated listener, no change to any card. The reads are the ones the page itself would make
 // (lib/earlyItem.js hands the answer over once), so nothing extra is fetched when the visit goes ahead, and a hover that is not followed by
 // a click costs one small read.
-import { getBusiness } from "../api/index.js";
+import { getBusinessLite } from "../api/index.js";
 import { startEarlyItem } from "./earlyItem.js";
 
 const ITEM_PATH = /^\/b\/([^/?#]+)\/i\/([^/?#]+)\/?$/;
@@ -33,7 +33,7 @@ export function installIntentPrefetch(queryClient, target = document) {
     seen.set(key, Date.now());
     if (navigator.connection?.saveData) return;
     startEarlyItem(found.slug, found.itemId);
-    queryClient.prefetchQuery({ queryKey: ["business", found.slug], queryFn: () => getBusiness(found.slug), staleTime: 60_000, retry: false });
+    queryClient.prefetchQuery({ queryKey: ["business-lite", found.slug], queryFn: () => getBusinessLite(found.slug), staleTime: 60_000, retry: false });
   };
   const options = { capture: true, passive: true };
   const over = (e) => e.pointerType !== "touch" && warm(e);

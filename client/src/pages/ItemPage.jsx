@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BusinessPageError, BusinessPageSkeleton } from "@epicmkt/ui";
 import { distanceKm } from "@epicmkt/shared";
-import { getBusiness, items } from "../api/index.js";
+import { getBusinessLite, items } from "../api/index.js";
 import { useGeoStore } from "../stores/geo.js";
 import ItemDetail from "../components/ItemDetail.jsx";
 import ReportDialog from "../components/ReportDialog.jsx";
@@ -24,8 +24,8 @@ export default function ItemPage() {
   }
 
   const { data, isPending, isError, error, refetch } = useQuery({
-    queryKey: ["business", slug],
-    queryFn: () => getBusiness(slug),
+    queryKey: ["business-lite", slug],
+    queryFn: () => getBusinessLite(slug),
     retry: false
   });
 

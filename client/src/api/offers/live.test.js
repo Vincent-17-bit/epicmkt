@@ -120,3 +120,19 @@ describe("live offers", () => {
     expect((await live.productCounts()).size).toBe(0);
   });
 });
+
+describe("one store's offers are read once", () => {
+  it("shares one request between the deals, chips and product views a page asks for together, and again within a few seconds", async () => {
+    db().offers = [offer("o1", B1, "percent_off", { percent: 15 }, [["a"]])];
+    db().calls = [];
+    await Promise.all([live.storeOffers(B1), live.chipsByItem(B1), live.storeOffers(B1)]);
+    await live.chipsByItem(B1);
+    expect(db().calls.filter((c) => c === "public_offers")).toHaveLength(1);
+  });
+  it("reads each store separately", async () => {
+    db().offers = [];
+    db().calls = [];
+    await Promise.all([live.storeOffers(B1), live.storeOffers(B2)]);
+    expect(db().calls.filter((c) => c === "public_offers")).toHaveLength(2);
+  });
+});

@@ -707,6 +707,24 @@ describe("live item and business pages", () => {
       for (const [, columns] of asked) for (const name of HEAVY) expect(columns, name).not.toContain(name);
     });
   });
+
+  describe("the store behind a product page is read once", () => {
+    it("shares one request between callers that ask together, by slug or by id", async () => {
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 }); // past any answer an earlier test left in the short-lived store cache
+      db().businesses = [bizRow()];
+      db().calls = [];
+      const [a, b] = await Promise.all([live.getBusinessLite("shop-a"), live.getBusinessLite("shop-a")]);
+      expect(a.slug).toBe("shop-a");
+      expect(b.id).toBe(a.id);
+      await live.getBusinessLite(a.id);
+      vi.useRealTimers();
+      expect(db().calls.filter((c) => c === "public_businesses")).toHaveLength(1);
+    });
+    it("does not keep a failed read", async () => {
+      db().businesses = [];
+      await expect(live.getBusinessLite("shop-zzz")).rejects.toMatchObject({ name: "NotFoundError" });
+    });
+  });
 });
 
 describe("home products", () => {
