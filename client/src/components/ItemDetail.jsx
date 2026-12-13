@@ -56,7 +56,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
     queryFn: async () => (await takeEarlyItem(business.slug, itemId)) ?? items.getDetail(itemId, { businessId: business.id }),
     retry: false,
     staleTime: 30_000,
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: true,
     enabled: !preview
   });

@@ -144,9 +144,21 @@ export async function getForItem(itemId, businessId) {
 
 const columnFor = (ref) => (isLiveId(ref) ? "id" : "slug");
 
-const findBusiness = async (ref) => {
-  if (!ref) return null;
-  return unwrap(await supabase.from("public_businesses").select("*").eq(columnFor(ref), ref).maybeSingle());
+// One read per store at a time, shared for a few seconds: opening a product page asks for the same store from the item read, the page
+// header and the breadcrumbs together, and each used to be its own request.
+const shopReads = new Map();
+const findBusiness = (ref) => {
+  if (!ref) return Promise.resolve(null);
+  const held = shopReads.get(ref);
+  if (held && Date.now() - held.at < 3000) return held.promise;
+  const promise = (async () => unwrap(await supabase.from("public_businesses").select("*").eq(columnFor(ref), ref).maybeSingle()))();
+  const entry = { at: Date.now(), promise };
+  shopReads.set(ref, entry);
+  promise.then((row) => {
+    // Whoever asks next by the other name (slug or id) gets this answer too.
+    if (row) for (const alias of [row.id, row.slug]) if (alias && !((shopReads.get(alias)?.at ?? 0) >= entry.at)) shopReads.set(alias, entry);
+  }, () => { if (shopReads.get(ref) === entry) shopReads.delete(ref); });
+  return promise;
 };
 
 const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
