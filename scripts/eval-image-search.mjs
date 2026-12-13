@@ -44,11 +44,17 @@ const textVectors = new Map(textRows.map((r) => [r.item_id, parseVector(r.embedd
 const weight = Number(arg("text-weight", 0)) || 0;
 const typeRows = await pages("product_type_text_embeddings", "product_type_id,embedding", ["product_type_id"], (q) => q.eq("model", model));
 
-const items = await pages("items", "id,name,business_id", ["id"]);
+const items = await pages("items", "id,name,business_id,product_type_id", ["id"]);
 const businesses = await pages("businesses", "id,category_id", ["id"]);
 const categoryOf = new Map(businesses.map((b) => [b.id, b.category_id]));
 const names = new Map(items.map((i) => [i.id, i.name]));
 const categories = new Map(items.map((i) => [i.id, categoryOf.get(i.business_id) ?? null]));
+
+const types = {
+  vecs: new Map(typeRows.map((r) => [r.product_type_id, parseVector(r.embedding)])),
+  typeOf: new Map(items.filter((i) => i.product_type_id).map((i) => [i.id, i.product_type_id])),
+};
+const typeBoost = Number(arg("type-boost", 0)) || 0;
 
 const held = leaveOneOut(index, { text: textVectors, weight, types, typeBoost });
 const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
