@@ -20,12 +20,20 @@
   height: calc(100% + 2.75rem);
   border: 0;
 }
-.still .frame {
-  top: -2.75rem;
-  left: -3.5rem;
-  width: calc(100% + 7rem);
-  height: calc(100% + 5.5rem);
+/* The still map: tiles placed by script around the pin, filling the box edge to edge. */
+.tiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+.tile {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 256px;
+  height: 256px;
+  user-select: none;
 }
 .credit {
   position: absolute;
