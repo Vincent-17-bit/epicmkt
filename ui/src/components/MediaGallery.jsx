@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faExpand, faForwardStep, faPause, faPlay, faUpRightFromSquare, faVolumeHigh, faVolumeXmark } from "@fortawesome/free-solid-svg-icons";
-import { resizedUrl } from "../lib/imageUrl.js";
+import { resizedUrl, srcSetFor } from "../lib/imageUrl.js";
+import { preloadImage } from "../lib/preloadImage.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import { canHoverPreview, inPip, pipSupported, safePause, safePlay, safeRewind, togglePip, useExclusivePlayback } from "../lib/videoRules.js";
 import LazyImage from "./LazyImage.jsx";
@@ -283,7 +284,7 @@ export default function MediaGallery({ media, images, videos, name = "", labels,
     if (typeof Image === "undefined") return;
     [index - 1, index + 1].forEach((n) => {
       const near = list[n];
-      if (near?.kind === "image") new Image().src = resizedUrl(near.url, 1200);
+      if (near?.kind === "image") preloadImage({ src: resizedUrl(near.url, 1200), srcSet: srcSetFor(near.url), sizes: STAGE_SIZES });
     });
   }, [index, list]);
 

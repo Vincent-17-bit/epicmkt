@@ -18,6 +18,7 @@ export const HOVER_ZOOM_DEFAULTS = {
 
 const sizes = new Map();
 const failed = new Set();
+const loading = new Set();
 const listeners = new Set();
 const warm = (url) => {
   if (!url || sizes.has(url) || typeof Image === "undefined") return;
@@ -25,8 +26,13 @@ const warm = (url) => {
   const img = new Image();
   img.decoding = "async";
   img.fetchPriority = "low";
-  img.onload = () => sizes.set(url, VECTOR.test(url) ? Infinity : img.naturalWidth || null);
+  loading.add(img); // an Image nothing refers to can be dropped mid-download (the request shows "(canceled)") and is then fetched again
+  img.onload = () => {
+    loading.delete(img);
+    sizes.set(url, VECTOR.test(url) ? Infinity : img.naturalWidth || null);
+  };
   img.onerror = () => {
+    loading.delete(img);
     sizes.set(url, null);
     failed.add(url);
     listeners.forEach((fn) => fn());
