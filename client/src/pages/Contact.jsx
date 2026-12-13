@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEnvelope, faFilePdf, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
+import { formatPhoneIntl, telLink, whatsappLink } from "@epicmkt/shared";
 import InfoPage from "../components/InfoPage.jsx";
 import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../hooks/usePageTitle.js";
@@ -28,7 +28,7 @@ const buildChannels = ({ email, phone, whatsapp }, message, requesting) =>
       href: message ? `mailto:${email}?subject=${encodeURIComponent(message.subject)}&body=${encodeURIComponent(message.note)}` : `mailto:${email}`,
       icon: faEnvelope
     },
-    phone && { key: "phone", label: requesting ? `Call ${formatPhoneKE(phone)}` : formatPhoneKE(phone), href: telLink(phone), icon: faPhone },
+    phone && { key: "phone", label: requesting ? `Call ${formatPhoneIntl(phone)}` : formatPhoneIntl(phone), href: telLink(phone), icon: faPhone },
     whatsapp && {
       key: "whatsapp",
       label: requesting ? "Send on WhatsApp" : "Chat on WhatsApp",

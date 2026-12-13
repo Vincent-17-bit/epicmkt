@@ -382,7 +382,7 @@ export default {
   "footer.contactPage": "Contact page",
   "footer.backToTop": "Back to top",
   "footer.tagline": "Digitize. Scale. Thrive.",
-  "footer.about": "EpicMKT is a directory of local businesses across Kenya. Find what you need nearby, then call, WhatsApp or get directions in one tap.",
+  "footer.about": "EpicMKT is a worldwide directory of local businesses. Find what you need nearby, then call, WhatsApp or get directions in one tap.",
   "footer.follow": "Follow EpicMKT",
   "sizeChart.link": "Size chart",
   "sizeChart.title": "Size chart",

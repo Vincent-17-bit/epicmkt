@@ -42,6 +42,13 @@ export const formatPhone = (phone) => {
 };
 export const formatPhoneKE = formatPhone;
 
+/** A number written for people anywhere: "+254 759 217 355". Use it for the site's own contact numbers, where the visitor may be abroad. */
+export const formatPhoneIntl = (phone) => {
+  const d = toE164(phone);
+  if (/^254\d{9}$/.test(d)) return `+254 ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}`;
+  return d ? `+${d}` : "";
+};
+
 export const telLink = (phone) => `tel:+${toE164(phone)}`;
 
 export const whatsappLink = (phone, text) =>
