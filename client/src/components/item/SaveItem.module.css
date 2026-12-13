@@ -77,3 +77,20 @@
 @media (min-width: 64rem) { .inlineBtn { height: 52px; } }
 
 .orderRow:empty { display: none; }
+
+/* Hover like the chat and store buttons beside them (border in the brand colour, soft tint); a saved one keeps its saved-colour border. */
+@media (hover: hover) {
+  .footerBtn:hover,
+  .inlineBtn:hover {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+  .footerBtn[aria-pressed="true"]:hover,
+  .inlineBtn[aria-pressed="true"]:hover {
+    border-color: var(--saved);
+  }
+}
+.footerBtn,
+.inlineBtn {
+  transition: background-color var(--dur) ease, border-color var(--dur) ease, transform var(--dur) ease;
+}

@@ -11,7 +11,7 @@ export function FooterSave({ ctx, icon = false }) {
   if (!s) return null;
   if (icon) {
     return (
-      <button type="button" className={detail.iconBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-testid="save-footer">
+      <button type="button" className={detail.iconBtn} aria-pressed={s.saved} aria-label={s.label} onClick={s.toggle} data-tip={s.saved ? t("saved.itemSaved") : t("saved.itemSave")} data-testid="save-footer">
         <Heart filled={s.saved} size={20} />
         <span className={detail.iconLabel} aria-hidden="true">{s.saved ? t("saved.itemSaved") : t("saved.itemSave")}</span>
       </button>
