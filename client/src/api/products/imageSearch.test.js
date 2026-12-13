@@ -43,6 +43,14 @@ describe("searchByImage", () => {
     expect(products.map((p) => [p.id, p.similarity])).toEqual([["b", 0.9], ["a", 0.5]]);
   });
 
+  it("sends crop embeddings only when there are some", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ results: [] })));
+    await searchByImage([1]);
+    expect(JSON.parse(spy.mock.calls.at(-1)[1].body)).not.toHaveProperty("crops");
+    await searchByImage([1], { crops: [[2], [3]] });
+    expect(JSON.parse(spy.mock.calls.at(-1)[1].body).crops).toEqual([[2], [3]]);
+  });
+
   it("returns an empty list when nothing is close", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [] })));
     expect(await searchByImage([1])).toEqual({ products: [], demo: false });

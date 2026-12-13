@@ -19,12 +19,12 @@ function fullList() {
 export const STRONG = 0.78;
 export const BEST_MARGIN = 0.05;
 
-export async function searchByImage(embedding, { limit = 48 } = {}) {
+export async function searchByImage(embedding, { limit = 48, crops = [] } = {}) {
   if (!isLive()) return { products: [], demo: true };
   const res = await fetch("/api/image-search", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ embedding, limit }),
+    body: JSON.stringify({ embedding, limit, ...(crops.length ? { crops } : {}) }),
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
   if (!res.ok) throw new Error(`image_search_${res.status}`);

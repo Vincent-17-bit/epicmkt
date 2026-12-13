@@ -4,11 +4,11 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLatency } from "@epicmkt/backend";
 
-vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImage: vi.fn(async () => new Array(512).fill(0.1)) }));
+vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageMulti: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), crops: [] })) }));
 vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn() }));
 
 const { default: ImageSearch } = await import("./ImageSearch.jsx");
-const { embedImage } = await import("../lib/imageEmbed.js");
+const { embedImageMulti: embedImage } = await import("../lib/imageEmbed.js");
 const { searchByImage } = await import("../api/products/imageSearch.js");
 const { useImageQuery } = await import("../lib/imageQuery.js");
 

@@ -74,11 +74,7 @@ async function decode(file) {
   }
 }
 
-export async function prepareCanvas(file, crop = null) {
-  const source = await decode(file);
-  const width = source.naturalWidth || source.width;
-  const height = source.naturalHeight || source.height;
-  if (!width || !height) throw new ImageError("decode", "This photo could not be opened. Try another one.");
+function drawBox(source, width, height, crop) {
   const { sx, sy, sw, sh } = cropBox(width, height, crop);
   const { dx, dy, dw, dh } = squareLayout(sw, sh);
   const canvas = document.createElement("canvas");
@@ -89,8 +85,38 @@ export async function prepareCanvas(file, crop = null) {
   ctx.fillRect(0, 0, SIDE, SIDE);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, sx, sy, sw, sh, dx, dy, dw, dh);
+  return canvas;
+}
+
+async function open(file) {
+  const source = await decode(file);
+  const width = source.naturalWidth || source.width;
+  const height = source.naturalHeight || source.height;
+  if (!width || !height) throw new ImageError("decode", "This photo could not be opened. Try another one.");
+  return { source, width, height };
+}
+
+export async function prepareCanvas(file, crop = null) {
+  const { source, width, height } = await open(file);
+  const canvas = drawBox(source, width, height, crop);
   source.close?.();
   return canvas;
+}
+
+export const CENTRE = { x: 0.15, y: 0.15, w: 0.7, h: 0.7 };
+export const GRID = [
+  { x: 0, y: 0, w: 0.55, h: 0.55 },
+  { x: 0.45, y: 0, w: 0.55, h: 0.55 },
+  { x: 0, y: 0.45, w: 0.55, h: 0.55 },
+  { x: 0.45, y: 0.45, w: 0.55, h: 0.55 }
+];
+
+export async function prepareViews(file, crop = null) {
+  const { source, width, height } = await open(file);
+  const boxes = crop ? [crop] : [null, CENTRE, ...GRID];
+  const views = boxes.map((box) => drawBox(source, width, height, box));
+  source.close?.();
+  return views;
 }
 
 let loading = null;
@@ -153,4 +179,19 @@ export async function embedImage(file, { crop = null, onProgress, embedder = emb
   const vectors = [await embedder(canvas, onProgress), await embedder(flip(canvas), onProgress)];
   if (vectors.some((v) => !Array.isArray(v) || v.length !== DIM)) throw new ImageError("embed", "Could not read this photo.");
   return averageVectors(vectors);
+}
+
+const checked = (vectors) => {
+  if (vectors.some((v) => !Array.isArray(v) || v.length !== DIM)) throw new ImageError("embed", "Could not read this photo.");
+  return vectors;
+};
+
+export async function embedImageMulti(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
+  checkFile(file);
+  const [full, centre, ...grid] = await prepare(file, crop);
+  const embedding = averageVectors(checked([await embedder(full, onProgress), await embedder(flip(full), onProgress)]));
+  const crops = [];
+  if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
+  for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
+  return { embedding, crops };
 }

@@ -41,6 +41,18 @@ describe("handler", () => {
     const body = await (await handler(post({ embedding: vec() }))).json();
     expect(body.results.map((r) => r.restricted)).toEqual([true, false]);
   });
+  it("searches each crop too and merges by best similarity with a penalty for crop-only matches", async () => {
+    rpc.mockReset();
+    rpc.mockResolvedValueOnce([{ item_id: "a", similarity: 0.9 }]).mockResolvedValueOnce([{ item_id: "a", similarity: 0.95 }, { item_id: "b", similarity: 0.9 }]);
+    const body = await (await handler(post({ embedding: vec(), crops: [vec(512, 2)] }))).json();
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(body.results.map((r) => [r.id, Math.round(r.similarity * 100) / 100])).toEqual([["a", 0.92], ["b", 0.87]]);
+  });
+  it("rejects bad or too many crops", async () => {
+    expect((await handler(post({ embedding: vec(), crops: [[1]] }))).status).toBe(400);
+    expect((await handler(post({ embedding: vec(), crops: "x" }))).status).toBe(400);
+    expect((await handler(post({ embedding: vec(), crops: Array.from({ length: 6 }, () => vec()) }))).status).toBe(400);
+  });
   it("passes a variant link only for a safe, unrestricted item", async () => {
     rpc.mockResolvedValueOnce([{ item_id: "a", similarity: 0.9, variant_param: "red.l" }, { item_id: "b", similarity: 0.8, restricted: true, variant_param: "500.mg" }, { item_id: "c", similarity: 0.7, variant_param: "bad value;" }]);
     const body = await (await handler(post({ embedding: vec() }))).json();

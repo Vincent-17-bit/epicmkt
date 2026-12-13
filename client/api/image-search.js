@@ -1,8 +1,10 @@
 import { configured, rpc } from "./_lib/supabase.js";
+import { mergeCrops } from "./_lib/mergeCrops.js";
 
 export const config = { runtime: "edge" };
 
 const DIM = 512;
+const MAX_CROPS = 5;
 const floor = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MIN : undefined);
   return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.7;
@@ -59,10 +61,18 @@ export default async function handler(req) {
   }
   const embedding = parseEmbedding(body?.embedding);
   if (!embedding) return reply({ error: "bad_embedding" }, 400);
+  const rawCrops = body?.crops === undefined ? [] : body.crops;
+  if (!Array.isArray(rawCrops) || rawCrops.length > MAX_CROPS) return reply({ error: "bad_embedding" }, 400);
+  const crops = rawCrops.map(parseEmbedding);
+  if (crops.some((c) => !c)) return reply({ error: "bad_embedding" }, 400);
   const limit = Math.min(Math.max(Number.parseInt(body?.limit, 10) || 48, 1), 100);
+  const ask = async (vector) => {
+    const rows = await rpc("search_items_by_image", { p_embedding: `[${vector.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), p_variant_margin: variantMargin(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
+    return (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null, restricted: r.restricted === true, variantParam: r.restricted === true ? null : variantParam(r.variant_param) }));
+  };
   try {
-    const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), p_variant_margin: variantMargin(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
-    const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null, restricted: r.restricted === true, variantParam: r.restricted === true ? null : variantParam(r.variant_param) }));
+    const [full, ...rest] = await Promise.all([embedding, ...crops].map(ask));
+    const results = rest.length ? mergeCrops(full, rest, { floor: floor() }).slice(0, limit) : full;
     return reply({ results });
   } catch {
     return reply({ error: "search_failed" }, 502);

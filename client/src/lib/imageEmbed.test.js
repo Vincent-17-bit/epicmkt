@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, ImageError, averageVectors, checkFile, cropBox, embedImage, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -126,6 +126,53 @@ describe("flipCanvas", () => {
       expect(calls).toEqual([["translate", 30, 0], ["scale", -1, 1], ["draw", 3]]);
     } finally {
       spy.mockRestore();
+    }
+  });
+});
+
+describe("embedImageMulti", () => {
+  const unit = (i) => Array.from({ length: DIM }, (_, k) => (k === i ? 1 : 0));
+  const run = (options = {}) => {
+    const seen = [];
+    const promise = embedImageMulti(file("a.jpg", "image/jpeg"), {
+      prepare: async (f, c) => (seen.push(c), c ? ["whole"] : ["full", "centre", "g1", "g2", "g3", "g4"]),
+      flip: (v) => `${v}-flip`,
+      embedder: async (v) => unit(["full", "full-flip", "centre", "centre-flip", "g1", "g2", "g3", "g4", "whole", "whole-flip"].indexOf(v)),
+      ...options
+    });
+    return { promise, seen };
+  };
+  it("embeds the full photo, the centre and four grid crops", async () => {
+    const { promise } = run();
+    const out = await promise;
+    expect(out.embedding).toHaveLength(DIM);
+    expect(out.crops).toHaveLength(5);
+    expect(out.crops.every((v) => v.length === DIM)).toBe(true);
+  });
+  it("mirrors the full photo and the centre crop but not the grid crops", async () => {
+    const calls = [];
+    await run({ embedder: async (v) => (calls.push(v), unit(0)) }).promise;
+    expect(calls).toEqual(["full", "full-flip", "centre", "centre-flip", "g1", "g2", "g3", "g4"]);
+  });
+  it("keeps the mirror average for the full photo", async () => {
+    const { embedding } = await run().promise;
+    expect(embedding[0]).toBeCloseTo(Math.SQRT1_2);
+    expect(embedding[1]).toBeCloseTo(Math.SQRT1_2);
+  });
+  it("sends no extra crops when the shopper chose their own area", async () => {
+    const { promise, seen } = run({ crop: { x: 0, y: 0, w: 0.5, h: 0.5 } });
+    const out = await promise;
+    expect(out.crops).toEqual([]);
+    expect(seen[0]).toEqual({ x: 0, y: 0, w: 0.5, h: 0.5 });
+  });
+  it("fails on a wrong-sized vector and on a bad file", async () => {
+    await expect(run({ embedder: async () => [1, 2] }).promise).rejects.toMatchObject({ code: "embed" });
+    await expect(embedImageMulti(file("a.pdf", "application/pdf"), { prepare: async () => [], embedder: async () => unit(0) })).rejects.toMatchObject({ code: "type" });
+  });
+  it("uses crop boxes that stay inside the photo", () => {
+    for (const box of [CENTRE, ...GRID]) {
+      expect(box.x + box.w).toBeLessThanOrEqual(1 + 1e-9);
+      expect(box.y + box.h).toBeLessThanOrEqual(1 + 1e-9);
     }
   });
 });

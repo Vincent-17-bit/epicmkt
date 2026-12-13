@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faCropSimple } from "@fortawesome/free-solid-svg-icons";
 import { Container } from "@epicmkt/ui";
-import { embedImage } from "../lib/imageEmbed.js";
+import { embedImageMulti } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
 import { arrange, filterByType, typeGroups } from "../lib/imageResults.js";
@@ -79,9 +79,9 @@ export default function ImageSearch() {
     queryFn: async () => {
       setProgress(0);
       try {
-        const embedding = await embedImage(file, { crop, onProgress: (p) => setProgress(Math.round(p)) });
+        const { embedding, crops } = await embedImageMulti(file, { crop, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);
-        return await searchByImage(embedding);
+        return await searchByImage(embedding, { crops });
       } finally {
         setProgress(null);
       }
