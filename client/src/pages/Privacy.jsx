@@ -45,8 +45,8 @@ const sections = [
             information your browser sends automatically, such as browser and device type.
           </li>
           <li>
-            <strong>Location.</strong> Your approximate or precise location, only where you give permission in your browser, or the town you
-            select manually.
+            <strong>Location.</strong> Your approximate or precise location, only where you give permission in your browser, or the place you
+            type or pin on the map.
           </li>
           <li>
             <strong>Contact interactions.</strong> A count of how often a business is called, messaged on WhatsApp or opened in directions. These
@@ -100,6 +100,9 @@ const sections = [
           <li>
             <strong>Legal obligation</strong>, where we must retain or disclose data to comply with the law.
           </li>
+          <li>
+            <strong>Contract</strong>, where we need the data to provide a service you asked for, such as a seller&rsquo;s listing.
+          </li>
         </ul>
       </>
     )
@@ -109,12 +112,14 @@ const sections = [
     title: "Who we share it with",
     body: (
       <>
-        <p className="callout">We do not sell your personal data.</p>
+        <p className="callout">We do not sell your personal data, and we do not share it for cross-context behavioural advertising.</p>
         <p>We share personal data only with:</p>
         <ul>
           <li>
             <strong>Service providers</strong> who host, secure and support the Service on our behalf, under written terms that require them to
-            protect it and use it only on our instructions;
+            protect it and use it only on our instructions. These include providers of hosting and database services, image storage, text-message
+            and email delivery, bot protection, rate limiting, and place search and maps (including OpenStreetMap-based services and Mapbox, which
+            receive the place name or coordinates you search for);
           </li>
           <li>
             <strong>The public</strong>, in the case of business details that sellers choose to publish;
@@ -163,7 +168,7 @@ const sections = [
     body: (
       <>
       <p>
-        We store your theme and town preferences and cached pages on your device so the Service loads faster and works offline. You can clear them
+        We store your theme and place preferences and cached pages on your device so the Service loads faster and works offline. You can clear them
         at any time. See our <Link to="/cookies">Cookie notice</Link> for details.
       </p>
       <p>

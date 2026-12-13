@@ -103,7 +103,7 @@ const sections = [
           take reasonable steps to keep the directory accurate but we do not warrant that any listing is complete, current or correct.
         </p>
         <p>
-          Opening status is calculated from the hours a business has set, in East Africa Time. Prices and stock can change without notice, so please
+          Opening status is calculated from the hours a business has set, in the local time of the business where it is known. Prices and stock can change without notice, so please
           confirm anything important with the business directly.
         </p>
         <p>
