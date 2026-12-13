@@ -53,3 +53,21 @@ describe("/api/geocode", () => {
     expect((await call("q=kilimani")).status).toBe(502);
   });
 });
+
+describe("/api/geocode search sources", () => {
+  it("joins several sources and shows a place once", async () => {
+    const photon = { features: [{ geometry: { coordinates: [34.77, -0.09] }, properties: { name: "Hope School", city: "Kisumu", countrycode: "KE", osm_key: "amenity", osm_value: "school" } }] };
+    const osm = [{ name: "Hope School", lat: "-0.0901", lon: "34.7701", type: "school", address: { city: "Kisumu", country_code: "ke" } }, { name: "Hope Hospital", lat: "-0.1", lon: "34.8", type: "hospital", address: { city: "Kisumu", country_code: "ke" } }];
+    vi.stubGlobal("fetch", vi.fn(async (url) => ({ ok: true, json: async () => (String(url).includes("photon") ? photon : osm) })));
+    const out = (await (await call("q=hope")).json()).results;
+    expect(out.map((p) => p.name)).toEqual(["Hope School", "Hope Hospital"]);
+  });
+  it("asks again in a simpler form when nothing is found, and uses Mapbox only with a token", async () => {
+    const { queryVariants } = await import("./_lib/geocode.js");
+    expect(queryVariants("Hope School, Kisumu near me")).toEqual(["Hope School, Kisumu near me", "Hope School  Kisumu near me".replace(/\s+/g, " "), "Hope School, Kisumu"]);
+    const f = vi.fn(async () => ({ ok: true, json: async () => ({ features: [] }) }));
+    vi.stubGlobal("fetch", f);
+    await call("q=zzzz");
+    expect(f.mock.calls.some(([u]) => String(u).includes("mapbox"))).toBe(false);
+  });
+});

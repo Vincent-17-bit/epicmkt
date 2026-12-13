@@ -114,3 +114,49 @@ export function placesFromNominatim(body) {
   }
   return out;
 }
+
+/** Mapbox Geocoding v6 (used only when MAPBOX_TOKEN is set). It covers addresses, streets, neighbourhoods, towns and villages worldwide. */
+export const mapboxSearchUrl = (token, q, near = null) => {
+  const url = new URL("https://api.mapbox.com/search/geocode/v6/forward");
+  const query = { q, access_token: token, limit: "10", language: "en", autocomplete: "true", permanent: "false" };
+  if (near) query.proximity = `${near.lng},${near.lat}`;
+  url.search = new URLSearchParams(query).toString();
+  return url.toString();
+};
+
+export function placesFromMapbox(body) {
+  const out = [];
+  for (const f of Array.isArray(body?.features) ? body.features : []) {
+    const p = f?.properties ?? {};
+    const lat = Number(p.coordinates?.latitude ?? f?.geometry?.coordinates?.[1]);
+    const lng = Number(p.coordinates?.longitude ?? f?.geometry?.coordinates?.[0]);
+    const name = text(p.name);
+    if (!name || p.feature_type === "country" || !onEarth(lat, lng)) continue;
+    const context = text(p.place_formatted);
+    out.push({ name, label: join([name, context.replace(/, Kenya$/i, "")]), lat: round(lat, 5), lng: round(lng, 5), kind: kindOf(text(p.feature_type)) });
+  }
+  return out;
+}
+
+/** Joins answers from several sources: best source first, the same place (same name and within about 150 m, or the same label) shown once. */
+export function mergeResults(lists, max = MAX_RESULTS) {
+  const out = [];
+  for (const list of lists) {
+    for (const p of list) {
+      const dup = out.some((o) => o.label.toLowerCase() === p.label.toLowerCase() || (o.name.toLowerCase() === p.name.toLowerCase() && Math.abs(o.lat - p.lat) < 0.0015 && Math.abs(o.lng - p.lng) < 0.0015));
+      if (!dup) out.push(p);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
+
+/** Ways to ask again when a search finds nothing: "Hope School, Kisumu" also as "Hope School Kisumu", and without a trailing "near me" style word. */
+export function queryVariants(q) {
+  const base = text(q);
+  const set = new Set([base]);
+  if (base.includes(",")) set.add(text(base.replace(/,/g, " ")));
+  const trimmed = text(base.replace(/\b(near me|nearby|around here|close to me)\b/gi, ""));
+  if (trimmed.length >= MIN_QUERY) set.add(trimmed);
+  return [...set];
+}
