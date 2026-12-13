@@ -35,7 +35,7 @@ export async function searchByImage(embedding, { limit = 48 } = {}) {
   const products = results
     .map((r) => {
       const p = byId.get(r.id);
-      return p ? { ...shapeProduct(p), similarity: r.similarity, typeId: r.typeId ?? null, typeName: r.typeName ?? null } : null;
+      return p ? { ...shapeProduct(p), similarity: r.similarity, typeId: r.typeId ?? null, typeName: r.typeName ?? null, restricted: r.restricted === true } : null;
     })
     .filter(Boolean);
   return { products, demo: false, catalog: () => all.map(shapeProduct) };

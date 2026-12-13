@@ -149,4 +149,25 @@ describe("image search results", () => {
     expect(await screen.findByRole("heading", { name: "Closest matches" })).toBeInTheDocument();
     expect(screen.getByText("Ceramic Mug")).toBeInTheDocument();
   });
+
+  it("never highlights a restricted match and lists it under a notice", async () => {
+    const named = (id, name, sim, restricted = false) => ({ ...product(id, sim), name, restricted });
+    searchByImage.mockResolvedValue({ products: [named("a", "Vitamin C 500", 0.95, true), named("b", "Ceramic Mug", 0.7)], catalog: () => [], demo: false });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Similar" })).toBeInTheDocument();
+    expect(screen.getByText("These look similar to your photo. Check the product name and strength before you buy.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Best match" })).toBeNull();
+    expect(screen.getByText("Vitamin C 500")).toBeInTheDocument();
+  });
+
+  it("lists variants without a best match when sizes of one product compete", async () => {
+    const named = (id, name, sim) => ({ ...product(id, sim), name });
+    searchByImage.mockResolvedValue({ products: [named("a", "Tee Large", 0.95), named("b", "Tee Small", 0.9)], catalog: () => [], demo: false });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Closest matches" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Best match" })).toBeNull();
+    expect(screen.getByText("Tee Small")).toBeInTheDocument();
+  });
 });

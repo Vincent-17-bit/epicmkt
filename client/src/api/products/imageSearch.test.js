@@ -32,6 +32,11 @@ describe("searchByImage", () => {
     const { products } = await searchByImage(new Array(512).fill(0.1));
     expect(products.map((p) => [p.typeId, p.typeName])).toEqual([["bottle", "Bottles"], [null, null]]);
   });
+  it("carries the restricted flag and treats anything but true as not restricted", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [{ id: "a", similarity: 0.9, restricted: true }, { id: "b", similarity: 0.8 }] })));
+    const { products } = await searchByImage(new Array(512).fill(0.1));
+    expect(products.map((p) => p.restricted)).toEqual([true, false]);
+  });
   it("keeps the order and similarity from the server and drops unknown ids", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [{ id: "b", similarity: 0.9 }, { id: "zz", similarity: 0.8 }, { id: "a", similarity: 0.5 }] })));
     const { products } = await searchByImage(new Array(512).fill(0.1));

@@ -55,7 +55,7 @@ export default async function handler(req) {
   const limit = Math.min(Math.max(Number.parseInt(body?.limit, 10) || 48, 1), 100);
   try {
     const rows = await rpc("search_items_by_image", { p_embedding: `[${embedding.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
-    const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null }));
+    const results = (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null, restricted: r.restricted === true }));
     return reply({ results });
   } catch {
     return reply({ error: "search_failed" }, 502);

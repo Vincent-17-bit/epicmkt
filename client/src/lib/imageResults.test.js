@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UNTYPED, filterByType, nameKey, pickBest, sameKind, scopeToKind, typeGroups } from "./imageResults.js";
+import { UNTYPED, arrange, filterByType, isAmbiguous, nameKey, pickBest, sameKind, scopeToKind, typeGroups } from "./imageResults.js";
 
 const p = (id, similarity, typeId = null, typeName = null) => ({ id, similarity, typeId, typeName });
 const opts = { strong: 0.78, margin: 0.05 };
@@ -107,5 +107,61 @@ describe("scopeToKind", () => {
   });
   it("returns nothing when no other product shares the name", () => {
     expect(scopeToKind({ best: named("z", "Unique Thing"), rest: lead.rest }, lead.rest, [named("z", "Unique Thing"), named("p3", "Ballpoint Pen")])).toEqual([]);
+  });
+});
+
+const sib = (id, name, similarity, restricted = false) => ({ id, name, similarity, restricted });
+
+describe("isAmbiguous", () => {
+  it("flags near siblings that differ only by size, colour or material", () => {
+    expect(isAmbiguous([sib("a", "Cotton Tee Red", 0.9), sib("b", "Cotton Tee Blue", 0.86)], { margin: 0.05 })).toBe(true);
+    expect(isAmbiguous([sib("a", "Tee Large", 0.9), sib("b", "Tee Small", 0.85)], { margin: 0.05 })).toBe(true);
+  });
+  it("ignores unrelated or far siblings and identical names", () => {
+    expect(isAmbiguous([sib("a", "Steel Bottle", 0.9), sib("b", "Ceramic Mug", 0.89)], { margin: 0.05 })).toBe(false);
+    expect(isAmbiguous([sib("a", "Tee Red", 0.95), sib("b", "Tee Blue", 0.7)], { margin: 0.05 })).toBe(false);
+    expect(isAmbiguous([sib("a", "Tee", 0.9), sib("b", "Tee", 0.89)], { margin: 0.05 })).toBe(false);
+    expect(isAmbiguous([], { margin: 0.05 })).toBe(false);
+  });
+});
+
+describe("arrange", () => {
+  const opts = { strong: 0.78, margin: 0.05 };
+  it("gives a best match when clearly ahead and unambiguous", () => {
+    const out = arrange([sib("a", "Steel Bottle", 0.95), sib("b", "Ceramic Mug", 0.7)], opts);
+    expect(out.lead.best.id).toBe("a");
+    expect(out.restricted).toEqual([]);
+  });
+  it("never gives a best match when the top result is restricted", () => {
+    const out = arrange([sib("a", "Vitamin C", 0.95, true), sib("b", "Ceramic Mug", 0.7)], opts);
+    expect(out.lead).toBeNull();
+    expect(out.restricted.map((p) => p.id)).toEqual(["a"]);
+    expect(out.open.map((p) => p.id)).toEqual(["b"]);
+  });
+  it("keeps restricted items out of the best match tile and the name-scoped list", () => {
+    const catalog = () => [sib("a", "Pen Black", 0), sib("c", "Pen Blue", 0), sib("r", "Pen Tablet", 0)];
+    const out = arrange([sib("a", "Pen Black", 0.95), sib("r", "Pen Tablet", 0.8, true)], { ...opts, catalog });
+    expect(out.lead.best.id).toBe("a");
+    expect(out.lead.rest).toEqual([]);
+    expect(out.open.map((p) => p.id)).toEqual(["c"]);
+    expect(out.restricted.map((p) => p.id)).toEqual(["r"]);
+  });
+  it("does not narrow by name when only restricted items would be listed", () => {
+    const out = arrange([sib("r", "Syrup", 0.95, true), sib("s", "Syrup Cherry", 0.9, true)], opts);
+    expect(out.lead).toBeNull();
+    expect(out.open).toEqual([]);
+    expect(out.restricted).toHaveLength(2);
+  });
+  it("lists options without a best match when variants of one product compete", () => {
+    const out = arrange([sib("a", "Cotton Tee Red", 0.95), sib("b", "Cotton Tee Blue", 0.91)], opts);
+    expect(out.lead).toBeNull();
+    expect(out.open.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+  it("lists variants when a sibling is within twice the margin even if pickBest would pass", () => {
+    const out = arrange([sib("a", "Tee Large", 0.95), sib("b", "Tee Small", 0.86)], opts);
+    expect(out.lead).toBeNull();
+  });
+  it("handles nothing found", () => {
+    expect(arrange([], opts)).toEqual({ lead: null, open: [], restricted: [] });
   });
 });

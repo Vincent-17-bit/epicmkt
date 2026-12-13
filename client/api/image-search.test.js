@@ -32,9 +32,14 @@ describe("handler", () => {
   });
   it("returns ids with similarity and clamps the limit", async () => {
     const res = await handler(post({ embedding: vec(), limit: 9999 }));
-    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7, typeId: "bottle", typeName: "Bottles" }] });
+    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7, typeId: "bottle", typeName: "Bottles", restricted: false }] });
     expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
     expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
+  });
+  it("passes the restricted flag through and defaults it to false", async () => {
+    rpc.mockResolvedValueOnce([{ item_id: "r", similarity: 0.9, type_id: null, type_name: null, restricted: true }, { item_id: "s", similarity: 0.8 }]);
+    const body = await (await handler(post({ embedding: vec() }))).json();
+    expect(body.results.map((r) => r.restricted)).toEqual([true, false]);
   });
   it("drops weak matches with a floor of 0.7 unless IMAGE_SEARCH_MIN overrides it", async () => {
     await handler(post({ embedding: vec() }));
@@ -80,7 +85,7 @@ describe("handler", () => {
   });
   it("leaves type fields null when the database sends none", async () => {
     rpc.mockResolvedValueOnce([{ item_id: "y", similarity: 0.8 }]);
-    expect((await (await handler(post({ embedding: vec() }))).json()).results[0]).toEqual({ id: "y", similarity: 0.8, typeId: null, typeName: null });
+    expect((await (await handler(post({ embedding: vec() }))).json()).results[0]).toEqual({ id: "y", similarity: 0.8, typeId: null, typeName: null, restricted: false });
   });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));

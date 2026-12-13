@@ -7,7 +7,7 @@ import { Container } from "@epicmkt/ui";
 import { embedImage } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
-import { filterByType, pickBest, scopeToKind, typeGroups } from "../lib/imageResults.js";
+import { arrange, filterByType, typeGroups } from "../lib/imageResults.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import ResultRow from "../components/search/ResultRow.jsx";
@@ -89,9 +89,9 @@ export default function ImageSearch() {
   });
 
   const found = query.data?.products ?? [];
-  const lead = pickBest(found, { strong: STRONG, margin: BEST_MARGIN });
-  const groups = lead ? [] : typeGroups(found);
-  const products = lead ? scopeToKind(lead, found, query.data?.catalog?.() ?? null) : filterByType(found, groups.length ? typeId : null);
+  const { lead, open, restricted } = arrange(found, { strong: STRONG, margin: BEST_MARGIN, catalog: query.data?.catalog ?? null });
+  const groups = lead ? [] : typeGroups(open);
+  const products = lead ? open : filterByType(open, groups.length ? typeId : null);
   const close = products.filter((p) => p.similarity >= STRONG);
   const similar = products.filter((p) => p.similarity < STRONG);
   const shown = draft ?? crop;
@@ -171,7 +171,7 @@ export default function ImageSearch() {
                 {groups.length > 0 && (
                   <nav className={results.tabs} aria-label="Filter by type">
                     <button type="button" className={typeId ? results.tab : results.tabOn} aria-pressed={!typeId} onClick={() => setTypeId(null)}>
-                      All <span className={results.tabCount}>{found.length}</span>
+                      All <span className={results.tabCount}>{open.length}</span>
                     </button>
                     {groups.map((g) => (
                       <button key={g.id} type="button" className={typeId === g.id ? results.tabOn : results.tab} aria-pressed={typeId === g.id} onClick={() => setTypeId(g.id)}>
@@ -193,6 +193,15 @@ export default function ImageSearch() {
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>{close.length ? "Similar items" : "Similar items we found"}</h2>
                     <ol className={results.list}>
                       {similar.map((item, i) => <ResultRow key={item.id} item={item} position={close.length + i + 1} />)}
+                    </ol>
+                  </>
+                )}
+                {restricted.length > 0 && (
+                  <>
+                    <h2 className={`${results.resultsTitle} ${styles.second}`}>Similar</h2>
+                    <p className={styles.statusNote}>These look similar to your photo. Check the product name and strength before you buy.</p>
+                    <ol className={results.list}>
+                      {restricted.map((item, i) => <ResultRow key={item.id} item={item} position={open.length + (lead ? 1 : 0) + i + 1} />)}
                     </ol>
                   </>
                 )}

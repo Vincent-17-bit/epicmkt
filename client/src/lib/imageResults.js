@@ -61,3 +61,37 @@ export function scopeToKind(lead, found, catalog) {
     .map((p) => seen.get(p.id) ?? { ...p, similarity: 0 })
     .sort((a, b) => b.similarity - a.similarity || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
+
+const MATERIALS = new Set(["cotton", "leather", "wool", "silk", "linen", "denim", "steel", "plastic", "wood", "wooden", "glass", "ceramic", "metal", "rubber", "nylon", "polyester", "bamboo", "stainless"]);
+
+function baseKey(name) {
+  const out = new Set();
+  for (const word of fold(name).match(/[a-z0-9]+/g) ?? []) {
+    if (/\d/.test(word) || NOISE.has(word) || SIZES.has(word) || COLOURS.has(word) || MATERIALS.has(word)) continue;
+    out.add(singular(word));
+  }
+  return out;
+}
+
+const sameSet = (a, b) => a.size === b.size && [...a].every((w) => b.has(w));
+const wordsOf = (name) => (fold(name).match(/[a-z0-9]+/g) ?? []).join(" ");
+
+export function isAmbiguous(products, { margin }) {
+  const [first] = products;
+  if (!first) return false;
+  const base = baseKey(first.name);
+  if (!base.size) return false;
+  return products.slice(1).some((p) => first.similarity - p.similarity < margin * 2 && sameSet(base, baseKey(p.name)) && wordsOf(p.name) !== wordsOf(first.name));
+}
+
+export function arrange(found, { strong, margin, catalog = null }) {
+  const restricted = found.filter((p) => p.restricted);
+  const open = found.filter((p) => !p.restricted);
+  const barred = new Set(restricted.map((p) => p.id));
+  let lead = found[0] && !found[0].restricted ? pickBest(found, { strong, margin }) : null;
+  if (lead && isAmbiguous(found, { margin })) lead = null;
+  if (!lead) return { lead: null, open, restricted };
+  const base = { best: lead.best, rest: lead.rest.filter((p) => !p.restricted) };
+  const more = scopeToKind(base, found, catalog?.() ?? null).filter((p) => !barred.has(p.id));
+  return { lead: base, open: more, restricted };
+}
