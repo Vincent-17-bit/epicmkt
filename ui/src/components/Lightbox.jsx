@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { resizedUrl, srcSetFor } from "../lib/imageUrl.js";
+import { preloadImage } from "../lib/preloadImage.js";
 import styles from "./Lightbox.module.css";
 
 // The zoomed picture. The 800 px copy is the one the gallery slide already downloaded, so it paints at once from the
@@ -52,7 +53,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
     if (!open || items.length < 2) return;
     [-1, 1].forEach((dir) => {
       const near = items[(index + dir + items.length) % items.length];
-      if (near?.url) new Image().src = resizedUrl(near.url, 1600);
+      if (near?.url) preloadImage({ src: resizedUrl(near.url, 1600), srcSet: srcSetFor(near.url), sizes: "100vw" });
     });
   }, [open, index, items]);
 
