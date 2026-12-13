@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UNTYPED, filterByType, pickBest, typeGroups } from "./imageResults.js";
+import { UNTYPED, filterByType, nameKey, pickBest, sameKind, scopeToKind, typeGroups } from "./imageResults.js";
 
 const p = (id, similarity, typeId = null, typeName = null) => ({ id, similarity, typeId, typeName });
 const opts = { strong: 0.78, margin: 0.05 };
@@ -52,5 +52,60 @@ describe("filterByType", () => {
   it("keeps one type, or the untyped group", () => {
     expect(filterByType(list, "bottle").map((r) => r.id)).toEqual(["a"]);
     expect(filterByType(list, UNTYPED).map((r) => r.id)).toEqual(["b"]);
+  });
+});
+
+const named = (id, name, similarity = 0) => ({ id, name, similarity });
+
+describe("nameKey", () => {
+  it("keeps the words that name the product and drops sizes, colours, numbers and filler", () => {
+    expect([...nameKey("Steel Water Bottle 1L - Black (Large) with Lid")].sort()).toEqual(["bottle", "lid", "steel", "water"]);
+  });
+  it("folds case, accents and plurals", () => {
+    expect([...nameKey("Café Mugs")].sort()).toEqual(["cafe", "mug"]);
+    expect([...nameKey("Glass")]).toEqual(["glass"]);
+  });
+  it("is empty when nothing is left", () => {
+    expect(nameKey("500ml Red XL").size).toBe(0);
+    expect(nameKey(null).size).toBe(0);
+  });
+});
+
+describe("sameKind", () => {
+  const catalog = [
+    named("w1", "Water Bottle"),
+    named("w2", "Insulated Water Bottle 750ml Blue"),
+    named("w3", "Sports Water Bottles"),
+    named("f1", "Flask"),
+    named("p1", "Obama Smoothline Pen"),
+    named("p2", "Obama Smoothline Pen (Blue, Pack of 10)"),
+    named("p3", "Ballpoint Pen"),
+    named("p4", "Obama Gel Pen")
+  ];
+  it("returns every product whose name contains the best match's name", () => {
+    expect(sameKind(named("w1", "Water Bottle"), catalog).map((p) => p.id)).toEqual(["w2", "w3"]);
+  });
+  it("returns only that exact pen for a specific product name", () => {
+    expect(sameKind(named("p1", "Obama Smoothline Pen"), catalog).map((p) => p.id)).toEqual(["p2"]);
+  });
+  it("never includes the best match itself and returns nothing for an empty name", () => {
+    expect(sameKind(named("w1", "Water Bottle"), catalog).some((p) => p.id === "w1")).toBe(false);
+    expect(sameKind(named("x", "500ml"), catalog)).toEqual([]);
+  });
+});
+
+describe("scopeToKind", () => {
+  const lead = { best: named("p1", "Obama Smoothline Pen", 0.95), rest: [named("p3", "Ballpoint Pen", 0.8), named("p2", "Obama Smoothline Pen Blue", 0.7)] };
+  const catalog = [named("p1", "Obama Smoothline Pen"), named("p2", "Obama Smoothline Pen Blue"), named("p5", "Obama Smoothline Pen Red"), named("p3", "Ballpoint Pen")];
+  it("keeps only same-name products, using the search similarity where there is one", () => {
+    const out = scopeToKind(lead, lead.rest, catalog);
+    expect(out.map((p) => [p.id, p.similarity])).toEqual([["p2", 0.7], ["p5", 0]]);
+  });
+  it("falls back to the search results with no catalogue or no usable name", () => {
+    expect(scopeToKind(lead, lead.rest, null)).toBe(lead.rest);
+    expect(scopeToKind({ best: named("x", "500ml"), rest: lead.rest }, lead.rest, catalog)).toBe(lead.rest);
+  });
+  it("returns nothing when no other product shares the name", () => {
+    expect(scopeToKind({ best: named("z", "Unique Thing"), rest: lead.rest }, lead.rest, [named("z", "Unique Thing"), named("p3", "Ballpoint Pen")])).toEqual([]);
   });
 });

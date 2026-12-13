@@ -43,7 +43,7 @@ describe("image search results", () => {
     act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
     mount();
     expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Other matches" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "More like this" })).toBeInTheDocument();
     expect(screen.getByAltText("The photo you searched with")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Filter by type" })).toBeNull();
     expect(searchByImage).toHaveBeenCalledTimes(1);
@@ -54,7 +54,7 @@ describe("image search results", () => {
     act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
     mount();
     expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Other matches" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "More like this" })).toBeNull();
   });
 
   it("shows closest matches and similar items separately when no match is clearly ahead", async () => {
@@ -106,5 +106,47 @@ describe("image search results", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("could not be completed");
     await act(async () => screen.getByRole("button", { name: "Try again" }).click());
     await waitFor(() => expect(screen.getByRole("heading", { name: "Best match" })).toBeInTheDocument());
+  });
+
+  it("shows only products named like the best match, including ones the photo search did not return", async () => {
+    const named = (id, name, sim) => ({ ...product(id, sim), name });
+    searchByImage.mockResolvedValue({
+      products: [named("a", "Obama Smoothline Pen", 0.95), named("b", "Ballpoint Pen", 0.8)],
+      catalog: () => [named("a", "Obama Smoothline Pen", 0), named("c", "Obama Smoothline Pen Blue", 0), named("b", "Ballpoint Pen", 0)],
+      demo: false
+    });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "More like this" })).toBeInTheDocument();
+    expect(screen.getByText("Obama Smoothline Pen Blue")).toBeInTheDocument();
+    expect(screen.queryByText("Ballpoint Pen")).toBeNull();
+  });
+
+  it("shows just the best match when nothing else has its name", async () => {
+    const named = (id, name, sim) => ({ ...product(id, sim), name });
+    searchByImage.mockResolvedValue({
+      products: [named("a", "Steel Water Bottle", 0.95), named("b", "Ceramic Mug", 0.8)],
+      catalog: () => [named("a", "Steel Water Bottle", 0), named("b", "Ceramic Mug", 0)],
+      demo: false
+    });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "More like this" })).toBeNull();
+    expect(screen.queryByText("Ceramic Mug")).toBeNull();
+  });
+
+  it("does not narrow by name when no match is clearly ahead", async () => {
+    const named = (id, name, sim) => ({ ...product(id, sim), name });
+    searchByImage.mockResolvedValue({
+      products: [named("a", "Steel Water Bottle", 0.9), named("b", "Ceramic Mug", 0.88)],
+      catalog: () => [named("a", "Steel Water Bottle", 0), named("b", "Ceramic Mug", 0)],
+      demo: false
+    });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Closest matches" })).toBeInTheDocument();
+    expect(screen.getByText("Ceramic Mug")).toBeInTheDocument();
   });
 });

@@ -22,3 +22,42 @@ export function typeGroups(products) {
 export function filterByType(products, id) {
   return id ? products.filter((p) => (p.typeId ?? UNTYPED) === id) : products;
 }
+
+const NOISE = new Set(["the", "and", "with", "for", "of", "in", "a", "an", "pack", "set", "pcs", "pc", "piece", "pieces"]);
+const SIZES = new Set(["xs", "s", "m", "l", "xl", "xxl", "small", "medium", "large", "mini", "big", "jumbo"]);
+const COLOURS = new Set(["black", "white", "red", "blue", "green", "yellow", "orange", "pink", "purple", "brown", "grey", "gray", "silver", "gold", "beige", "navy", "cream", "clear"]);
+
+const fold = (text) =>
+  String(text ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+const singular = (word) => (word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word);
+
+export function nameKey(name) {
+  const out = new Set();
+  for (const word of fold(name).match(/[a-z0-9]+/g) ?? []) {
+    if (/\d/.test(word) || NOISE.has(word) || SIZES.has(word) || COLOURS.has(word)) continue;
+    out.add(singular(word));
+  }
+  return out;
+}
+
+export function sameKind(best, products) {
+  const key = nameKey(best.name);
+  if (!key.size) return [];
+  return products.filter((p) => {
+    if (p.id === best.id) return false;
+    const have = nameKey(p.name);
+    return [...key].every((word) => have.has(word));
+  });
+}
+
+export function scopeToKind(lead, found, catalog) {
+  if (!catalog || !nameKey(lead.best.name).size) return lead.rest;
+  const seen = new Map(found.map((p) => [p.id, p]));
+  return sameKind(lead.best, catalog)
+    .map((p) => seen.get(p.id) ?? { ...p, similarity: 0 })
+    .sort((a, b) => b.similarity - a.similarity || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}

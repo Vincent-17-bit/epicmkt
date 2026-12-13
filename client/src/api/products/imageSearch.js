@@ -38,5 +38,5 @@ export async function searchByImage(embedding, { limit = 48 } = {}) {
       return p ? { ...shapeProduct(p), similarity: r.similarity, typeId: r.typeId ?? null, typeName: r.typeName ?? null } : null;
     })
     .filter(Boolean);
-  return { products, demo: false };
+  return { products, demo: false, catalog: () => all.map(shapeProduct) };
 }

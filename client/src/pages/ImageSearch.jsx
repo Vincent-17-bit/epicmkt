@@ -7,7 +7,7 @@ import { Container } from "@epicmkt/ui";
 import { embedImage } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
-import { filterByType, pickBest, typeGroups } from "../lib/imageResults.js";
+import { filterByType, pickBest, scopeToKind, typeGroups } from "../lib/imageResults.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import ResultRow from "../components/search/ResultRow.jsx";
@@ -91,7 +91,7 @@ export default function ImageSearch() {
   const found = query.data?.products ?? [];
   const lead = pickBest(found, { strong: STRONG, margin: BEST_MARGIN });
   const groups = lead ? [] : typeGroups(found);
-  const products = lead ? lead.rest : filterByType(found, groups.length ? typeId : null);
+  const products = lead ? scopeToKind(lead, found, query.data?.catalog?.() ?? null) : filterByType(found, groups.length ? typeId : null);
   const close = products.filter((p) => p.similarity >= STRONG);
   const similar = products.filter((p) => p.similarity < STRONG);
   const shown = draft ?? crop;
@@ -160,7 +160,7 @@ export default function ImageSearch() {
                     <ol className={`${results.list} ${styles.best}`}>
                       <ResultRow item={lead.best} position={1} />
                     </ol>
-                    {products.length > 0 && <h2 className={`${results.resultsTitle} ${styles.second}`}>Other matches</h2>}
+                    {products.length > 0 && <h2 className={`${results.resultsTitle} ${styles.second}`}>More like this</h2>}
                     {products.length > 0 && (
                       <ol className={results.list}>
                         {products.map((item, i) => <ResultRow key={item.id} item={item} position={i + 2} />)}
