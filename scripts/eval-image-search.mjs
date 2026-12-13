@@ -113,7 +113,9 @@ if (extraDir) {
   console.log(`\n${formatReport(`extra photos (${extraDir})`, extraSummary, { rows })}`);
 }
 
-await mkdir(outDir, { recursive: true });
-const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, stress, junk: realJunk, extra: extraSummary }, null, 2));
-console.log(`\nwrote ${file}`);
+if (process.argv.includes("--report")) {
+  await mkdir(outDir, { recursive: true });
+  const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, stress, junk: realJunk, extra: extraSummary }, null, 2));
+  console.log(`\nwrote ${file}`);
+}
