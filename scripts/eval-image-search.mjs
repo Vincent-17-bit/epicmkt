@@ -5,7 +5,7 @@ import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
 import { formatStress, pickSample, stressEval } from "./lib/image-stress.mjs";
-import { formatJunk, junkScores, readJunk, bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
+import { formatJunk, junkScores, readJunk, bestMarginTable, formatBestMargin, formatVariantMargin, variantMarginTable, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -45,12 +45,12 @@ async function pages(table, columns, order, filter) {
   }
 }
 
-const embeddingRows = await pages("item_image_embeddings", "item_id,image_path,embedding", ["item_id", "image_path"], (q) => q.eq("model", model));
+const embeddingRows = await pages("item_image_embeddings", "item_id,image_path,embedding,variant_id", ["item_id", "image_path"], (q) => q.eq("model", model));
 if (!embeddingRows.length) {
   console.error(`No embeddings for model ${model}. Run the indexer first.`);
   process.exit(1);
 }
-const index = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding) }));
+const index = embeddingRows.map((r) => ({ itemId: r.item_id, path: r.image_path, vec: parseVector(r.embedding), variantId: r.variant_id ?? null }));
 
 const textRows = await pages("item_text_embeddings", "item_id,embedding", ["item_id"], (q) => q.eq("model", model));
 const textVectors = new Map(textRows.map((r) => [r.item_id, parseVector(r.embedding)]));
@@ -92,6 +92,9 @@ console.log(typeTuning ? `\n${formatTypeBoost(typeTuning)}` : "\nno product type
 const marginTable = bestMarginTable(index, undefined, { types, typeBoost: typeTuning?.recommended ?? 0 });
 console.log(`\n${formatBestMargin(marginTable)}`);
 
+const variantMargin = variantMarginTable(index);
+console.log(`\n${formatVariantMargin(variantMargin)}`);
+
 let stress = null;
 if (stressLimit) {
   const sample = pickSample(index, stressLimit);
@@ -116,6 +119,6 @@ if (extraDir) {
 if (process.argv.includes("--report")) {
   await mkdir(outDir, { recursive: true });
   const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, stress, junk: realJunk, extra: extraSummary }, null, 2));
+  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, variantMargin, stress, junk: realJunk, extra: extraSummary }, null, 2));
   console.log(`\nwrote ${file}`);
 }

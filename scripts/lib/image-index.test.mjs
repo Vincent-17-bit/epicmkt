@@ -47,3 +47,16 @@ test("a photo with no url is skipped", async () => {
   const out = await indexImages({ db, urlFor: () => null, download: async () => 1, embed: async () => vec() });
   assert.equal(out.failed, 1);
 });
+
+test("saves the variant id with the photo when the database sends one", async () => {
+  const db = makeDb([{ item_id: "a", image_path: "p1", variant_id: "v1" }, { item_id: "a", image_path: "p2", variant_id: null }]);
+  await indexImages({ db, urlFor: (p) => p, download: async (u) => u, embed: async () => vec() });
+  assert.equal(db.saved[0].variant_id, "v1");
+  assert.equal(db.saved[1].variant_id, null);
+});
+
+test("leaves the variant column out when the database does not send it", async () => {
+  const db = makeDb([{ item_id: "a", image_path: "p1" }]);
+  await indexImages({ db, urlFor: (p) => p, download: async (u) => u, embed: async () => vec() });
+  assert.equal("variant_id" in db.saved[0], false);
+});

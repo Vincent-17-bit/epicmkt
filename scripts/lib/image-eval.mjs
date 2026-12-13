@@ -146,6 +146,38 @@ export function formatBestMargin(result) {
   return lines.join("\n");
 }
 
+export function variantMarginTable(rows, margins = [0.01, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12], { minPrecision = 0.97 } = {}) {
+  const gaps = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const query = rows[i];
+    if (!query.variantId) continue;
+    const best = new Map();
+    for (let j = 0; j < rows.length; j += 1) {
+      const other = rows[j];
+      if (j === i || other.itemId !== query.itemId || !other.variantId) continue;
+      const score = dot(query.vec, other.vec);
+      if (!(best.get(other.variantId) >= score)) best.set(other.variantId, score);
+    }
+    if (best.size < 2) continue;
+    const [first, second] = [...best.entries()].sort((a, b) => b[1] - a[1]);
+    gaps.push({ gap: first[1] - second[1], hit: first[0] === query.variantId });
+  }
+  const table = margins.map((margin) => {
+    const shown = gaps.filter((g) => g.gap >= margin);
+    return { margin, coverage: rate(shown.length, gaps.length), precision: shown.length ? shown.filter((g) => g.hit).length / shown.length : 0 };
+  });
+  const pick = table.find((row) => row.coverage > 0 && row.precision >= minPrecision) ?? null;
+  return { table, recommended: pick ? pick.margin : null, queries: gaps.length, minPrecision };
+}
+
+export function formatVariantMargin(result) {
+  if (!result.queries) return "no variant photos to tune IMAGE_SEARCH_VARIANT_MARGIN: needs items whose variants each have their own photo";
+  const lines = [`variant margin (gap between closest and next variant), ${result.queries} queries`, `${pad("margin", 8)} ${pad("shown", 8)} precision`];
+  for (const row of result.table) lines.push(`${pad(row.margin.toFixed(2), 8)} ${pad(pct(row.coverage), 8)} ${pct(row.precision)}`);
+  lines.push(result.recommended === null ? `no margin reaches ${pct(result.minPrecision)} precision: never preselect a variant` : `suggested IMAGE_SEARCH_VARIANT_MARGIN=${result.recommended}`);
+  return lines.join("\n");
+}
+
 export function formatWeights(tuning) {
   const lines = ["text weight (IMAGE_SEARCH_TEXT_WEIGHT)", `${pad("weight", 8)} ${pad("top-1", 8)} top-5`];
   for (const row of tuning.table) lines.push(`${pad(row.weight.toFixed(2), 8)} ${pad(pct(row.top1), 8)} ${pct(row.top5)}`);

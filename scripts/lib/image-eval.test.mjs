@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, typeProbabilities, DIM, calibrate, formatWeights, tuneTextWeight, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
+import { variantMarginTable, formatVariantMargin, bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, typeProbabilities, DIM, calibrate, formatWeights, tuneTextWeight, evaluateExtra, formatCalibration, formatReport, leaveOneOut, leaveProductOut, normalize, parseVector, rankItems, readLabelled, summarize } from "./image-eval.mjs";
 
 const axis = (i, tilt = 0, j = (i + 1) % DIM) => {
   const v = new Array(DIM).fill(0);
@@ -283,4 +283,33 @@ test("bestMarginTable refuses a single best match when look-alikes make it unrel
   const result = bestMarginTable(rows, [0.01, 0.05]);
   assert.equal(result.recommended, null);
   assert.match(formatBestMargin(result), /never show a single best match/);
+});
+
+test("variantMarginTable measures how reliably the closest variant leads its siblings", () => {
+  const vrow = (itemId, path, vec, variantId) => ({ itemId, path, vec, variantId });
+  const rows = [
+    vrow("a", "r1", axis(0), "red"),
+    vrow("a", "r2", axis(0, 0.1), "red"),
+    vrow("a", "b1", axis(5), "blue"),
+    vrow("a", "b2", axis(5, 0.1), "blue"),
+    vrow("b", "x", axis(9), null)
+  ];
+  const result = variantMarginTable(rows, [0.1, 0.9]);
+  assert.equal(result.queries, 4);
+  assert.equal(result.table[0].precision, 1);
+  assert.equal(result.recommended, 0.1);
+  assert.match(formatVariantMargin(result), /suggested IMAGE_SEARCH_VARIANT_MARGIN=0.1/);
+});
+
+test("variantMarginTable says so when there is nothing to tune", () => {
+  const result = variantMarginTable([row("a", "p", axis(0))]);
+  assert.equal(result.queries, 0);
+  assert.equal(result.recommended, null);
+  assert.match(formatVariantMargin(result), /no variant photos/);
+});
+
+test("variantMarginTable never recommends a margin that is often wrong", () => {
+  const vrow = (itemId, path, vec, variantId) => ({ itemId, path, vec, variantId });
+  const rows = [vrow("a", "r1", axis(0), "red"), vrow("a", "b1", axis(0, 0.01), "blue"), vrow("a", "g1", axis(0, 0.02), "green")];
+  assert.equal(variantMarginTable(rows, [0.0001], { minPrecision: 1 }).recommended, null);
 });

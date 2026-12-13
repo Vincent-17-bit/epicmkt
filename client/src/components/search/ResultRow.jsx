@@ -24,7 +24,7 @@ export default function ResultRow({ item, position, onOpen }) {
     <li className={styles.cell}>
       <ProductTile
         item={shown}
-        href={itemHref(item)}
+        href={itemHref(item, item.variantParam ?? null)}
         facts={item.search?.facts ?? null}
         swatches={item.swatches ?? null}
         delivery={service ? serviceLine(item) : null}

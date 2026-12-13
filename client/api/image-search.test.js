@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async () => [{ item_id: "x", similarity: 0.7, type_id: "bottle", type_name: "Bottles" }]) }));
 
-import handler, { parseEmbedding } from "./image-search.js";
+import handler, { parseEmbedding, variantParam } from "./image-search.js";
 import { rpc } from "./_lib/supabase.js";
 
 const vec = (n = 512, v = 1) => new Array(n).fill(v);
@@ -32,7 +32,7 @@ describe("handler", () => {
   });
   it("returns ids with similarity and clamps the limit", async () => {
     const res = await handler(post({ embedding: vec(), limit: 9999 }));
-    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7, typeId: "bottle", typeName: "Bottles", restricted: false }] });
+    expect(await res.json()).toEqual({ results: [{ id: "x", similarity: 0.7, typeId: "bottle", typeName: "Bottles", restricted: false, variantParam: null }] });
     expect(rpc.mock.calls.at(-1)[1].p_limit).toBe(100);
     expect(rpc.mock.calls.at(-1)[1].p_margin).toBe(0.06);
   });
@@ -40,6 +40,31 @@ describe("handler", () => {
     rpc.mockResolvedValueOnce([{ item_id: "r", similarity: 0.9, type_id: null, type_name: null, restricted: true }, { item_id: "s", similarity: 0.8 }]);
     const body = await (await handler(post({ embedding: vec() }))).json();
     expect(body.results.map((r) => r.restricted)).toEqual([true, false]);
+  });
+  it("passes a variant link only for a safe, unrestricted item", async () => {
+    rpc.mockResolvedValueOnce([{ item_id: "a", similarity: 0.9, variant_param: "red.l" }, { item_id: "b", similarity: 0.8, restricted: true, variant_param: "500.mg" }, { item_id: "c", similarity: 0.7, variant_param: "bad value;" }]);
+    const body = await (await handler(post({ embedding: vec() }))).json();
+    expect(body.results.map((r) => r.variantParam)).toEqual(["red.l", null, null]);
+  });
+  it("sends the variant margin from IMAGE_SEARCH_VARIANT_MARGIN with 0.04 as default", async () => {
+    await handler(post({ embedding: vec() }));
+    expect(rpc.mock.calls.at(-1)[1].p_variant_margin).toBe(0.04);
+    process.env.IMAGE_SEARCH_VARIANT_MARGIN = "0.07";
+    try {
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_variant_margin).toBe(0.07);
+      process.env.IMAGE_SEARCH_VARIANT_MARGIN = "9";
+      await handler(post({ embedding: vec() }));
+      expect(rpc.mock.calls.at(-1)[1].p_variant_margin).toBe(0.04);
+    } finally {
+      delete process.env.IMAGE_SEARCH_VARIANT_MARGIN;
+    }
+  });
+  it("variantParam accepts value ids joined by dots and nothing else", () => {
+    expect(variantParam("grey.256")).toBe("grey.256");
+    expect(variantParam("a b")).toBeNull();
+    expect(variantParam(5)).toBeNull();
+    expect(variantParam("")).toBeNull();
   });
   it("drops weak matches with a floor of 0.7 unless IMAGE_SEARCH_MIN overrides it", async () => {
     await handler(post({ embedding: vec() }));
@@ -85,7 +110,7 @@ describe("handler", () => {
   });
   it("leaves type fields null when the database sends none", async () => {
     rpc.mockResolvedValueOnce([{ item_id: "y", similarity: 0.8 }]);
-    expect((await (await handler(post({ embedding: vec() }))).json()).results[0]).toEqual({ id: "y", similarity: 0.8, typeId: null, typeName: null, restricted: false });
+    expect((await (await handler(post({ embedding: vec() }))).json()).results[0]).toEqual({ id: "y", similarity: 0.8, typeId: null, typeName: null, restricted: false, variantParam: null });
   });
   it("502s when the database fails", async () => {
     rpc.mockRejectedValueOnce(new Error("x"));

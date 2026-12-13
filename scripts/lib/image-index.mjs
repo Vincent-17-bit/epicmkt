@@ -19,7 +19,7 @@ export async function indexImages({ db, urlFor, download, embed, model = MODEL, 
         if (!url) throw new Error("no url");
         const vector = await embed(await download(url));
         if (!Array.isArray(vector) || vector.length !== DIM || vector.some((v) => !Number.isFinite(v))) throw new Error("bad vector");
-        done.push({ item_id: row.item_id, image_path: row.image_path, model, embedding: literal(vector) });
+        done.push({ item_id: row.item_id, image_path: row.image_path, model, embedding: literal(vector), ...(row.variant_id !== undefined ? { variant_id: row.variant_id } : {}) });
         stats.items.add(row.item_id);
       } catch (error) {
         stats.failed += 1;
