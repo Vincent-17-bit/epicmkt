@@ -260,3 +260,24 @@ export async function readLabelled(dir, embed) {
   }
   return out;
 }
+
+export function junkScores(vectors, rows) {
+  return vectors.map((vec) => rankItems(vec, rows)[0]?.score).filter((v) => v !== undefined);
+}
+
+export async function readJunk(dir, embed) {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  const out = [];
+  for (const entry of entries.filter((e) => e.isFile() && IMAGE.test(e.name)).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const vector = await embed(await readFile(path.join(entry.parentPath ?? entry.path, entry.name)));
+    out.push(normalize(vector));
+  }
+  return out;
+}
+
+export function formatJunk(scores) {
+  if (!scores.length) return "no junk photos found";
+  const sorted = [...scores].sort((a, b) => b - a);
+  const at = (q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))].toFixed(3);
+  return `junk photos ${sorted.length}   highest ${sorted[0].toFixed(3)}   95th pct ${at(0.05)}   median ${at(0.5)}`;
+}

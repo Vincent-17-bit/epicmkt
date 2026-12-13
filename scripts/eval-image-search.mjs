@@ -1,9 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
-import { bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
+import { formatStress, pickSample, stressEval } from "./lib/image-stress.mjs";
+import { formatJunk, junkScores, readJunk, bestMarginTable, formatBestMargin, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -16,6 +18,17 @@ const model = arg("model", MODEL);
 const extraDir = arg("extra", "");
 const outDir = arg("out", "scripts/.eval-output");
 const rows = Number(arg("rows", 15)) || 15;
+const junkDir = arg("junk", "");
+const stressLimit = process.argv.includes("--stress") ? 60 : Number(arg("stress", 0)) || 0;
+const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || "";
+let embedder = null;
+const getEmbed = async () => {
+  if (!embedder) {
+    const [modelId, dtype] = model.split(":");
+    embedder = await createEmbedder({ modelId, dtype });
+  }
+  return embedder;
+};
 const db = createClient(url, key, { auth: { persistSession: false } });
 
 async function pages(table, columns, order, filter) {
@@ -60,9 +73,14 @@ const held = leaveOneOut(index, { text: textVectors, weight, types, typeBoost })
 const looSummary = summarize(held.results, { names, categories, skipped: held.skipped });
 console.log(formatReport(`leave-one-out (${model})`, looSummary, { rows }));
 
-const junk = new Set(index.map((r) => r.itemId)).size > 1 ? leaveProductOut(index) : [];
+let realJunk = null;
+if (junkDir) {
+  realJunk = junkScores(await readJunk(junkDir, await getEmbed()), index);
+  console.log(`\n${formatJunk(realJunk)}`);
+}
+const junk = realJunk?.length ? realJunk : new Set(index.map((r) => r.itemId)).size > 1 ? leaveProductOut(index) : [];
 const calibration = junk.length ? calibrate(held.results, junk) : null;
-if (calibration) console.log(`\n${formatCalibration(calibration)}`);
+if (calibration) console.log(`\n${formatCalibration(calibration)}${realJunk?.length ? "" : "\n(junk here is your own look-alike products: pass --junk=<folder> of photos you do not sell for a real floor)"}`);
 
 const tuning = textVectors.size ? tuneTextWeight(index, textVectors) : null;
 if (tuning) console.log(`\n${formatWeights(tuning)}`);
@@ -74,10 +92,22 @@ console.log(typeTuning ? `\n${formatTypeBoost(typeTuning)}` : "\nno product type
 const marginTable = bestMarginTable(index, undefined, { types, typeBoost: typeTuning?.recommended ?? 0 });
 console.log(`\n${formatBestMargin(marginTable)}`);
 
+let stress = null;
+if (stressLimit) {
+  const sample = pickSample(index, stressLimit);
+  const photos = [];
+  for (const entry of sample) {
+    const link = imageUrl(entry.path, { cloudName, supabaseUrl: url, width: 512 });
+    const res = link ? await fetch(link, { signal: AbortSignal.timeout(20000) }).catch(() => null) : null;
+    if (res?.ok) photos.push({ ...entry, buffer: Buffer.from(await res.arrayBuffer()) });
+  }
+  stress = await stressEval({ rows: index, photos, embed: await getEmbed() });
+  console.log(`\n${formatStress(stress)}`);
+}
+
 let extraSummary = null;
 if (extraDir) {
-  const [modelId, dtype] = model.split(":");
-  const embed = await createEmbedder({ modelId, dtype });
+  const embed = await getEmbed();
   const queries = await readLabelled(extraDir, embed);
   extraSummary = summarize(evaluateExtra(queries, index), { names, categories });
   console.log(`\n${formatReport(`extra photos (${extraDir})`, extraSummary, { rows })}`);
@@ -85,5 +115,5 @@ if (extraDir) {
 
 await mkdir(outDir, { recursive: true });
 const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, extra: extraSummary }, null, 2));
+await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, stress, junk: realJunk, extra: extraSummary }, null, 2));
 console.log(`\nwrote ${file}`);
