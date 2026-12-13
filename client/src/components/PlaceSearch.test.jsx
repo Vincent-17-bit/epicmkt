@@ -11,10 +11,10 @@ const setup = (search = vi.fn().mockResolvedValue([kilimani])) => {
 };
 
 describe("PlaceSearch", () => {
-  it("lists nothing for a single letter that matches no town, and does not search", async () => {
+  it("lists built-in places for a single letter, and does not search online", async () => {
     const { box, search } = setup();
     await userEvent.type(box, "x");
-    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.queryAllByRole("option").length).toBeGreaterThan(0);
     expect(search).not.toHaveBeenCalled();
   });
 
