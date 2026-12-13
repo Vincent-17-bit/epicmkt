@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -174,5 +174,52 @@ describe("embedImageMulti", () => {
       expect(box.x + box.w).toBeLessThanOrEqual(1 + 1e-9);
       expect(box.y + box.h).toBeLessThanOrEqual(1 + 1e-9);
     }
+  });
+});
+
+describe("fitSize", () => {
+  it("shrinks a 4000x3000 photo so the long side is 512", () => {
+    expect(fitSize(4000, 3000)).toEqual({ w: 512, h: 384 });
+    expect(fitSize(3000, 4000)).toEqual({ w: 384, h: 512 });
+  });
+  it("leaves a small photo alone and never makes a zero side", () => {
+    expect(fitSize(300, 200)).toEqual({ w: 300, h: 200 });
+    expect(fitSize(100000, 10).h).toBeGreaterThanOrEqual(1);
+    expect(MAX_SIDE).toBe(512);
+  });
+});
+
+describe("preloadModel", () => {
+  it("does nothing on a data saver connection", () => {
+    const original = Object.getOwnPropertyDescriptor(navigator, "connection");
+    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+    try {
+      expect(preloadModel()).toBeUndefined();
+    } finally {
+      if (original) Object.defineProperty(navigator, "connection", original);
+      else delete navigator.connection;
+    }
+  });
+});
+
+describe("embedImageMulti timing", () => {
+  const unit = (i) => Array.from({ length: DIM }, (_, k) => (k === i ? 1 : 0));
+  it("decodes once and runs at most eight model passes", async () => {
+    let decodes = 0;
+    let passes = 0;
+    const started = performance.now();
+    await embedImageMulti(file("a.jpg", "image/jpeg"), {
+      prepare: async () => (decodes += 1, ["full", "centre", "g1", "g2", "g3", "g4"]),
+      flip: (v) => `${v}-flip`,
+      embedder: async () => {
+        passes += 1;
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return unit(passes % DIM);
+      }
+    });
+    const elapsed = performance.now() - started;
+    expect(decodes).toBe(1);
+    expect(passes).toBe(8);
+    expect(elapsed).toBeLessThan(1200);
   });
 });

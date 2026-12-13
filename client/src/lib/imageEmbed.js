@@ -4,6 +4,7 @@ export const MODEL_ID = IMAGE_MODEL_ID;
 export const MODEL_DTYPE = IMAGE_MODEL_DTYPE;
 export const DIM = IMAGE_EMBEDDING_DIM;
 export const SIDE = 224;
+export const MAX_SIDE = 512;
 export const MAX_BYTES = 15 * 1024 * 1024;
 
 const TYPES = /^image\/(jpeg|png|webp|gif|bmp|avif)$/;
@@ -88,12 +89,30 @@ function drawBox(source, width, height, crop) {
   return canvas;
 }
 
+export function fitSize(width, height, max = MAX_SIDE) {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return { w: Math.max(1, Math.round(width * scale)), h: Math.max(1, Math.round(height * scale)) };
+}
+
+function shrink(source, width, height) {
+  const { w, h } = fitSize(width, height);
+  if (w === width && h === height) return { source, width, height };
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 0, 0, width, height, 0, 0, w, h);
+  source.close?.();
+  return { source: canvas, width: w, height: h };
+}
+
 async function open(file) {
   const source = await decode(file);
   const width = source.naturalWidth || source.width;
   const height = source.naturalHeight || source.height;
   if (!width || !height) throw new ImageError("decode", "This photo could not be opened. Try another one.");
-  return { source, width, height };
+  return shrink(source, width, height);
 }
 
 export async function prepareCanvas(file, crop = null) {
@@ -126,6 +145,7 @@ export function loadModel(onProgress) {
   loading = (async () => {
     const lib = await import("@huggingface/transformers");
     lib.env.allowLocalModels = false;
+    lib.env.useBrowserCache = true;
     const progress_callback = (info) => {
       if (info?.status === "progress" && Number.isFinite(info.progress)) onProgress?.(info.progress);
     };
@@ -146,6 +166,11 @@ export function loadModel(onProgress) {
     loading = null;
   });
   return loading;
+}
+
+export function preloadModel() {
+  if (typeof navigator !== "undefined" && navigator.connection?.saveData) return;
+  loadModel().catch(() => {});
 }
 
 export async function embedWithModel(canvas, onProgress) {

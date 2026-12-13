@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
 import { parseAugPath } from "./lib/image-augment.mjs";
+import { formatLatency, latencyReport } from "./lib/image-latency.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
 import { augmentVerdict, formatStress, pickSample, stressEval } from "./lib/image-stress.mjs";
 import { formatJunk, junkScores, readJunk, bestMarginTable, formatBestMargin, formatVariantMargin, variantMarginTable, formatTypeBoost, tuneTypeBoost, calibrate, evaluateExtra, formatCalibration, formatReport, formatWeights, leaveOneOut, leaveProductOut, parseVector, readLabelled, summarize, tuneTextWeight } from "./lib/image-eval.mjs";
@@ -120,6 +121,12 @@ if (stressLimit) {
   console.log(`\n${formatStress(stress)}`);
 }
 
+let latency = null;
+if (process.argv.includes("--latency")) {
+  latency = await latencyReport({ embed: await getEmbed() });
+  console.log(`\n${formatLatency(latency)}`);
+}
+
 let extraSummary = null;
 if (extraDir) {
   const embed = await getEmbed();
@@ -131,6 +138,6 @@ if (extraDir) {
 if (process.argv.includes("--report")) {
   await mkdir(outDir, { recursive: true });
   const file = path.join(outDir, `image-search-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, variantMargin, augmentation, augmentVerdict: stress && augIndex.length ? augmentVerdict(stress) : null, stress, junk: realJunk, extra: extraSummary }, null, 2));
+  await writeFile(file, JSON.stringify({ model, createdAt: new Date().toISOString(), indexedPhotos: index.length, leaveOneOut: looSummary, calibration, textWeight: tuning, typeBoost: typeTuning, bestMargin: marginTable, variantMargin, latency, augmentation, augmentVerdict: stress && augIndex.length ? augmentVerdict(stress) : null, stress, junk: realJunk, extra: extraSummary }, null, 2));
   console.log(`\nwrote ${file}`);
 }
