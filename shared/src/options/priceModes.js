@@ -130,13 +130,13 @@ export const priceIssues = (options, { itemPrice = null, itemUnit = "", name = (
   for (const r of rows) {
     if (clean(r.price) !== "") continue;
     if (!fallback) issues.push({ key: rowKeyOf(options, r.choice), kind: "missing", text: `${name(r)} has no price.` });
-    else if (mixed) issues.push({ key: rowKeyOf(options, r.choice), kind: "inherited", text: `${name(r)} has no price of its own, so buyers pay the item price (KES ${Math.round(amount(itemPrice)).toLocaleString("en-KE")}). Type its price.` });
+    else if (mixed) issues.push({ key: rowKeyOf(options, r.choice), kind: "inherited", text: `${name(r)} has no price of its own, so buyers pay the item price (KES ${Math.round(amount(itemPrice)).toLocaleString("en-US")}). Type its price.` });
   }
   for (const set of byUnit(priced, itemUnit)) {
     if (set.length < 3) continue;
     const sorted = set.map((r) => amount(r.price)).sort((a, b) => a - b);
     const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-    const near = Math.round(mid).toLocaleString("en-KE");
+    const near = Math.round(mid).toLocaleString("en-US");
     for (const r of set) {
       const n = amount(r.price);
       if (n * 5 <= mid) issues.push({ key: rowKeyOf(options, r.choice), kind: "far", text: `${name(r)} is far below the others (around ${near}). Check the number.` });

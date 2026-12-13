@@ -299,7 +299,7 @@ export const summarize = (options, itemPrice = null) => {
   return { combos: sold.length, notSold: liveRows(options).length - sold.length, inStock: sold.filter(inStock).length, from: prices.length ? Math.min(...prices) : null };
 };
 
-export const summaryText = (s, fmt = (n) => `KES ${n.toLocaleString("en-KE")}`) => {
+export const summaryText = (s, fmt = (n) => `KES ${n.toLocaleString("en-US")}`) => {
   if (s.combos === 0) return "No combinations are on sale yet.";
   const parts = [`${s.combos} ${s.combos === 1 ? "combination" : "combinations"}`, `${s.inStock} in stock`];
   if (s.from !== null) parts.push(`from ${fmt(s.from)}`);
@@ -529,8 +529,8 @@ export const priceWarnings = (options, itemUnit = "") => {
     for (const r of group) {
       const n = amount(r.price);
       const key = rowKeyOf(options, r.choice);
-      if (n * 5 <= mid) out[key] = `This is far below the others (around ${Math.round(mid).toLocaleString("en-KE")}). Check the number.`;
-      else if (n >= mid * 5) out[key] = `This is far above the others (around ${Math.round(mid).toLocaleString("en-KE")}). Check the number.`;
+      if (n * 5 <= mid) out[key] = `This is far below the others (around ${Math.round(mid).toLocaleString("en-US")}). Check the number.`;
+      else if (n >= mid * 5) out[key] = `This is far above the others (around ${Math.round(mid).toLocaleString("en-US")}). Check the number.`;
     }
   }
   return out;

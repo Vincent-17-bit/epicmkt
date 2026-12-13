@@ -79,7 +79,7 @@ const RE_AROUND = new RegExp(String.raw`(?<![a-z])${AROUND_WORDS}\s*${NUM}`, "g"
 const RE_MARKED = new RegExp(String.raw`(?<![a-z0-9.,])${NUM}(?![a-z0-9])`, "g");
 const RE_PLAIN = /(?<![a-z0-9.,/-])(\d{1,3}(?:,\d{3})+|\d{3,8})(?![a-z0-9.,/])/g;
 
-const kes = (n) => `KES ${Number(n).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`;
+const kes = (n) => `KES ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 const valueOf = (amount, k) => Number(String(amount).replace(/,/g, "")) * (k ? 1000 : 1);
 const isYear = (n) => Number.isInteger(n) && n >= 1950 && n <= 2035;
 

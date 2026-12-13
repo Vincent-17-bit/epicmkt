@@ -67,7 +67,7 @@ export function formatValue(field, value) {
     case "multiselect":
       return value.map((v) => optionLabel(field, v)).join(", ");
     case "number":
-      return `${value.toLocaleString("en-KE")}${field.unit ? ` ${field.unit}` : ""}`;
+      return `${value.toLocaleString("en-US")}${field.unit ? ` ${field.unit}` : ""}`;
     case "price":
       return `${formatKes(value)}${field.unit ? ` ${field.unit}` : ""}`;
     case "timerange":

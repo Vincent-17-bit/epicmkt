@@ -74,7 +74,7 @@ export function formatKes(amount, { decimals = 2, empty, invalid = "–" } = {})
   const places2 = code === "KES" ? decimals : 2;
   const rounded = Number(shown.toFixed(places2));
   const places = Number.isInteger(rounded) ? 0 : places2;
-  return `${code} ${rounded.toLocaleString("en-KE", { minimumFractionDigits: places, maximumFractionDigits: places })}`;
+  return `${code} ${rounded.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places })}`;
 }
 
 export function distanceKm(a, b) {

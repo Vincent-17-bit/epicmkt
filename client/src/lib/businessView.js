@@ -68,7 +68,7 @@ export function expiryText(iso) {
   const days = Math.ceil((Date.parse(iso) - Date.now()) / 86400000);
   if (days <= 1) return "Ends today";
   if (days <= 7) return `Ends in ${days} days`;
-  return `Valid until ${formatInstant(iso, { locale: "en-KE", day: "numeric", month: "short" })}`;
+  return `Valid until ${formatInstant(iso, { day: "numeric", month: "short" })}`;
 }
 
 export { DAYS };

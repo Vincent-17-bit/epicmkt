@@ -1064,7 +1064,7 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
 // A number as a buyer reads it: 0.5 litres is "500 ml", 0.25 kg is "250 g", 64 on a storage filter is "64 GB", 60 minutes is "60 min".
 const UNIT_OF = { gb: "GB", ramGb: "GB RAM", minutes: "min", count: "pcs", feet: "ft", seats: "seats", hz: "Hz", mm2: "mm²", thickInch: "in", shoeEu: "", gsm: "gsm", cc: "cc", mp: "MP", guests: "guests", channels: "cameras" };
 function amountText(n, f) {
-  const fmt = (x) => x.toLocaleString("en-KE", { maximumFractionDigits: 2 });
+  const fmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 });
   if (f.reader === "litres") return n < 1 ? `${fmt(n * 1000)} ml` : `${fmt(n)} L`;
   if (f.reader === "kg") return n < 1 ? `${fmt(n * 1000)} g` : `${fmt(n)} kg`;
   if (f.reader === "gb" && n >= 1024) return `${fmt(n / 1024)} TB`;
