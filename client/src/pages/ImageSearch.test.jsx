@@ -5,12 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLatency } from "@epicmkt/backend";
 
 vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageMulti: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), crops: [] })) }));
+vi.mock("../lib/imageFeedback.js", async (load) => ({ ...(await load()), sendFeedback: vi.fn() }));
 vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn() }));
 
 const { default: ImageSearch } = await import("./ImageSearch.jsx");
 const { embedImageMulti: embedImage } = await import("../lib/imageEmbed.js");
 const { searchByImage } = await import("../api/products/imageSearch.js");
 const { useImageQuery } = await import("../lib/imageQuery.js");
+const { sendFeedback } = await import("../lib/imageFeedback.js");
 
 const product = (id, similarity) => ({ id, name: `Item ${id}`, price: 100, similarity, imageUrl: null, images: [], business: { slug: "shop", name: "Shop" }, pricing: { final: 100, regular: 100 } });
 
@@ -30,6 +32,7 @@ beforeEach(() => {
   useImageQuery.getState().clear();
   embedImage.mockClear();
   searchByImage.mockReset();
+  sendFeedback.mockClear();
 });
 
 describe("image search results", () => {
@@ -169,5 +172,44 @@ describe("image search results", () => {
     expect(await screen.findByRole("heading", { name: "Closest matches" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Best match" })).toBeNull();
     expect(screen.getByText("Tee Small")).toBeInTheDocument();
+  });
+
+  describe("shopper feedback", () => {
+    const start = () => act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+
+    it("reports what was shown first once per search, with a random id and the layout", async () => {
+      searchByImage.mockResolvedValue({ products: [product("a", 0.95), product("b", 0.7)], catalog: () => [], demo: false });
+      start();
+      mount();
+      await screen.findByRole("heading", { name: "Best match" });
+      await waitFor(() => expect(sendFeedback).toHaveBeenCalledTimes(1));
+      const call = sendFeedback.mock.calls[0][0];
+      expect(call).toMatchObject({ event: "shown", rank: 1, layout: "best" });
+      expect(call.item.id).toBe("a");
+      expect(call.searchId).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it("reports an open with the position of the tile and the same search id", async () => {
+      searchByImage.mockResolvedValue({ products: [product("a", 0.95), { ...product("b", 0.7), name: "Item a" }], catalog: () => [{ ...product("b", 0), name: "Item a" }], demo: false });
+      start();
+      mount();
+      await screen.findByRole("heading", { name: "Best match" });
+      await waitFor(() => expect(sendFeedback).toHaveBeenCalledTimes(1));
+      const link = screen.getAllByRole("link").find((a) => a.getAttribute("href")?.endsWith("/i/b"));
+      link.addEventListener("click", (e) => e.preventDefault());
+      act(() => link.click());
+      const open = sendFeedback.mock.calls.find(([a]) => a.event === "open")[0];
+      expect(open).toMatchObject({ rank: 2, layout: "best" });
+      expect(open.item.id).toBe("b");
+      expect(open.searchId).toBe(sendFeedback.mock.calls[0][0].searchId);
+    });
+
+    it("sends nothing when there are no results or the catalogue is a demo", async () => {
+      searchByImage.mockResolvedValue({ products: [], catalog: () => [], demo: false });
+      start();
+      mount();
+      await screen.findByText("No matching products");
+      expect(sendFeedback).not.toHaveBeenCalled();
+    });
   });
 });

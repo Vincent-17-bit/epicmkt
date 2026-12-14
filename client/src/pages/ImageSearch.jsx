@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,6 +8,7 @@ import { embedImageMulti } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
 import { arrange, filterByType, typeGroups } from "../lib/imageResults.js";
+import { layoutOf, newSearchId, sendFeedback } from "../lib/imageFeedback.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import ResultRow from "../components/search/ResultRow.jsx";
@@ -95,6 +96,16 @@ export default function ImageSearch() {
   const close = products.filter((p) => p.similarity >= STRONG);
   const similar = products.filter((p) => p.similarity < STRONG);
   const shown = draft ?? crop;
+  const searchId = useMemo(() => (query.data ? newSearchId() : null), [query.data]);
+  const layout = layoutOf({ lead, groups });
+  const first = lead?.best ?? close[0] ?? similar[0] ?? restricted[0] ?? null;
+  const reported = useRef(null);
+  useEffect(() => {
+    if (!searchId || !first || query.data?.demo || reported.current === searchId) return;
+    reported.current = searchId;
+    sendFeedback({ searchId, event: "shown", rank: 1, layout, item: first });
+  }, [searchId, first, layout, query.data]);
+  const opened = (item, rank) => sendFeedback({ searchId, event: "open", rank, layout, item });
   const message = query.error?.code ? query.error.message : "Image search could not be completed. Check your connection and try again.";
 
   return (
@@ -158,12 +169,12 @@ export default function ImageSearch() {
                   <>
                     <h2 className={results.resultsTitle}>Best match</h2>
                     <ol className={`${results.list} ${styles.best}`}>
-                      <ResultRow item={lead.best} position={1} />
+                      <ResultRow item={lead.best} position={1} onOpen={opened} />
                     </ol>
                     {products.length > 0 && <h2 className={`${results.resultsTitle} ${styles.second}`}>More like this</h2>}
                     {products.length > 0 && (
                       <ol className={results.list}>
-                        {products.map((item, i) => <ResultRow key={item.id} item={item} position={i + 2} />)}
+                        {products.map((item, i) => <ResultRow key={item.id} item={item} position={i + 2} onOpen={opened} />)}
                       </ol>
                     )}
                   </>
@@ -184,7 +195,7 @@ export default function ImageSearch() {
                   <>
                     <h2 className={results.resultsTitle}>Closest matches</h2>
                     <ol className={results.list}>
-                      {close.map((item, i) => <ResultRow key={item.id} item={item} position={i + 1} />)}
+                      {close.map((item, i) => <ResultRow key={item.id} item={item} position={i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}
@@ -192,7 +203,7 @@ export default function ImageSearch() {
                   <>
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>{close.length ? "Similar items" : "Similar items we found"}</h2>
                     <ol className={results.list}>
-                      {similar.map((item, i) => <ResultRow key={item.id} item={item} position={close.length + i + 1} />)}
+                      {similar.map((item, i) => <ResultRow key={item.id} item={item} position={close.length + i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}
@@ -201,7 +212,7 @@ export default function ImageSearch() {
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>Similar</h2>
                     <p className={styles.statusNote}>These look similar to your photo. Check the product name and strength before you buy.</p>
                     <ol className={results.list}>
-                      {restricted.map((item, i) => <ResultRow key={item.id} item={item} position={open.length + (lead ? 1 : 0) + i + 1} />)}
+                      {restricted.map((item, i) => <ResultRow key={item.id} item={item} position={open.length + (lead ? 1 : 0) + i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}
