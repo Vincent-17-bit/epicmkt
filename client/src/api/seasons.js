@@ -92,7 +92,10 @@ export async function getItemSeason(itemId) {
 // A page that stays open follows the admin: while it is visible it asks again every minute, and at once when the tab is shown again or the phone comes back online.
 // So a season that starts at midnight, ends on its last day, or is ended early by the admin changes an open tab within a minute.
 export const SEASON_REFRESH_MS = 60 * 1000;
-const live = { staleTime: 30 * 1000, refetchInterval: SEASON_REFRESH_MS, refetchOnWindowFocus: "always", refetchOnReconnect: "always" };
+// "always" used to refetch on every tab switch even when the answer was fresh (a burst of switches meant a burst of requests).
+// true respects staleTime, so a return to the tab inside 30 s is free. The 60 s poll is unchanged: an open tab still follows an
+// admin ending or starting a season within a minute (season.test.jsx).
+const live = { staleTime: 30 * 1000, refetchInterval: SEASON_REFRESH_MS, refetchOnWindowFocus: true, refetchOnReconnect: true };
 
 /** The business day, re-read every minute, so "ends in N days" is right after midnight in a tab left open. */
 export function useToday() {
