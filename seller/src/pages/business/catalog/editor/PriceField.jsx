@@ -1,47 +1,52 @@
 import { useState } from "react";
-import { entryToKes, kesToEntry, moneyIn, otherCurrencyNote } from "@epicmkt/shared";
-import { PRICE_CURRENCIES, setEntryCurrency, useEntryCurrency, useKesPerUsd, useRateIsLive } from "../../../../lib/priceEntry.js";
+import { moneyIn, otherCurrencyNote } from "@epicmkt/shared";
+import * as api from "../../../../api/index.js";
+import { errorText } from "../../../../lib/errors.js";
+import { PRICE_CURRENCIES, applyShopCurrency, useKesPerUsd, useRateIsLive, useShopCurrency } from "../../../../lib/priceEntry.js";
 import { Field } from "./parts.jsx";
 import styles from "./editor.module.css";
 
 /**
- * A price box that can be typed in shillings or in dollars (the seller's choice, set with PriceCurrencySwitch).
- * `value` and `onValue` are always SHILLING text, which is what is stored: a dollar amount is converted once as it is typed.
- * Under the box: what the price is in the other currency.
+ * A price box. The amount is typed and stored in the shop's own currency (KES or USD), cents included.
+ * Under the box: what it comes to in the other currency, at the current rate. That is only a readout.
  */
 export default function PriceField({ label, value, onValue, hint, optional = false, ...rest }) {
-  const entry = useEntryCurrency();
+  const currency = useShopCurrency();
   const rate = useKesPerUsd();
-  const [draft, setDraft] = useState(null);
-  const shown = entry === "USD" ? (draft ?? kesToEntry(value, "USD", rate)) : value;
-  const note = otherCurrencyNote(value, entry, rate);
-  const change = (e) => {
-    const text = e.target.value;
-    if (entry === "USD") {
-      setDraft(text);
-      onValue(entryToKes(text, "USD", rate));
-    } else {
-      onValue(text);
-    }
-  };
+  const note = otherCurrencyNote(value, currency, rate);
   const full = [hint, note].filter(Boolean).join(" ");
-  return <Field {...rest} label={`${label} (${entry}${optional ? ", optional" : ""})`} value={shown} onChange={change} onBlur={() => setDraft(null)} hint={full || undefined} />;
+  return <Field {...rest} label={`${label} (${currency}${optional ? ", optional" : ""})`} value={value} onChange={(e) => onValue(e.target.value)} hint={full || undefined} />;
 }
 
-/** "Type prices in: KES | USD", with the rate in use. Shown once above the price boxes. */
+/** "Prices are in KES | USD": the shop's pricing currency, with the rate used for the readouts. It cannot change once prices are saved. */
 export function PriceCurrencySwitch() {
-  const entry = useEntryCurrency();
+  const currency = useShopCurrency();
   const rate = useKesPerUsd();
   const live = useRateIsLive();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const choose = async (code) => {
+    if (code === currency || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      applyShopCurrency(await api.setCurrency(code));
+    } catch (e) {
+      setError(errorText(e, "Could not change the currency."));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <div className={styles.currencySwitch} role="group" aria-label="Currency for typing prices">
-      <span>Type prices in</span>
+    <div className={styles.currencySwitch} role="group" aria-label="Currency for this shop's prices">
+      <span>Prices are in</span>
       {PRICE_CURRENCIES.map((code) => (
-        <button key={code} type="button" className={code === entry ? styles.currencyOn : styles.currencyOff} aria-pressed={code === entry} onClick={() => setEntryCurrency(code)}>{code}</button>
+        <button key={code} type="button" className={code === currency ? styles.currencyOn : styles.currencyOff} aria-pressed={code === currency} disabled={busy} onClick={() => choose(code)}>{code}</button>
       ))}
       <span className={styles.rateNote}>
-        {moneyIn(rate, "KES", rate).replace("KES ", "1 USD = KES ")}{live ? "" : " (estimate)"}. Prices are saved in shillings, to the cent.
+        Amounts are saved in {currency}, exactly as typed. Visitors can switch between KES and USD; the other currency is worked out at {moneyIn(rate, "KES").replace("KES ", "1 USD = KES ")}{live ? "" : " (estimate)"}.
       </span>
+      {error ? <span className={styles.rateNote} role="alert">{error}</span> : null}
     </div>
   );
 }

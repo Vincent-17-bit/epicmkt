@@ -1,20 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetCurrencyForTests, getKesPerUsd } from "@epicmkt/shared";
-import { getEntryCurrency, refreshRate, setEntryCurrency } from "./priceEntry.js";
+import { resetCurrencyForTests, getKesPerUsd, getStoredCurrency, getDisplayCurrency, formatKes } from "@epicmkt/shared";
+import { applyShopCurrency, getShopCurrency, refreshRate } from "./priceEntry.js";
 
 beforeEach(() => {
   localStorage.clear();
   resetCurrencyForTests();
-  setEntryCurrency("KES");
+  applyShopCurrency("KES");
 });
 
-describe("price entry currency", () => {
-  it("is KES or USD, remembered, and refuses anything else", () => {
-    setEntryCurrency("USD");
-    expect(getEntryCurrency()).toBe("USD");
-    expect(localStorage.getItem("epicmkt.seller.priceCurrency")).toBe("USD");
-    setEntryCurrency("EUR");
-    expect(getEntryCurrency()).toBe("USD");
+describe("shop currency", () => {
+  it("is KES or USD, makes amounts read as stored, and refuses anything else", () => {
+    applyShopCurrency("USD");
+    expect(getShopCurrency()).toBe("USD");
+    expect(getStoredCurrency()).toBe("USD");
+    expect(getDisplayCurrency()).toBe("USD");
+    expect(formatKes(12.5)).toBe("USD 12.50");
+    applyShopCurrency("EUR");
+    expect(getShopCurrency()).toBe("USD");
+    applyShopCurrency("KES");
+    expect(formatKes(50.4, { decimals: 2 })).toBe("KES 50.40");
   });
 
   it("takes today's rate and keeps the old one when the lookup fails", async () => {

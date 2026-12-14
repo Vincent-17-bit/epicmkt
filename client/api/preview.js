@@ -45,6 +45,9 @@ export default async function handler(req) {
       // A removed or unknown item still gets the store's own preview, as the app itself shows the store in that case.
     }
     // The admin's name for the category (it can be renamed or added in the admin site); the built-in name if that lookup fails.
+    // The shop's currency is read on its own so a database without migration 0211 still serves the page (as KES).
+    const [{ currency } = {}] = await rest(`public_businesses?select=currency&id=eq.${business.id}&limit=1`).catch(() => []);
+    if (currency === "USD") business.currency = "USD";
     const [cat] = await rest(`categories?select=name&id=eq.${encodeURIComponent(business.category_id ?? "")}&limit=1`).catch(() => []);
     const categoryName = cat?.name ?? categories.find((c) => c.id === business.category_id)?.name ?? "";
     const options = item && variant ? await rpc("public_item_options", { p_item: item.id }, { timeoutMs: 2500 }).catch(() => null) : null;

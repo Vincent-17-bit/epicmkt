@@ -1,19 +1,38 @@
-import { useSyncExternalStore } from "react";
-import { CURRENCIES, getKesPerUsd, isCurrency, setKesPerUsd, subscribeCurrency } from "@epicmkt/shared";
+import { useEffect, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CURRENCIES, getKesPerUsd, isCurrency, setDisplayCurrency, setKesPerUsd, setStoredCurrency, subscribeCurrency } from "@epicmkt/shared";
+import * as api from "../api/index.js";
 
-// Which currency the seller types prices in: shillings or dollars, nothing else. Remembered on this device only.
-const KEY = "epicmkt.seller.priceCurrency";
+// A shop prices in KES or in USD, and its amounts are stored in that currency. This is the seller site's one place that knows which.
+// The shop's currency also becomes the stored and display currency of formatKes, so every amount on the seller site reads as stored.
+const KEY = "epicmkt.seller.shopCurrency";
 const RATE_KEY = "epicmkt.seller.kesPerUsd";
 const FRESH_MS = 6 * 60 * 60 * 1000;
 
-let entry = "KES";
+let shop = "KES";
 let live = false;
 const listeners = new Set();
 const tell = () => listeners.forEach((fn) => fn());
 
+export const applyShopCurrency = (code) => {
+  if (!isCurrency(code)) return shop;
+  setStoredCurrency(code);
+  setDisplayCurrency(code);
+  if (code !== shop) {
+    shop = code;
+    tell();
+  }
+  try {
+    localStorage.setItem(KEY, code);
+  } catch {
+    /* kept for this visit only */
+  }
+  return shop;
+};
+
 try {
   const saved = localStorage.getItem(KEY);
-  if (isCurrency(saved)) entry = saved;
+  if (isCurrency(saved)) applyShopCurrency(saved);
   const rate = JSON.parse(localStorage.getItem(RATE_KEY) ?? "null");
   if (Number.isFinite(rate?.kesPerUsd) && rate.kesPerUsd > 0) {
     setKesPerUsd(rate.kesPerUsd);
@@ -24,18 +43,8 @@ try {
 }
 
 export const PRICE_CURRENCIES = CURRENCIES;
-export const getEntryCurrency = () => entry;
-
-export function setEntryCurrency(code) {
-  if (!isCurrency(code) || code === entry) return;
-  entry = code;
-  try {
-    localStorage.setItem(KEY, code);
-  } catch {
-    /* kept for this visit only */
-  }
-  tell();
-}
+export const getShopCurrency = () => shop;
+export const shopCurrency = getShopCurrency;
 
 const subscribe = (fn) => {
   listeners.add(fn);
@@ -46,10 +55,19 @@ const subscribe = (fn) => {
   };
 };
 
-export const useEntryCurrency = () => useSyncExternalStore(subscribe, getEntryCurrency, getEntryCurrency);
+export const useShopCurrency = () => useSyncExternalStore(subscribe, getShopCurrency, getShopCurrency);
 export const useKesPerUsd = () => useSyncExternalStore(subscribe, getKesPerUsd, getKesPerUsd);
 /** True once a real rate (not the built-in estimate) has been read on this device. */
 export const useRateIsLive = () => useSyncExternalStore(subscribe, () => live, () => live);
+
+export const SHOP_CURRENCY_KEY = ["shop-currency"];
+/** Reads the shop's currency once signed in and applies it. Mounted once, in the signed-in layout. */
+export function useShopCurrencySync() {
+  const { data } = useQuery({ queryKey: SHOP_CURRENCY_KEY, queryFn: api.getCurrency, retry: false, staleTime: 60_000 });
+  useEffect(() => {
+    if (isCurrency(data)) applyShopCurrency(data);
+  }, [data]);
+}
 
 /** Today's rate from /api/rate, at most every few hours per device. A failure keeps whatever rate is in use. */
 export async function refreshRate({ fetcher = fetch, now = Date.now() } = {}) {

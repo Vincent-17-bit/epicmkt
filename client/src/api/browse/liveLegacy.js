@@ -2,6 +2,7 @@
 // This is what the app did before the cached /api/browse endpoint existed. It is slow on a big catalog, so it only runs when
 // that endpoint cannot be reached (local dev without the Vercel functions, or an outage), and it uses the same engine
 // as the endpoint so both always answer the same way.
+import { inKes } from "@epicmkt/shared";
 import { NotFoundError } from "@epicmkt/backend";
 import { store } from "@epicmkt/backend/store";
 import { supabase } from "../applications/supabaseClient";
@@ -64,10 +65,12 @@ const build = async () => {
     fetchFlashEnds(),
     fetchOfferEnds()
   ]);
+  // A shop that prices in USD stores USD amounts; browse works in shillings.
+  const usd = new Set(rows.filter((r) => r.currency === "USD").map((r) => r.id));
   const lowest = new Map();
   for (const item of items) {
     if (!engine.PRICED.has(item.price_type) || item.price === null || item.price === undefined) continue;
-    const price = Number(item.price);
+    const price = inKes(Number(item.price), usd.has(item.business_id) ? "USD" : "KES");
     if (!Number.isFinite(price)) continue;
     const prior = lowest.get(item.business_id);
     if (prior === undefined || price < prior) lowest.set(item.business_id, price);

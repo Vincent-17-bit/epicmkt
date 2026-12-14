@@ -1,3 +1,4 @@
+import { shopCurrency as cur } from "../../../../../../lib/priceEntry.js";
 import { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrashCan } from "@fortawesome/free-solid-svg-icons";
@@ -38,7 +39,7 @@ export default function Combinations({ options, set, errors = {}, announce, item
         <p className={s.hint}>{sum.notSold > 0 ? `${sum.notSold} not sold` : "Every combination is on sale"}</p>
       </div>
       <p className={s.hint}>
-        {hidePrice ? "Prices are set above. " : `Leave a price empty to use the item price${itemPrice ? ` (KES ${itemPrice})` : ""}. `}Leave stock empty if you do not count it; at 0 the combination shows as sold out.
+        {hidePrice ? "Prices are set above. " : `Leave a price empty to use the item price${itemPrice ? ` (${cur()} ${itemPrice})` : ""}. `}Leave stock empty if you do not count it; at 0 the combination shows as sold out.
       </p>
       {!hidePrice && <PriceTools options={options} set={set} announce={announce} />}
       {errors.rows && <p className={ed.error} data-focus="opt-rows" tabIndex={-1}>{errors.rows}</p>}
@@ -101,7 +102,7 @@ export default function Combinations({ options, set, errors = {}, announce, item
                         return (
                           <li key={i} className={s.specRow}>
                             <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tf${i}`}>From quantity</label><input id={`${uid}-${key}-tf${i}`} className={ed.input} inputMode="numeric" value={t.from} maxLength={7} autoComplete="off" aria-label={`${name} tier ${i + 1} from quantity`} onChange={(e) => edit({ from: e.target.value })} /></div>
-                            <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tp${i}`}>Price each (KES)</label><input id={`${uid}-${key}-tp${i}`} className={ed.input} inputMode="numeric" value={t.price} maxLength={10} autoComplete="off" aria-label={`${name} tier ${i + 1} price each`} onChange={(e) => edit({ price: e.target.value })} /></div>
+                            <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tp${i}`}>Price each ({cur()})</label><input id={`${uid}-${key}-tp${i}`} className={ed.input} inputMode="decimal" value={t.price} maxLength={10} autoComplete="off" aria-label={`${name} tier ${i + 1} price each`} onChange={(e) => edit({ price: e.target.value })} /></div>
                             <button type="button" className={s.chipBtn} style={{ inlineSize: "var(--tap)", blockSize: "var(--tap)" }} aria-label={`Remove quantity price ${i + 1} for ${name}`} onClick={() => set(setRow(options, key, { tiers: r.tiers.filter((_, n) => n !== i) }))}><FontAwesomeIcon icon={faTrashCan} aria-hidden="true" /></button>
                           </li>
                         );

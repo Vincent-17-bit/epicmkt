@@ -1,3 +1,4 @@
+import { shopCurrency as cur } from "../../../../../../lib/priceEntry.js";
 import { useId, useRef, useState } from "react";
 import { fillDownPrices, pastePrices, setBasePlusDifference, setPricesByAxis, setSamePrice } from "@epicmkt/shared";
 import ed from "../../editor.module.css";
@@ -75,7 +76,7 @@ export default function PriceTools({ options, set, announce }) {
           </select>
         </div>
 
-        {mode === "same" && money({ same }, (v) => setSame(v.same), "same", "Price for every combination (KES)")}
+        {mode === "same" && money({ same }, (v) => setSame(v.same), "same", `Price for every combination (${cur()})`)}
 
         {mode === "axis" && (
           <>
@@ -85,7 +86,7 @@ export default function PriceTools({ options, set, announce }) {
                 <select id={`${uid}-axis`} className={ed.input} value={axisKey} onChange={(e) => setAxisKey(e.target.value)}>{axes.map((a) => <option key={a.key} value={a.key}>{a.label || a.key}</option>)}</select>
               </div>
             )}
-            <div className={s.toolGrid}>{axisOf(axisKey).values.map((v) => money(byAxis, setByAxis, v.id, `${v.label} (KES)`))}</div>
+            <div className={s.toolGrid}>{axisOf(axisKey).values.map((v) => money(byAxis, setByAxis, v.id, `${v.label} (${cur()})`))}</div>
           </>
         )}
 
@@ -101,7 +102,7 @@ export default function PriceTools({ options, set, announce }) {
                 <select id={`${uid}-diff`} className={ed.input} value={diffKey} onChange={(e) => { setDiffKey(e.target.value); if (e.target.value === baseKey) setBaseKey(axes.find((a) => a.key !== e.target.value).key); }}>{axes.filter((a) => a.key !== baseKey).map((a) => <option key={a.key} value={a.key}>{a.label || a.key}</option>)}</select>
               </div>
             </div>
-            <fieldset className={s.depSet}><legend>Base price for each {axisOf(baseKey).label.toLowerCase()}</legend><div className={s.toolGrid}>{axisOf(baseKey).values.map((v) => money(base, setBase, v.id, `${v.label} (KES)`))}</div></fieldset>
+            <fieldset className={s.depSet}><legend>Base price for each {axisOf(baseKey).label.toLowerCase()}</legend><div className={s.toolGrid}>{axisOf(baseKey).values.map((v) => money(base, setBase, v.id, `${v.label} (${cur()})`))}</div></fieldset>
             <fieldset className={s.depSet}><legend>Difference for each {axisOf(diffKey).label.toLowerCase()}</legend><div className={s.toolGrid}>{axisOf(diffKey).values.map((v) => money(diff, setDiff, v.id, `${v.label} (KES, such as -1000)`))}</div></fieldset>
           </>
         )}

@@ -413,6 +413,16 @@ export const getSubscription = async () => {
   };
 };
 /** { country, other }: the shop's own country and the other way to pay (null when the owner has set none). */
+// The shop's currency (KES or USD); a database without migration 0211 is a KES shop.
+export const getCurrency = async () => {
+  try {
+    const c = await rpc("seller_currency", {});
+    return c === "USD" ? "USD" : "KES";
+  } catch {
+    return "KES";
+  }
+};
+export const setCurrency = async (code) => rpc("seller_set_currency", { p_currency: code });
 export const getPaymentOther = async () => (await rpc("seller_payment_other", {})) ?? { country: "KE", other: null };
 export const getPaymentInstructions = async ({ purpose = null, targetPlan = null, category = null } = {}) =>
   shape.instructions(await rpc("seller_payment_instructions", { p_purpose: purpose, p_target_plan: targetPlan, p_category: category }));

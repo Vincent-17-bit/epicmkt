@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0207). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0211). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -1171,7 +1171,482 @@ begin
   end if;
 end $$;
 
-$m_0207_tier_prices_keep_cents$)
+$m_0207_tier_prices_keep_cents$),
+    ('0208_image_search_restricted', $m_0208_image_search_restricted$
+alter table public.product_types add column if not exists photo_match_restricted boolean not null default false;
+alter table public.categories add column if not exists photo_match_restricted boolean not null default false;
+
+update public.product_types
+set photo_match_restricted = true
+where coalesce(name, '') ~* '(pharmac|chemist|medicine|drug|tablet|capsule|syrup|ointment|vitamin|supplement|first aid)';
+
+update public.categories
+set photo_match_restricted = true
+where (name || ' ' || id) ~* '(pharmac|chemist|medicine|drug|tablet|capsule|syrup|ointment|vitamin|supplement|first aid)';
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real, real, text, real);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text, restricted boolean)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      (coalesce(pt.photo_match_restricted, false) or coalesce(c.photo_match_restricted, false)) as restricted,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join public.businesses bz on bz.id = it.business_id
+    left join public.categories c on c.id = bz.category_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  )
+  select s.item_id, s.score::real, s.product_type_id, s.type_name, s.restricted
+  from scored s, top t
+  where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+  order by s.score desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) to anon, authenticated, service_role;
+
+$m_0208_image_search_restricted$),
+    ('0209_image_search_variants', $m_0209_image_search_variants$
+alter table public.item_image_embeddings add column if not exists variant_id uuid references public.item_variants(id) on delete set null;
+create index if not exists item_image_embeddings_variant_idx on public.item_image_embeddings (item_id, variant_id) where variant_id is not null;
+
+update public.item_image_embeddings e
+set variant_id = x.variant_id
+from (
+  select m.item_id, m.path, (array_agg(v.id))[1] as variant_id
+  from public.item_media m
+  join public.item_variants v on v.item_id = m.item_id and m.id = any (v.media_ids)
+  group by m.item_id, m.path
+  having count(*) = 1
+) x
+where e.item_id = x.item_id and e.image_path = x.path and e.variant_id is null;
+
+drop function if exists public.items_missing_embeddings(text, int);
+
+create or replace function public.items_missing_embeddings(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text, variant_id uuid)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, m.path, m.variant_id
+  from public.items i
+  join lateral (
+    select r.path, r.variant_id
+    from (
+      select m2.path,
+        row_number() over (order by m2.sort, m2.created_at, m2.id) as pos,
+        exists (select 1 from public.item_variants v where v.item_id = m2.item_id and m2.id = any (v.media_ids)) as variant,
+        (
+          select case when count(*) = 1 then (array_agg(v.id))[1] end
+          from public.item_variants v
+          where v.item_id = m2.item_id and m2.id = any (v.media_ids)
+        ) as variant_id
+      from public.item_media m2
+      where m2.item_id = i.id and m2.kind = 'image'
+    ) r
+    order by (r.pos <= 4) desc, r.variant desc, r.pos
+    limit 8
+  ) m on true
+  where i.visible and not i.draft
+    and not exists (
+      select 1 from public.item_image_embeddings e
+      where e.item_id = i.id and e.image_path = m.path and e.model = p_model
+        and e.variant_id is not distinct from m.variant_id
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_embeddings(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_embeddings(text, int) to service_role;
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real, real, text, real);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0,
+  p_variant_margin real default 0.04
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text, restricted boolean, variant_id uuid, variant_param text)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      (coalesce(pt.photo_match_restricted, false) or coalesce(c.photo_match_restricted, false)) as restricted,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join public.businesses bz on bz.id = it.business_id
+    left join public.categories c on c.id = bz.category_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  ), kept as (
+    select s.item_id, s.score, s.product_type_id, s.type_name, s.restricted
+    from scored s, top t
+    where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+    order by s.score desc
+    limit greatest(1, least(coalesce(p_limit, 48), 100))
+  ), vsim as (
+    select e.item_id, e.variant_id, max(1 - (e.embedding <=> p_embedding)) as sim
+    from public.item_image_embeddings e
+    where e.variant_id is not null and e.item_id in (select k.item_id from kept k)
+    group by e.item_id, e.variant_id
+  ), vrank as (
+    select v.item_id, v.variant_id, v.sim,
+      row_number() over (partition by v.item_id order by v.sim desc, v.variant_id) as rn,
+      lead(v.sim) over (partition by v.item_id order by v.sim desc, v.variant_id) as next_sim
+    from vsim v
+  ), vpick as (
+    select r.item_id, r.variant_id
+    from vrank r
+    where r.rn = 1 and r.next_sim is not null
+      and r.sim - r.next_sim >= least(1, greatest(coalesce(p_variant_margin, 0.04), 0))
+  )
+  select k.item_id, k.score::real, k.product_type_id, k.type_name, k.restricted,
+    case when k.restricted then null else vp.variant_id end,
+    case when k.restricted or vp.variant_id is null then null else (
+      select string_agg(split_part(part, '=', 2), '.' order by ord)
+      from public.item_variants iv, unnest(string_to_array(iv.combo_key, '|')) with ordinality as t(part, ord)
+      where iv.id = vp.variant_id
+    ) end
+  from kept k
+  left join vpick vp on vp.item_id = k.item_id
+  order by k.score desc;
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real, real) to anon, authenticated, service_role;
+
+$m_0209_image_search_variants$),
+    ('0210_image_search_feedback', $m_0210_image_search_feedback$
+create table if not exists public.image_search_feedback (
+  id bigint generated always as identity primary key,
+  search_id uuid not null,
+  event text not null check (event in ('shown', 'open')),
+  rank int not null check (rank between 1 and 200),
+  layout text not null check (layout in ('best', 'closest', 'chips')),
+  item_id uuid not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists image_search_feedback_search_idx on public.image_search_feedback (search_id);
+create index if not exists image_search_feedback_created_idx on public.image_search_feedback (created_at);
+create index if not exists image_search_feedback_item_idx on public.image_search_feedback (item_id, event);
+
+alter table public.image_search_feedback enable row level security;
+revoke all on public.image_search_feedback from public, anon, authenticated;
+
+create or replace function public.record_image_search_event(
+  p_search_id uuid,
+  p_event text,
+  p_rank int,
+  p_layout text,
+  p_item_id uuid
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  seen int;
+  shown int;
+begin
+  if p_search_id is null or p_item_id is null then return false; end if;
+  if p_event is null or p_event not in ('shown', 'open') then return false; end if;
+  if p_layout is null or p_layout not in ('best', 'closest', 'chips') then return false; end if;
+  if p_rank is null or p_rank < 1 or p_rank > 200 then return false; end if;
+  if p_event = 'shown' and p_rank <> 1 then return false; end if;
+  if not exists (select 1 from public.public_items pi where pi.id = p_item_id) then return false; end if;
+
+  select count(*), count(*) filter (where event = 'shown')
+  into seen, shown
+  from public.image_search_feedback
+  where search_id = p_search_id;
+
+  if seen >= 25 then return false; end if;
+  if p_event = 'shown' and shown >= 1 then return false; end if;
+  if p_event = 'open' and shown = 0 then return false; end if;
+
+  insert into public.image_search_feedback (search_id, event, rank, layout, item_id)
+  values (p_search_id, p_event, p_rank, p_layout, p_item_id);
+  return true;
+end;
+$$;
+
+revoke all on function public.record_image_search_event(uuid, text, int, text, uuid) from public;
+grant execute on function public.record_image_search_event(uuid, text, int, text, uuid) to anon, authenticated, service_role;
+
+create or replace function public.image_search_report(p_days int default 30)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with since as (
+    select now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))) as at
+  ), shown as (
+    select distinct f.search_id, f.layout
+    from public.image_search_feedback f, since s
+    where f.event = 'shown' and f.created_at >= s.at
+  ), opens as (
+    select f.search_id, f.rank, f.created_at
+    from public.image_search_feedback f, since s
+    where f.event = 'open' and f.created_at >= s.at
+  ), first_open as (
+    select distinct on (o.search_id) o.search_id, o.rank
+    from opens o
+    order by o.search_id, o.created_at, o.rank
+  ), by_rank as (
+    select rank, count(*) as opens from opens group by rank
+  )
+  select jsonb_build_object(
+    'days', greatest(1, least(coalesce(p_days, 30), 365)),
+    'searches', (select count(*) from shown),
+    'searches_with_open', (select count(*) from first_open fo join shown s on s.search_id = fo.search_id),
+    'top1_rate', (select case when count(*) = 0 then null else round(count(*) filter (where fo.rank = 1)::numeric / count(*), 4) end
+                  from first_open fo join shown s on s.search_id = fo.search_id),
+    'top5_rate', (select case when count(*) = 0 then null else round(count(*) filter (where fo.rank <= 5)::numeric / count(*), 4) end
+                  from first_open fo join shown s on s.search_id = fo.search_id),
+    'opens_by_rank', coalesce((select jsonb_agg(jsonb_build_object('rank', rank, 'opens', opens) order by rank) from by_rank), '[]'::jsonb),
+    'by_layout', coalesce((
+      select jsonb_agg(jsonb_build_object('layout', x.layout, 'searches', x.searches, 'with_open', x.with_open) order by x.layout)
+      from (
+        select s.layout, count(*) as searches, count(fo.search_id) as with_open
+        from shown s left join first_open fo on fo.search_id = s.search_id
+        group by s.layout
+      ) x
+    ), '[]'::jsonb)
+  );
+$$;
+
+revoke all on function public.image_search_report(int) from public, anon, authenticated;
+grant execute on function public.image_search_report(int) to service_role;
+
+create or replace function public.image_search_weak_first(p_days int default 30, p_min_shown int default 5, p_limit int default 50)
+returns table (item_id uuid, name text, shown_first bigint, opened bigint, open_rate numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with since as (
+    select now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 365))) as at
+  ), firsts as (
+    select f.search_id, f.item_id
+    from public.image_search_feedback f, since s
+    where f.event = 'shown' and f.rank = 1 and f.created_at >= s.at
+  ), tally as (
+    select fi.item_id,
+      count(*) as shown_first,
+      count(*) filter (where exists (
+        select 1 from public.image_search_feedback o
+        where o.search_id = fi.search_id and o.event = 'open' and o.item_id = fi.item_id
+      )) as opened
+    from firsts fi
+    group by fi.item_id
+  )
+  select t.item_id, it.name, t.shown_first, t.opened, round(t.opened::numeric / t.shown_first, 4)
+  from tally t
+  left join public.items it on it.id = t.item_id
+  where t.shown_first >= greatest(1, coalesce(p_min_shown, 5))
+  order by t.opened::numeric / t.shown_first asc, t.shown_first desc
+  limit greatest(1, least(coalesce(p_limit, 50), 500));
+$$;
+
+revoke all on function public.image_search_weak_first(int, int, int) from public, anon, authenticated;
+grant execute on function public.image_search_weak_first(int, int, int) to service_role;
+
+create or replace function public.prune_image_search_feedback()
+returns int
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  removed int;
+begin
+  delete from public.image_search_feedback where created_at < now() - interval '90 days';
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$$;
+
+revoke all on function public.prune_image_search_feedback() from public, anon, authenticated;
+grant execute on function public.prune_image_search_feedback() to service_role;
+
+$m_0210_image_search_feedback$),
+    ('0211_shop_currency', $m_0211_shop_currency$
+-- 0211: a shop prices in KES or in USD, and its prices are stored in that currency.
+-- businesses.currency is 'KES' (default, so every existing shop is unchanged) or 'USD'. Item, option, quantity, sale and offer
+-- amounts are stored exactly as the seller typed them, in the shop's currency. The public site converts them for display.
+-- The currency is locked once the shop has an item with a price, so existing amounts are never reinterpreted.
+-- Plan fees (plans.price_kes) are always KES and are not affected.
+-- Safe to run more than once.
+
+alter table public.businesses add column if not exists currency text not null default 'KES';
+alter table public.businesses drop constraint if exists businesses_currency_check;
+alter table public.businesses add constraint businesses_currency_check check (currency in ('KES', 'USD'));
+
+-- 1. The public view carries each shop's currency.
+do $$
+declare
+  v_def text;
+  v_at integer;
+begin
+  select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
+  if position('b.currency' in v_def) = 0 then
+    v_def := rtrim(btrim(v_def), ';');
+    v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
+    if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
+    v_def := substr(v_def, 1, v_at - 1) || ', b.currency' || substr(v_def, v_at);
+    execute 'create or replace view public.public_businesses with (security_barrier = true) as ' || v_def;
+  end if;
+end $$;
+revoke all on public.public_businesses from public;
+grant select on public.public_businesses to anon, authenticated, service_role;
+
+-- 2. The two snapshot functions list the business columns they return (see 0206): add currency after country.
+do $$
+declare
+  v_def text;
+  v_new text;
+begin
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'browse_snapshot';
+  if position('country, currency' in v_def) = 0 then
+    v_new := replace(v_def, 'timezone, country', 'timezone, country, currency');
+    if v_new = v_def then raise exception 'browse_snapshot: business column list not found'; end if;
+    execute v_new;
+  end if;
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'products_snapshot';
+  if position('country, currency' in v_def) = 0 then
+    v_new := replace(v_def, 'timezone, country', 'timezone, country, currency');
+    if v_new = v_def then raise exception 'products_snapshot: business column list not found'; end if;
+    execute v_new;
+  end if;
+end $$;
+
+-- 3. The seller reads and sets the shop currency.
+create or replace function public.seller_currency() returns text
+language sql stable security definer set search_path = public as $$
+  select b.currency from public.businesses b where b.id = public.my_business_id()
+$$;
+revoke all on function public.seller_currency() from public, anon;
+grant execute on function public.seller_currency() to authenticated, service_role;
+
+create or replace function public.seller_set_currency(p_currency text) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_now text;
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_currency is null or p_currency not in ('KES', 'USD') then raise exception 'invalid_currency' using errcode = 'P0001'; end if;
+  perform 1 from public.businesses b where b.id = v_biz for update;
+  select b.currency into v_now from public.businesses b where b.id = v_biz;
+  if v_now = p_currency then return v_now; end if;
+  if exists (select 1 from public.items i where i.business_id = v_biz and i.price is not null)
+     or exists (select 1 from public.item_variants v join public.items i on i.id = v.item_id where i.business_id = v_biz and v.price is not null) then
+    raise exception 'currency_locked' using errcode = 'P0001';
+  end if;
+  update public.businesses b set currency = p_currency where b.id = v_biz;
+  perform public.write_audit(v_biz, 'currency_updated', 'business', v_biz::text, jsonb_build_object('currency', p_currency));
+  return p_currency;
+end $$;
+revoke all on function public.seller_set_currency(text) from public, anon;
+grant execute on function public.seller_set_currency(text) to authenticated, service_role;
+
+$m_0211_shop_currency$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

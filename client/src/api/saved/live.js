@@ -8,6 +8,7 @@ import { withTiers } from "../flash/tiers.js";
 import { chipsForShops } from "../offers/live.js";
 import { CARD_COLUMNS, MISSING_FUNCTION, failure, flashForItems, itemRow, measuredBy, optionsFor, tiersFor, typeQuantities, unwrap } from "../flash/live.js";
 import { emptyOptions } from "@epicmkt/shared";
+import { deepInKes, isUsdShop, usdReady } from "../shopCurrency.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isLiveId = (id) => UUID.test(String(id ?? ""));
@@ -73,6 +74,7 @@ async function readRows(ids) {
  * `hint.shopIds` is only a head start: a shop the items turn out to need that was not named is read afterwards.
  */
 export async function getSavedLive(ids, hint = {}) {
+  await usdReady();
   const wanted = [...new Set(ids)].filter(isLiveId).slice(0, 200);
   const named = [...new Set(hint.shopIds ?? [])].filter(isLiveId);
 
@@ -129,7 +131,9 @@ export async function getSavedLive(ids, hint = {}) {
       : Number.isFinite(item.regularPrice) ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants) : null;
     const card = cardOfBusiness(business, null);
     cards[business.id] = { ...card, county: business.county ?? "" };
-    const x = extras.get(row.id) ?? {};
+    const raw = extras.get(row.id) ?? {};
+    // A USD shop stores USD amounts: its option and quantity prices are read in shillings.
+    const x = isUsdShop(row.business_id) ? { ...raw, options: deepInKes(raw.options), tiers: deepInKes(raw.tiers) } : raw;
     const options = x.options && Array.isArray(x.options.options) && Array.isArray(x.options.optionVariants) ? { ...emptyOptions(), ...x.options } : emptyOptions();
     const typeQty = modes.get(row.product_type_id) ?? { mode: null, rule: null };
     items[row.id] = withTiers({

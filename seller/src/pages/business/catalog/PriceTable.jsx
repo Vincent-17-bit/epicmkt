@@ -1,3 +1,4 @@
+import { shopCurrency as cur } from "../../../lib/priceEntry.js";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildChanges, changeCount, formatKes, outcome, rowRules, toRows, undoRows } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
@@ -24,7 +25,7 @@ const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, o
       <td className={styles.priceCell}>
         {rules.price.editable ? (
           <label className={styles.priceLabel}>
-            <span className={styles.cur} aria-hidden="true">KES</span>
+            <span className={styles.cur} aria-hidden="true">{cur()}</span>
             <input
               className={styles.input}
               type="text"

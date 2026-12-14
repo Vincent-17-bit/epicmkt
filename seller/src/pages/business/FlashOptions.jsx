@@ -1,10 +1,11 @@
+import { shopCurrency as cur } from "../../lib/priceEntry.js";
 import { useMemo } from "react";
 import { flashOptionTable, flashVariantFields, formatKes } from "@epicmkt/shared";
 import { errorText } from "../../lib/errors.js";
 import ui from "../../styles/ui.module.css";
 import styles from "./flash.module.css";
 
-const TYPES = [["percent", "% off"], ["amount_off", "KES off"], ["sale_price", "Sale price"]];
+const TYPES = [["percent", "% off"], ["amount_off", `${cur()} off`], ["sale_price", "Sale price"]];
 
 /** The fields a sale sends for its options, from the picker state (nothing for an item without options). */
 export const variantFieldsOf = (target, chosen) => flashVariantFields(target, chosen);

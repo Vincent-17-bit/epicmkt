@@ -28,6 +28,8 @@
 
 import { PLAN_FEATURES } from "../../shared/src/constants.js";
 import { normalizeText } from "../../shared/src/utils.js";
+import { scalePrices } from "../../shared/src/currency.js";
+import { currentRate } from "./_lib/rate.js";
 import { isOpenAllDay, statusOf } from "../../shared/src/openState.js";
 import { isListed } from "../../shared/src/availability.js";
 import { EMPTY_FILTERS, countActive } from "../src/lib/productFilters.js";
@@ -89,7 +91,7 @@ async function fromViews() {
       "public_items?select=id,business_id,name,description,section,price,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count,delivery,local_only,blocked_countries&order=created_at.desc,id.asc",
       { max: MAX_ITEMS }
     ),
-    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,country,hours,exceptions,timezone,delivery&order=id"),
+    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,country,currency,hours,exceptions,timezone,delivery&order=id"),
     restAll("public_flash_sales?select=id,item_id,sale_price,starts_at,ends_at,headline&order=id").catch(() => []),
     // The stored scale values of every item's sizes, in one call (migration 0110), so the Size filter keeps working on this path. If the
     // function is missing or slow there are simply no size facets; nothing else changes.
@@ -155,6 +157,8 @@ function buildSnapshot({ items, businesses, truncated }) {
         town: b.town ?? "",
         county: b.county ?? "",
         country: String(b.country ?? "").toUpperCase(),
+        // The shop's own currency, for information. Every amount in this snapshot is already in shillings (see inShillings).
+        currency: b.currency === "USD" ? "USD" : "KES",
         isOpen: false,
         // Open round the clock every day: the "Open 24 hours" filter. Fixed by the weekly hours, so read once here.
         open24: isOpenAllDay(b.hours ?? {}),
@@ -287,6 +291,17 @@ function mergeFacts(snap, facts) {
   }
 }
 
+// A shop that prices in USD stores its amounts in USD. Everything downstream (search, sort, filters, cards) works in shillings, so the
+// amounts are converted here, once, with the current rate; the visitor's own currency switch then shows them in dollars again.
+const MONEY_ROW = ["price", "price_min", "price_max", "sale_price"];
+async function inShillings(parts) {
+  const usd = new Set((parts.businesses ?? []).filter((b) => b.currency === "USD").map((b) => b.id));
+  shopCurrency = new Map([...usd].map((id) => [id, "USD"]));
+  if (usd.size === 0) return parts;
+  shopRate = await currentRate();
+  return { ...parts, items: parts.items.map((r) => (usd.has(r.business_id) ? scalePrices(r, MONEY_ROW, "USD", shopRate) : r)) };
+}
+
 async function build() {
   const started = Date.now();
   let parts;
@@ -299,6 +314,7 @@ async function build() {
     via = "views";
     parts = await fromViews();
   }
+  parts = await inShillings(parts);
   const snap = Object.assign(buildSnapshot(parts), { at: parts.at ?? Date.now() });
   await addSearchFacts(snap);
   if (snap.truncated) console.warn(`[products] catalogue larger than ${MAX_ITEMS} items; newest ${MAX_ITEMS} are served`);
@@ -308,6 +324,9 @@ async function build() {
 
 // Module state lives as long as this instance does. A cold start pays for one build; everything after is memory.
 const state = { snap: null, at: 0, inflight: null };
+// Which shops price in USD, and the rate their amounts were converted at (set by inShillings when the snapshot is built).
+let shopCurrency = new Map();
+let shopRate = 129;
 
 async function snapshot() {
   const age = Date.now() - state.at;
@@ -534,6 +553,10 @@ async function withTierFrom(items) {
     const rows = await rpc("public_items_tier_from", { p_ids: ids }, { timeoutMs: 3_000 });
     if (!Array.isArray(rows) || !rows.length) return items;
     const low = new Map(rows.map((r) => [r.item_id, { price: Number(r.price), minQty: Number(r.min_qty) }]));
+    for (const p of items) {
+      const hit = low.get(p.id);
+      if (hit && shopCurrency.get(p.businessId) === "USD") hit.price = scalePrices({ price: hit.price }, ["price"], "USD", shopRate).price;
+    }
     return items.map((p) => (low.has(p.id) ? { ...p, tierFrom: low.get(p.id) } : p));
   } catch {
     return items;

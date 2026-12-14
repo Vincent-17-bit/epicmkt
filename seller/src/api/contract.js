@@ -107,6 +107,8 @@ export const SELLER_API = [
   "setOfferActive",
   "endOffer",
   "getBusinessFacts",
+  "getCurrency",
+  "setCurrency",
   "getSettings",
   "saveSettings",
   "loginHistory",

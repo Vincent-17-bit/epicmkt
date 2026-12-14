@@ -8,6 +8,7 @@ import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
 import { mediaUrl, businessOf, galleryOf, teamOf, timetableOf, cardOfBusiness, cardBusinessOf, statusCard, entryOf, flashParts, itemOf, pricingOf, cardPricing, rangeOfRow, serviceOf } from "./shape.js";
 import { chipsByItem, chipsForShops, dealsForStore, viewsForItem } from "../offers/live.js";
+import { deepInKes, isUsdShop, rowInKes, usdReady } from "../shopCurrency.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HOUR_MS = 3600000;
@@ -163,8 +164,9 @@ const findBusiness = (ref) => {
 
 const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
 
-const itemRow = (row, business) =>
-  itemOf({
+const itemRow = (source, business) => {
+  const row = rowInKes(source, business?.id ?? source.business_id);
+  return itemOf({
     id: row.id,
     businessId: row.business_id,
     businessSlug: business.slug,
@@ -202,6 +204,7 @@ const itemRow = (row, business) =>
     mediaPaths: row.media,
     createdAt: row.created_at
   });
+};
 
 // The lowest quantity-tier price of each listed item (migration 0176), one call per page of cards: Map(id -> { price, minQty }). A database
 // without the function, or any failure, is "no tier prices": cards keep their unit price.
@@ -292,6 +295,7 @@ const customSizeFor = async (itemId) => {
   } catch { return null; }
 };
 export async function getItemDetail(itemId, { businessId, origin } = {}) {
+  await usdReady();
   if (!isLiveId(itemId)) throw new NotFoundError("Item not found");
   // Round trip 1, all at once: the item, its store (when the caller knows the store's id or slug, which the item page always does), and
   // everything that needs only the item's id. Before, the item came first, then the store, and only then the rest.
@@ -304,9 +308,14 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   const business = knownShop ? await knownShop : unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
   if (!business || business.id !== row.business_id || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
   const item = itemRow(row, business);
+  const usd = isUsdShop(business.id);
   const card = cardOfBusiness(business, origin);
   // Round trip 2: the two that need the first answer (the item's product type, the store's offers). The rest is already on its way or here.
-  const [[{ now, entries }, options, tiers, customSize], typeQty, offers] = await Promise.all([early, typeQuantity(row.product_type_id), viewsForItem(item.id, business.id, card)]);
+  const [[{ now, entries }, rawOptions, rawTiers, rawCustomSize], typeQty, offers] = await Promise.all([early, typeQuantity(row.product_type_id), viewsForItem(item.id, business.id, card)]);
+  // A USD shop stores USD amounts: its option prices, quantity prices and custom-size price are read in shillings.
+  const options = usd ? deepInKes(rawOptions) : rawOptions;
+  const tiers = usd ? deepInKes(rawTiers) : rawTiers;
+  const customSize = usd ? deepInKes(rawCustomSize) : rawCustomSize;
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry
@@ -328,6 +337,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
 }
 
 export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed = null } = {}) {
+  await usdReady();
   const business = await findBusiness(ref);
   if (!business) return [];
   const rows = unwrap(await supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", business.id).order("sort").order("created_at", { ascending: false })) ?? [];
@@ -404,6 +414,7 @@ const similarViaQueries = async ({ seed, base, terms, section, read }) => {
 // qualifies and in what order, so the demo backend and live agree. Listed and public only (the views already hide the rest).
 // Throws on a failed read; the caller turns that into an empty row. `signal` cancels the reads.
 export async function getSimilarItems(itemId, { limit = 12, origin = null, seed: visit = null, signal = null } = {}) {
+  await usdReady();
   if (!isLiveId(itemId)) return [];
   // abortSignal belongs before maybeSingle() / await: it is not available on the builder maybeSingle() returns.
   const read = (query) => (signal ? query.abortSignal(signal) : query);
@@ -505,6 +516,7 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
 // An item nothing goes with (a haircut) is an empty first page, so the section is not shown.
 const RELATED_OWN = 200;
 export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = null, signal = null } = {}) {
+  await usdReady();
   const empty = { items: [], page, pageSize, hasMore: false, total: 0 };
   if (!isLiveId(itemId)) return empty;
   const read = (query) => (signal ? query.abortSignal(signal) : query);
@@ -607,6 +619,7 @@ const fetchPages = async (table, columns, order) => {
 // Every public product of every live store, for the home page. Filtering, sorting and paging happen in the client.
 // Sale pricing is decoration: if the flash sales cannot be read the products still show at their regular price.
 export async function getAllProducts() {
+  await usdReady();
   const [rows, businesses, sizeValues] = await Promise.all([
     fetchPages("public_items", CARD_COLUMNS, [["created_at", false], ["id", true]]),
     fetchPages("public_businesses", "id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone", [["id", true]]),
@@ -676,6 +689,7 @@ const showcaseWindow = async (businessId, pool, rng) => {
 };
 
 export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = Math.random } = {}) {
+  await usdReady();
   const ids = [...new Set(businessIds)].filter(Boolean);
   if (!ids.length) return {};
   const businesses = unwrap(await supabase.from("public_businesses").select("id,slug").in("id", ids)) ?? [];
@@ -697,7 +711,7 @@ export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = M
       {
         total,
         items: rows.filter(isListed).map((row) => {
-          const item = itemRow(row, { slug: slugOf.get(id) });
+          const item = itemRow(row, { id, slug: slugOf.get(id) });
           const entry = sales.get(row.id);
           const pricing = cardPricing(item, entry);
           return { ...item, pricing, ...tierFromOf(lows, row.id), flash: entry ? flashParts(entry, live.now) : null };
@@ -737,6 +751,7 @@ export async function getBusinessLite(ref, origin = null) {
 }
 
 export async function getBusiness(ref, origin = null) {
+  await usdReady();
   categoriesCache ??= getCategories();
   const row = await findBusiness(ref);
   if (!row) throw new NotFoundError("Business not found");

@@ -2,6 +2,7 @@
 import { isLive } from "./flash/mode.js";
 import { mediaUrl } from "./flash/shape.js";
 import { tierFromFor } from "./tierFrom.js";
+import { isUsdShop, rowInKes, usdReady } from "./shopCurrency.js";
 
 const live = () => import("./applications/supabaseClient");
 
@@ -36,7 +37,14 @@ export async function getDepartmentBrowse(department, type, { limit = 24, offset
   const { supabase } = await live();
   const { data, error } = await supabase.rpc("public_department_browse", { p_department: department, p_type: type ?? null, p_limit: limit, p_offset: offset });
   if (error) throw new Error("department_unavailable");
-  const rows = data?.items ?? [];
+  await usdReady();
+  // A USD shop stores USD amounts; cards show shillings.
+  const rows = (data?.items ?? []).map((row) => {
+    const shop = row.business?.id;
+    if (!isUsdShop(shop)) return row;
+    const c = rowInKes({ price: row.price, priceMax: row.priceMax, price_max: row.priceMax }, shop);
+    return { ...row, price: c.price, priceMax: c.price_max };
+  });
   const lows = await tierFromFor(supabase, rows.map((row) => row.id));
   return { ...EMPTY, ...data, items: rows.map((row) => cardOfDepartmentItem(lows.has(row.id) ? { ...row, tierFrom: lows.get(row.id) } : row)) };
 }

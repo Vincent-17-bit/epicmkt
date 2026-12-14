@@ -796,6 +796,16 @@ export const getSubscription = async () => {
     limits: { standard: { photosPerItem: 7, videosPerItem: 1, faqs: 5, activeOffers: 8, options: { axes: 3, values: 20, variants: 60 } }, premium: { photosPerItem: 15, videosPerItem: 3, faqs: 20, activeOffers: null, options: { axes: 3, values: 40, variants: 200 } } },
   };
 };
+let shopCurrency = "KES";
+export const getCurrency = async () => shopCurrency;
+export const setCurrency = async (code) => {
+  writer();
+  await wait();
+  if (code !== "KES" && code !== "USD") throw new ApiError("invalid_currency");
+  if (code !== shopCurrency && [...bill.items].some((i) => i.price !== null && i.price !== undefined)) throw new ApiError("currency_locked");
+  shopCurrency = code;
+  return shopCurrency;
+};
 export const getPaymentOther = async () => ({ country: "KE", other: null });
 export const getPaymentInstructions = async ({ purpose = null, targetPlan = null, category = null } = {}) => {
   signedIn();

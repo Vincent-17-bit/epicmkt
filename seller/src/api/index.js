@@ -7,6 +7,8 @@ const mode = import.meta.env?.VITE_API_MODE;
 const impl = mode === "mock" ? mock : mode === "live" || import.meta.env?.PROD ? live : mock;
 
 export const login = (...a) => impl.login(...a);
+export const getCurrency = (...a) => impl.getCurrency(...a);
+export const setCurrency = (...a) => impl.setCurrency(...a);
 export const getPaymentOther = (...a) => impl.getPaymentOther(...a);
 export const logout = (...a) => impl.logout(...a);
 export const adminAccess = (...a) => impl.adminAccess(...a);

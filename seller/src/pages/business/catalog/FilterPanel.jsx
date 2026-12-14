@@ -1,3 +1,4 @@
+import { shopCurrency as cur } from "../../../lib/priceEntry.js";
 import { AVAILABILITY_OPTIONS, BADGE_OPTIONS, ISSUE_OPTIONS, PRICE_TYPE_OPTIONS, VISIBILITY_OPTIONS } from "@epicmkt/shared";
 import styles from "./catalog.module.css";
 
@@ -42,7 +43,7 @@ export default function FilterPanel({ query, onChange, sections, bounds }) {
       <Group legend="Availability"><Checks name="avail" options={AVAILABILITY_OPTIONS} value={query.avail} onChange={(v) => onChange({ avail: v })} /></Group>
       <Group legend="Visibility"><Checks name="vis" options={VISIBILITY_OPTIONS} value={query.vis} onChange={(v) => onChange({ vis: v })} /></Group>
       <Group legend="Has issues"><Checks name="issues" options={ISSUE_OPTIONS} value={query.issues} onChange={(v) => onChange({ issues: v })} /></Group>
-      <Group legend="Price range (KES)">
+      <Group legend={`Price range (${cur()})`}>
         <div className={styles.rangeFields}>
           <label>
             <span className={styles.sr}>Minimum price</span>

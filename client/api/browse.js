@@ -17,6 +17,8 @@ import * as engine from "../src/api/browse/engine.js";
 import { parseRequest } from "./_lib/browseParams.js";
 import { cached } from "./_lib/redis.js";
 import { configured, rest, restAll, rpc } from "./_lib/supabase.js";
+import { inKes } from "../../shared/src/currency.js";
+import { currentRate } from "./_lib/rate.js";
 
 export const config = { runtime: "edge" };
 
@@ -52,7 +54,7 @@ async function fromViews() {
   const safe = (p) => p.catch(() => []);
   const [rows, items, categoryRows, flash, offers] = await Promise.all([
     restAll(
-      "public_businesses?select=id,slug,name,category_id,plan_key,verification_level,tagline,description,phone,whatsapp,country,county,town,lat,lng,logo_path,cover_path,tags,hours,created_at,exceptions,timezone&order=id"
+      "public_businesses?select=id,slug,name,category_id,plan_key,verification_level,tagline,description,phone,whatsapp,country,currency,county,town,lat,lng,logo_path,cover_path,tags,hours,created_at,exceptions,timezone&order=id"
     ),
     restAll("public_items?select=business_id,price,price_type&order=id"),
     rest("categories?select=id,name,icon,sort,active&active=eq.true&order=sort"),
@@ -82,6 +84,12 @@ async function build() {
     // Visible in the Vercel function logs: if this appears often, the anon role's statement timeout is too short for the snapshot.
     console.warn(`[browse] browse_snapshot failed (${error?.message ?? error}); paging the public views instead`);
     parts = await fromViews();
+  }
+  // A shop that prices in USD stores its amounts in USD; the "from" price is converted to shillings, which is what browse works in.
+  const usd = (parts.rows ?? []).filter((r) => r.currency === "USD");
+  if (usd.length) {
+    const rate = await currentRate();
+    for (const r of usd) if (parts.lowest.has(r.id)) parts.lowest.set(r.id, inKes(parts.lowest.get(r.id), "USD", rate));
   }
   // Media is returned as raw storage paths. The browser turns them into URLs, because it owns the media-host sharding.
   return Object.assign(engine.buildSnapshot({ ...parts, localCategories, mediaUrl: (path) => path ?? null }), { at: parts.at ?? Date.now() });

@@ -67,14 +67,15 @@ export function variantLabel({ options, param }) {
   return String(variant.label || choiceLabel(axes, choice) || "").trim();
 }
 
-export function priceLine(item) {
+export function priceLine(item, currency = "KES") {
   if (!item || item.price === null || item.price === undefined) return item?.price_type === "free" ? "Free" : "";
+  const money = (n) => (currency === "USD" ? `USD ${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : kes(n));
   const price = Number(item.price);
   if (!Number.isFinite(price)) return "";
-  if (item.price_type === "from") return `From ${kes(price)}`;
-  if (item.price_type === "range" && item.price_max != null) return `${kes(price)} to ${kes(item.price_max)}`;
+  if (item.price_type === "from") return `From ${money(price)}`;
+  if (item.price_type === "range" && item.price_max != null) return `${money(price)} to ${money(item.price_max)}`;
   if (item.price_type === "contact") return "";
-  return kes(price);
+  return money(price);
 }
 
 const where = (business) => [business.town, business.county].filter(Boolean).join(", ");
@@ -93,7 +94,8 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
     const named = variantName && variantParam ? `${item.name} (${variantName})` : item.name;
     const shareUrl = variantName && variantParam ? `${canonical}?v=${encodeURIComponent(variantParam)}` : canonical;
     const image = mediaUrl(supabaseUrl, variantPath, cloudName) ?? mediaUrl(supabaseUrl, item.image_paths?.[0], cloudName) ?? mediaUrl(supabaseUrl, business.cover_path, cloudName) ?? mediaUrl(supabaseUrl, business.logo_path, cloudName) ?? fallbackImage;
-    const price = priceLine(item);
+    const currency = business.currency === "USD" ? "USD" : "KES";
+    const price = priceLine(item, currency);
     const about = item.short_description || item.description;
     const lead = [price, about ? clip(about, 110) : ""].filter(Boolean).join(". ");
     const tail = `${business.name}${place ? ` in ${place}` : ""}`;
@@ -112,7 +114,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
             offers: {
               "@type": "Offer",
               url: canonical,
-              priceCurrency: "KES",
+              priceCurrency: currency,
               price: Number(item.price),
               availability: ["unavailable", "out_of_stock"].includes(item.availability) ? "https://schema.org/OutOfStock" : item.availability === "limited_stock" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
               seller

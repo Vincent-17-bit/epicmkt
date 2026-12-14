@@ -1,10 +1,11 @@
+import { shopCurrency as cur } from "../../../lib/priceEntry.js";
 import { OTHER_TYPE_ID, SPEC_DEFAULT_GROUP, specIssues } from "@epicmkt/shared";
 import { rowsOf } from "./editor/typedRows.js";
 
 export const MAX_ROWS = 200;
 export const FIXED_COLUMNS = [
   { key: "name", label: "Name", kind: "text" },
-  { key: "price", label: "Price (KES)", kind: "number" },
+  { key: "price", label: `Price (${cur()})`, kind: "number" },
   { key: "stock", label: "Stock", kind: "number" }
 ];
 

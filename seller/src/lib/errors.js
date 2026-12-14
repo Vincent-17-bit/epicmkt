@@ -64,6 +64,8 @@ const MESSAGES = {
   invalid_label: "Give every item a value for each option type, up to 40 characters.",
   duplicate_combination: "Two items have the same value for every option. Give each item its own combination.",
   has_options: "One of these items already has options. Combine only items that have none.",
+  currency_locked: "This shop already has prices saved in its current currency, so the currency cannot change. Prices are never re-interpreted.",
+  invalid_currency: "Choose KES or USD.",
   item_is_draft: "One of these items is still a draft. Finish it first.",
   price_required: "Every item needs a price before it can be combined.",
   already_merged: "One of these items was already combined into another.",

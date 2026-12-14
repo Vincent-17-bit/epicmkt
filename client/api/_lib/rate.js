@@ -14,3 +14,19 @@ export function parseRate(body) {
   const updated = Number(body.time_last_update_unix);
   return { kesPerUsd: Math.round(rate * 100) / 100, updated: Number.isFinite(updated) && updated > 0 ? updated * 1000 : null };
 }
+
+// The rate for converting a USD shop's amounts to shillings on the server. One lookup an hour per instance; a failed lookup keeps the
+// last good rate, and before any has been read the shared estimate is used.
+let known = { rate: null, at: 0 };
+export async function currentRate({ fetcher = fetch, now = Date.now(), url = RATE_URL, fallback = 129 } = {}) {
+  if (known.rate && now - known.at < 60 * 60 * 1000) return known.rate;
+  try {
+    const res = await fetcher(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(3000) });
+    const parsed = res.ok ? parseRate(await res.json()) : null;
+    if (parsed) known = { rate: parsed.kesPerUsd, at: now };
+  } catch {
+    /* keep the last good rate */
+  }
+  return known.rate ?? fallback;
+}
+export const resetRateForTests = () => { known = { rate: null, at: 0 }; };

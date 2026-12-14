@@ -1,3 +1,4 @@
+import { shopCurrency as cur, useShopCurrency } from "../../lib/priceEntry.js";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -237,7 +238,7 @@ function OfferForm({ initial, id, items, quota, now, onDone, onCancel }) {
         )}
         <label className={styles.radio}><input type="checkbox" checked={Boolean(form.conditions.newCustomersOnly)} onChange={(e) => setForm((f) => ({ ...f, conditions: { ...f.conditions, newCustomersOnly: e.target.checked || undefined } }))} />New customers only</label>
         <div className={ui.field}>
-          <label className={ui.label} htmlFor="of-min">{store ? "Minimum order, KES (optional)" : "Minimum spend, KES (optional)"}</label>
+          <label className={ui.label} htmlFor="of-min">{store ? `Minimum order, ${cur()} (optional)` : `Minimum spend, ${cur()} (optional)`}</label>
           <input id="of-min" className={ui.input} type="number" inputMode="numeric" min="1" value={form.minSpend} onChange={(e) => setField("minSpend", e.target.value)} />
         </div>
       </fieldset>
@@ -324,7 +325,7 @@ function OfferRow({ offer, items, now, onEdit, onChanged }) {
   );
 }
 
-export default function Offers() {
+function OffersPage() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(null);
   useServerClock();
@@ -388,3 +389,17 @@ export default function Offers() {
 }
 
 const phaseOpen = (o, now) => offerPhase(o, now) !== "ended";
+
+// Sale and offer amounts are not yet shown in dollars to visitors, so a shop that prices in USD cannot create them yet.
+export default function Offers() {
+  const currency = useShopCurrency();
+  if (currency === "USD") {
+    return (
+      <section>
+        <h1>Offers</h1>
+        <p className={ui.muted} role="note">Offers are not available while this shop prices in USD. They work for shops that price in KES.</p>
+      </section>
+    );
+  }
+  return <OffersPage />;
+}

@@ -1,7 +1,7 @@
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { formatKes } from "./utils.js";
-import { entryToKes, kesToEntry, moneyIn, otherCurrencyNote, DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
+import { moneyIn, otherCurrencyNote, DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
 
 afterEach(resetCurrencyForTests);
 
@@ -55,27 +55,37 @@ describe("display currency", () => {
 });
 
 
-it("typing in dollars stores shillings to the cent; typing in shillings changes nothing", () => {
-  assert.equal(entryToKes("10", "USD", 129), "1290");
-  assert.equal(entryToKes("1,000.50", "USD", 129), "129064.5");
-  assert.equal(entryToKes("0.01", "USD", 129), "1.29");
-  assert.equal(entryToKes("50.40", "KES", 129), "50.40");
-  assert.equal(entryToKes("abc", "USD", 129), "abc", "not an amount: left for validation");
-  assert.equal(entryToKes("", "USD", 129), "");
-});
-
-it("stored shillings read back in dollars with cents", () => {
-  assert.equal(kesToEntry("1290", "USD", 129), "10.00");
-  assert.equal(kesToEntry("1290", "KES", 129), "1290");
-  assert.equal(kesToEntry("", "USD", 129), "");
-  assert.equal(kesToEntry("x", "USD", 129), "x");
-});
-
-it("the other-currency readout", () => {
+it("the readout shows the other currency", () => {
   assert.equal(otherCurrencyNote("1290", "KES", 129), "≈ USD 10.00");
   assert.equal(otherCurrencyNote("50.40", "KES", 129), "≈ USD 0.39");
-  assert.equal(otherCurrencyNote("1290.50", "USD", 129), "≈ KES 1,290.50");
+  assert.equal(otherCurrencyNote("10", "USD", 129), "≈ KES 1,290");
+  assert.equal(otherCurrencyNote("10.50", "USD", 129), "≈ KES 1,354.50");
   assert.equal(otherCurrencyNote("", "KES", 129), "");
   assert.equal(otherCurrencyNote("0", "KES", 129), "");
-  assert.equal(moneyIn(1290, "KES", 129), "KES 1,290");
+  assert.equal(moneyIn(1290, "KES"), "KES 1,290");
+});
+
+import { inKes, scalePrices, setStoredCurrency, getStoredCurrency } from "./currency.js";
+
+describe("shop currency", () => {
+  it("converts a USD shop's amounts to shillings to the cent and leaves KES alone", () => {
+    assert.equal(inKes(10, "USD", 129.35), 1293.5);
+    assert.equal(inKes("12.34", "USD", 129), 1591.86);
+    assert.equal(inKes(50.4, "KES", 129), 50.4);
+    assert.equal(inKes(null, "USD", 129), null);
+    assert.equal(inKes("", "USD", 129), "");
+  });
+  it("scales only the named fields, and only for a USD shop", () => {
+    const row = { price: 10, sale_price: 8, unit: "kg", id: 5 };
+    assert.deepEqual(scalePrices(row, ["price", "sale_price", "missing"], "USD", 100), { price: 1000, sale_price: 800, unit: "kg", id: 5 });
+    assert.equal(scalePrices(row, ["price"], "KES", 100), row);
+  });
+  it("shows seller amounts as stored when the stored currency is the display currency", () => {
+    setStoredCurrency("USD");
+    setDisplayCurrency("USD");
+    assert.equal(getStoredCurrency(), "USD");
+    assert.equal(formatKes(10.5), "USD 10.50");
+    setDisplayCurrency("KES");
+    assert.equal(formatKes(10), "KES 1,290");
+  });
 });
