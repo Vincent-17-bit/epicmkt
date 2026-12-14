@@ -7,6 +7,7 @@ import { invalidateFlash } from "../lib/flashSync.js";
 
 const MINUTE = 60000;
 const CLOCK_SYNC_MS = 5 * MINUTE;
+const WAKE_SYNC_GAP_MS = MINUTE;
 const RETRY_MS = 2000;
 
 export function useServerNow() {
@@ -78,8 +79,15 @@ export function useServerClockSync() {
     // The flash-sales answer carries the server's time, so the first screen is right without this call. It was the last link in the
     // chain of requests that the first paint waited on; it now runs once the page has gone quiet.
     const first = typeof requestIdleCallback === "function" ? requestIdleCallback(() => syncServerTime(), { timeout: 2500 }) : window.setTimeout(syncServerTime, 1500);
+    // Coming back to the tab (or switching windows) fires visibilitychange each time. The clock drifts by milliseconds, not by
+    // the minute, so a re-sync within WAKE_SYNC_GAP_MS of the last one is skipped: one request instead of one per tab switch.
+    let last = Date.now();
     const sync = () => {
-      if (document.visibilityState === "visible") syncServerTime();
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - last < WAKE_SYNC_GAP_MS) return;
+      last = now;
+      syncServerTime();
     };
     const timer = window.setInterval(sync, CLOCK_SYNC_MS);
     document.addEventListener("visibilitychange", sync);
