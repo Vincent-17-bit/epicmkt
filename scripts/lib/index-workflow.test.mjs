@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 const file = new URL("../../.github/workflows/index-images.yml", import.meta.url);
 const text = await readFile(file, "utf8");
 
-test("runs every night and can be started by hand", () => {
-  assert.match(text, /schedule:\s*\n\s*- cron: "\d+ \d+ \* \* \*"/);
+test("runs every six hours, off the top of the hour, and can be started by hand", () => {
+  assert.match(text, /schedule:\s*\n\s*- cron: "17 \*\/6 \* \* \*"/);
   assert.match(text, /workflow_dispatch:/);
 });
 
