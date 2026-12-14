@@ -1,6 +1,6 @@
 // Embeds product photos for image search. Run after deploys and on a schedule; safe to run twice.
 //
-//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200] [--augment] [--drop-augmented]
+//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200] [--augment] [--drop-augmented] [--prune]
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
 import { createClient } from "@supabase/supabase-js";
@@ -8,6 +8,7 @@ import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL, indexImages } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
 import { addAugmentations, planAugmentation, trimAugmentation } from "./lib/image-augment.mjs";
+import { runPrune } from "./lib/image-prune.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -99,3 +100,16 @@ if (augmented || dropAugmented) {
     console.log(`augmented: ${result.saved} copies saved, ${result.failed} skipped, ${dropped.length} trimmed`);
   }
 }
+
+const gone = await runPrune({
+  embeddings: await pages("item_image_embeddings", "item_id,image_path", ["item_id", "image_path"]),
+  media: await pages("item_media", "item_id,kind,path", ["item_id", "path"]),
+  apply: process.argv.includes("--prune"),
+  remove: async (row) => {
+    const { error } = await db.from("item_image_embeddings").delete().eq("item_id", row.item_id).eq("image_path", row.image_path);
+    if (error) throw new Error(error.message);
+  }
+});
+if (gone.blocked) console.log(`prune: ${gone.blocked}`);
+else if (gone.removed) console.log(`prune: removed ${gone.removed} embeddings of photos that no longer exist`);
+else if (gone.stale) console.log(`prune: ${gone.stale} embeddings belong to photos that no longer exist. Run again with --prune to remove them`);
