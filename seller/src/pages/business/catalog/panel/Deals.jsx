@@ -1,6 +1,7 @@
+import { useMoney } from "../../../../lib/money.js";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { flashPhase, flashPrice, formatKes, offerHeadline, offerLabel, offerPhase } from "@epicmkt/shared";
+import { flashPhase, flashPrice, offerHeadline, offerLabel, offerPhase } from "@epicmkt/shared";
 import { Deals as DealResults } from "../ItemInsights.jsx";
 import * as api from "../../../../api/index.js";
 import { errorText } from "../../../../lib/errors.js";
@@ -12,6 +13,7 @@ import { timeLeft } from "./timeLeft.js";
 const PHASE = { live: "Live", scheduled: "Scheduled", paused: "Paused" };
 
 export default function Deals({ item }) {
+  const { fmt } = useMoney();
   const now = useServerNow();
   const sales = useQuery({ queryKey: ["flash-sales"], queryFn: api.listFlashSales });
   const offers = useQuery({ queryKey: ["offers"], queryFn: api.listOffers });
@@ -46,7 +48,7 @@ export default function Deals({ item }) {
                   <strong>Flash sale{s.headline ? `: ${s.headline}` : ""}</strong>
                   <span className={styles.chip}>{PHASE[phase]}</span>
                 </div>
-                {sale !== null && <span>{formatKes(item.price)} down to {formatKes(sale)}</span>}
+                {sale !== null && <span>{fmt(item.price)} down to {fmt(sale)}</span>}
                 <span className={styles.muted}>{phase === "scheduled" ? "Starts soon. " : ""}{timeLeft(s.endsAt, now)}</span>
               </li>
             );

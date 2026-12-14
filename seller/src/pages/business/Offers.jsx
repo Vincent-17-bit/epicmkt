@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { OfferChip, Offers as OfferTickets } from "@epicmkt/ui";
 import {
-  OFFER_DAYS, OFFER_DAY_NAMES, conditionsText, dealOf, formatDateTime, formatKes, getUserTimeZone, kindsFor, localInputToUtcIso, offerHeadline, offerLabel, offerPhase, offerQuota, offerScope, recipesFor, utcToLocalInput, validateOffer, zoneLabel,
+  OFFER_DAYS, OFFER_DAY_NAMES, conditionsText, dealOf, formatDateTime, getUserTimeZone, kindsFor, localInputToUtcIso, offerHeadline, offerLabel, offerPhase, offerQuota, offerScope, recipesFor, utcToLocalInput, validateOffer, zoneLabel,
 } from "@epicmkt/shared";
 import * as api from "../../api/index.js";
 import { mediaUrl } from "../../api/shape.js";
@@ -12,6 +12,8 @@ import { errorText } from "../../lib/errors.js";
 import { useRealtime } from "../../lib/useRealtime.js";
 import { useServerClock, useServerNow } from "../../lib/useServerNow.js";
 import Intro from "../../components/Intro.jsx";
+import { useMoney } from "../../lib/money.js";
+import PriceInput from "../../components/PriceInput.jsx";
 import ui from "../../styles/ui.module.css";
 import styles from "./offers.module.css";
 
@@ -51,7 +53,11 @@ const toInput = (f) => {
   };
 };
 
+// Offers are in whole shillings: a dollar amount is converted and rounded to the nearest shilling.
+const wholeKes = (text) => { const n = Number(text); return text === "" || !Number.isFinite(n) ? "" : Math.round(n); };
+
 function Field({ field, config, set }) {
+  const { entry } = useMoney();
   const kind = config;
   if (field.showFor && !field.showFor.includes(kind.rewardType)) return null;
   const id = `of-${field.key}`;
@@ -79,6 +85,14 @@ function Field({ field, config, set }) {
         ))}
         {tiers.length < 4 && <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => set("tiers", [...tiers, { qty: (tiers.at(-1)?.qty ?? 1) + 3, percent: Math.min(99, (tiers.at(-1)?.percent ?? 0) + 5) }])}>Add a tier</button>}
       </fieldset>
+    );
+  }
+  if (field.prefix === "KES") {
+    return (
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor={id}>{`${field.label} (${entry})`}</label>
+        <PriceInput id={id} className={ui.input} placeholder={field.placeholder} value={value === "" ? "" : String(value)} onValue={(text) => set(field.key, wholeKes(text))} />
+      </div>
     );
   }
   return (
@@ -112,6 +126,7 @@ function Preview({ form, items, now }) {
 }
 
 function OfferForm({ initial, id, items, quota, now, onDone, onCancel }) {
+  const { fmt, entry } = useMoney();
   const [form, setForm] = useState(initial);
   const [q, setQ] = useState("");
   const [error, setError] = useState("");
@@ -197,7 +212,7 @@ function OfferForm({ initial, id, items, quota, now, onDone, onCancel }) {
               const entry = form.items.find((e) => e.itemId === i.id);
               return (
                 <li key={i.id} className={styles.pick}>
-                  <label className={styles.radio}><input type="checkbox" checked={Boolean(entry)} onChange={() => toggleItem(i.id)} />{i.name}<span className={ui.muted}>{i.price > 0 ? formatKes(i.price) : ""}</span></label>
+                  <label className={styles.radio}><input type="checkbox" checked={Boolean(entry)} onChange={() => toggleItem(i.id)} />{i.name}<span className={ui.muted}>{i.price > 0 ? fmt(i.price) : ""}</span></label>
                   {entry && form.kind === "bundle" && (
                     <select className={ui.input} aria-label={`Role of ${i.name}`} value={entry.role} onChange={(e) => setRole(i.id, e.target.value)}>
                       <option value="main">Main product</option>
@@ -237,8 +252,8 @@ function OfferForm({ initial, id, items, quota, now, onDone, onCancel }) {
         )}
         <label className={styles.radio}><input type="checkbox" checked={Boolean(form.conditions.newCustomersOnly)} onChange={(e) => setForm((f) => ({ ...f, conditions: { ...f.conditions, newCustomersOnly: e.target.checked || undefined } }))} />New customers only</label>
         <div className={ui.field}>
-          <label className={ui.label} htmlFor="of-min">{store ? "Minimum order, KES (optional)" : "Minimum spend, KES (optional)"}</label>
-          <input id="of-min" className={ui.input} type="number" inputMode="numeric" min="1" value={form.minSpend} onChange={(e) => setField("minSpend", e.target.value)} />
+          <label className={ui.label} htmlFor="of-min">{store ? `Minimum order, ${entry} (optional)` : `Minimum spend, ${entry} (optional)`}</label>
+          <PriceInput id="of-min" className={ui.input} value={form.minSpend === "" || form.minSpend === null ? "" : String(form.minSpend)} onValue={(text) => setField("minSpend", wholeKes(text))} />
         </div>
       </fieldset>
 

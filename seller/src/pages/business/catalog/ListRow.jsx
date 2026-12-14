@@ -1,9 +1,11 @@
+import { useMoney } from "../../../lib/money.js";
 import { mediaUrl } from "../../../api/shape.js";
 import { priceText } from "./cardItem.js";
 import { Actions, Chips, Ribbon, Signals } from "./parts.jsx";
 import styles from "./catalog.module.css";
 
 export default function ListRow({ item, selected, current, handlers, canMove, isFirst, isLast, busy, drag }) {
+  const { fmt } = useMoney();
   const src = mediaUrl(item.imagePaths?.[0]);
   return (
     <li
@@ -22,7 +24,7 @@ export default function ListRow({ item, selected, current, handlers, canMove, is
         <button type="button" className={styles.rowName} onClick={() => handlers.open(item.id)} aria-haspopup="dialog">{item.name}</button>
         {item.shortDescription && <span className={styles.rowBlurb} data-testid="row-blurb">{item.shortDescription}</span>}
         <span className={styles.rowMeta}>
-          <span>{priceText(item)}</span>
+          <span>{priceText(item, fmt)}</span>
           {item.brand && <span>{item.brand}</span>}
           {item.packSize && <span>{item.packSize}</span>}
           {item.section && <span>{item.section}</span>}

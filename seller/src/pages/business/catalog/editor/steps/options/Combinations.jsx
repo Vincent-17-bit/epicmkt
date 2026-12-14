@@ -1,16 +1,19 @@
 import { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrashCan } from "@fortawesome/free-solid-svg-icons";
-import { OPTION_LIMITS, SPEC_GROUPS, TIER_LIMITS, formatKes as kes, liveRows, priceWarnings, rowKeyOf, setDefault, setRow, setSold, summarize, summaryText } from "@epicmkt/shared";
+import { OPTION_LIMITS, SPEC_GROUPS, TIER_LIMITS, liveRows, priceWarnings, rowKeyOf, setDefault, setRow, setSold, summarize, summaryText } from "@epicmkt/shared";
+import { useMoney } from "../../../../../../lib/money.js";
+import PriceInput from "../../../../../../components/PriceInput.jsx";
 import PriceTools from "./PriceTools.jsx";
 import ed from "../../editor.module.css";
 import s from "./options.module.css";
 
-const formatKes = (n) => kes(n, { decimals: 0 });
 const labelOf = (options, choice) => options.axes.map((a) => a.values.find((v) => v.id === choice[a.key])?.label).filter(Boolean).join(" / ");
 
 // The tiles: what the seller is putting on sale, at a glance. One sentence for screen readers, announced politely when it changes.
 export function SummaryTiles({ options, itemPrice }) {
+  const { fmt } = useMoney();
+  const formatKes = (n) => fmt(n, { decimals: 0 });
   const sum = summarize(options, itemPrice);
   return (
     <div role="status" aria-live="polite">
@@ -26,6 +29,8 @@ export function SummaryTiles({ options, itemPrice }) {
 
 // One row per combination. This list is the single source of truth: prices, stock, "Not sold" and the default all live here.
 export default function Combinations({ options, set, errors = {}, announce, itemPrice, itemUnit = "", hidePrice = false, tiersAllowed = false }) {
+  const { entry, fmt } = useMoney();
+  const formatKes = (n) => fmt(n, { decimals: 0 });
   const uid = useId();
   const rows = liveRows(options);
   if (rows.length === 0) return null;
@@ -38,7 +43,7 @@ export default function Combinations({ options, set, errors = {}, announce, item
         <p className={s.hint}>{sum.notSold > 0 ? `${sum.notSold} not sold` : "Every combination is on sale"}</p>
       </div>
       <p className={s.hint}>
-        {hidePrice ? "Prices are set above. " : `Leave a price empty to use the item price${itemPrice ? ` (KES ${itemPrice})` : ""}. `}Leave stock empty if you do not count it; at 0 the combination shows as sold out.
+        {hidePrice ? "Prices are set above. " : `Leave a price empty to use the item price${itemPrice ? ` (${fmt(itemPrice)})` : ""}. `}Leave stock empty if you do not count it; at 0 the combination shows as sold out.
       </p>
       {!hidePrice && <PriceTools options={options} set={set} announce={announce} />}
       {errors.rows && <p className={ed.error} data-focus="opt-rows" tabIndex={-1}>{errors.rows}</p>}
@@ -50,7 +55,7 @@ export default function Combinations({ options, set, errors = {}, announce, item
           const cell = (f, label, props = {}, wide = false) => (
             <label className={wide ? `${s.cell} ${s.cellWide}` : s.cell}>
               <span aria-hidden="true">{label}</span>
-              <input data-focus={`opt-row:${key}:${f}`} aria-label={`${name} ${label.toLowerCase()}`} value={r[f]} disabled={!r.sold} autoComplete="off" aria-invalid={err(f) ? "true" : undefined} onChange={(e) => set(setRow(options, key, { [f]: e.target.value }))} {...props} />
+              {f === "price" || f === "salePrice" ? <PriceInput data-focus={`opt-row:${key}:${f}`} aria-label={`${name} ${label.toLowerCase()}`} value={r[f]} disabled={!r.sold} autoComplete="off" aria-invalid={err(f) ? "true" : undefined} onValue={(text) => set(setRow(options, key, { [f]: text }))} {...props} /> : <input data-focus={`opt-row:${key}:${f}`} aria-label={`${name} ${label.toLowerCase()}`} value={r[f]} disabled={!r.sold} autoComplete="off" aria-invalid={err(f) ? "true" : undefined} onChange={(e) => set(setRow(options, key, { [f]: e.target.value }))} {...props} />}
               {err(f) && <span className={s.cellError} role="alert">{err(f)}</span>}
             </label>
           );
@@ -101,7 +106,7 @@ export default function Combinations({ options, set, errors = {}, announce, item
                         return (
                           <li key={i} className={s.specRow}>
                             <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tf${i}`}>From quantity</label><input id={`${uid}-${key}-tf${i}`} className={ed.input} inputMode="numeric" value={t.from} maxLength={7} autoComplete="off" aria-label={`${name} tier ${i + 1} from quantity`} onChange={(e) => edit({ from: e.target.value })} /></div>
-                            <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tp${i}`}>Price each (KES)</label><input id={`${uid}-${key}-tp${i}`} className={ed.input} inputMode="numeric" value={t.price} maxLength={10} autoComplete="off" aria-label={`${name} tier ${i + 1} price each`} onChange={(e) => edit({ price: e.target.value })} /></div>
+                            <div className={ed.field}><label className={ed.label} htmlFor={`${uid}-${key}-tp${i}`}>Price each ({entry})</label><PriceInput id={`${uid}-${key}-tp${i}`} className={ed.input} value={t.price} maxLength={10} autoComplete="off" aria-label={`${name} tier ${i + 1} price each`} onValue={(text) => edit({ price: text })} /></div>
                             <button type="button" className={s.chipBtn} style={{ inlineSize: "var(--tap)", blockSize: "var(--tap)" }} aria-label={`Remove quantity price ${i + 1} for ${name}`} onClick={() => set(setRow(options, key, { tiers: r.tiers.filter((_, n) => n !== i) }))}><FontAwesomeIcon icon={faTrashCan} aria-hidden="true" /></button>
                           </li>
                         );

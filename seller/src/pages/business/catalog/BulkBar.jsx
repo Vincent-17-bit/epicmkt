@@ -1,14 +1,16 @@
 import { useMemo, useState } from "react";
-import { AVAILABILITY_OPTIONS, DB_AVAILABILITY, formatKes, previewPriceChange, ROUNDING_RULE, validatePercent } from "@epicmkt/shared";
+import { AVAILABILITY_OPTIONS, DB_AVAILABILITY, previewPriceChange, ROUNDING_RULE, validatePercent } from "@epicmkt/shared";
+import { useMoney } from "../../../lib/money.js";
 import Modal from "./Modal.jsx";
 import { useProductTypes } from "./editor/steps/useProductTypes.js";
 import { priceText } from "./cardItem.js";
 import styles from "./catalog.module.css";
 
 const DB_OPTIONS = AVAILABILITY_OPTIONS.filter((o) => DB_AVAILABILITY.includes(o.key));
-const kes = (n) => (n === null || n === undefined ? "none" : formatKes(n));
 
 export function PriceDialog({ open, items, onClose, onApply }) {
+  const { fmt } = useMoney();
+  const kes = (n) => (n === null || n === undefined ? "none" : fmt(n));
   const [percent, setPercent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

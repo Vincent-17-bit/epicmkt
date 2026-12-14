@@ -13,12 +13,13 @@ export const cardItemOf = (item) => {
   return { id: item.id, name: item.name, imageUrl: mediaUrl(item.imagePaths?.[0]), pricing, availability: item.availability, stockLeft };
 };
 
-export const priceText = (item) => {
+// `fmt` shows a shilling amount in the dashboard currency (useMoney().fmt); by default shillings.
+export const priceText = (item, fmt = formatKes) => {
   if (item.priceType === "free") return "Free";
   if (item.priceType === "contact" || typeof item.price !== "number") return "Contact for price";
-  if (item.priceType === "from") return `From ${formatKes(item.price)}`;
-  if (item.priceType === "range") return `${formatKes(item.price)} to ${formatKes(item.priceMax ?? item.price)}`;
-  return formatKes(item.price);
+  if (item.priceType === "from") return `From ${fmt(item.price)}`;
+  if (item.priceType === "range") return `${fmt(item.price)} to ${fmt(item.priceMax ?? item.price)}`;
+  return fmt(item.price);
 };
 
 export const readDevicePref = (key, fallback, allowed) => {

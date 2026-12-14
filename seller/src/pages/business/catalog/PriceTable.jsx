@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildChanges, changeCount, formatKes, outcome, rowRules, toRows, undoRows } from "@epicmkt/shared";
+import { buildChanges, changeCount, outcome, rowRules, toRows, undoRows } from "@epicmkt/shared";
+import { useMoney } from "../../../lib/money.js";
+import PriceInput from "../../../components/PriceInput.jsx";
 import * as api from "../../../api/index.js";
 import { errorText } from "../../../lib/errors.js";
 import Modal from "./Modal.jsx";
@@ -10,6 +12,7 @@ const plain = (n) => (n === null || n === undefined ? "" : String(n));
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, onEnter }) {
+  const { entry, fmt } = useMoney();
   const rules = rowRules(item);
   const inStock = draft?.inStock ?? rules.stock.inStock;
   const changed = Boolean(draft) && (draft.price !== undefined || draft.inStock !== undefined);
@@ -24,15 +27,13 @@ const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, o
       <td className={styles.priceCell}>
         {rules.price.editable ? (
           <label className={styles.priceLabel}>
-            <span className={styles.cur} aria-hidden="true">KES</span>
-            <input
+            <span className={styles.cur} aria-hidden="true">{entry}</span>
+            <PriceInput
               className={styles.input}
-              type="text"
-              inputMode="decimal"
               autoComplete="off"
               data-price={item.id}
               value={draft?.price ?? plain(item.price)}
-              onChange={(e) => onPrice(item.id, e.target.value)}
+              onValue={(text) => onPrice(item.id, text)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter(item.id); } }}
               aria-label={`Price for ${item.name}`}
               aria-invalid={Boolean(error)}
@@ -41,7 +42,7 @@ const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, o
           </label>
         ) : (
           <span className={styles.locked}>
-            {item.price !== null && item.price !== undefined ? formatKes(item.price) : "No price"}
+            {item.price !== null && item.price !== undefined ? fmt(item.price) : "No price"}
             <small>{rules.price.reason}</small>
           </span>
         )}
@@ -71,6 +72,7 @@ const Row = memo(function Row({ item, draft, error, failure, onPrice, onStock, o
 });
 
 export default function PriceTable({ items, refresh }) {
+  const { fmt } = useMoney();
   const [drafts, setDrafts] = useState(() => new Map());
   const [failures, setFailures] = useState(() => new Map());
   const [review, setReview] = useState(false);
@@ -243,7 +245,7 @@ export default function PriceTable({ items, refresh }) {
               {changes.map((c) => (
                 <tr key={c.id}>
                   <td>{c.name}</td>
-                  <td>{c.price ? `${formatKes(c.price.from)} to ${formatKes(c.price.to)}` : "No change"}</td>
+                  <td>{c.price ? `${fmt(c.price.from)} to ${fmt(c.price.to)}` : "No change"}</td>
                   <td>{c.stock ? `${c.stock.from ? "In stock" : "Out"} to ${c.stock.to ? "in stock" : "out"}` : "No change"}</td>
                 </tr>
               ))}

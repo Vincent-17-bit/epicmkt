@@ -536,7 +536,7 @@ textarea.input { min-block-size: 7rem; max-block-size: 60dvh; resize: vertical; 
 .input[readonly] { background: var(--surface-2); color: var(--text-muted, var(--text)); cursor: default; }
 
 /* Typing prices in shillings or dollars */
-.currencySwitch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; font-size: 0.875rem; color: var(--text-muted, #5b6470); }
-.currencyOn, .currencyOff { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border, #d0d5dd); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.currencyOn { background: var(--brand, #0b5fff); border-color: var(--brand, #0b5fff); color: #fff; }
+.currencySwitch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; font-size: 0.875rem; color: var(--text-muted); }
+.currencyOn, .currencyOff { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.currencyOn { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .rateNote { flex-basis: 100%; font-size: 0.8125rem; }

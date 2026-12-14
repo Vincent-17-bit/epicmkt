@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { mediaUrl } from "../api/shape.js";
 import { adminBusinessesUrl, clearAdminAccess, getAdminAccess } from "../lib/adminAccess.js";
 import { initialsOf } from "../lib/initials.js";
+import CurrencyChip from "./CurrencyChip.jsx";
 import ui from "../styles/ui.module.css";
 import styles from "./Layout.module.css";
 
@@ -220,6 +221,7 @@ export default function Layout() {
         </nav>
         {more && <button type="button" className={styles.scrim} tabIndex={-1} aria-hidden="true" onClick={() => setMore(false)} />}
         <div className={styles.tools}>
+          {!suspended && <CurrencyChip />}
           <button type="button" className={styles.iconBtn} onClick={toggle} aria-pressed={theme === "dark"} aria-label="Dark theme">
             <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} aria-hidden="true" />
             <span className="sr-only">{theme === "dark" ? "Light" : "Dark"}</span>

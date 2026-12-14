@@ -1,3 +1,4 @@
+import { useMoney } from "../../../../lib/money.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +37,7 @@ function Skeleton() {
 }
 
 export default function ItemPanel() {
+  const { fmt } = useMoney();
   const ctx = useOutletContext();
   const { itemId } = useParams();
   const navigate = useNavigate();
@@ -169,7 +171,7 @@ export default function ItemPanel() {
           <h2 id="panel-title" className={styles.title} tabIndex={-1}>{item ? item.name : "Item"}</h2>
           {item && (
             <p className={styles.sub}>
-              <span>{priceText(item)}</span>
+              <span>{priceText(item, fmt)}</span>
               <span className={`${styles.chip} ${reason.showing ? styles.chipOk : ""}`} data-testid="panel-status">{CHIP[reason.code] ?? "Hidden"}</span>
             </p>
           )}

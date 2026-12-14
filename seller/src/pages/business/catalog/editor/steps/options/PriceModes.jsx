@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from "react";
-import { collapseToPriceAxes, formatKes as kes, groupPrice, inferPriceAxes, setUnitsByAxis, groupSold, liveRows, priceIssues, priceLayout, rowKeyOf, setBasePlusDifference, setGroupPrice, setGroupSold, setRelativePrice, summarize } from "@epicmkt/shared";
+import { collapseToPriceAxes, groupPrice, inferPriceAxes, setUnitsByAxis, groupSold, liveRows, priceIssues, priceLayout, rowKeyOf, setBasePlusDifference, setGroupPrice, setGroupSold, setRelativePrice, summarize } from "@epicmkt/shared";
+import { useMoney } from "../../../../../../lib/money.js";
+import PriceInput from "../../../../../../components/PriceInput.jsx";
 import ed from "../../editor.module.css";
 import s from "./options.module.css";
 
-const formatKes = (n) => kes(n, { decimals: 0 });
 const valueLabel = (axis, id) => axis.values.find((v) => v.id === id)?.label ?? id;
 const nameOf = (options) => (r) => options.axes.map((a) => valueLabel(a, r.choice[a.key])).join(" ");
 
@@ -11,6 +12,8 @@ const nameOf = (options) => (r) => options.axes.map((a) => valueLabel(a, r.choic
 // One option -> a list; two -> a grid (or base + difference); three or more -> the full table of combinations below.
 // Everything is stored per combination as one absolute price, so nothing downstream (flash, totals, filters) changes.
 export default function PriceModes({ options, set, announce, itemPrice, itemUnit = "", priceAxes, setPriceAxes, errors = {} }) {
+  const { entry, fmt } = useMoney();
+  const formatKes = (n) => fmt(n, { decimals: 0 });
   const uid = useId();
   const box = useRef(null);
   const [view, setView] = useState("grid");
@@ -55,7 +58,7 @@ export default function PriceModes({ options, set, announce, itemPrice, itemUnit
     if (!groupSold(options, chosen, choice)) {
       return <button type="button" className={s.notSold} data-price-group={`${uid}:${gkey}`} aria-label={`${label.replace(/ price$/, "")} is not sold. Put back on sale.`} onClick={() => { set(setGroupSold(options, chosen, choice, true)); announce(`${label.replace(/ price$/, "")} back on sale.`); }}>Not sold</button>;
     }
-    return <input data-price-group={`${uid}:${gkey}`} className={s.priceInput} inputMode="decimal" autoComplete="off" aria-label={label} value={groupPrice(options, chosen, choice)} onChange={(e) => put(choice, e.target.value)} {...extra} />;
+    return <PriceInput data-price-group={`${uid}:${gkey}`} className={s.priceInput} autoComplete="off" aria-label={label} value={groupPrice(options, chosen, choice)} onValue={(text) => put(choice, text)} {...extra} />;
   };
 
   const [a1, a2] = chosen.map(axisOf); // list: a1 is the only one. grid: a1 across, a2 down.
@@ -81,13 +84,13 @@ export default function PriceModes({ options, set, announce, itemPrice, itemUnit
       )}
 
       {priceAxes !== null && layout === "single" && (
-        <label className={s.cell}><span>Price for every combination (KES)</span>{input({}, "Price for every combination (KES)")}</label>
+        <label className={s.cell}><span>Price for every combination ({entry})</span>{input({}, `Price for every combination (${entry})`)}</label>
       )}
 
       {layout === "list" && (
         <ul className={s.priceList} aria-label={`Price by ${a1.label}`}>
           {a1.values.map((v) => (
-            <li key={v.id} className={s.priceRow}><span>{v.label}</span><span className={s.kes}>KES</span>{input({ [a1.key]: v.id }, `${v.label} price`)}</li>
+            <li key={v.id} className={s.priceRow}><span>{v.label}</span><span className={s.kes}>{entry}</span>{input({ [a1.key]: v.id }, `${v.label} price`)}</li>
           ))}
         </ul>
       )}
@@ -100,7 +103,7 @@ export default function PriceModes({ options, set, announce, itemPrice, itemUnit
         <div className={s.quick} role="group" aria-label="Set one price from another">
           <label className={s.cell}><span>Set</span><select className={s.priceInput} value={rel.value || a1.values[1].id} onChange={(e) => setRel({ ...rel, value: e.target.value })}>{a1.values.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select></label>
           <label className={s.cell}><span>equal to</span><select className={s.priceInput} value={rel.from || a1.values[0].id} onChange={(e) => setRel({ ...rel, from: e.target.value })}>{a1.values.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select></label>
-          <label className={s.cell}><span>plus or minus (KES)</span><input className={s.priceInput} inputMode="decimal" autoComplete="off" placeholder="-1000" value={rel.delta} onChange={(e) => setRel({ ...rel, delta: e.target.value })} /></label>
+          <label className={s.cell}><span>plus or minus ({entry})</span><PriceInput signed className={s.priceInput} autoComplete="off" placeholder="-1000" value={rel.delta} onValue={(text) => setRel({ ...rel, delta: text })} /></label>
           <button type="button" className={s.pill} onClick={() => { const v = rel.value || a1.values[1].id; const f = rel.from || a1.values[0].id; if (v !== f) { set(setRelativePrice(options, a1.key, v, f, rel.delta || "0")); announce("Price set."); } }}>Apply</button>
         </div>
       )}
@@ -114,8 +117,8 @@ export default function PriceModes({ options, set, announce, itemPrice, itemUnit
           {view === "diff" && (
             <div className={s.stack}>
               <p className={s.hint}>{a2.label} sets the base price, {a1.label.toLowerCase()} adds or removes money.</p>
-              <fieldset className={s.depSet}><legend>Base price for each {a2.label.toLowerCase()} (KES)</legend><div className={s.toolGrid}>{a2.values.map((v) => <label key={v.id} className={s.cell}><span>{v.label}</span><input className={s.priceInput} inputMode="decimal" autoComplete="off" aria-label={`${v.label} base price`} value={base[v.id] ?? ""} onChange={(e) => setBase({ ...base, [v.id]: e.target.value })} /></label>)}</div></fieldset>
-              <fieldset className={s.depSet}><legend>Difference for each {a1.label.toLowerCase()} (KES, such as -1000)</legend><div className={s.toolGrid}>{a1.values.map((v) => <label key={v.id} className={s.cell}><span>{v.label}</span><input className={s.priceInput} inputMode="decimal" autoComplete="off" aria-label={`${v.label} difference`} value={diff[v.id] ?? ""} onChange={(e) => setDiff({ ...diff, [v.id]: e.target.value })} /></label>)}</div></fieldset>
+              <fieldset className={s.depSet}><legend>Base price for each {a2.label.toLowerCase()} ({entry})</legend><div className={s.toolGrid}>{a2.values.map((v) => <label key={v.id} className={s.cell}><span>{v.label}</span><PriceInput className={s.priceInput} autoComplete="off" aria-label={`${v.label} base price`} value={base[v.id] ?? ""} onValue={(text) => setBase({ ...base, [v.id]: text })} /></label>)}</div></fieldset>
+              <fieldset className={s.depSet}><legend>Difference for each {a1.label.toLowerCase()} ({entry}, such as -1000)</legend><div className={s.toolGrid}>{a1.values.map((v) => <label key={v.id} className={s.cell}><span>{v.label}</span><PriceInput signed className={s.priceInput} autoComplete="off" aria-label={`${v.label} difference`} value={diff[v.id] ?? ""} onValue={(text) => setDiff({ ...diff, [v.id]: text })} /></label>)}</div></fieldset>
               <button type="button" className={`${s.pill} ${s.pillPrimary}`} style={{ justifySelf: "start" }} onClick={() => { set(setBasePlusDifference(options, { baseAxis: a2.key, diffAxis: a1.key, base, diff })); announce("Prices filled in. You can still change any price in the grid."); }}>Fill the prices</button>
             </div>
           )}
