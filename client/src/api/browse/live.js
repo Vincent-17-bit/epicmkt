@@ -89,6 +89,7 @@ export function invalidateBrowseCache() {
 export const getCategories = () => viaEndpoint("categories", {}, () => legacy.getCategories());
 export const getTowns = () => viaEndpoint("towns", {}, () => legacy.getTowns());
 export const getCounties = () => viaEndpoint("counties", {}, () => legacy.getCounties());
+export const getCountries = () => viaEndpoint("countries", {}, () => legacy.getCountries());
 
 export const getSearchFacets = (params = {}) =>
   viaEndpoint("facets", { query: params.query, categoryId: params.categoryId }, () => legacy.getSearchFacets(params));

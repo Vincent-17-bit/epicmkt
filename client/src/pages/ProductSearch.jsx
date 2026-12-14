@@ -29,10 +29,10 @@ export const MAX_SEARCH_PAGES = 20;
 const AUTO_PAGES = 2;
 const NEAR = "900px 0px";
 
-const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", deals: "deals", shop: "shops", town: "towns", county: "counties", store: "store", avail: "avail" };
+const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", deals: "deals", shop: "shops", town: "towns", county: "counties", country: "countries", store: "store", avail: "avail" };
 
 const activeCount = (s) =>
-  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.store.length + s.avail.length +
+  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.countries.length + s.store.length + s.avail.length +
   (s.delivery ? 1 : 0) + (s.price || s.min !== null || s.max !== null ? 1 : 0) +
   Object.values(s.facets).reduce((n, v) => n + v.length, 0) + Object.values(s.ranges).filter(Boolean).length;
 

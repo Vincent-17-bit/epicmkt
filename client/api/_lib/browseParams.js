@@ -6,7 +6,7 @@
 //     different URLs, nobody would ever share a cached answer. canonicalQuery() gives one URL per distinct question.
 
 const SORTS = new Set(["relevance", "distance", "rating", "newest", "price_asc", "price_desc"]);
-const OPS = new Set(["categories", "towns", "counties", "search", "facets", "suggest", "featured", "nearby", "similar"]);
+const OPS = new Set(["categories", "towns", "counties", "countries", "search", "facets", "suggest", "featured", "nearby", "similar"]);
 
 export const isOp = (op) => OPS.has(op);
 
@@ -43,6 +43,7 @@ export function parseRequest(searchParams) {
         params: {
           query: text(get("query")) ?? "",
           categoryId: text(get("categoryId")),
+          country: text(get("country")),
           county: text(get("county")),
           town: text(get("town")),
           openNow: flag(get("openNow")),

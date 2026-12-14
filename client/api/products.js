@@ -89,7 +89,7 @@ async function fromViews() {
       "public_items?select=id,business_id,name,description,section,price,price_type,unit,availability,brand,created_at,image_paths,video_paths,price_min,price_high,has_options,option_count,delivery,local_only,blocked_countries&order=created_at.desc,id.asc",
       { max: MAX_ITEMS }
     ),
-    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone,delivery&order=id"),
+    restAll("public_businesses?select=id,slug,name,plan_key,verification_level,category_id,town,county,country,hours,exceptions,timezone,delivery&order=id"),
     restAll("public_flash_sales?select=id,item_id,sale_price,starts_at,ends_at,headline&order=id").catch(() => []),
     // The stored scale values of every item's sizes, in one call (migration 0110), so the Size filter keeps working on this path. If the
     // function is missing or slow there are simply no size facets; nothing else changes.
@@ -154,6 +154,7 @@ function buildSnapshot({ items, businesses, truncated }) {
         categoryId: b.category_id,
         town: b.town ?? "",
         county: b.county ?? "",
+        country: String(b.country ?? "").toUpperCase(),
         isOpen: false,
         // Open round the clock every day: the "Open 24 hours" filter. Fixed by the weekly hours, so read once here.
         open24: isOpenAllDay(b.hours ?? {}),

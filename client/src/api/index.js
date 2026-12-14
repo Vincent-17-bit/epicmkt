@@ -10,6 +10,7 @@ import { getShoeConversion as shoeConversion } from "./shoeConversion.js";
 
 export const getCategories = () => browse.getCategories();
 export const getCounties = () => browse.getCounties();
+export const getCountries = () => browse.getCountries();
 export const searchBusinesses = (params) => browse.searchBusinesses(params);
 export const getSearchFacets = (params) => browse.getSearchFacets(params);
 export const getSuggestions = (prefix, limit) => browse.getSuggestions(prefix, limit);

@@ -8,6 +8,7 @@ const adapter = () => (isLive() ? import("./live.js") : Promise.resolve(backend)
 export const getCategories = async (...args) => (await adapter()).getCategories(...args);
 export const getTowns = async (...args) => (await adapter()).getTowns(...args);
 export const getCounties = async (...args) => (await adapter()).getCounties(...args);
+export const getCountries = async (...args) => (await adapter()).getCountries(...args);
 export const searchBusinesses = async (...args) => (await adapter()).searchBusinesses(...args);
 export const getSearchFacets = async (...args) => (await adapter()).getSearchFacets(...args);
 export const getSuggestions = async (...args) => (await adapter()).getSuggestions(...args);

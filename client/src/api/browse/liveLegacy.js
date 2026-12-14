@@ -106,6 +106,7 @@ const asNotFound = (error) => (error?.name === "NotFoundError" ? new NotFoundErr
 export const getCategories = async () => engine.getCategories(await load());
 export const getTowns = async () => engine.getTowns(await load());
 export const getCounties = async () => engine.getCounties(await load());
+export const getCountries = async () => engine.getCountries(await load());
 const searchLocal = async (params) => engine.searchBusinesses(await load(), params);
 const facetsLocal = async (params) => engine.getSearchFacets(await load(), params);
 const suggestionsLocal = async (prefix, limit) => engine.getSuggestions(await load(), prefix, limit);

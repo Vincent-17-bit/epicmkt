@@ -55,6 +55,7 @@ const buildBusiness = (row, categories, fromPriceKes, flashEnds = [], offerEnds 
     description: row.description ?? "",
     categoryId: row.category_id,
     county: row.county ?? "",
+    country: String(row.country ?? "").toUpperCase(),
     area: town,
     townSlug: slugify(town),
     rating: 0,
@@ -212,7 +213,7 @@ const townList = (list) => {
   const found = new Map();
   for (const b of list) {
     if (!b.townSlug) continue;
-    const entry = found.get(b.townSlug) ?? { slug: b.townSlug, name: b.area, county: b.county, count: 0 };
+    const entry = found.get(b.townSlug) ?? { slug: b.townSlug, name: b.area, county: b.county, country: b.country, count: 0 };
     entry.count += 1;
     found.set(b.townSlug, entry);
   }
@@ -225,10 +226,18 @@ export const getTowns = (snap) => townList(snap.businesses);
 
 export const getCounties = (snap) => [...new Set(snap.businesses.map((b) => b.county).filter(Boolean))].sort();
 
+// Countries that have at least one shop: [{ code: "UG", count: 12 }], busiest first. The site names them with Intl.DisplayNames.
+export const getCountries = (snap) => {
+  const counts = new Map();
+  for (const b of snap.businesses) if (b.country) counts.set(b.country, (counts.get(b.country) ?? 0) + 1);
+  return [...counts].map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+};
+
 export function searchBusinesses(snap, params = {}, now = Date.now()) {
   const {
     query = "",
     categoryId = null,
+    country = null,
     county = null,
     town = null,
     openNow: onlyOpen = false,
@@ -258,6 +267,7 @@ export function searchBusinesses(snap, params = {}, now = Date.now()) {
 
   const results = snap.businesses
     .filter((b) => !categoryId || b.categoryId === categoryId)
+    .filter((b) => !country || b.country === String(country).toUpperCase())
     .filter((b) => !county || b.county === county)
     .filter((b) => !town || b.townSlug === town)
     .filter((b) => b.rating >= minRating)
