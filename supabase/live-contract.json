@@ -32,7 +32,8 @@
       "delivery",
       "announcement",
       "returns_policy",
-      "hero_video_path"
+      "hero_video_path",
+      "country"
     ],
     "public_flash_sales": [
       "id",
