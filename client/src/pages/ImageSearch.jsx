@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faCropSimple } from "@fortawesome/free-solid-svg-icons";
 import { Container } from "@epicmkt/ui";
-import { embedImageMulti } from "../lib/imageEmbed.js";
+import { embedImageStaged } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
-import { arrange, filterByType, typeGroups } from "../lib/imageResults.js";
+import { arrange, filterByType, pickBest, typeGroups } from "../lib/imageResults.js";
 import { layoutOf, newSearchId, sendFeedback } from "../lib/imageFeedback.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
@@ -80,8 +80,11 @@ export default function ImageSearch() {
     queryFn: async () => {
       setProgress(0);
       try {
-        const { embedding, crops } = await embedImageMulti(file, { crop, onProgress: (p) => setProgress(Math.round(p)) });
+        const { embedding, cropEmbeddings } = await embedImageStaged(file, { crop, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);
+        const first = await searchByImage(embedding);
+        if (crop || pickBest(first.products, { strong: STRONG, margin: BEST_MARGIN })) return first;
+        const crops = await cropEmbeddings();
         return await searchByImage(embedding, { crops });
       } finally {
         setProgress(null);

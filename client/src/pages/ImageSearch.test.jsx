@@ -4,12 +4,12 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLatency } from "@epicmkt/backend";
 
-vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageMulti: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), crops: [] })) }));
+vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageStaged: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), cropEmbeddings: vi.fn(async () => [new Array(512).fill(0.2)]) })) }));
 vi.mock("../lib/imageFeedback.js", async (load) => ({ ...(await load()), sendFeedback: vi.fn() }));
 vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn() }));
 
 const { default: ImageSearch } = await import("./ImageSearch.jsx");
-const { embedImageMulti: embedImage } = await import("../lib/imageEmbed.js");
+const { embedImageStaged: embedImage } = await import("../lib/imageEmbed.js");
 const { searchByImage } = await import("../api/products/imageSearch.js");
 const { useImageQuery } = await import("../lib/imageQuery.js");
 const { sendFeedback } = await import("../lib/imageFeedback.js");
@@ -50,6 +50,17 @@ describe("image search results", () => {
     expect(screen.getByAltText("The photo you searched with")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Filter by type" })).toBeNull();
     expect(searchByImage).toHaveBeenCalledTimes(1);
+  });
+
+  it("searches the extra crops only when the first search is not confident", async () => {
+    const crops = [new Array(512).fill(0.2)];
+    searchByImage.mockResolvedValueOnce({ products: [product("a", 0.84), product("b", 0.83)], demo: false }).mockResolvedValueOnce({ products: [product("a", 0.9), product("b", 0.7)], demo: false });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
+    expect(searchByImage).toHaveBeenCalledTimes(2);
+    expect(searchByImage.mock.calls[0][1]).toBeUndefined();
+    expect(searchByImage.mock.calls[1][1]).toEqual({ crops });
   });
 
   it("shows only the best match when it is the one result", async () => {

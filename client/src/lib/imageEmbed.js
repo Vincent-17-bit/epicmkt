@@ -211,12 +211,20 @@ const checked = (vectors) => {
   return vectors;
 };
 
-export async function embedImageMulti(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
+export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
   checkFile(file);
   const [full, centre, ...grid] = await prepare(file, crop);
   const embedding = averageVectors(checked([await embedder(full, onProgress), await embedder(flip(full), onProgress)]));
-  const crops = [];
-  if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
-  for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
-  return { embedding, crops };
+  const cropEmbeddings = async () => {
+    const crops = [];
+    if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
+    for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
+    return crops;
+  };
+  return { embedding, cropEmbeddings };
+}
+
+export async function embedImageMulti(file, options = {}) {
+  const { embedding, cropEmbeddings } = await embedImageStaged(file, options);
+  return { embedding, crops: await cropEmbeddings() };
 }

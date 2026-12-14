@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -199,6 +199,23 @@ describe("preloadModel", () => {
       if (original) Object.defineProperty(navigator, "connection", original);
       else delete navigator.connection;
     }
+  });
+});
+
+describe("embedImageStaged", () => {
+  const unit = (i) => Array.from({ length: DIM }, (_, k) => (k === i ? 1 : 0));
+  it("runs two model passes up front and the crop passes only when asked", async () => {
+    let passes = 0;
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), {
+      prepare: async () => ["full", "centre", "g1", "g2", "g3", "g4"],
+      flip: (v) => `${v}-flip`,
+      embedder: async () => (passes += 1, unit(passes % DIM))
+    });
+    expect(out.embedding).toHaveLength(DIM);
+    expect(passes).toBe(2);
+    const crops = await out.cropEmbeddings();
+    expect(crops).toHaveLength(5);
+    expect(passes).toBe(8);
   });
 });
 
