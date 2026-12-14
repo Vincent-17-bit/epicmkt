@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/validate.ts";
-import { clientIp, corsHeaders, json, sha256Hex } from "../_shared/http.ts";
-import { deliverSms } from "../_shared/providers.ts";
+import { clientIp, corsHeaders, escapeHtml, json, sha256Hex } from "../_shared/http.ts";
+import { deliverEmail, deliverSms } from "../_shared/providers.ts";
 import { referenceSms } from "../_shared/messages.ts";
 
 // "Lost your reference?" on the application status page: texts the reference number(s) of the applications made with this phone
@@ -31,13 +31,23 @@ Deno.serve(async (req) => {
   const ip = await db.rpc("hit_rate_limit", { p_key: `ref:ip:${ipHash}`, p_max: 10, p_window_seconds: 3600 });
   if (day.data !== true || ip.data !== true) return json({ error: "rate_limited", retryAfter: 3600 }, 429);
 
-  const { data: apps } = await db.from("applications").select("id, reference_no, business_name")
+  const { data: apps } = await db.from("applications").select("id, reference_no, business_name, email")
     .eq("phone", phone).neq("status", "uploading").not("reference_no", "is", null)
     .order("created_at", { ascending: false }).limit(MAX_REFS);
   if (!apps?.length) return json(GENERIC);
 
-  const sent = await deliverSms(phone, referenceSms(apps.map((a: any) => ({ ref: a.reference_no, business: a.business_name }))));
-  const delivery = sent.ok ? { sms: sent.mock ? "mock" : "sent", providerId: sent.providerId } : { sms: "failed", error: sent.error };
+  const list = apps.map((a: any) => ({ ref: a.reference_no, business: a.business_name }));
+  const sms = referenceSms(list);
+  // SMS reaches some countries and not others, so the reference also goes by email, to the address on the application only.
+  const emails = [...new Set(apps.map((a: any) => a.email).filter(Boolean))] as string[];
+  const [sent, ...mailed] = await Promise.all([
+    deliverSms(phone, sms),
+    ...emails.map((to) => deliverEmail(to, "Your EpicMKT application reference", `<p>${escapeHtml(sms.replace(/^EpicMKT: /, ""))}</p>`)),
+  ]);
+  const delivery = {
+    ...(sent.ok ? { sms: sent.mock ? "mock" : "sent", providerId: sent.providerId } : { sms: "failed", error: sent.error }),
+    email: mailed.length ? (mailed.every((m) => m.ok) ? "sent" : "failed") : "no_email",
+  };
   if (!sent.ok) console.error("reference_sms_failed", sent.error);
   // Recorded on each application, where staff can see that the reference was asked for (the reply itself stays generic).
   await db.from("application_events").insert(apps.map((a: any) => ({ application_id: a.id, actor: "seller", type: "reference_requested", data: delivery })));

@@ -10,11 +10,16 @@ describe("ShopMap (C17)", () => {
     expect(frame.getAttribute("src")).toContain("-0.28");
   });
 
-  it("a still map in the Sold from card cannot take focus or clicks, and is hidden from screen readers", () => {
+  it("a still map in the Sold from card is hidden from screen readers and takes no focus", () => {
     const { container } = render(<ShopMap name="Shop" lat={-1.28} lng={36.82} interactive={false} />);
     expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
-    const frame = container.querySelector("iframe");
-    expect(frame).toHaveAttribute("tabindex", "-1");
-    expect(frame.hasAttribute("inert")).toBe(true);
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("a[tabindex='-1']")).not.toBeNull();
+  });
+
+  it("a still map has the pin and no second marker: it is drawn from tiles, not the embedded page", () => {
+    const { container } = render(<ShopMap name="Shop" lat={-1.28} lng={36.82} interactive={false} />);
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelectorAll("[aria-hidden='true'] svg").length).toBeGreaterThan(0);
   });
 });

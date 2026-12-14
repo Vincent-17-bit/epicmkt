@@ -27412,7 +27412,964 @@ $$;
 revoke all on function public.public_item_views(uuid) from public;
 grant execute on function public.public_item_views(uuid) to anon, authenticated, service_role;
 
-$m_0192_item_view_counts$)
+$m_0192_item_view_counts$),
+    ('0193_card_delivery_icons', $m_0193_card_delivery_icons$
+-- Delivery icons on product cards (truck: local dispatch, plane: overseas, pin: pickup).
+--
+-- The cards are read from products_snapshot (the home grid) and products_by_ids (search), which carried the store's name, town and
+-- hours but not how the store delivers. So a card could not say "pickup only" or "ships overseas" without guessing. Now:
+--   stores   gain `delivery`   the public object of business_delivery(b): { offers, fee, ..., overseas: { ships, countries } }
+--   items    gain `delivery_override` (the item's own mode: custom = delivered, none = pickup only), `local_only`, `blocked_countries`
+-- All of it is already public (public_businesses.delivery, public_items.delivery / local_only / blocked_countries), so nothing new is
+-- exposed. Keys are only added; every existing reader of the two functions is unaffected. Re-running is a no-op.
+-- Rollback: re-run the products_snapshot and products_by_ids definitions of 0128 (and the 0121 / 0110 patches for the snapshot).
+
+do $$
+declare
+  v_name text;
+  v_def text;
+  v_new text;
+begin
+  foreach v_name in array array['products_snapshot', 'products_by_ids'] loop
+    select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = v_name;
+    v_def := replace(v_def, E'\r', '');
+    if position('delivery_override' in v_def) = 0 then
+      -- the capped item list: the public_items columns the function reads
+      v_new := regexp_replace(v_def, 'i\.has_options, i\.option_count, i\.department_id', 'i.has_options, i.option_count, i.delivery, i.local_only, i.blocked_countries, i.department_id');
+      if v_new = v_def then raise exception '% : capped item column list not found', v_name; end if;
+      v_def := v_new;
+      -- the item list sent out
+      v_new := regexp_replace(v_def, 'k\.has_options, k\.option_count, k\.department_id', 'k.has_options, k.option_count, k.delivery as delivery_override, k.local_only, k.blocked_countries, k.department_id');
+      if v_new = v_def then raise exception '% : item column list not found', v_name; end if;
+      v_def := v_new;
+      -- the store list sent out (with or without the timezone column, which 0054 added)
+      v_new := regexp_replace(v_def, '(select id, slug, name, plan_key, verification_level, category_id, town, county, hours, exceptions(, timezone)?)', '\1, delivery');
+      if v_new = v_def then raise exception '% : store column list not found', v_name; end if;
+      execute v_new;
+    end if;
+  end loop;
+end $$;
+
+$m_0193_card_delivery_icons$),
+    ('0194_global_seller_application', $m_0194_global_seller_application$
+-- 0194_global_seller_application.sql
+-- The seller application is no longer Kenya-only. Any government photo ID from any country is accepted, the Kenya-specific
+-- permit / KRA PIN / county fields are no longer asked, and the address is country + region + city.
+--
+-- Everything here only WIDENS what the table accepts, so existing applications are untouched and still read back.
+-- Safe to run more than once.
+
+-- 1. ID: any country, four document kinds. maisha_card stays valid for rows already stored.
+do $$
+declare
+  c record;
+begin
+  for c in
+    select conname
+      from pg_constraint
+     where conrelid = 'public.applications'::regclass
+       and contype = 'c'
+       and pg_get_constraintdef(oid) ilike '%owner_id_type%'
+  loop
+    execute format('alter table public.applications drop constraint %I', c.conname);
+  end loop;
+end $$;
+
+alter table public.applications
+  add constraint applications_owner_id_type_check
+  check (owner_id_type in ('national_id', 'maisha_card', 'passport', 'drivers_licence', 'residence_permit'));
+
+alter table public.applications add column if not exists owner_id_country text
+  check (owner_id_country is null or owner_id_country ~ '^[A-Z]{2}$');
+
+-- 2. Business: a generic tax ID next to the optional registration number.
+alter table public.applications add column if not exists tax_id text;
+
+-- 3. Address: country and region. `county` stays (it now holds the region) so older code and rows keep working.
+alter table public.applications add column if not exists country text
+  check (country is null or country ~ '^[A-Z]{2}$');
+alter table public.applications add column if not exists region text;
+alter table public.applications alter column county drop not null;
+
+-- 4. Kenya-only requirements are no longer collected on new applications.
+alter table public.applications alter column sbp_number drop not null;
+alter table public.applications alter column sbp_expiry drop not null;
+
+-- 5. Rows sent before this change were all Kenyan.
+update public.applications
+   set country = 'KE', region = coalesce(region, county)
+ where country is null;
+update public.applications
+   set owner_id_country = 'KE'
+ where owner_id_country is null
+   and owner_id_type in ('national_id', 'maisha_card'); -- a passport could be from anywhere, so it is left blank
+update public.applications
+   set tax_id = kra_pin
+ where tax_id is null and kra_pin is not null;
+
+-- 6. Live shops remember their country too.
+alter table public.businesses add column if not exists country text
+  check (country is null or country ~ '^[A-Z]{2}$');
+update public.businesses set country = 'KE' where country is null;
+
+$m_0194_global_seller_application$),
+    ('0195_image_search', $m_0195_image_search$
+create extension if not exists vector with schema extensions;
+
+create table if not exists public.item_image_embeddings (
+  item_id uuid not null references public.items(id) on delete cascade,
+  image_path text not null,
+  model text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now(),
+  primary key (item_id, image_path)
+);
+
+alter table public.item_image_embeddings enable row level security;
+revoke all on public.item_image_embeddings from public, anon, authenticated;
+grant all on public.item_image_embeddings to service_role;
+
+create index if not exists item_image_embeddings_hnsw
+  on public.item_image_embeddings using hnsw (embedding extensions.vector_cosine_ops);
+
+create or replace function public.search_items_by_image(p_embedding extensions.vector(512), p_limit int default 48, p_min real default 0.2)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim from near n group by n.item_id
+  )
+  select b.item_id, b.sim::real
+  from best b
+  join public.public_items pi on pi.id = b.item_id
+  where b.sim >= p_min
+  order by b.sim desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real) to anon, authenticated, service_role;
+
+create or replace function public.items_missing_embeddings(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, m.path
+  from public.items i
+  join lateral (
+    select m2.path from public.item_media m2
+    where m2.item_id = i.id and m2.kind = 'image'
+    order by m2.sort, m2.created_at, m2.id
+    limit 4
+  ) m on true
+  where i.visible and not i.draft
+    and not exists (
+      select 1 from public.item_image_embeddings e
+      where e.item_id = i.id and e.image_path = m.path and e.model = p_model
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_embeddings(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_embeddings(text, int) to service_role;
+
+$m_0195_image_search$),
+    ('0196_image_search_margin', $m_0196_image_search_margin$
+drop function if exists public.search_items_by_image(extensions.vector, int, real);
+
+create or replace function public.search_items_by_image(p_embedding extensions.vector(512), p_limit int default 48, p_min real default 0.5, p_margin real default 0.06)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), top as (
+    select max(sim) as sim from best
+  )
+  select b.item_id, b.sim::real
+  from best b, top t
+  where b.sim >= p_min and b.sim >= t.sim - greatest(coalesce(p_margin, 0.06), 0)
+  order by b.sim desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real) to anon, authenticated, service_role;
+
+$m_0196_image_search_margin$),
+    ('0197_image_search_more_photos', $m_0197_image_search_more_photos$
+create or replace function public.items_missing_embeddings(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, m.path
+  from public.items i
+  join lateral (
+    select r.path
+    from (
+      select m2.path,
+        row_number() over (order by m2.sort, m2.created_at, m2.id) as pos,
+        exists (select 1 from public.item_variants v where v.item_id = m2.item_id and m2.id = any (v.media_ids)) as variant
+      from public.item_media m2
+      where m2.item_id = i.id and m2.kind = 'image'
+    ) r
+    order by (r.pos <= 4) desc, r.variant desc, r.pos
+    limit 8
+  ) m on true
+  where i.visible and not i.draft
+    and not exists (
+      select 1 from public.item_image_embeddings e
+      where e.item_id = i.id and e.image_path = m.path and e.model = p_model
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_embeddings(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_embeddings(text, int) to service_role;
+
+$m_0197_image_search_more_photos$),
+    ('0198_image_search_text', $m_0198_image_search_text$
+create table if not exists public.item_text_embeddings (
+  item_id uuid primary key references public.items(id) on delete cascade,
+  model text not null,
+  source_hash text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.item_text_embeddings enable row level security;
+revoke all on public.item_text_embeddings from public, anon, authenticated;
+grant all on public.item_text_embeddings to service_role;
+
+create or replace function public.items_missing_text(p_model text, p_limit int default 200)
+returns table (item_id uuid, name text, brand text, category text, variants text[], source_hash text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with src as (
+    select i.id as item_id, i.name, i.brand, c.name as category,
+      coalesce((
+        select array_agg(distinct x.val order by x.val)
+        from public.item_variants v, jsonb_each_text(v.choice) x(key, val)
+        where v.item_id = i.id
+      ), '{}'::text[]) as variants
+    from public.items i
+    join public.businesses b on b.id = i.business_id
+    left join public.categories c on c.id = b.category_id
+    where i.visible and not i.draft
+  ), hashed as (
+    select s.*, md5(concat_ws('|', s.name, s.brand, s.category, array_to_string(s.variants, ','))) as source_hash
+    from src s
+  )
+  select h.item_id, h.name, h.brand, h.category, h.variants, h.source_hash
+  from hashed h
+  where not exists (
+    select 1 from public.item_text_embeddings t
+    where t.item_id = h.item_id and t.model = p_model and t.source_hash = h.source_hash
+  )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.items_missing_text(text, int) from public, anon, authenticated;
+grant execute on function public.items_missing_text(text, int) to service_role;
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null
+)
+returns table (item_id uuid, similarity real)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), scored as (
+    select b.item_id, b.sim as image_sim,
+      (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) as score
+    from best b
+    cross join (select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  )
+  select s.item_id, s.score::real
+  from scored s, top t
+  where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+  order by s.score desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text) to anon, authenticated, service_role;
+
+$m_0198_image_search_text$),
+    ('0199_global_category_documents', $m_0199_global_category_documents$
+-- 0199_global_category_documents.sql
+-- Category documents named Kenyan regulators (PPB, KMPDC, PCPB, KVB, EPRA, NTSA, TRA, PSRA, KEBS, "county ..."). The form is now
+-- global, so the same documents are described by what they are. Only the label, reason and condition text change: the keys stay,
+-- so documents already uploaded keep working. Matches on the old label, so a label an admin has already edited is left alone.
+-- Safe to run more than once.
+
+create temporary table _doc_text(old_label text, new_label text, new_why text, new_cond text) on commit drop;
+insert into _doc_text values
+  ('KEBS mark certificate', 'Product quality mark certificate', 'Confirms the quality or standards mark you display.', 'My water or containers carry a quality or standards mark'),
+  ('EPRA LPG licence', 'LPG retail licence', 'LPG retail needs a licence from your energy regulator.', NULL),
+  ('PPB premises licence', 'Pharmacy premises licence', 'Pharmacies must hold a licence from the national pharmacy regulator.', NULL),
+  ('KMPDC facility licence', 'Health facility licence', 'Health facilities must be licensed by the health authority.', NULL),
+  ('PCPB licence', 'Agrochemical sales licence', 'Agrochemical sellers must be licensed by the pesticide regulator.', NULL),
+  ('Kenya Veterinary Board registration', 'Veterinary registration', 'Veterinary sellers and services must be registered with the veterinary regulator.', NULL),
+  ('County environment or water permit', 'Local environment or water permit', NULL, NULL),
+  ('County public health certificate', 'Local public health certificate', NULL, NULL),
+  ('County liquor licence', 'Liquor licence', 'Selling alcohol needs a liquor licence from your local authority.', NULL),
+  ('Tourism Regulatory Authority licence', 'Tourism or accommodation licence', 'Hotels and lodges need a tourism licence.', NULL),
+  ('Estate Agents Registration Board certificate', 'Estate agent registration certificate', 'Agents need to be registered with their regulator.', NULL),
+  ('NTSA licence for the service', 'Transport operator licence', 'Public service and goods vehicles need a transport licence.', NULL),
+  ('EPRA solar licence', 'Solar installer licence', 'Solar installation needs a licence or certification.', NULL),
+  ('Private Security Regulatory Authority licence', 'Security services licence', 'Monitoring and guard services need a security licence.', NULL),
+  ('Proof of agent or till authorisation', 'Proof of agent or payment-point authorisation', NULL, NULL);
+
+update public.categories c
+   set extra_docs = (
+         select coalesce(jsonb_agg(
+                  case when t.old_label is null then d.doc
+                       else d.doc
+                            || jsonb_build_object('label', t.new_label)
+                            || case when t.new_why  is not null then jsonb_build_object('why', t.new_why) else '{}'::jsonb end
+                            || case when t.new_cond is not null and d.doc ? 'condition' then jsonb_build_object('condition', t.new_cond) else '{}'::jsonb end
+                  end order by d.ord), '[]'::jsonb)
+           from jsonb_array_elements(c.extra_docs) with ordinality as d(doc, ord)
+           left join _doc_text t on t.old_label = d.doc->>'label'
+       ),
+       updated_at = now()
+ where exists (
+         select 1 from jsonb_array_elements(c.extra_docs) e where e->>'label' in (select old_label from _doc_text)
+       );
+
+$m_0199_global_category_documents$),
+    ('0200_other_payment_methods', $m_0200_other_payment_methods$
+-- 0200_other_payment_methods.sql
+-- Sellers outside Kenya cannot pay by M-Pesa. An admin can now describe another way to pay (bank transfer, a payment link, ...) in
+-- site_settings key 'payment_other' (see supabase/set-payment-other.sql), and confirm a payment with any reference.
+--
+-- The payment reference used to have to be a 10-character M-Pesa code. It may now be 6 to 40 letters or digits; every old
+-- 10-character code still passes. Safe to run more than once.
+
+alter table public.payments drop constraint if exists payments_mpesa_code_check;
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+            where conrelid = 'public.payments'::regclass and contype = 'c'
+              and pg_get_constraintdef(oid) ilike '%mpesa_code%' loop
+    execute format('alter table public.payments drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.payments
+  add constraint payments_mpesa_code_check check (mpesa_code ~ '^[A-Z0-9]{6,40}$');
+
+$m_0200_other_payment_methods$),
+    ('0201_application_timezone', $m_0201_application_timezone$
+-- 0201_application_timezone.sql
+-- Opening hours follow the shop's own clock (businesses.timezone). A new shop used to get Nairobi time whatever country it was in.
+-- The application now records the applicant's device time zone, and the shop is created with it. Older rows keep NULL, which
+-- leaves the existing default in place. Safe to run more than once.
+
+alter table public.applications add column if not exists timezone text
+  check (timezone is null or length(timezone) <= 64);
+
+$m_0201_application_timezone$),
+    ('0202_image_search_product_type', $m_0202_image_search_product_type$
+create table if not exists public.product_type_text_embeddings (
+  product_type_id text primary key references public.product_types(id) on delete cascade,
+  model text not null,
+  source_hash text not null,
+  embedding extensions.vector(512) not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.product_type_text_embeddings enable row level security;
+revoke all on public.product_type_text_embeddings from public, anon, authenticated;
+grant all on public.product_type_text_embeddings to service_role;
+
+create or replace function public.product_types_missing_text(p_model text, p_limit int default 200)
+returns table (product_type_id text, name text, source_hash text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select pt.id, pt.name, md5(pt.name)
+  from public.product_types pt
+  where pt.active and coalesce(pt.name, '') <> ''
+    and not exists (
+      select 1 from public.product_type_text_embeddings t
+      where t.product_type_id = pt.id and t.model = p_model and t.source_hash = md5(pt.name)
+    )
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+revoke all on function public.product_types_missing_text(text, int) from public, anon, authenticated;
+grant execute on function public.product_types_missing_text(text, int) to service_role;
+
+drop function if exists public.search_items_by_image(extensions.vector, int, real, real, real, text);
+
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  )
+  select s.item_id, s.score::real, s.product_type_id, s.type_name
+  from scored s, top t
+  where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+  order by s.score desc
+  limit greatest(1, least(coalesce(p_limit, 48), 100));
+$$;
+
+revoke all on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) from public;
+grant execute on function public.search_items_by_image(extensions.vector, int, real, real, real, text, real) to anon, authenticated, service_role;
+
+$m_0202_image_search_product_type$),
+    ('0203_shipping_home_country', $m_0203_shipping_home_country$
+-- 0203_shipping_home_country.sql
+-- Local dispatch and overseas shipping follow the shop's own country (businesses.country, set from the seller application),
+-- not Kenya. "Overseas" means every country except the shop's own, and any country in the world can be chosen.
+--   * shipping_codes_valid no longer rejects 'KE' (a Ugandan shop may ship to Kenya) and allows up to 250 codes.
+--   * seller_set_shipping / seller_set_item_shipping drop the shop's own country from the list instead of storing it.
+--   * business_delivery carries the shop's country, so the public pages can say "Uganda only" rather than "Kenya only".
+--   * seller_shipping returns the shop's country as `home`, for the seller screens.
+-- Shops with no country keep Kenya as their home, the same as before.
+-- Rollback: re-run shipping_codes_valid, seller_shipping, seller_set_shipping and seller_set_item_shipping from 0179 and business_delivery from 0181.
+
+create or replace function public.shipping_codes_valid(p text[]) returns boolean
+language sql immutable as $$
+  select p is not null and cardinality(p) <= 250 and not exists (select 1 from unnest(p) c where c is null or c !~ '^[A-Z]{2}$')
+    and cardinality(p) = (select count(distinct c) from unnest(p) c)
+$$;
+
+create or replace function public.business_home_country(p_business uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select upper(b.country) from public.businesses b where b.id = p_business and b.country ~ '^[A-Za-z]{2}$'), 'KE')
+$$;
+revoke all on function public.business_home_country(uuid) from public, anon;
+grant execute on function public.business_home_country(uuid) to authenticated, service_role;
+
+create or replace function public.business_delivery(b public.businesses) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with ov as (
+    select case when o.ships and cardinality(o.countries) > 0
+             then jsonb_build_object('ships', true, 'countries', to_jsonb(array_remove(o.countries, upper(coalesce(b.country, 'KE')))), 'note', nullif(btrim(o.note), '')) end as obj
+      from (select 1) x left join public.business_overseas o on o.business_id = b.id
+  )
+  select jsonb_strip_nulls(jsonb_build_object('offers', coalesce(b.delivers, false) and public.plan_feature_on(b.id, 'delivery'),
+                                              'country', upper(coalesce(nullif(b.country, ''), 'KE')), 'overseas', ov.obj))
+  from ov
+$$;
+grant execute on function public.business_delivery(public.businesses) to anon, authenticated, service_role;
+
+create or replace function public.seller_shipping() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('ships', o.ships, 'countries', to_jsonb(array_remove(o.countries, public.business_home_country(o.business_id))),
+                                             'note', coalesce(o.note, ''), 'home', public.business_home_country(o.business_id))
+                     from public.business_overseas o where o.business_id = public.my_business_id()),
+                  jsonb_build_object('ships', false, 'countries', '[]'::jsonb, 'note', '', 'home', public.business_home_country(public.my_business_id())))
+$$;
+revoke all on function public.seller_shipping() from public, anon;
+grant execute on function public.seller_shipping() to authenticated, service_role;
+
+create or replace function public.seller_set_shipping(p_ships boolean, p_countries text[], p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_home text := public.business_home_country(v_biz);
+  v_codes text[] := coalesce(array(select upper(btrim(c)) from unnest(coalesce(p_countries, '{}')) c), '{}');
+  v_note text := nullif(btrim(coalesce(p_note, '')), '');
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_ships is null then raise exception 'invalid_shipping' using errcode = 'P0001'; end if;
+  v_codes := array_remove(v_codes, v_home);
+  if not public.shipping_codes_valid(v_codes) then raise exception 'invalid_countries' using errcode = 'P0001'; end if;
+  if p_ships and cardinality(v_codes) = 0 then raise exception 'countries_required' using errcode = 'P0001'; end if;
+  if v_note is not null and char_length(v_note) > 200 then raise exception 'invalid_note' using errcode = 'P0001'; end if;
+  insert into public.business_overseas (business_id, ships, countries, note) values (v_biz, p_ships, v_codes, v_note)
+    on conflict (business_id) do update set ships = excluded.ships, countries = excluded.countries, note = excluded.note;
+  perform public.write_audit(v_biz, 'shipping_updated', 'business', v_biz::text, jsonb_build_object('ships', p_ships, 'countries', cardinality(v_codes)));
+  return public.seller_shipping();
+end $$;
+revoke all on function public.seller_set_shipping(boolean, text[], text) from public, anon;
+grant execute on function public.seller_set_shipping(boolean, text[], text) to authenticated, service_role;
+
+create or replace function public.seller_set_item_shipping(p_item uuid, p_local_only boolean, p_blocked text[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_home text := public.business_home_country(v_biz);
+  v_codes text[] := coalesce(array(select upper(btrim(c)) from unnest(coalesce(p_blocked, '{}')) c), '{}');
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_local_only is null then raise exception 'invalid_local_only' using errcode = 'P0001'; end if;
+  v_codes := array_remove(v_codes, v_home);
+  if not public.shipping_codes_valid(v_codes) then raise exception 'invalid_countries' using errcode = 'P0001'; end if;
+  update public.items set local_only = p_local_only, blocked_countries = case when p_local_only then '{}' else v_codes end
+    where id = p_item and business_id = v_biz;
+  if not found then raise exception 'item_not_found' using errcode = 'P0001'; end if;
+  perform public.write_audit(v_biz, 'item_shipping_updated', 'item', p_item::text, jsonb_build_object('localOnly', p_local_only, 'blocked', cardinality(v_codes)));
+  return public.seller_item_shipping(p_item);
+end $$;
+revoke all on function public.seller_set_item_shipping(uuid, boolean, text[]) from public, anon;
+grant execute on function public.seller_set_item_shipping(uuid, boolean, text[]) to authenticated, service_role;
+
+$m_0203_shipping_home_country$),
+    ('0204_global_legal_documents', $m_0204_global_legal_documents$
+-- 0204_global_legal_documents.sql
+-- The live Terms and Privacy pages read the newest row of legal_doc_versions, which migration 0172 seeded with the Kenya-only text.
+-- This publishes global versions as NEW versions (old ones are kept, as the immutability trigger requires). The sync trigger also
+-- moves legal_docs, which the seller application form reads, to the new version.
+-- Drafted wording: not legal advice, to be reviewed by a lawyer. Governing law stays Kenya, with local mandatory rights preserved.
+-- Re-runnable: each insert is skipped if its version already exists.
+-- Rollback: save the earlier version again from Admin > Content (a new version), never edit or delete rows.
+
+insert into public.legal_doc_versions (key, locale, region, version, title, body, key_points, reason)
+select 'terms', public.content_default_locale(), '', '2026-12-global.1', $q$Terms of Service$q$,
+       $q$## Acceptance of these terms
+
+These Terms of Service (the “Terms”) form a binding agreement between you and EpicMKT (“EpicMKT”, “we”, “us”) and govern your access to and use of the EpicMKT website, web application and related services (the “Service”).
+
+By accessing or using the Service you confirm that you have read, understood and agree to be bound by these Terms and by our [Privacy Policy](/privacy) and [Cookie notice](/cookies). If you do not agree, you must stop using the Service.
+
+You must be at least 18 years old, or have the consent of a parent or guardian, to use the Service. If you use the Service on behalf of a business, you confirm that you have authority to bind that business to these Terms.
+
+## The Service
+
+EpicMKT is an online directory that helps people discover local businesses anywhere in the world and contact them by telephone, WhatsApp or by following directions. We provide the platform on which businesses publish their details; we do not own, operate, supply or control the businesses listed.
+
+We may change, suspend or discontinue any part of the Service at any time, and we do not promise that it will be uninterrupted or error free.
+
+## Your dealings with businesses
+
+EpicMKT is not a party to any transaction between you and a business. We do not take orders, make bookings, arrange deliveries, hold funds or process payments.
+
+Any enquiry, order, booking, price, delivery, payment, refund, warranty or dispute is agreed and carried out solely between you and the business concerned. You are responsible for deciding whether to deal with a business and for taking reasonable precautions, such as confirming details before you pay and inspecting goods or services.
+
+EpicMKT will never ask you for money on behalf of a business. If someone claiming to represent EpicMKT asks you for payment for a purchase, do not pay and [report it to us](/contact).
+
+## Acceptable use
+
+You agree that you will not:
+
+- use the Service for any unlawful, fraudulent, harassing, defamatory or misleading purpose;
+- submit false reports, or content that infringes the rights of any person;
+- scrape, harvest, copy or systematically extract data from the Service, or use automated means to access it, except as we expressly permit in writing;
+- interfere with, probe, overload or attempt to gain unauthorised access to the Service, its servers or its security features;
+- introduce malware or any code intended to damage or disrupt the Service or another person’s device;
+- impersonate any person or business, or misrepresent your affiliation with one.
+
+Misuse of the Service may constitute an offence under the computer-misuse and cybercrime laws that apply, and we may report it to the authorities.
+
+## Listing information
+
+Business names, descriptions, prices, offers, photographs, availability and opening hours are supplied by the businesses themselves. We take reasonable steps to keep the directory accurate but we do not warrant that any listing is complete, current or correct.
+
+Opening status is calculated from the hours a business has set, in the local time of the business where it is known. Prices and stock can change without notice, so please confirm anything important with the business directly.
+
+A **Verified** badge means that we have checked certain details submitted by a business. It is not an endorsement, and it is not a guarantee of quality, safety, legality or conduct. A **Featured** label indicates a paid Premium listing.
+
+## Business owners
+
+If you list a business, you must also accept the Seller Terms presented during application, which apply in addition to these Terms. In the event of conflict, the Seller Terms prevail for matters relating to your listing.
+
+- You are solely responsible for the accuracy, legality and currency of everything you publish, including prices, offers and photographs.
+- You warrant that you own or are licensed to use the content you upload and that it does not infringe any third-party right.
+- You must honour the prices and offers you advertise and comply with all laws that apply to your business, including consumer protection law.
+- Listing fees are payable monthly for the Standard or Premium plan, as set out when you apply. Fees are for the listing service and are not connected to any sales you make.
+- We may edit, suspend or remove any listing that is inaccurate, misleading, unlawful, in breach of these Terms or unpaid.
+
+## Reports and moderation
+
+You can report a listing or a price that you believe to be wrong, misleading or unlawful. We review reports in good faith and may correct, suspend or remove a listing as we consider appropriate. We are not obliged to act on every report and we are under no general duty to monitor listings.
+
+If you believe content on the Service infringes your intellectual property or other rights, send us a notice through the [contact page](/contact) identifying the content, the right concerned and your contact details.
+
+## Intellectual property
+
+The EpicMKT name, logo, design, software and the compilation of the directory are owned by or licensed to EpicMKT and protected by copyright, trade mark and other laws. We grant you a limited, revocable, non-exclusive, non-transferable licence to use the Service for its intended purpose.
+
+Content published by businesses remains theirs. By publishing it on EpicMKT, a business grants us a non-exclusive, royalty-free licence to host, display, reproduce and promote it in connection with the Service.
+
+## Third-party services and links
+
+The Service relies on and links to services we do not control, including telephone and WhatsApp, map and navigation applications and OpenStreetMap. Your use of them is governed by their own terms and privacy policies, and we are not responsible for their content or practices.
+
+## Disclaimer of warranties
+
+To the fullest extent permitted by law, the Service is provided “as is” and “as available”, without warranties of any kind, whether express or implied, including warranties of accuracy, fitness for a particular purpose and non-infringement.
+
+We do not warrant the quality, safety, legality or availability of any goods or services offered by a listed business, or the conduct of any business or user.
+
+## Limitation of liability
+
+To the fullest extent permitted by law, EpicMKT and its directors, officers, employees and agents will not be liable for any indirect, incidental, special or consequential loss, or for loss of profit, revenue, data or goodwill, arising out of or in connection with the Service, your dealings with any business, or your reliance on any listing.
+
+Where liability cannot be excluded, our total aggregate liability to you for all claims arising from the Service will not exceed the amount, if any, you paid to EpicMKT in the twelve months before the claim arose.
+
+Nothing in these Terms excludes or limits liability for death or personal injury caused by negligence, for fraud, or any liability or right that cannot lawfully be excluded or limited, including your statutory consumer rights under the law of your country.
+
+## Indemnity
+
+You agree to indemnify and hold harmless EpicMKT from claims, losses and reasonable costs, including legal fees, arising from your breach of these Terms, your unlawful use of the Service, or content you publish that infringes the rights of another person.
+
+## Suspension and termination
+
+We may suspend or terminate your access to the Service, or remove your content, at any time and without notice if we reasonably believe you have breached these Terms or the law, or to protect the Service and its users. You may stop using the Service at any time. Clauses which by their nature should survive termination will do so.
+
+## Personal data
+
+We process personal data in accordance with the data-protection laws that apply to it, including, where they apply, the Kenya Data Protection Act, 2019 and the EU and UK GDPR, and in line with our [Privacy Policy](/privacy), which forms part of these Terms.
+
+## Changes to these Terms
+
+We may revise these Terms from time to time. Material changes will be published on this page, and where the law requires we will give you notice. Your continued use of the Service after the revised Terms take effect constitutes acceptance of them.
+
+## Governing law and disputes
+
+These Terms, and any dispute arising out of them or the Service, are governed by the laws of Kenya, where EpicMKT is established, without regard to conflict-of-law rules.
+
+**Your local rights.** If you use the Service as a consumer, nothing in these Terms removes the mandatory consumer-protection or data-protection rights you have under the law of the country where you live, or your right to bring a claim in the courts of that country where the law gives you that right.
+
+If a dispute arises, the parties will first try to resolve it in good faith through [written notice](/contact) and negotiation. Failing resolution within thirty (30) days, the courts of Kenya will have jurisdiction, without prejudice to the local rights described above and to any right you have to approach a statutory regulator, ombudsman or tribunal in your own country.
+
+## General
+
+- **Entire agreement.** These Terms, with the Privacy Policy, Cookie notice and any Seller Terms, are the entire agreement between you and EpicMKT on their subject matter.
+- **Severability.** If any provision is held invalid or unenforceable, the remainder continues in full effect.
+- **No waiver.** A failure or delay in enforcing a right is not a waiver of it.
+- **Assignment.** You may not assign your rights under these Terms without our written consent. We may assign ours in connection with a reorganisation or transfer of the Service.
+- **Notices.** We may give notice by publishing it on the Service or through the contact details you have provided.$q$,
+       $q$["A directory, not a shop. EpicMKT helps you find and contact businesses. Your dealings are with the business.", "Free for visitors. Searching, browsing and contacting businesses costs you nothing.", "Your local rights stay. These terms are governed by the laws of Kenya, where EpicMKT is based, but the consumer and data-protection rights your own country gives you cannot be taken away."]$q$::jsonb, 'Made global: local consumer rights, GDPR-style rights, transfers and complaint authorities'
+ where not exists (select 1 from public.legal_doc_versions v where v.key = 'terms' and v.locale = public.content_default_locale() and v.region = '' and v.version = '2026-12-global.1');
+
+insert into public.legal_doc_versions (key, locale, region, version, title, body, key_points, reason)
+select 'privacy', public.content_default_locale(), '', '2026-12-global.1', $q$Privacy Policy$q$,
+       $q$## Who we are
+
+This Privacy Policy explains how EpicMKT (“EpicMKT”, “we”, “us”) collects, uses, shares and protects personal data when you use our website and application (the “Service”). EpicMKT serves people worldwide and is based in Kenya.
+
+EpicMKT is the **data controller** for the personal data described here under the data-protection laws that apply to it, which may include the Kenya Data Protection Act, 2019, the EU and UK General Data Protection Regulation (“GDPR”), and US state privacy laws such as the California Consumer Privacy Act (together, “Data Protection Law”). You can reach us at any time through the [contact page](/contact).
+
+Business owners who apply to list a business are also given a separate Seller Privacy Notice at the point of application, which covers the additional information we collect from them.
+
+## Personal data we collect
+
+- **Search and usage data.** The terms you search for, filters you apply, pages and listings you view, and basic technical information your browser sends automatically, such as browser and device type and IP address.
+- **Location.** Your approximate or precise location, only where you give permission in your browser, or the place you type or pin on the map.
+- **Contact interactions.** A count of how often a business is called, messaged on WhatsApp or opened in directions. These counts are not linked to your name or telephone number.
+- **Reports and messages.** If you report a listing or contact us, the reason, your message and any name, telephone number or email address you choose to give.
+- **Business owner information.** Business details, telephone and WhatsApp numbers, photographs and links that sellers publish on a listing, which are visible to everyone.
+
+We do not knowingly collect sensitive personal data from visitors, and you should not include it in a report or message.
+
+## How and why we use it
+
+We process personal data only for specified, lawful purposes:
+
+- to operate the directory, rank results and show distances from you;
+- to give business owners aggregate statistics about views and contacts;
+- to review reports, prevent fraud and abuse, and keep listings accurate and safe;
+- to respond to your enquiries and requests;
+- to maintain, secure and improve the Service; and
+- to comply with our legal obligations.
+
+We do not make decisions about you that have legal or similarly significant effects by purely automated means.
+
+## Legal basis for processing
+
+Where Data Protection Law requires a lawful basis (for example under the GDPR), we rely on the following:
+
+- **Consent**, for your location. You may withdraw consent at any time in your browser or device settings, without affecting the lawfulness of processing before withdrawal.
+- **Legitimate interests**, in running, securing and improving the Service and preventing abuse, where these are not overridden by your rights and freedoms.
+- **Legal obligation**, where we must retain or disclose data to comply with the law.
+- **Contract**, where we need the data to provide a service you asked for, such as a seller’s listing.
+
+## Who we share it with
+
+We do not sell your personal data, and we do not share it for cross-context behavioural advertising.
+
+We share personal data only with:
+
+- **Service providers** who host, secure and support the Service on our behalf, under written terms that require them to protect it and use it only on our instructions. These include providers of hosting and database services, image storage, text-message and email delivery, bot protection, rate limiting, and place search and maps (including OpenStreetMap-based services and Mapbox, which receive the place name or coordinates you search for);
+- **The public**, in the case of business details that sellers choose to publish;
+- **Authorities and advisers**, where the law requires, to enforce our rights, or to protect people from harm.
+
+When you tap Call, WhatsApp or Directions you leave EpicMKT. The telephone, WhatsApp or maps provider then handles your data under its own privacy terms.
+
+## International transfers
+
+EpicMKT serves people worldwide, and our service providers may process data in countries other than your own, including Kenya and the countries where our hosting providers operate. Where Data Protection Law restricts such transfers, for example from the European Economic Area or the United Kingdom, we rely on appropriate safeguards such as an adequacy decision, standard contractual clauses or another lawful transfer mechanism. [Contact us](/contact) if you would like more information about the safeguards we use.
+
+## How long we keep data
+
+We keep personal data only for as long as necessary for the purposes above:
+
+- search and usage records are kept in a form that is aggregated or de-identified where practicable;
+- reports are kept until reviewed and for a reasonable period afterwards;
+- listing details are removed after a seller closes a listing, unless the law requires us to retain them.
+
+When data is no longer needed we delete it or anonymise it.
+
+## Storage on your device
+
+We store your theme and place preferences and cached pages on your device so the Service loads faster and works offline. You can clear them at any time. See our [Cookie notice](/cookies) for details.
+
+Your Saved list, the products and services you keep to message shops about, is kept on this device only, until you remove it. It is never sent to us or to a shop unless you tap Send list on WhatsApp.
+
+## Your rights
+
+Depending on where you live, Data Protection Law gives you some or all of these rights:
+
+- be informed of how your personal data is used;
+- access the personal data we hold about you, and receive a copy;
+- object to the processing of all or part of your personal data;
+- request correction of data that is false, inaccurate or misleading;
+- request deletion of data we no longer have a lawful reason to keep;
+- request that we restrict how we use your data;
+- receive your data in a portable format (data portability);
+- withdraw your consent at any time where we rely on it, without affecting earlier processing; and
+- opt out of the sale or sharing of your personal data. We do not sell it or share it for advertising.
+
+We will not treat you differently for exercising these rights.
+
+To exercise a right, [contact us](/contact). We may ask you to verify your identity first, and we will respond within the period the law provides.
+
+If you are not satisfied with our response you may lodge a complaint with the data-protection authority in the country where you live or work (in the EU, your national supervisory authority; in the UK, the Information Commissioner’s Office), or with the Office of the Data Protection Commissioner of Kenya at [odpc.go.ke](https://www.odpc.go.ke). We would appreciate the chance to address your concern first.
+
+## Security and breaches
+
+We use reasonable technical and organisational measures to protect personal data against loss, misuse, unauthorised access and disclosure. No online service is completely secure. If a breach affects your rights and freedoms we will notify the relevant data-protection authorities and, where required, you, as Data Protection Law provides.
+
+## Children
+
+The Service is not directed at children and we do not knowingly collect their personal data. If you believe a child has given us personal data, please [contact us](/contact) and we will delete it.
+
+## Changes to this policy
+
+We may update this policy to reflect changes in our practices or the law. We will publish the revised policy on this page and, where required, tell you directly. Please read it together with our [Terms of Service](/terms).$q$,
+       $q$["We never sell your data. Your personal data is not sold, rented or traded.", "Location is optional. We use it only if you allow it, and you can refuse and still use EpicMKT.", "You are in control. Access, correct, object to or delete your data at any time, wherever you live."]$q$::jsonb, 'Made global: local consumer rights, GDPR-style rights, transfers and complaint authorities'
+ where not exists (select 1 from public.legal_doc_versions v where v.key = 'privacy' and v.locale = public.content_default_locale() and v.region = '' and v.version = '2026-12-global.1');
+
+$m_0204_global_legal_documents$),
+    ('0205_seller_global_location_and_payment', $m_0205_seller_global_location_and_payment$
+-- 0205_seller_global_location_and_payment.sql
+-- 1. A seller can set and move the shop pin anywhere on Earth. seller_set_location (0066) only accepted a box around Kenya
+--    (lat -5 to 5.5, lng 33.5 to 42), so a shop in any other country could not save its pin. The pin must still be a real
+--    point on Earth (lat -90 to 90, lng -180 to 180), so a mistyped value never reaches the public map or search.
+-- 2. seller_payment_other(): the other way to pay (site_settings key 'payment_other', see supabase/set-payment-other.sql) and the
+--    shop's own country, so a seller outside Kenya is shown how to pay instead of an M-Pesa prompt that cannot reach them.
+-- Safe to run more than once. Rollback: re-run seller_set_location from 0066 and drop function public.seller_payment_other().
+
+create or replace function public.seller_set_location(p_lat double precision, p_lng double precision, p_address text default null)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_biz uuid := public.my_business_id();
+  v_row public.businesses;
+begin
+  perform public.assert_seller_active();
+  if v_biz is null then raise exception 'not_a_seller' using errcode = '42501'; end if;
+  if p_lat is null or p_lng is null
+     or p_lat <> p_lat or p_lng <> p_lng
+     or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
+    raise exception 'invalid_location' using errcode = 'P0001';
+  end if;
+  if p_address is not null and char_length(p_address) > 200 then raise exception 'invalid_address' using errcode = 'P0001'; end if;
+
+  perform 1 from public.businesses b where b.id = v_biz for update;
+  update public.businesses b set
+    lat = round(p_lat::numeric, 6)::double precision,
+    lng = round(p_lng::numeric, 6)::double precision,
+    address = case when p_address is null then b.address else nullif(btrim(p_address), '') end
+  where b.id = v_biz
+  returning * into v_row;
+
+  perform public.write_audit(v_biz, 'location_updated', 'business', v_biz::text,
+    jsonb_build_object('lat', v_row.lat, 'lng', v_row.lng));
+  return jsonb_build_object('lat', v_row.lat, 'lng', v_row.lng, 'address', v_row.address);
+end $$;
+
+revoke all on function public.seller_set_location(double precision, double precision, text) from public, anon;
+grant execute on function public.seller_set_location(double precision, double precision, text) to authenticated, service_role;
+
+create or replace function public.seller_payment_other() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'country', public.business_home_country(public.my_business_id()),
+    'other', (select s.value from public.site_settings s where s.key = 'payment_other'))
+   where public.my_business_id() is not null
+$$;
+revoke all on function public.seller_payment_other() from public, anon;
+grant execute on function public.seller_payment_other() to authenticated, service_role;
+
+$m_0205_seller_global_location_and_payment$),
+    ('0206_browse_country', $m_0206_browse_country$
+-- 0206: browse and search know each shop's country.
+-- Until now browse grouped shops by "county", which for a shop outside Kenya was just its region name with no country. This adds
+-- the shop's ISO country code (businesses.country, set when the shop was activated) to the public view and to the two snapshot
+-- functions, so the site can browse country -> region -> town anywhere in the world.
+-- Only a column that is already stored is exposed; the code is not private. Safe to run more than once; it fails loudly rather
+-- than silently skipping if a definition has changed.
+
+do $$
+declare
+  v_def text;
+  v_at integer;
+begin
+  select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
+  if position('b.country' in v_def) = 0 then
+    v_def := rtrim(btrim(v_def), ';');
+    v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
+    if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
+    v_def := substr(v_def, 1, v_at - 1) || ', b.country' || substr(v_def, v_at);
+    execute 'create or replace view public.public_businesses with (security_barrier = true) as ' || v_def;
+  end if;
+end $$;
+
+revoke all on public.public_businesses from public;
+grant select on public.public_businesses to anon, authenticated, service_role;
+
+do $$
+declare
+  v_def text;
+  v_new text;
+begin
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'browse_snapshot';
+  if position('timezone, country' in v_def) = 0 then
+    v_new := replace(v_def, 'exceptions, timezone', 'exceptions, timezone, country');
+    if v_new = v_def then raise exception 'browse_snapshot: business column list not found'; end if;
+    execute v_new;
+  end if;
+
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'products_snapshot';
+  if position('timezone, country' in v_def) = 0 then
+    v_new := replace(v_def, 'exceptions, timezone', 'exceptions, timezone, country');
+    if v_new = v_def then raise exception 'products_snapshot: business column list not found'; end if;
+    execute v_new;
+  end if;
+end $$;
+
+$m_0206_browse_country$),
+    ('0207_tier_prices_keep_cents', $m_0207_tier_prices_keep_cents$
+-- 0207: quantity prices (price tiers) keep their cents, like every other price (see 0162).
+-- price_tiers_valid refused any tier price that was not a whole amount of 1 or more. It now accepts up to two decimals, from 0.01.
+-- Patched in place so the rest of the function is untouched; it fails loudly if the text it replaces is not found. Safe to run again.
+do $$
+declare
+  v_def text;
+  v_new text;
+begin
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'price_tiers_valid';
+  if position('round(v_price, 2)' in v_def) = 0 then
+    v_new := replace(v_def, 'v_price < 1 or v_price > 9999999999 or v_price <> trunc(v_price)', 'v_price < 0.01 or v_price > 9999999999.99 or v_price <> round(v_price, 2)');
+    if v_new = v_def then raise exception 'price_tiers_valid: price check not found'; end if;
+    execute v_new;
+  end if;
+end $$;
+
+$m_0207_tier_prices_keep_cents$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

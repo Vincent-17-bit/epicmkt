@@ -75,7 +75,7 @@ export function RequestForm({ initial, onSent }) {
   return (
     <form className={styles.card} onSubmit={submit} noValidate aria-labelledby="check-title">
       <h1 id="check-title">Check my application</h1>
-      <p className={styles.small}>Enter your reference number and phone number. We will send a code by SMS.</p>
+      <p className={styles.small}>Enter your reference number and phone number. We will send a code by SMS and to your email.</p>
       <div className={form.field}>
         <label htmlFor="status-ref" className={form.label}>Reference number</label>
         <input id="status-ref" className={form.input} value={ref} onChange={(e) => setRef(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" placeholder={EXAMPLE} aria-invalid={errors.ref ? true : undefined} aria-describedby={errors.ref ? "status-ref-err" : undefined} />

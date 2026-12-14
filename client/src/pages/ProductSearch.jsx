@@ -29,10 +29,10 @@ export const MAX_SEARCH_PAGES = 20;
 const AUTO_PAGES = 2;
 const NEAR = "900px 0px";
 
-const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", deals: "deals", shop: "shops", town: "towns", county: "counties", store: "store", avail: "avail" };
+const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", deals: "deals", shop: "shops", town: "towns", county: "counties", country: "countries", store: "store", avail: "avail" };
 
 const activeCount = (s) =>
-  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.store.length + s.avail.length +
+  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.countries.length + s.store.length + s.avail.length +
   (s.delivery ? 1 : 0) + (s.price || s.min !== null || s.max !== null ? 1 : 0) +
   Object.values(s.facets).reduce((n, v) => n + v.length, 0) + Object.values(s.ranges).filter(Boolean).length;
 
@@ -210,7 +210,7 @@ export default function ProductSearch() {
 
   const from = data && data.total ? (start - 1) * pageSize + 1 : 0;
   const to = data ? Math.min(data.total, (start - 1) * pageSize + visible.length) : 0;
-  const shownTotal = data ? (data.total > 100 ? `over ${(Math.floor(data.total / 100) * 100).toLocaleString("en-KE")}` : data.total.toLocaleString("en-KE")) : "";
+  const shownTotal = data ? (data.total > 100 ? `over ${(Math.floor(data.total / 100) * 100).toLocaleString(undefined)}` : data.total.toLocaleString(undefined)) : "";
   const listing = data?.listing ?? { product: 0, service: 0 };
   const split = (listing.product > 0 && listing.service > 0) || Boolean(search.type);
 
@@ -225,7 +225,7 @@ export default function ProductSearch() {
               <>No results for <span className={styles.term}>“{search.q || "everything"}”</span></>
             ) : (
               <>
-                {from.toLocaleString("en-KE")}-{to.toLocaleString("en-KE")} of {shownTotal} results{search.q ? <> for <span className={styles.term}>“{data.corrected ?? search.q}”</span></> : null}
+                {from.toLocaleString(undefined)}-{to.toLocaleString(undefined)} of {shownTotal} results{search.q ? <> for <span className={styles.term}>“{data.corrected ?? search.q}”</span></> : null}
               </>
             )}
           </p>
@@ -360,7 +360,7 @@ export default function ProductSearch() {
               <div className={styles.footer}>
                 {pages > 1 && (
                   <p className={styles.progress}>
-                    Showing {from.toLocaleString("en-KE")}–{to.toLocaleString("en-KE")} of {Math.min(data.total, pages * pageSize).toLocaleString("en-KE")}
+                    Showing {from.toLocaleString(undefined)}–{to.toLocaleString(undefined)} of {Math.min(data.total, pages * pageSize).toLocaleString(undefined)}
                   </p>
                 )}
                 {moreFailed ? (
@@ -435,7 +435,7 @@ export default function ProductSearch() {
 function TypeTab({ on, onClick, label, n }) {
   return (
     <button type="button" className={on ? styles.tabOn : styles.tab} aria-pressed={on} onClick={onClick}>
-      {label} <span className={styles.tabCount}>{n.toLocaleString("en-KE")}</span>
+      {label} <span className={styles.tabCount}>{n.toLocaleString(undefined)}</span>
     </button>
   );
 }
@@ -452,7 +452,7 @@ function quickLabel(f, search) {
   if (picked.length > 1) return `${f.label} (${picked.length})`;
   return f.label;
 }
-const priceText = (s) => (s.min !== null && s.max !== null ? `KES ${s.min.toLocaleString("en-KE")} to ${s.max.toLocaleString("en-KE")}` : s.min !== null ? `From KES ${s.min.toLocaleString("en-KE")}` : `Up to KES ${s.max.toLocaleString("en-KE")}`);
+const priceText = (s) => (s.min !== null && s.max !== null ? `KES ${s.min.toLocaleString(undefined)} to ${s.max.toLocaleString(undefined)}` : s.min !== null ? `From KES ${s.min.toLocaleString(undefined)}` : `Up to KES ${s.max.toLocaleString(undefined)}`);
 
 // The filters in use, each a chip that takes itself off.
 function chipsOf(facets, search) {

@@ -46,6 +46,7 @@ function Slot({ card, entry, docs, showErrors }) {
           <FontAwesomeIcon icon={faCircleInfo} /> Why we need this
         </button>
       </div>
+      {card.hint && <p className={styles.why}>{card.hint}</p>}
       {why && (
         <p id={`${id}-why`} className={styles.why}>
           {card.why}
@@ -126,10 +127,10 @@ function Slot({ card, entry, docs, showErrors }) {
   );
 }
 
-export default function DocumentsStep({ category, docs, showErrors }) {
+export default function DocumentsStep({ category, docs, showErrors, only = () => true }) {
   const { control, setValue } = useFormContext();
   const values = useWatch({ control });
-  const cards = documentCards(category, values);
+  const cards = documentCards(category, values).filter((c) => only(c.group));
   const count = Object.values(docs.files).filter((f) => f.file).length;
   const groups = [...new Set(cards.map((c) => c.group))];
 
@@ -140,7 +141,7 @@ export default function DocumentsStep({ category, docs, showErrors }) {
       </p>
       {groups.map((group) => (
         <section key={group} aria-label={group}>
-          <h3 className={styles.group}>{group === "You" ? "About you" : group === "Business" ? "Your business" : group}</h3>
+          <h3 className={styles.group}>{group === "You" ? "Your ID" : group === "Business" ? "Your business" : group}</h3>
           <div className={styles.slots}>
             {cards
               .filter((c) => c.group === group)

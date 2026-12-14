@@ -3,11 +3,11 @@ import { tierFromFor as lowTiers, tierFromOf } from "../tierFrom.js";
 import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
-import { takeEarlyFlashRows } from "./early.js";
+import { takeEarlyFlashRows, takeEarlyShopFlashRows } from "./early.js";
 import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
 import { mediaUrl, businessOf, galleryOf, teamOf, timetableOf, cardOfBusiness, cardBusinessOf, statusCard, entryOf, flashParts, itemOf, pricingOf, cardPricing, rangeOfRow, serviceOf } from "./shape.js";
-import { chipsByItem, dealsForStore, viewsForItem } from "../offers/live.js";
+import { chipsByItem, chipsForShops, dealsForStore, viewsForItem } from "../offers/live.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HOUR_MS = 3600000;
@@ -47,8 +47,28 @@ const liveEntries = async (origin = null) => {
   };
 };
 
-const shopEntries = async (businessId, origin = null) => {
-  const rows = unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+const shopEntries = async (businessId, origin = null, slug = null) => {
+  // The page asked for this store's sales while it was still loading (see early.js); use that answer once if it is this store's.
+  const early = await takeEarlyShopFlashRows(slug);
+  const usable = early && early.rows.every((row) => row.business_id === businessId) ? early : null;
+  const rows = usable ? usable.rows : unwrap(await supabase.from("public_flash_sales").select("*").eq("business_id", businessId).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? [];
+  const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
+  const snap = { rows, fetchedAt: usable ? usable.receivedAt : Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
+  const now = nowOf(snap);
+  return { now, entries: rows.filter((row) => Date.parse(row.ends_at) > now).map((row) => entryOf(row, { origin, now })) };
+};
+
+/**
+ * The running sales for just these items (the Saved list), however many shops they are from: { now, entries }. The all-shops read
+ * above is up to 500 rows of a view that joins items, shops and variant prices, and a saved list needs a handful of them.
+ * Filtered by item_id (indexed), in chunks of 100 ids read side by side. Entries come back in the same order as the all-shops read
+ * (ending soonest first), so a caller that keeps the last sale per item keeps the same one.
+ */
+const flashForItems = async (itemIds, origin = null) => {
+  const ids = [...new Set(itemIds)].filter(Boolean);
+  const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, (i + 1) * 100));
+  const batches = await Promise.all(parts.map(async (part) => unwrap(await supabase.from("public_flash_sales").select("*").in("item_id", part).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? []));
+  const rows = batches.flat().sort((a, b) => Date.parse(a.ends_at) - Date.parse(b.ends_at));
   const serverAt = rows.length ? Date.parse(rows[0].server_now) : null;
   const snap = { rows, fetchedAt: Date.now(), serverAt: Number.isFinite(serverAt) ? serverAt : null };
   const now = nowOf(snap);
@@ -80,9 +100,10 @@ export async function list({
   sort = "ending",
   limit = 12,
   offset = 0,
-  origin = null
+  origin = null,
+  businessSlug = null
 } = {}) {
-  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin) : await liveEntries(origin);
+  const { now, entries } = isLiveId(businessId) ? await shopEntries(businessId, origin, businessSlug) : await liveEntries(origin);
   const window = WINDOWS[endsWithin] ?? null;
   const rows = entries.filter((entry) => {
     if (businessId && entry.business.id !== businessId && entry.business.slug !== businessId) return false;
@@ -116,16 +137,28 @@ export async function facets() {
 }
 
 export async function getForItem(itemId, businessId) {
-  const { now, entries } = await liveEntries();
+  const { now, entries } = await flashForItems([itemId]);
   const entry = entries.find((e) => e.item.id === itemId && (!businessId || e.business.id === businessId || e.business.slug === businessId));
   return entry ? { ...flashParts(entry, now), item: entry.item, business: entry.business } : null;
 }
 
 const columnFor = (ref) => (isLiveId(ref) ? "id" : "slug");
 
-const findBusiness = async (ref) => {
-  if (!ref) return null;
-  return unwrap(await supabase.from("public_businesses").select("*").eq(columnFor(ref), ref).maybeSingle());
+// One read per store at a time, shared for a few seconds: opening a product page asks for the same store from the item read, the page
+// header and the breadcrumbs together, and each used to be its own request.
+const shopReads = new Map();
+const findBusiness = (ref) => {
+  if (!ref) return Promise.resolve(null);
+  const held = shopReads.get(ref);
+  if (held && Date.now() - held.at < 3000) return held.promise;
+  const promise = (async () => unwrap(await supabase.from("public_businesses").select("*").eq(columnFor(ref), ref).maybeSingle()))();
+  const entry = { at: Date.now(), promise };
+  shopReads.set(ref, entry);
+  promise.then((row) => {
+    // Whoever asks next by the other name (slug or id) gets this answer too.
+    if (row) for (const alias of [row.id, row.slug]) if (alias && !((shopReads.get(alias)?.at ?? 0) >= entry.at)) shopReads.set(alias, entry);
+  }, () => { if (shopReads.get(ref) === entry) shopReads.delete(ref); });
+  return promise;
 };
 
 const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
@@ -218,16 +251,30 @@ const tiersFor = async (itemId) => {
 };
 // The quantity mode of the item's product type (units, measure or none; migration 0091). No type, or any failure, means no mode: the page
 // then behaves exactly as it did before quantities, with no stepper.
+const quantityOfType = (data) => {
+  const mode = data?.quantity_mode;
+  const x = data?.extras ?? {};
+  const rule = Number(x.measureStep) > 0 ? { min: Number(x.measureMin) > 0 ? Number(x.measureMin) : Number(x.measureStep), step: Number(x.measureStep), unit: typeof x.measureUnit === "string" ? x.measureUnit : null } : null;
+  return { mode: mode === "units" || mode === "measure" || mode === "none" ? mode : null, rule };
+};
 const typeQuantity = async (typeId) => {
   if (!typeId) return { mode: null, rule: null };
   try {
     const found = await supabase.from("product_types").select("quantity_mode,extras").eq("id", typeId).maybeSingle();
-    const data = found.error ? null : found.data;
-    const mode = data?.quantity_mode;
-    const x = data?.extras ?? {};
-    const rule = Number(x.measureStep) > 0 ? { min: Number(x.measureMin) > 0 ? Number(x.measureMin) : Number(x.measureStep), step: Number(x.measureStep), unit: typeof x.measureUnit === "string" ? x.measureUnit : null } : null;
-    return { mode: mode === "units" || mode === "measure" || mode === "none" ? mode : null, rule };
+    return quantityOfType(found.error ? null : found.data);
   } catch { return { mode: null, rule: null }; }
+};
+// Many types in ONE request (the Saved list used to ask once per type): Map(typeId -> { mode, rule }). Any failure is "no mode" for all of
+// them, exactly as the one-at-a-time read treats a failure.
+const typeQuantities = async (typeIds) => {
+  const ids = [...new Set(typeIds)].filter(Boolean);
+  const out = new Map(ids.map((id) => [id, { mode: null, rule: null }]));
+  if (!ids.length) return out;
+  try {
+    const found = await supabase.from("product_types").select("id,quantity_mode,extras").in("id", ids);
+    if (!found.error && Array.isArray(found.data)) for (const row of found.data) out.set(row.id, quantityOfType(row));
+  } catch { /* no mode for any of them */ }
+  return out;
 };
 const quantityModeFor = async (typeId) => (await typeQuantity(typeId)).mode;
 const measuredBy = (item, quantity) => {
@@ -246,12 +293,20 @@ const customSizeFor = async (itemId) => {
 };
 export async function getItemDetail(itemId, { businessId, origin } = {}) {
   if (!isLiveId(itemId)) throw new NotFoundError("Item not found");
+  // Round trip 1, all at once: the item, its store (when the caller knows the store's id or slug, which the item page always does), and
+  // everything that needs only the item's id. Before, the item came first, then the store, and only then the rest.
+  const knownShop = businessId ? findBusiness(businessId) : null;
+  knownShop?.catch(() => {});
+  const early = Promise.all([flashForItems([itemId]), optionsFor(itemId), tiersFor(itemId), customSizeFor(itemId)]);
+  early.catch(() => {});
   const row = unwrap(await supabase.from("public_items").select("*").eq("id", itemId).maybeSingle());
   if (!row) throw new NotFoundError("Item not found");
-  const business = unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
-  if (!business || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
+  const business = knownShop ? await knownShop : unwrap(await supabase.from("public_businesses").select("*").eq("id", row.business_id).maybeSingle());
+  if (!business || business.id !== row.business_id || (businessId && businessId !== business.id && businessId !== business.slug)) throw new NotFoundError("Item not found");
   const item = itemRow(row, business);
-  const [{ now, entries }, options, tiers, typeQty, customSize] = await Promise.all([liveEntries(), optionsFor(itemId), tiersFor(itemId), typeQuantity(row.product_type_id), customSizeFor(itemId)]);
+  const card = cardOfBusiness(business, origin);
+  // Round trip 2: the two that need the first answer (the item's product type, the store's offers). The rest is already on its way or here.
+  const [[{ now, entries }, options, tiers, customSize], typeQty, offers] = await Promise.all([early, typeQuantity(row.product_type_id), viewsForItem(item.id, business.id, card)]);
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry
@@ -259,7 +314,6 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
     : Number.isFinite(item.regularPrice)
       ? pricingOf(item.regularPrice, item.regularPrice, item.priceType, item.unit, item.variants)
       : null;
-  const card = cardOfBusiness(business, origin);
   return withTiers({
     ...item,
     ...options,
@@ -269,7 +323,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
     business: card,
     pricing,
     flash: entry ? flashParts(entry, now) : null,
-    offers: await viewsForItem(item.id, business.id, card)
+    offers
   }, tiers);
 }
 
@@ -277,7 +331,7 @@ export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed =
   const business = await findBusiness(ref);
   if (!business) return [];
   const rows = unwrap(await supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", business.id).order("sort").order("created_at", { ascending: false })) ?? [];
-  const [{ now, entries }, chips, lows] = await Promise.all([liveEntries(), chipsByItem(business.id), tierFromFor(rows.map((row) => row.id))]);
+  const [{ now, entries }, chips, lows] = await Promise.all([shopEntries(business.id), chipsByItem(business.id), tierFromFor(rows.map((row) => row.id))]);
   const current = rows.find((row) => row.id === excludeItemId);
   const shaped = rows
     // The view already leaves sold-out items out; this keeps an older database (before migration 0046) from showing one.
@@ -389,13 +443,14 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
   // Sale prices and offer chips are decoration: if either cannot be read the items still show at their regular price.
   let live = { now: Date.now(), entries: [] };
   let chips = new Map();
+  // Only these candidates' sales and these stores' offers: not every sale and every offer in the marketplace.
   try {
-    live = await liveEntries();
+    live = await flashForItems(usable.map((row) => row.id));
   } catch {
     // keep regular prices
   }
   try {
-    chips = await chipsByItem();
+    chips = await chipsForShops(usable.map((row) => row.business_id));
   } catch {
     // no chips
   }
@@ -495,7 +550,7 @@ export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = n
   const stores = new Map((unwrap(await read(supabase.from("public_businesses").select(SIMILAR_STORE_COLUMNS).in("id", storeIds))) ?? []).map((b) => [b.id, b]));
   let live = { now: Date.now(), entries: [] };
   try {
-    live = await liveEntries();
+    live = await flashForItems(ids);
   } catch {
     // regular prices
   }
@@ -625,16 +680,16 @@ export async function getShowcaseProducts(businessIds = [], { pool = 24, rng = M
   if (!ids.length) return {};
   const businesses = unwrap(await supabase.from("public_businesses").select("id,slug").in("id", ids)) ?? [];
   const slugOf = new Map(businesses.map((b) => [b.id, b.slug]));
+  const windows = await Promise.all(
+    ids.filter((id) => slugOf.has(id)).map(async (id) => [id, await showcaseWindow(id, pool, rng)])
+  );
   let live = { now: Date.now(), entries: [] };
   try {
-    live = await liveEntries();
+    live = await flashForItems(windows.flatMap(([, { rows }]) => rows.map((row) => row.id)));
   } catch {
     // keep regular prices
   }
   const sales = new Map(live.entries.map((entry) => [entry.item.id, entry]));
-  const windows = await Promise.all(
-    ids.filter((id) => slugOf.has(id)).map(async (id) => [id, await showcaseWindow(id, pool, rng)])
-  );
   const lows = await tierFromFor(windows.flatMap(([, { rows }]) => rows.map((row) => row.id)));
   return Object.fromEntries(
     windows.map(([id, { rows, total }]) => [
@@ -671,6 +726,15 @@ const viewsByItem = async (businessId) => {
 };
 
 let categoriesCache = null;
+
+// Just the store itself (its row and category), for pages about one product. The full getBusiness below also reads every item, the
+// tiers, offers, deals, gallery, staff, timetable and view counts of the store, which a product page never shows.
+export async function getBusinessLite(ref, origin = null) {
+  categoriesCache ??= getCategories();
+  const [row, categories] = await Promise.all([findBusiness(ref), categoriesCache]);
+  if (!row) throw new NotFoundError("Business not found");
+  return businessOf(row, { category: categories.find((c) => c.id === row.category_id) ?? null, services: [], origin });
+}
 
 export async function getBusiness(ref, origin = null) {
   categoriesCache ??= getCategories();
@@ -730,4 +794,4 @@ export function subscribe(onEvent, onStatus) {
 
 
 // Read by api/saved.js (the Saved drawer), which loads items the way getItemDetail does but for many ids at once.
-export { itemRow, liveEntries, optionsFor, tiersFor, quantityModeFor, typeQuantity, measuredBy, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };
+export { itemRow, liveEntries, flashForItems, typeQuantities, optionsFor, tiersFor, quantityModeFor, typeQuantity, measuredBy, CARD_COLUMNS, MISSING_FUNCTION, unwrap, failure };

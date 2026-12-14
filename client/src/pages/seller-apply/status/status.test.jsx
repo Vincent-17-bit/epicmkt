@@ -101,7 +101,7 @@ describe("check my application", () => {
     expect(inputs.map((i) => i.id).sort()).toEqual(["edit-location-address", "edit-owner-fullName"]);
     expect(screen.queryByLabelText("Business name")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resubmit for review" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Replace Single Business Permit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Replace Proof of your business" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Replace Signboard or shop-front photo" })).not.toBeInTheDocument();
   }, 20000);
 
@@ -119,9 +119,9 @@ describe("check my application", () => {
     expect(await screen.findByText("1 thing needs your attention")).toBeInTheDocument();
     expect(screen.getAllByText("Fixed, waiting for re-check")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Resubmit for review" })).toBeDisabled();
-    const file = new File(["%PDF-1.4\n%%EOF"], "permit.pdf", { type: "application/pdf" });
-    await user.upload(screen.getByLabelText("Choose new file for Single Business Permit"), file);
-    expect(await screen.findByText(/New file ready: permit.pdf/)).toBeInTheDocument();
+    const file = new File(["%PDF-1.4\n%%EOF"], "proof.pdf", { type: "application/pdf" });
+    await user.upload(screen.getByLabelText("Choose new file for Proof of your business"), file);
+    expect(await screen.findByText(/New file ready: proof.pdf/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save corrections" }));
     await waitFor(() => expect(screen.getAllByText("Fixed, waiting for re-check")).toHaveLength(3));
     const resubmit = screen.getByRole("button", { name: "Resubmit for review" });
@@ -184,7 +184,7 @@ describe("check my application", () => {
     const user = userEvent.setup();
     mount();
     await signIn(user, "EPM-2026-DEMO08");
-    expect(await screen.findByText("The permit has been cancelled by the county.")).toBeInTheDocument();
+    expect(await screen.findByText("The business could not be verified.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start a new application" })).toHaveAttribute("href", "/become-a-seller");
   }, 20000);
 

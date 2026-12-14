@@ -4,8 +4,8 @@ import { devTools } from "../../../api/applications/index.js";
 import styles from "./simulator.module.css";
 
 const PATHS = [
-  "owner.fullName", "owner.idNumber", "phone", "email", "business.name", "business.sbpNumber", "business.sbpExpiry",
-  "location.address", "contacts.whatsapp", "documents.owner_id_front", "documents.owner_id_back", "documents.sbp", "documents.signboard"
+  "owner.fullName", "owner.idNumber", "phone", "email", "business.name", "business.regNumber",
+  "location.address", "contacts.whatsapp", "documents.owner_id_front", "documents.owner_id_back", "documents.business_proof", "documents.workplace_photo"
 ];
 
 export default function AdminSimulator() {

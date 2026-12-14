@@ -4,6 +4,6 @@ const BASE = "EpicMKT";
 
 export function usePageTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} | ${BASE}` : `${BASE}: Find local businesses in Kenya`;
+    document.title = title ? `${title} | ${BASE}` : `${BASE}: Find local businesses near you, worldwide`;
   }, [title]);
 }

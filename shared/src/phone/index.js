@@ -39,6 +39,21 @@ export function countryName(iso) {
   try { return regionNames?.of(iso) || iso; } catch { return iso; }
 }
 
+/** The visitor's own country from the browser's language ("en-GB" -> "GB"), or the default when it says none. */
+export function guessCountry(languages = typeof navigator !== "undefined" ? [...(navigator.languages ?? []), navigator.language] : []) {
+  const locales = [];
+  for (const tag of languages) {
+    try { locales.push(new Intl.Locale(String(tag))); } catch { /* an odd language tag: skip it */ }
+  }
+  // A tag that names a country ("en-GB") is the clearest sign; a bare language ("fr") only gives that language's most likely country.
+  for (const l of locales) if (l.region && isCountry(l.region)) return l.region;
+  for (const l of locales) {
+    const region = l.maximize().region;
+    if (region && isCountry(region)) return region;
+  }
+  return DEFAULT_COUNTRY;
+}
+
 export const dialCodeOf = (iso) => `+${getCountryCallingCode(iso)}`;
 export const isCountry = (iso) => getCountries().includes(iso);
 

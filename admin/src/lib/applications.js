@@ -109,12 +109,15 @@ export function searchFilter(input) {
 
 // The slot keys the applicant form uploads (client/src/shared/validators.js). Category documents are `cat_<key>`.
 const SLOT_LABELS = {
-  owner_id_front: "Owner ID, Maisha Card or passport (front)",
-  owner_id_back: "Owner ID or Maisha Card (back)",
+  owner_id_front: "Owner photo ID (front or passport page)",
+  owner_id_back: "Owner photo ID (back)",
+  business_proof: "Proof of business",
+  workplace_photo: "Shop or workplace photo",
+  // Slots from applications sent before the global form.
   sbp: "Single business permit",
   signboard: "Signboard photo",
   br_cert: "Business registration certificate",
-  kra_pin_cert: "KRA PIN certificate",
+  kra_pin_cert: "Tax certificate",
 };
 
 const humanize = (text) => {
@@ -138,6 +141,10 @@ const FIELD_LABELS = {
   "business.name": "Business name",
   "business.regType": "Registration type",
   "business.regNumber": "Registration number",
+  "business.taxId": "Tax ID",
+  "owner.idCountry": "ID issuing country",
+  "location.country": "Country",
+  "location.region": "State or region",
   "business.yearEstablished": "Year established",
   "business.kraPin": "KRA PIN",
   "business.sbpNumber": "Permit number",

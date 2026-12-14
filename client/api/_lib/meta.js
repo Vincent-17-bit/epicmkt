@@ -3,12 +3,12 @@
 
 import { imageUrl } from "../../../shared/src/seller/images.js";
 import { focusMediaId } from "../../../shared/src/options/optionPhotos.js";
-import { choiceFromParam } from "../../../shared/src/options/selection.js";
+import { choiceFromParam, choiceLabel } from "../../../shared/src/options/selection.js";
 import { variantForChoice } from "../../../shared/src/options/dependent.js";
 
 export const BRAND = "EpicMKT";
 export const DEFAULT_DESCRIPTION =
-  "Find barbershops, water refill points, chemists, agrovets, gyms and more near you in Kenya. Call, WhatsApp or get directions.";
+  "Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Call, WhatsApp or get directions in one tap.";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value) => UUID.test(String(value ?? ""));
@@ -31,7 +31,7 @@ export function clip(text, max = 160) {
   return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[,;:.\s]+$/, "")}…`;
 }
 
-export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-KE")}`;
+export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-US")}`;
 
 // Link previews (WhatsApp, Facebook, Google) show a picture of roughly this width, so ask Cloudinary for exactly that instead of the 4K master.
 const PREVIEW_WIDTH = 1200;
@@ -55,6 +55,18 @@ export function variantImagePath({ options, param, media }) {
   return hit?.path ?? null;
 }
 
+// The words for the option a link names ("Pure orange", "Blue / 256 GB"), when it names one whole combination that exists; "" otherwise.
+// The share card says it in its title, so a message about the pure orange juice shows the pure orange juice.
+export function variantLabel({ options, param }) {
+  const axes = Array.isArray(options?.options) ? options.options : [];
+  const variants = Array.isArray(options?.optionVariants) ? options.optionVariants : [];
+  const choice = choiceFromParam(axes, param);
+  if (axes.length === 0 || Object.keys(choice).length !== axes.length) return "";
+  const variant = variantForChoice(axes, variants, choice);
+  if (!variant) return "";
+  return String(variant.label || choiceLabel(axes, choice) || "").trim();
+}
+
 export function priceLine(item) {
   if (!item || item.price === null || item.price === undefined) return item?.price_type === "free" ? "Free" : "";
   const price = Number(item.price);
@@ -68,13 +80,18 @@ export function priceLine(item) {
 const where = (business) => [business.town, business.county].filter(Boolean).join(", ");
 
 // One object describing everything the head needs. `business` and `item` are rows of public_businesses / public_items.
-export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item = null, categoryName = "", variantPath = null }) {
+// `variantPath` is the stored picture of the option the link names (its own photo, if it has one); `variantName` and `variantParam` say which option
+// that is. The picture is that option's, else the item's first picture, else the shop's cover, else the site icon. With an option named, the card
+// title and picture text say it, and og:url is that option's own address (canonical stays the item's, so search engines see one page).
+export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item = null, categoryName = "", variantPath = null, variantName = "", variantParam = "" }) {
   const home = `${origin}/`;
   const fallbackImage = `${origin}/icon-512.png`;
   const place = where(business);
 
   if (item) {
     const canonical = `${origin}/b/${business.slug}/i/${encodeURIComponent(item.id)}`;
+    const named = variantName && variantParam ? `${item.name} (${variantName})` : item.name;
+    const shareUrl = variantName && variantParam ? `${canonical}?v=${encodeURIComponent(variantParam)}` : canonical;
     const image = mediaUrl(supabaseUrl, variantPath, cloudName) ?? mediaUrl(supabaseUrl, item.image_paths?.[0], cloudName) ?? mediaUrl(supabaseUrl, business.cover_path, cloudName) ?? mediaUrl(supabaseUrl, business.logo_path, cloudName) ?? fallbackImage;
     const price = priceLine(item);
     const about = item.short_description || item.description;
@@ -103,7 +120,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
           }
         : {})
     };
-    return { title: `${item.name} | ${business.name} | ${BRAND}`, description, canonical, image, imageAlt: item.name, type: "product", jsonLd, noindex: false };
+    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image, imageAlt: named, type: "product", jsonLd, noindex: false };
   }
 
   const canonical = `${origin}/b/${business.slug}`;
@@ -122,7 +139,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
     ...(image !== fallbackImage ? { image } : {}),
     ...(business.phone ? { telephone: business.phone } : {}),
     ...(business.address || business.town || business.county
-      ? { address: { "@type": "PostalAddress", ...(business.address ? { streetAddress: business.address } : {}), ...(business.town ? { addressLocality: business.town } : {}), ...(business.county ? { addressRegion: business.county } : {}), addressCountry: "KE" } }
+      ? { address: { "@type": "PostalAddress", ...(business.address ? { streetAddress: business.address } : {}), ...(business.town ? { addressLocality: business.town } : {}), ...(business.county ? { addressRegion: business.county } : {}), ...(/^[A-Za-z]{2}$/.test(String(business.country ?? "")) ? { addressCountry: String(business.country).toUpperCase() } : {}) } }
       : {}),
     ...(Number.isFinite(Number(business.lat)) && Number.isFinite(Number(business.lng)) && business.lat !== null && business.lng !== null
       ? { geo: { "@type": "GeoCoordinates", latitude: Number(business.lat), longitude: Number(business.lng) } }
@@ -151,10 +168,10 @@ export function headTags(meta) {
     `<meta property="og:type" content="${esc(meta.type)}" />`,
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
-    `<meta property="og:url" content="${esc(meta.canonical)}" />`,
+    `<meta property="og:url" content="${esc(meta.shareUrl ?? meta.canonical)}" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,
-    `<meta property="og:locale" content="en_KE" />`,
+    `<meta property="og:locale" content="en_US" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
@@ -206,7 +223,7 @@ export function buildSitemap({ origin, businesses, items, categoryIds = [] }) {
 export const llmsTxt = (origin) =>
   `# EpicMKT
 
-> Find local businesses in Kenya: barbershops, water refill points, chemists, agrovets, gyms and more near you. Shoppers call, WhatsApp or get directions straight from a business page.
+> Find local businesses near you, anywhere in the world: barbershops, pharmacies, restaurants, repair shops, gyms and more. Shoppers call, WhatsApp or get directions straight from a business page.
 
 ## Browse
 

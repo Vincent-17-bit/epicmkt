@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { resizedUrl } from "../lib/imageUrl.js";
+import { resizedUrl, srcSetFor } from "../lib/imageUrl.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import HoverZoom from "./HoverZoom.jsx";
 import InlineVideo from "./InlineVideo.jsx";
@@ -10,6 +10,9 @@ import styles from "./ProductMedia.module.css";
 
 // How many photo thumbnails the rail shows before the "N+" tile takes over.
 const RAIL_PHOTOS = 5;
+// The photo slides pick their width from the screen like every other picture: a phone fetches ~800 px, not the 1200 px a desktop needs.
+const SLIDE_WIDTHS = [480, 800, 1200, 1600];
+const SLIDE_SIZES = "(min-width: 1024px) 50vw, 100vw";
 const VIEW_WIDTH = () => (typeof window !== "undefined" && window.devicePixelRatio >= 2 ? 1920 : 1600);
 const ZOOM_WIDTH = () => (typeof window !== "undefined" && window.devicePixelRatio >= 2 ? 1920 : 1600);
 const FOCUSABLE = 'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
@@ -155,7 +158,7 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
                   aria-label={`${text.fullView}: ${fill(text.photo, { n: i + 1, total: photos.length })}`}
                   onClick={(e) => open("images", i, e)}
                 >
-                  <img src={resizedUrl(p.url, 1200)} alt={p.caption || name} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
+                  <img src={resizedUrl(p.url, 1200)} srcSet={srcSetFor(p.url, SLIDE_WIDTHS)} sizes={srcSetFor(p.url, SLIDE_WIDTHS) ? SLIDE_SIZES : undefined} alt={p.caption || name} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
                 </button>
               ))}
             </div>

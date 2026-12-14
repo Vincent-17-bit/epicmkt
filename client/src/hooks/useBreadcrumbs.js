@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDepartments } from "../api/departments.js";
-import { getBusiness, getCategories, getSearchFacets, getTowns } from "../api/index.js";
+import { getBusiness, getBusinessLite, getCategories, getSearchFacets, getTowns } from "../api/index.js";
 import { t } from "../i18n/index.js";
 import { getTrail } from "../utils/getTrail.js";
 
@@ -17,9 +17,11 @@ export function useBreadcrumbs() {
 
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories, staleTime: STALE, enabled: onCategory || Boolean(businessSlug) });
   const towns = useQuery({ queryKey: ["towns"], queryFn: getTowns, staleTime: STALE, enabled: wantsTown });
+  // A product page only needs the store itself (the same read the page makes, so it is one request); the store page needs the full store.
+  const onProduct = /^\/b\/[^/]+\/i\//.test(pathname);
   const business = useQuery({
-    queryKey: ["business", businessSlug],
-    queryFn: () => getBusiness(businessSlug),
+    queryKey: [onProduct ? "business-lite" : "business", businessSlug],
+    queryFn: () => (onProduct ? getBusinessLite(businessSlug) : getBusiness(businessSlug)),
     retry: false,
     enabled: Boolean(businessSlug)
   });

@@ -8,7 +8,7 @@ import { keyPointOf, splitSections } from "../lib/markdownLite.js";
 const highlights = [
   { title: "A directory, not a shop", text: "EpicMKT helps you find and contact businesses. Your dealings are with the business." },
   { title: "Free for visitors", text: "Searching, browsing and contacting businesses costs you nothing." },
-  { title: "Kenyan law applies", text: "These terms are governed by the laws of Kenya and your statutory rights are preserved." }
+  { title: "Your local rights stay", text: "These terms are governed by the laws of Kenya, where EpicMKT is based. Consumer and data-protection rights that the law of your country gives you cannot be taken away." }
 ];
 
 const sections = [
@@ -40,7 +40,7 @@ const sections = [
     body: (
       <>
         <p>
-          EpicMKT is an online directory that helps people in Kenya discover local businesses and contact them by telephone, WhatsApp or by
+          EpicMKT is an online directory that helps people discover local businesses anywhere in the world and contact them by telephone, WhatsApp or by
           following directions. We provide the platform on which businesses publish their details; we do not own, operate, supply or control the
           businesses listed.
         </p>
@@ -87,7 +87,7 @@ const sections = [
           <li>impersonate any person or business, or misrepresent your affiliation with one.</li>
         </ul>
         <p>
-          Misuse of the Service may constitute an offence under the Computer Misuse and Cybercrimes Act, 2018, and we may report it to the
+          Misuse of the Service may constitute an offence under the computer-misuse and cybercrime laws that apply, and we may report it to the
           authorities.
         </p>
       </>
@@ -103,7 +103,7 @@ const sections = [
           take reasonable steps to keep the directory accurate but we do not warrant that any listing is complete, current or correct.
         </p>
         <p>
-          Opening status is calculated from the hours a business has set, in East Africa Time. Prices and stock can change without notice, so please
+          Opening status is calculated from the hours a business has set, in the local time of the business where it is known. Prices and stock can change without notice, so please
           confirm anything important with the business directly.
         </p>
         <p>
@@ -159,7 +159,7 @@ const sections = [
       <>
         <p>
           The EpicMKT name, logo, design, software and the compilation of the directory are owned by or licensed to EpicMKT and protected by
-          Kenyan and international law. We grant you a limited, revocable, non-exclusive, non-transferable licence to use the Service for its
+          copyright, trade mark and other laws. We grant you a limited, revocable, non-exclusive, non-transferable licence to use the Service for its
           intended purpose.
         </p>
         <p>
@@ -212,7 +212,7 @@ const sections = [
         </p>
         <p>
           Nothing in these Terms excludes or limits liability for death or personal injury caused by negligence, for fraud, or any liability or
-          right that cannot lawfully be excluded or limited, including your rights under the Consumer Protection Act, 2012.
+          right that cannot lawfully be excluded or limited, including your statutory consumer rights under the law of your country.
         </p>
       </>
     )
@@ -243,7 +243,7 @@ const sections = [
     title: "Personal data",
     body: (
       <p>
-        We process personal data in accordance with the Data Protection Act, 2019 and our <Link to="/privacy">Privacy Policy</Link>, which forms part
+        We process personal data in accordance with the data-protection laws that apply to it, and our <Link to="/privacy">Privacy Policy</Link>, which forms part
         of these Terms.
       </p>
     )
@@ -263,11 +263,19 @@ const sections = [
     title: "Governing law and disputes",
     body: (
       <>
-        <p>These Terms are governed by the laws of Kenya.</p>
+        <p>
+          These Terms, and any dispute arising out of them or the Service, are governed by the laws of Kenya, where EpicMKT is established,
+          without regard to conflict-of-law rules.
+        </p>
+        <p>
+          <strong>Your local rights.</strong> If you use the Service as a consumer, nothing in these Terms removes the mandatory consumer-protection
+          or data-protection rights you have under the law of the country where you live, or your right to bring a claim in the courts of that
+          country where the law gives you that right.
+        </p>
         <p>
           If a dispute arises, the parties will first try to resolve it in good faith through <Link to="/contact">written notice</Link> and
-          negotiation. Failing resolution within thirty (30) days, the courts of Kenya will have exclusive jurisdiction, without prejudice to any
-          right you have to approach a statutory regulator or tribunal.
+          negotiation. Failing resolution within thirty (30) days, the courts of Kenya will have jurisdiction, without prejudice to the local rights described above and to any right you have to approach a
+          statutory regulator, ombudsman or tribunal in your own country.
         </p>
       </>
     )
@@ -317,7 +325,7 @@ export default function Terms() {
       current="Terms of Service"
       eyebrow="Legal"
       title="Terms of Service"
-      intro="The terms that apply when you use EpicMKT to find, compare and contact local businesses across Kenya."
+      intro="The terms that apply when you use EpicMKT to find, compare and contact local businesses near you."
       highlights={shown.highlights}
       sections={shown.sections}
     />

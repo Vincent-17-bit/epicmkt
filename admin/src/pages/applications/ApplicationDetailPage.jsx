@@ -206,11 +206,12 @@ export default function ApplicationDetailPage() {
             <Field label="Plan">{app.plan === "premium" ? "Premium" : "Standard"}, {formatKes(app.price, { empty: "" })} a month</Field>
             {override ? <Field label="Price override">{formatKes(override.amount, { empty: "" })}: {override.reason}</Field> : null}
             <Field label="Established">{app.yearEstablished}</Field>
-            <Field label="Registered">{app.registered ? `Yes${app.regType ? `, ${app.regType.replace(/_/g, " ")}` : ""}` : "No"}</Field>
             <Field label="Registration number">{app.regNumber}</Field>
-            <Field label="KRA PIN">{app.kraPin ? (revealed ? app.kraPin : maskValue(app.kraPin)) : null}</Field>
-            <Field label="Permit number">{app.sbpNumber}</Field>
-            <Field label="Permit expires">{formatBusinessDate(app.sbpExpiry)}</Field>
+            <Field label="Tax ID">{app.taxId ? (revealed ? app.taxId : maskValue(app.taxId)) : null}</Field>
+            {/* Applications sent before the global form carry these; they stay visible to the reviewer. */}
+            {app.kraPin ? <Field label="KRA PIN (older application)">{revealed ? app.kraPin : maskValue(app.kraPin)}</Field> : null}
+            {app.sbpNumber ? <Field label="Permit number (older application)">{app.sbpNumber}</Field> : null}
+            {app.sbpExpiry ? <Field label="Permit expires (older application)">{formatBusinessDate(app.sbpExpiry)}</Field> : null}
             <Field label="Description">{app.shortDescription}</Field>
           </dl>
         </section>
@@ -224,16 +225,17 @@ export default function ApplicationDetailPage() {
           </div>
           <dl className="detail__grid">
             <Field label="Owner">{app.ownerName}</Field>
-            <Field label={{ passport: "Passport number", maisha_card: "Maisha Card number" }[app.ownerIdType] ?? "National ID number"}>
+            <Field label={{ passport: "Passport number", maisha_card: "National ID number", drivers_licence: "Driver's licence number", residence_permit: "Residence permit number" }[app.ownerIdType] ?? "ID number"}>
               {revealed ? app.ownerIdNumber : maskValue(app.ownerIdNumber)}
             </Field>
+            <Field label="ID issued by">{app.ownerIdCountry}</Field>
             <Field label="Phone">{app.phone}</Field>
             <Field label="Alternative phone">{app.altPhone}</Field>
             <Field label="Email">{app.email}</Field>
             <Field label="WhatsApp">{app.whatsapp}</Field>
             <Field label="Business phones">{app.businessPhones.join(", ")}</Field>
             <Field label="Website">{app.website}</Field>
-            <Field label="Location">{[app.address, app.town, app.county].filter(Boolean).join(", ")}</Field>
+            <Field label="Location">{[app.address, app.town, app.region ?? app.county, app.country].filter(Boolean).join(", ")}</Field>
           </dl>
         </section>
       </div>

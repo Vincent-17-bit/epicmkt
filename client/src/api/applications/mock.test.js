@@ -7,11 +7,11 @@ import { setPlanOverride, resetPricing, listApplications } from './mockStore';
 const payload = () => ({
   categoryId: 'supermarket-minimart',
   planKey: 'standard',
-  owner: { fullName: 'Jane Wanjiku', idType: 'passport', idNumber: 'A1234567' },
+  owner: { fullName: 'Jane Wanjiku', idType: 'passport', idCountry: 'GB', idNumber: 'A1234567' },
   phone: '0712345678',
   email: 'jane@example.com',
-  business: { name: 'Jane Mart', registered: false, yearEstablished: 2020, sbpNumber: 'SBP-001', sbpExpiry: '2099-12-31' },
-  location: { county: 'Kisumu', town: 'Maseno', address: 'Market Road', lat: 0, lng: 34.6 },
+  business: { name: 'Jane Mart', yearEstablished: 2020 },
+  location: { country: 'KE', region: 'Kisumu', town: 'Maseno', address: 'Market Road', lat: 0, lng: 34.6 },
   contacts: { businessPhones: ['0712345678'], whatsapp: '0712345678' },
   termsVersion: legalDocs[0].version,
   privacyVersion: legalDocs[1].version,
@@ -20,7 +20,7 @@ const payload = () => ({
   authorised: true,
 });
 
-const slots = ['owner_id_front', 'sbp', 'signboard'];
+const slots = ['owner_id_front', 'business_proof'];
 const files = (list) => list.map((slot) => ({ slot, file: new File(['x'], 'a.jpg', { type: 'image/jpeg' }) }));
 
 describe('mock adapter', () => {
@@ -53,8 +53,8 @@ describe('mock adapter', () => {
       const status = vi.fn();
       const r = await submitApplication({ payload: payload(), files: files(slots), startedAt: started(), hp: '' }, status);
       expect(r.referenceNo).toMatch(/^EPM-\d{4}-[A-HJ-NP-Z2-9]{6}$/);
-      expect(status).toHaveBeenCalledWith('sbp', 'uploading');
-      expect(status).toHaveBeenCalledWith('sbp', 'done');
+      expect(status).toHaveBeenCalledWith('business_proof', 'uploading');
+      expect(status).toHaveBeenCalledWith('business_proof', 'done');
     });
 
     it('rejects too-fast, invalid and incomplete submissions', async () => {
@@ -62,23 +62,20 @@ describe('mock adapter', () => {
       const bad = payload();
       bad.phone = 'x';
       await expect(submitApplication({ payload: bad, files: files(slots), startedAt: started() })).rejects.toMatchObject({ message: 'invalid' });
-      await expect(submitApplication({ payload: payload(), files: files(['sbp']), startedAt: started() })).rejects.toMatchObject({
+      await expect(submitApplication({ payload: payload(), files: files(['business_proof']), startedAt: started() })).rejects.toMatchObject({
         message: 'missing_documents',
-        details: { slots: ['owner_id_front', 'signboard'] },
+        details: { slots: ['owner_id_front'] },
       });
     });
 
-    it('accepts a Maisha Card applicant without a year, and asks for both sides of the card', async () => {
+    it('accepts an applicant from anywhere in the world with just an ID and one proof of business', async () => {
       const p = payload();
-      p.owner = { fullName: 'Jane Wanjiku', idType: 'maisha_card', idNumber: '123456789' };
+      p.owner = { fullName: 'Ana Souza', idType: 'drivers_licence', idCountry: 'BR', idNumber: '01234567890' };
+      p.location = { country: 'BR', region: 'Bahia', town: 'Salvador', address: 'Rua Chile 10', lat: -12.97, lng: -38.5 };
       delete p.business.yearEstablished;
-      await expect(submitApplication({ payload: p, files: files(slots), startedAt: started() })).rejects.toMatchObject({
-        message: 'missing_documents',
-        details: { slots: ['owner_id_back'] },
-      });
-      const r = await submitApplication({ payload: p, files: files([...slots, 'owner_id_back']), startedAt: started() });
+      const r = await submitApplication({ payload: p, files: files(slots), startedAt: started() });
       expect(r.referenceNo).toMatch(/^EPM-/);
-      expect(listApplications().at(-1).payload.owner.idType).toBe('maisha_card');
+      expect(listApplications().at(-1).payload.owner.idType).toBe('drivers_licence');
     });
 
     it('fakes success for a filled honeypot', async () => {

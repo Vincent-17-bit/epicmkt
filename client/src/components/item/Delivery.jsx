@@ -5,6 +5,7 @@ import { ShopMap, MapActions } from "@epicmkt/ui";
 import { countryName, deliveryInfo, formatDistance, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
+import { homeOnly } from "./shipPills.js";
 import styles from "./Delivery.module.css";
 
 const SHOWN = 5;
@@ -25,7 +26,7 @@ export function deliveryRows({ seller, item, store = false }) {
   }
   const ship = shipSummary({ shop: seller, item });
   const row = { key: "overseas", icon: faPlaneDeparture, label: t("ship.overseas") };
-  if (ship.localOnly) rows.push({ ...row, value: t("ship.kenyaOnly") });
+  if (ship.localOnly) rows.push({ ...row, value: homeOnly(ship) });
   else if (ship.allowed.length) rows.push({ ...row, countries: ship.allowed, except: ship.blocked, note: ship.note });
   else rows.push({ ...row, none: true, value: t("ship.none") });
   return rows;

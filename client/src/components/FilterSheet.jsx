@@ -40,7 +40,7 @@ export default function FilterSheet({
                   : total === 0
                     ? `No ${noun[1]} match`
                     : verb === "Apply"
-                      ? `Apply (${total.toLocaleString("en-KE")} ${total === 1 ? noun[0] : noun[1]})`
+                      ? `Apply (${total.toLocaleString(undefined)} ${total === 1 ? noun[0] : noun[1]})`
                       : `${verb} ${total} ${total === 1 ? noun[0] : noun[1]}`}
               </span>
             </Button>

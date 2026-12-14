@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@epicmkt/ui";
-import { SHIPPING_LIMITS, checkShipping, countryName } from "@epicmkt/shared";
+import { SHIPPING_LIMITS, checkShipping, countryName, homeCountryOf } from "@epicmkt/shared";
 import * as api from "../api/index.js";
 import { errorText } from "../lib/errors.js";
 import { showToast } from "../state/toast.js";
@@ -27,6 +27,7 @@ export default function ShopOverseas() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   useEffect(() => { setValue({ ...EMPTY, ...saved }); setError(null); }, [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const home = homeCountryOf(saved);
   if (q.isPending) return null;
 
   const changed = JSON.stringify(value) !== JSON.stringify({ ...EMPTY, ...saved });
@@ -47,12 +48,12 @@ export default function ShopOverseas() {
 
   return (
     <Section id="overseas" title="Overseas shipment">
-      <Row label="I ship overseas" hint="Off means buyers read No overseas shipment. Each item can still be marked Kenya only.">
+      <Row label="I ship overseas" hint={`Off means buyers read No overseas shipment. Each item can still be marked ${countryName(home)} only.`}>
         <Switch checked={value.ships} onChange={(on) => setValue((v) => ({ ...v, ships: on }))} label="I ship overseas" disabled={busy} />
       </Row>
       {value.ships && (
         <>
-          <CountryPicker legend="Countries you ship to" value={value.countries} onChange={(countries) => setValue((v) => ({ ...v, countries }))} disabled={busy} />
+          <CountryPicker legend="Countries you ship to" home={home} value={value.countries} onChange={(countries) => setValue((v) => ({ ...v, countries }))} disabled={busy} />
           <div className={styles.field}>
             <label className={styles.fieldLabel} htmlFor={`${uid}-note`}>Note for buyers</label>
             <input id={`${uid}-note`} className={styles.input} value={value.note} maxLength={SHIPPING_LIMITS.noteMax} onChange={(e) => setValue((v) => ({ ...v, note: e.target.value }))} placeholder="For example Courier, 5 to 10 days, buyer pays customs" disabled={busy} />

@@ -167,7 +167,7 @@ const mountPage = () => {
 describe("page", () => {
   it("has a header with links, no theme or language toggle, and the intro", async () => {
     mountPage();
-    expect(await screen.findByRole("heading", { name: /local customers/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /customers near you/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /check my application|check status/i })).toHaveAttribute("href", "/become-a-seller/status");
     expect(screen.getByRole("link", { name: /help/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /theme|dark|language/i })).not.toBeInTheDocument();
@@ -222,10 +222,10 @@ describe("page", () => {
     expect(await screen.findByText(/Chemist or pharmacy details/)).toBeInTheDocument();
   });
 
-  it("is five steps, and the first one asks for a business name before moving on", async () => {
+  it("is four steps, and the first one asks for a business name before moving on", async () => {
     const user = userEvent.setup();
     mountPage();
-    expect(await screen.findByText("Step 1 of 5", { selector: "strong" })).toBeInTheDocument();
+    expect(await screen.findByText("Step 1 of 4", { selector: "strong" })).toBeInTheDocument();
     const group = await screen.findByRole("radiogroup", { name: "Business type" });
     await user.click(within(group).getByRole("radio", { name: "Bakery" }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
@@ -234,7 +234,7 @@ describe("page", () => {
     await user.type(screen.getByLabelText(/Business name/), "Mama Njeri Bakery");
   });
 
-  it("offers National ID, Maisha Card and Passport, and shapes the number box for each", async () => {
+  it("accepts any ID from any country: four kinds, an issuing country, and a free-form number", async () => {
     const user = userEvent.setup();
     mountPage();
     const group = await screen.findByRole("radiogroup", { name: "Business type" });
@@ -245,27 +245,28 @@ describe("page", () => {
     await user.click(screen.getByRole("button", { name: /continue/i }));
     expect(await screen.findByText("About you", { selector: "h2" })).toBeInTheDocument();
 
-    expect(screen.getByRole("radio", { name: "National ID" })).toBeChecked();
-    const number = () => screen.getByRole("textbox", { name: /ID number|Maisha Namba|Passport number/ });
-    await user.type(number(), "12a3 456789");
-    expect(number()).toHaveValue("12345678"); // digits only, 8 at most
+    for (const name of ["Passport", "National ID card", "Driver's licence", "Residence permit"]) {
+      expect(screen.getByRole("radio", { name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("radio", { name: /Maisha/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Passport" })).toBeChecked();
+    expect(screen.getByLabelText(/Country that issued it/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Maisha Card" }));
-    expect(number()).toHaveValue("12345678");
-    expect(screen.getByText(/Type the/)).toHaveTextContent(/Maisha Namba/);
-    await user.type(number(), "9");
-    expect(number()).toHaveValue("123456789"); // nine digits are allowed for the Maisha Namba
+    const number = () => screen.getByRole("textbox", { name: /Passport number|ID number|Licence number|Permit number/ });
+    await user.type(number(), "ab-123 456");
+    expect(number()).toHaveValue("AB123456"); // capitals, no symbols or spaces
 
+    await user.click(screen.getByRole("radio", { name: "Driver's licence" }));
+    expect(screen.getByRole("textbox", { name: /Licence number/ })).toHaveValue("AB123456");
+    // Cards have two sides, a passport has one.
+    expect(screen.getByText("Driver's licence, back")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Passport" }));
-    expect(number()).toHaveValue("123456789"); // digits still fit a passport (up to 9 characters)
-    await user.clear(number());
-    await user.type(number(), "ab-123456");
-    expect(number()).toHaveValue("AB123456"); // capitals, no symbols
+    expect(screen.queryByText("Driver's licence, back")).not.toBeInTheDocument();
   });
 
   it("has no OTP step", async () => {
     mountPage();
-    await screen.findByRole("heading", { name: /local customers/i });
+    await screen.findByRole("heading", { name: /customers near you/i });
     expect(screen.queryByText(/otp|verification code/i)).not.toBeInTheDocument();
   });
 });

@@ -67,6 +67,30 @@ describe("item link preview", () => {
     expect(html).toContain("<title>Galaxy");
   });
 
+  it("tells each option apart for whoever builds the card: its own og:url and a title that names it, canonical still the item's", async () => {
+    const blue = await ask("&v=blue");
+    expect(blue).toContain(`<meta property="og:url" content="https://epicmkt.example/b/shop/i/${ID}?v=blue" />`);
+    expect(blue).toContain(`<link rel="canonical" href="https://epicmkt.example/b/shop/i/${ID}" />`);
+    expect(blue).toContain("Galaxy (Blue) | Shop | EpicMKT");
+    expect(blue).toContain('<meta property="og:image:alt" content="Galaxy (Blue)"');
+  });
+
+  it("names the option even when it has no picture of its own, and then shows the item's first picture", async () => {
+    const grey = await ask("&v=grey");
+    expect(image(grey)).toContain("cover.webp");
+    expect(grey).toContain("Galaxy (Grey) | Shop | EpicMKT");
+    expect(grey).toContain(`og:url" content="https://epicmkt.example/b/shop/i/${ID}?v=grey"`);
+  });
+
+  it("a link with no valid option is the plain item page: no option in the title, og:url is the item's", async () => {
+    for (const q of ["", "&v=nonsense"]) {
+      const html = await ask(q);
+      expect(html).toContain("Galaxy | Shop | EpicMKT");
+      expect(html).not.toContain("Galaxy (");
+      expect(html).toContain(`og:url" content="https://epicmkt.example/b/shop/i/${ID}"`);
+    }
+  });
+
   it("ignores a variant on a store link", async () => {
     const html = await (await handler(new Request("https://epicmkt.example/api/preview?slug=shop&v=blue"))).text();
     expect(calls.some((c) => c.includes("rpc/public_item_options"))).toBe(false);

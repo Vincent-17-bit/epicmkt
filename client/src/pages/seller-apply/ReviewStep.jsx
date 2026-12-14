@@ -6,13 +6,12 @@ import { formatKesPerMonth, planLabel } from "../../shared/billing.js";
 import { ErrorLine } from "./Field.jsx";
 import LegalDialog from "./LegalDialog.jsx";
 import Turnstile from "./Turnstile.jsx";
+import { countryName } from "@epicmkt/shared/phone";
 import { idTypeOf } from "./idTypes.js";
 import { documentCards } from "./slots.js";
 import { STEPS } from "./formModel.js";
 import form from "./form.module.css";
 import styles from "./review.module.css";
-
-const REG_LABEL = { sole_proprietor: "Sole proprietor", partnership: "Partnership", limited_company: "Limited company" };
 
 function Section({ title, onEdit, rows }) {
   return (
@@ -79,6 +78,8 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
         onEdit={() => goTo(1)}
         rows={[
           ["Full names", v.owner?.fullName],
+          ["ID type", idTypeOf(v.owner?.idType).label],
+          ["Issued by", countryName(v.owner?.idCountry)],
           [idTypeOf(v.owner?.idType).numberLabel, v.owner?.idNumber],
           ["Phone", v.phone],
           ["Another phone", v.altPhone],
@@ -89,8 +90,9 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
         title="Location and contacts"
         onEdit={() => goTo(2)}
         rows={[
-          ["County", v.location?.county],
-          ["Town or area", v.location?.town],
+          ["Country", countryName(v.location?.country)],
+          ["State or region", v.location?.region],
+          ["City or town", v.location?.town],
           ["Address", v.location?.address],
           ["Map pin", v.location?.lat != null ? `${Number(v.location.lat).toFixed(5)}, ${Number(v.location.lng).toFixed(5)}` : ""],
           ["Business phones", (v.contacts?.businessPhones ?? []).filter(Boolean).join(", ")],
@@ -99,21 +101,17 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
         ]}
       />
       <Section
-        title="Registration and permit"
-        onEdit={() => goTo(3)}
+        title="Registration and tax"
+        onEdit={() => goTo(2)}
         rows={[
-          ["Registered", v.business?.registered === null ? "" : v.business?.registered ? "Registered" : "Not registered"],
-          ["Registration", v.business?.registered ? `${REG_LABEL[v.business?.regType] ?? ""} ${v.business?.regNumber ?? ""}` : ""],
-          ["KRA PIN", v.business?.kraPin],
-          ["Permit number", v.business?.sbpNumber],
-          ["Permit valid until", v.business?.sbpExpiry],
-          ["Year started", v.business?.yearEstablished]
+          ["Registration number", v.business?.regNumber],
+          ["Tax ID", v.business?.taxId]
         ]}
       />
       <section className={styles.section}>
         <header>
           <h3>Documents</h3>
-          <button type="button" className={styles.edit} onClick={() => goTo(3)} aria-label="Edit Documents">
+          <button type="button" className={styles.edit} onClick={() => goTo(2)} aria-label="Edit Documents">
             <FontAwesomeIcon icon={faPenToSquare} />
             <span>Edit</span>
           </button>
@@ -150,7 +148,8 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
           <ul>
             {missing.map((m) => {
               const target = STEPS.findIndex((s) => m.includes(`"${s.title}"`));
-              const stepIndex = target >= 0 ? target : m.startsWith("Add document") || m.startsWith("Wait for files") ? 3 : -1;
+              const idDoc = /^Add document: (Passport|ID card|Driver|Residence)/.test(m);
+              const stepIndex = target >= 0 ? target : idDoc ? 1 : m.startsWith("Add document") || m.startsWith("Wait for files") ? 2 : -1;
               return (
                 <li key={m}>
                   <FontAwesomeIcon icon={faCircleXmark} /> {m}

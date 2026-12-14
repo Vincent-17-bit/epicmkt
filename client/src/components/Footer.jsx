@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUp, faChevronDown, faEnvelope, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
+import { formatPhoneIntl, telLink, whatsappLink } from "@epicmkt/shared";
 import { site } from "../lib/site.js";
 import { useSiteContact } from "../api/siteContact.js";
 import { businessLinks, helpLinks, links } from "../config/nav.js";
@@ -49,8 +49,8 @@ const columns = [
 
 export const buildContactRows = (c) =>
   [
-    c.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(c.phone), href: telLink(c.phone) },
-    c.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneKE(c.whatsapp)}`, href: whatsappLink(c.whatsapp), external: true },
+    c.phone && { key: "phone", icon: faPhone, label: formatPhoneIntl(c.phone), href: telLink(c.phone) },
+    c.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `${t("footer.whatsapp")} ${formatPhoneIntl(c.whatsapp)}`, href: whatsappLink(c.whatsapp), external: true },
     c.email && { key: "email", icon: faEnvelope, label: c.email, href: `mailto:${c.email}` }
   ].filter(Boolean);
 

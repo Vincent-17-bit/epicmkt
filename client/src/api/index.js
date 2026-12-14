@@ -10,10 +10,12 @@ import { getShoeConversion as shoeConversion } from "./shoeConversion.js";
 
 export const getCategories = () => browse.getCategories();
 export const getCounties = () => browse.getCounties();
+export const getCountries = () => browse.getCountries();
 export const searchBusinesses = (params) => browse.searchBusinesses(params);
 export const getSearchFacets = (params) => browse.getSearchFacets(params);
 export const getSuggestions = (prefix, limit) => browse.getSuggestions(prefix, limit);
 export const getBusiness = (ref, origin) => flashApi.getBusiness(ref, origin);
+export const getBusinessLite = (ref, origin) => flashApi.getBusinessLite(ref, origin);
 export const getFeaturedBusinesses = (params) => browse.getFeaturedBusinesses(params);
 export const getNearbyBusinesses = (params) => browse.getNearbyBusinesses(params);
 export const getSimilarBusinesses = (ref, limit) => browse.getSimilarBusinesses(ref, limit);
@@ -56,7 +58,7 @@ export const items = {
   getRelated: (itemId, opts) => flashApi.getRelatedPage(itemId, opts),
   getAll: () => flashApi.getAllProducts(),
   // The Saved drawer: today's data for a list of item ids, { items, redirects, shops, now, fetchedAt } (api/saved.js live, flash/mock.js in demo mode).
-  getSaved: (ids) => savedApi.getSaved(ids),
+  getSaved: (ids, hint) => savedApi.getSaved(ids, hint),
   // The home grid asks the server for one page at a time, plus the filter options and live option counts.
   getPage: (filters, opts) => products.getPage(filters, opts),
   getFacets: () => products.getFacets(),

@@ -25,7 +25,7 @@ export default function NoticesEditor({ notices, onChange, errors, focusOn }) {
       </p>
       <div className={editorStyles.example}>
         <span className={editorStyles.exampleTag}>Example</span>
-        <span>Title: <em>Product voltage: 240 V</em> · Text: <em>Works with Kenyan 240 V sockets. On 110 V supply, use a step-up converter.</em></span>
+        <span>Title: <em>Product voltage: 240 V</em> · Text: <em>Works with 240 V sockets. On 110 V supply, use a step-up converter.</em></span>
         <span>Others: <em>Keep refrigerated</em>, <em>Not for children under 3</em>, <em>Needs a qualified electrician to install</em>.</span>
       </div>
       <RowList
@@ -48,7 +48,7 @@ export default function NoticesEditor({ notices, onChange, errors, focusOn }) {
               <Field name={`nt-${i}-title`} label={`Note ${i + 1} title`} area="notices" max={L.title} value={n.title} error={errors?.[i]?.title}
                 placeholder="Product voltage: 240 V" onChange={(e) => edit((r) => ({ ...r, title: e.target.value }))} />
               <Field name={`nt-${i}-text`} as="textarea" label={`Note ${i + 1} text`} area="notices" max={L.text} value={n.text} error={errors?.[i]?.text}
-                placeholder="Works with Kenyan 240 V sockets. On 110 V supply, use a step-up converter." onChange={(e) => edit((r) => ({ ...r, text: e.target.value }))} />
+                placeholder="Works with 240 V sockets. On 110 V supply, use a step-up converter." onChange={(e) => edit((r) => ({ ...r, text: e.target.value }))} />
               {(n.title || n.text) && (
                 <div className={styles.notePreview} data-tone={tone.id} aria-label="How buyers see this note">
                   <FontAwesomeIcon icon={tone.icon} className={styles.noteIcon} aria-hidden="true" />

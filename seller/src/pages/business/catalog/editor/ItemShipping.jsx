@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBan, faPlaneDeparture } from "@fortawesome/free-solid-svg-icons";
-import { checkItemShipping, countryName, overseasInfo, shipSummary } from "@epicmkt/shared";
+import { checkItemShipping, countryName, homeCountryOf, overseasInfo, shipSummary } from "@epicmkt/shared";
 import styles from "./sections.module.css";
 import editorStyles from "./editor.module.css";
 
@@ -9,15 +9,15 @@ export const SHIPPING_EMPTY = { localOnly: false, blocked: [] };
 
 const MODES = [
   { id: "shop", label: "Wherever my shop ships" },
-  { id: "kenya", label: "Kenya only" },
+  { id: "kenya", label: "Own country only" },
   { id: "some", label: "Not to some countries" }
 ];
 const modeOf = (v) => (v.localOnly ? "kenya" : v.blocked.length > 0 ? "some" : "shop");
 
-/** What buyers read, in the same words as the item page. Always says something: the countries, Kenya only, or no overseas shipment. */
+/** What buyers read, in the same words as the item page. Always says something: the countries, the shop's own country only, or no overseas shipment. */
 export function shippingPreview(value, shop) {
   const sum = shipSummary({ shop: { overseas: shop }, item: { localOnly: value.localOnly === true, blockedCountries: value.blocked } });
-  if (sum.localOnly) return [{ key: "kenya", title: "Overseas shipment: Kenya only" }];
+  if (sum.localOnly) return [{ key: "kenya", title: `Overseas shipment: ${countryName(sum.home)} only` }];
   const out = [];
   if (sum.allowed.length) out.push({ key: "to", title: `Overseas shipment: ${sum.allowed.map(countryName).join(", ")}` });
   else out.push({ key: "none", title: "No overseas shipment" });
@@ -29,6 +29,7 @@ export function shippingPreview(value, shop) {
 export default function ItemShipping({ value, onChange, shop }) {
   const uid = useId();
   const info = overseasInfo({ overseas: shop });
+  const home = homeCountryOf({ overseas: shop });
   const [mode, setMode] = useState(modeOf(value));
   const pick = (id) => {
     setMode(id);
@@ -36,13 +37,13 @@ export default function ItemShipping({ value, onChange, shop }) {
   };
   const toggle = (code) => onChange({ localOnly: false, blocked: value.blocked.includes(code) ? value.blocked.filter((c) => c !== code) : [...value.blocked, code] });
   const preview = shippingPreview(value, shop);
-  const invalid = checkItemShipping(value).length > 0;
+  const invalid = checkItemShipping(value, home).length > 0;
   return (
     <div className={styles.shipRow} data-area="shipping">
       <div className={styles.shipPick}>
         <label htmlFor={`${uid}-mode`} className={styles.shipLabel}>Ships to</label>
         <select id={`${uid}-mode`} className={styles.shipSelect} value={mode} onChange={(e) => pick(e.target.value)}>
-          {MODES.map((m) => <option key={m.id} value={m.id} disabled={m.id === "some" && !info.ships}>{m.label}</option>)}
+          {MODES.map((m) => <option key={m.id} value={m.id} disabled={m.id === "some" && !info.ships}>{m.id === "kenya" ? `${countryName(home)} only` : m.label}</option>)}
         </select>
         {preview.map((p) => (
           <span key={p.key} className={styles.shipPill} data-key={p.key} aria-label="How buyers see this">

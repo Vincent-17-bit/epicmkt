@@ -8,6 +8,7 @@ const biz = { id: "b_001", slug: "fade-kings", name: "Fade Kings", categoryId: "
 
 vi.mock("../api/index.js", () => ({
   getBusiness: vi.fn(async () => biz),
+  getBusinessLite: vi.fn(async () => biz),
   getCategories: vi.fn(async () => [{ id: "barbershops", slug: "barbershops", name: "Barbershops" }]),
   getTowns: vi.fn(async () => [{ slug: "maseno", name: "Maseno" }]),
   getSearchFacets: vi.fn()

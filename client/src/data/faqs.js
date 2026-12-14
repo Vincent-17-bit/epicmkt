@@ -77,7 +77,7 @@ const pricing = [
   {
     id: "how-pay",
     q: "How do I pay?",
-    a: "By M-Pesa Paybill. Use the reference in your approval message as the account number. Once you are live, use your Seller ID to renew."
+    a: "In Kenya, by M-Pesa Paybill: use the reference in your approval message as the account number. Anywhere else, by the bank transfer details we send you with your approval: use the same reference. Once you are live, use your Seller ID to renew."
   },
   {
     id: "months-ahead",

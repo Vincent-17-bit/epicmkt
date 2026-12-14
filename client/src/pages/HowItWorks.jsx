@@ -50,8 +50,8 @@ const sections = [
             You can follow it on the <Link to={routes.applyStatus}>application status</Link> page.
           </li>
           <li>
-            <strong>Pay by M-Pesa.</strong> When we approve you, we send the payment details by SMS and email. Pay your first month by M-Pesa
-            Paybill, using the reference we give you as the account number.
+            <strong>Pay your first month.</strong> When we approve you, we send the payment details by SMS and email. In Kenya you can pay by M-Pesa
+            Paybill; elsewhere we give you bank transfer details. Use the reference we give you as the payment reference.
           </li>
           <li>
             <strong>Go live.</strong> Your listing goes live once your first payment is confirmed.
@@ -90,7 +90,7 @@ export default function HowItWorks() {
     <LegalPage
       eyebrow="Help"
       title="How EpicMKT works"
-      intro="EpicMKT is a directory of local businesses in Kenya. Find what you need nearby, then contact the business directly."
+      intro="EpicMKT is a worldwide directory of local businesses. Find what you need nearby, then contact the business directly."
       highlights={highlights}
       sections={sections}
       contact={HELP_CONTACT}

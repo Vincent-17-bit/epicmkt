@@ -264,7 +264,8 @@ export function describe(p) {
     offer: Boolean(p.offer),
     bulk: BULK.test(`${p.name ?? ""} ${p.unit ?? ""} ${p.shortDescription ?? ""}`),
     delivers: delivery.offers,
-    county: normalizeText(p.business?.county ?? "")
+    county: normalizeText(p.business?.county ?? ""),
+    country: String(p.business?.country ?? "").toUpperCase()
   };
   cache.set(p, d);
   return d;
@@ -274,12 +275,12 @@ export function describe(p) {
 // `type` is the listing type: "" for everything, "product" or "service". `ranges` holds a shopper's own min and max for a number
 // filter ({ weight: { min: 0.5, max: 2 } }), in the filter's own unit (kg, L, GB, cc ...).
 export const EMPTY_SEARCH = Object.freeze({
-  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, shops: [], towns: [], counties: [],
+  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, shops: [], towns: [], countries: [], counties: [],
   store: [], avail: [], min: null, max: null, price: "", facets: {}, ranges: {}, sort: "featured", page: 1
 });
 export const LISTING_TYPES = ["product", "service"];
 
-const LIST_KEYS = { brands: "brand", colours: "colour", conditions: "cond", deals: "deal", shops: "shop", towns: "town", counties: "county", store: "store", avail: "av" };
+const LIST_KEYS = { brands: "brand", colours: "colour", conditions: "cond", deals: "deal", shops: "shop", towns: "town", countries: "country", counties: "county", store: "store", avail: "av" };
 const list = (v) => (v ? String(v).split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40) : []);
 const amount = (v) => (/^\d{1,9}$/.test(String(v ?? "")) ? Number(v) : null);
 // "0.5-2", "0.5-" or "-2": a number range in the address. Anything else is ignored.
@@ -409,6 +410,7 @@ function passes(p, d, search, skip = null) {
   if (skip !== "avail" && search.avail.length && !search.avail.some((a) => d.avail.includes(a))) return false;
   if (skip !== "shop" && search.shops.length && !search.shops.includes(p.business?.slug)) return false;
   if (skip !== "town" && search.towns.length && !search.towns.includes(normalizeText(p.business?.town))) return false;
+  if (skip !== "country" && search.countries.length && !search.countries.includes(d.country)) return false;
   if (skip !== "county" && search.counties.length && !search.counties.includes(d.county)) return false;
   if (skip !== "store") {
     for (const s of search.store) if (STORE_TEST[s] && !STORE_TEST[s](p)) return false;
@@ -529,7 +531,7 @@ function orderFor(k) {
   if (!ids.includes("brand")) ids.splice(ids.indexOf("price"), 0, "brand");
   return ids;
 }
-const GLOBAL_ORDER = ["condition", "avail", "deals", "delivery", "store", "shop", "town", "county"];
+const GLOBAL_ORDER = ["condition", "avail", "deals", "delivery", "store", "shop", "country", "town", "county"];
 // How many filters the quick chips above the results show (eBay's row of "Size", "Brand", "Price" ...).
 export const QUICK_FILTERS = 5;
 
@@ -673,11 +675,22 @@ function buildFacets(matched, search, kinds) {
       };
       show(facet, atLeastTwo(facet));
     },
+    country() {
+      const rows = others("country");
+      let names;
+      try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch { names = null; }
+      const facet = {
+        id: "country", label: "Country", type: "checkbox",
+        values: [...countBy(rows.filter((r) => r.d.country), (r) => [r.d.country])].sort((a, b) => b[1] - a[1])
+          .map(([id, count]) => ({ id, label: (names && names.of(id)) || id, count, selected: search.countries.includes(id) }))
+      };
+      show(facet, atLeastTwo(facet));
+    },
     county() {
       const rows = others("county");
       const names = new Map(rows.map((r) => [r.d.county, r.p.business?.county]));
       const facet = {
-        id: "county", label: "County", type: "checkbox",
+        id: "county", label: "Region", type: "checkbox",
         values: [...countBy(rows, (r) => [r.d.county])].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ id, label: names.get(id), count, selected: search.counties.includes(id) }))
       };
       show(facet, atLeastTwo(facet));
@@ -1064,7 +1077,7 @@ export function searchProducts(products, search = EMPTY_SEARCH, { pageSize = SEA
 // A number as a buyer reads it: 0.5 litres is "500 ml", 0.25 kg is "250 g", 64 on a storage filter is "64 GB", 60 minutes is "60 min".
 const UNIT_OF = { gb: "GB", ramGb: "GB RAM", minutes: "min", count: "pcs", feet: "ft", seats: "seats", hz: "Hz", mm2: "mm²", thickInch: "in", shoeEu: "", gsm: "gsm", cc: "cc", mp: "MP", guests: "guests", channels: "cameras" };
 function amountText(n, f) {
-  const fmt = (x) => x.toLocaleString("en-KE", { maximumFractionDigits: 2 });
+  const fmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 });
   if (f.reader === "litres") return n < 1 ? `${fmt(n * 1000)} ml` : `${fmt(n)} L`;
   if (f.reader === "kg") return n < 1 ? `${fmt(n * 1000)} g` : `${fmt(n)} kg`;
   if (f.reader === "gb" && n >= 1024) return `${fmt(n / 1024)} TB`;

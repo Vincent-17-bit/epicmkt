@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faCamera,
   faMagnifyingGlass,
   faXmark,
   faCircleXmark,
@@ -18,6 +19,9 @@ import { getCategories, items, logSearch } from "../api/index.js";
 import { trendPath, useTrending } from "../hooks/useTrending.js";
 import { addRecent, clearRecent, getRecent, normalizeTerm, removeRecent } from "../lib/recentSearches.js";
 import { matchCategories, suggestKey } from "../lib/suggest.js";
+import ImageSearchDialog from "./search/ImageSearchDialog.jsx";
+import { preloadModel } from "../lib/imageEmbed.js";
+import { useImageQuery } from "../lib/imageQuery.js";
 import { Container, IconButton, Skeleton } from "@epicmkt/ui";
 import TrendingList from "./TrendingList.jsx";
 import { SEARCH_ID } from "./panelIds.js";
@@ -34,7 +38,7 @@ import styles from "./SearchPanel.module.css";
 //     the arrow button beside a phrase does the same with a tap;
 //   * a misspelling is corrected ("mlik" -> showing "milk") instead of showing nothing.
 const DEBOUNCE_MS = 120;
-const fmt = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 });
+const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const price = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `KES ${fmt.format(Number(n))}` : null);
 const thumb = (url) => (url ? resizeImageUrl(url, 96) : null);
 
@@ -83,6 +87,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   const listId = useId();
   const [term, setTerm] = useState("");
   const [typed, setTyped] = useState("");
+  const [picking, setPicking] = useState(false);
   const [active, setActive] = useState(-1);
   // What Enter searches: products (results with filters) or stores. Remembered for the visit.
   const [scope, setScope] = useState(() => {
@@ -268,10 +273,12 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                 placeholder={scope === "products" ? "Search products, stores, categories…" : "Search stores and services…"}
                 value={term}
                 onChange={(event) => change(event.target.value)}
+                onFocus={() => scope === "products" && preloadModel()}
                 onKeyDown={onKeyDown}
                 className={styles.input}
               />
               {term && <IconButton icon={faCircleXmark} label="Clear search" onClick={clear} className={styles.clear} />}
+              {scope === "products" && <IconButton icon={faCamera} label="Search by image" onClick={() => setPicking((on) => !on)} className={styles.clear} />}
               <button type="submit" className={styles.go}>
                 Search
               </button>
@@ -282,6 +289,15 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
               <span className="sr-only">Close search</span>
             </button>
           </form>
+          <ImageSearchDialog
+            open={picking}
+            onClose={() => setPicking(false)}
+            onPick={(file) => {
+              useImageQuery.getState().setFile(file);
+              setPicking(false);
+              onSelect("/products/image");
+            }}
+          />
           <div className={styles.scope} role="radiogroup" aria-label="Search in">
             {[["products", "Products"], ["businesses", "Stores"]].map(([id, label]) => (
               <button key={id} type="button" role="radio" aria-checked={scope === id} className={styles.scopeBtn} onClick={() => pickScope(id)}>

@@ -1,4 +1,3 @@
-import { businessDay } from "@epicmkt/shared";
 import { normalizePhone } from "../../shared/validators.js";
 
 /** While typing: let digits, plus, spaces and brackets through, nothing else. */
@@ -14,9 +13,3 @@ export function phoneDisplay(raw) {
   }
   return v;
 }
-
-/** KRA PIN: letters and digits, capitals, 11 characters. */
-export const pinMask = (raw) => String(raw ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 11);
-
-/** Today as a calendar day in the business zone (Nairobi), "YYYY-MM-DD". */
-export const todayISO = () => businessDay(new Date());

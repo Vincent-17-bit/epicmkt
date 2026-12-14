@@ -53,6 +53,7 @@ let generation = 0;
 
 export function invalidateOffers() {
   generation += 1;
+  shopCache.clear();
   cache = null;
   inflight = null;
 }
@@ -78,17 +79,67 @@ export async function loadOffers() {
   return promise;
 }
 
+/**
+ * itemId -> chip for the products of THESE stores only (the Saved list). chipsByItem() reads every offer of every store, up to ten pages
+ * of a thousand rows, to decorate a handful of saved items; this asks the database only for the stores the items belong to. It uses the
+ * all-stores answer instead if that is already in hand and fresh.
+ */
+export async function chipsForShops(businessIds) {
+  const ids = [...new Set(businessIds)].filter(Boolean);
+  if (!ids.length) return new Map();
+  const at = nowMs();
+  let offers;
+  if (cache && Date.now() - cache.at < TTL_MS) {
+    offers = cache.value.filter((o) => ids.includes(o.businessId));
+  } else {
+    const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, (i + 1) * 100));
+    offers = (await Promise.all(parts.map((part) => fetchPaged("public_offers", "*", (q) => q.in("business_id", part))))).flat().map(offerOf);
+  }
+  const chips = new Map();
+  for (const [itemId, list] of offersByItem(offers)) {
+    const chip = chipOf(list, at);
+    if (chip) chips.set(itemId, { id: chip.top.id, label: chip.label, extra: chip.extra });
+  }
+  return chips;
+}
+
 /** The running offers, newest data, for one store. */
 export async function storeOffers(businessId) {
   const at = nowMs();
-  return liveOffers((await loadOffers()).filter((offer) => offer.businessId === businessId), at);
+  return liveOffers(await offersOfShop(businessId), at);
+}
+
+// One store's offers. The store and item pages used to read EVERY offer of EVERY store (up to ten pages of a thousand rows, one after
+// another) to keep the few of this store; this asks only for this store's (indexed by business_id), or reuses the all-stores answer if it
+// is already in hand and fresh. Same failure rule as loadOffers: no offers, never a broken page.
+const shopCache = new Map();
+async function offersOfShop(businessId) {
+  if (!businessId) return [];
+  if (cache && Date.now() - cache.at < TTL_MS) return cache.value.filter((offer) => offer.businessId === businessId);
+  // One read per store at a time, shared by everyone who asks within a few seconds: a page asks for the same store's offers from its
+  // deals, its chips and its product views at once, and that used to be three identical requests.
+  const held = shopCache.get(businessId);
+  if (held) return held.promise ?? held.value;
+  const started = generation;
+  const promise = fetchPaged("public_offers", "*", (q) => q.eq("business_id", businessId))
+    .then((rows) => rows.map(offerOf))
+    .catch(() => [])
+    .then((value) => {
+      if (started === generation && shopCache.get(businessId)?.promise === promise) {
+        shopCache.set(businessId, { value });
+        setTimeout(() => { if (shopCache.get(businessId)?.value === value) shopCache.delete(businessId); }, TTL_MS);
+      } else if (shopCache.get(businessId)?.promise === promise) shopCache.delete(businessId);
+      return value;
+    });
+  shopCache.set(businessId, { promise });
+  return promise;
 }
 
 /** itemId -> small chip { id, label, extra } for the products of one store (or every store) that have an offer. */
 export async function chipsByItem(businessId = null) {
   const at = nowMs();
-  const all = await loadOffers();
-  const map = offersByItem(businessId ? all.filter((o) => o.businessId === businessId) : all);
+  const all = businessId ? await offersOfShop(businessId) : await loadOffers();
+  const map = offersByItem(all);
   const chips = new Map();
   for (const [itemId, list] of map) {
     const chip = chipOf(list, at);

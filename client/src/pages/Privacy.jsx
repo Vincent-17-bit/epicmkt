@@ -22,9 +22,10 @@ const sections = [
           personal data when you use our website and application (the &ldquo;Service&rdquo;).
         </p>
         <p>
-          EpicMKT is the <strong>data controller</strong> for the personal data described here for the purposes of the Data Protection Act, 2019
-          (the &ldquo;Act&rdquo;) and the regulations made under it. You can reach us at any time through the{" "}
-          <Link to="/contact">contact page</Link>.
+          EpicMKT is the <strong>data controller</strong> for the personal data described here under the data-protection laws that apply to it, which may include
+          the Kenya Data Protection Act, 2019, the EU and UK General Data Protection Regulation (&ldquo;GDPR&rdquo;), and US state privacy laws such as
+          the California Consumer Privacy Act (together, &ldquo;Data Protection Law&rdquo;). EpicMKT is based in Kenya. You can reach us at any time
+          through the{" "}<Link to="/contact">contact page</Link>.
         </p>
         <p>
           Business owners who apply to list a business are also given a separate Seller Privacy Notice at the point of application, which covers
@@ -44,8 +45,8 @@ const sections = [
             information your browser sends automatically, such as browser and device type.
           </li>
           <li>
-            <strong>Location.</strong> Your approximate or precise location, only where you give permission in your browser, or the town you
-            select manually.
+            <strong>Location.</strong> Your approximate or precise location, only where you give permission in your browser, or the place you
+            type or pin on the map.
           </li>
           <li>
             <strong>Contact interactions.</strong> A count of how often a business is called, messaged on WhatsApp or opened in directions. These
@@ -86,7 +87,7 @@ const sections = [
     title: "Legal basis for processing",
     body: (
       <>
-        <p>Under the Act we rely on the following lawful bases:</p>
+        <p>Where Data Protection Law requires a lawful basis (for example under the GDPR), we rely on the following:</p>
         <ul>
           <li>
             <strong>Consent</strong>, for your location. You may withdraw consent at any time in your browser or device settings, without affecting
@@ -99,6 +100,9 @@ const sections = [
           <li>
             <strong>Legal obligation</strong>, where we must retain or disclose data to comply with the law.
           </li>
+          <li>
+            <strong>Contract</strong>, where we need the data to provide a service you asked for, such as a seller&rsquo;s listing.
+          </li>
         </ul>
       </>
     )
@@ -108,12 +112,14 @@ const sections = [
     title: "Who we share it with",
     body: (
       <>
-        <p className="callout">We do not sell your personal data.</p>
+        <p className="callout">We do not sell your personal data, and we do not share it for cross-context behavioural advertising.</p>
         <p>We share personal data only with:</p>
         <ul>
           <li>
             <strong>Service providers</strong> who host, secure and support the Service on our behalf, under written terms that require them to
-            protect it and use it only on our instructions;
+            protect it and use it only on our instructions. These include providers of hosting and database services, image storage, text-message
+            and email delivery, bot protection, rate limiting, and place search and maps (including OpenStreetMap-based services and Mapbox, which
+            receive the place name or coordinates you search for);
           </li>
           <li>
             <strong>The public</strong>, in the case of business details that sellers choose to publish;
@@ -131,11 +137,13 @@ const sections = [
   },
   {
     id: "transfers",
-    title: "Transfers outside Kenya",
+    title: "International transfers",
     body: (
       <p>
-        Some of our service providers may process data on servers outside Kenya. Where this happens we ensure that appropriate safeguards are in
-        place, or that another lawful ground applies, as required by the Act.
+        EpicMKT serves people worldwide, and our service providers may process data in countries other than your own, including Kenya and the
+        countries where our hosting providers operate. Where Data Protection Law restricts such transfers, for example from the European Economic
+        Area or the United Kingdom, we rely on appropriate safeguards such as an adequacy decision, standard contractual clauses or another lawful
+        transfer mechanism. <Link to="/contact">Contact us</Link> if you would like more information about the safeguards we use.
       </p>
     )
   },
@@ -160,7 +168,7 @@ const sections = [
     body: (
       <>
       <p>
-        We store your theme and town preferences and cached pages on your device so the Service loads faster and works offline. You can clear them
+        We store your theme and place preferences and cached pages on your device so the Service loads faster and works offline. You can clear them
         at any time. See our <Link to="/cookies">Cookie notice</Link> for details.
       </p>
       <p>
@@ -175,25 +183,31 @@ const sections = [
     title: "Your rights",
     body: (
       <>
-        <p>Under the Act you have the right to:</p>
+        <p>Depending on where you live, Data Protection Law gives you some or all of these rights:</p>
         <ul>
           <li>be informed of how your personal data is used;</li>
-          <li>access the personal data we hold about you;</li>
+          <li>access the personal data we hold about you, and receive a copy;</li>
           <li>object to the processing of all or part of your personal data;</li>
           <li>request correction of data that is false, inaccurate or misleading;</li>
-          <li>request deletion of data we no longer have a lawful reason to keep; and</li>
-          <li>withdraw your consent where we rely on it.</li>
+          <li>request deletion of data we no longer have a lawful reason to keep;</li>
+          <li>request that we restrict how we use your data;</li>
+          <li>receive your data in a portable format (data portability);</li>
+          <li>withdraw your consent at any time where we rely on it, without affecting earlier processing; and</li>
+          <li>opt out of the sale or sharing of your personal data. We do not sell it, and we do not use it for automated decisions that have legal effects on you.</li>
         </ul>
+        <p>We will not treat you differently for exercising these rights.</p>
         <p>
           To exercise a right, <Link to="/contact">contact us</Link>. We may ask you to verify your identity first, and we will respond within the
           period the law provides.
         </p>
         <p>
-          If you are not satisfied with our response you may lodge a complaint with the Office of the Data Protection Commissioner of Kenya at{" "}
+          If you are not satisfied with our response you may lodge a complaint with the data-protection authority in the country where you live
+          or work (in the EU, your national supervisory authority; in the UK, the Information Commissioner&rsquo;s Office), or with the Office of
+          the Data Protection Commissioner of Kenya at{" "}
           <a href="https://www.odpc.go.ke" target="_blank" rel="noopener noreferrer">
             odpc.go.ke
           </a>
-          .
+          . We would appreciate the chance to address your concern first.
         </p>
       </>
     )
@@ -204,8 +218,8 @@ const sections = [
     body: (
       <p>
         We use reasonable technical and organisational measures to protect personal data against loss, misuse, unauthorised access and disclosure.
-        No online service is completely secure. If a breach affects your rights and freedoms we will notify the Data Commissioner and, where
-        required, you, as the Act provides.
+        No online service is completely secure. If a breach affects your rights and freedoms we will notify the relevant data-protection authorities and, where
+        required, you, as Data Protection Law provides.
       </p>
     )
   },
@@ -249,7 +263,7 @@ export default function Privacy() {
       current="Privacy Policy"
       eyebrow="Legal"
       title="Privacy Policy"
-      intro="How EpicMKT collects, uses and protects your personal data, and the rights you hold under the Kenya Data Protection Act, 2019."
+      intro="How EpicMKT collects, uses and protects your personal data, and the rights you hold under the data-protection law that applies to you, including the GDPR and the Kenya Data Protection Act, 2019."
       highlights={shown.highlights}
       sections={shown.sections}
     />

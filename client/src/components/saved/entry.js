@@ -1,6 +1,7 @@
 import { coverUrl } from "@epicmkt/ui";
 import { quantityInfo } from "../../lib/itemView.js";
 import { isServiceItem } from "../../lib/listing.js";
+import { optionImageUrl } from "../../lib/optionImage.js";
 
 // Building the line to store needs the quantity rules and the product/service rule, which are big. Cards load this file only when a heart is
 // tapped (preloaded when the browser is idle); the item page, which already has them, imports it directly.
@@ -24,6 +25,6 @@ export function entryFor({ item, business, optionParam = "", optionLabel = "", q
     optionLabel,
     kind: isServiceItem(item) ? "service" : "product",
     qty,
-    snap: { name: item.name, image: coverUrl(item) || null, unit: unitNow(item, unit), businessName: shop.name || "", mode: measure ? "measure" : "units", measure, counted: Boolean(info) }
+    snap: { name: item.name, image: optionImageUrl(item, optionParam) || coverUrl(item) || null, unit: unitNow(item, unit), businessName: shop.name || "", mode: measure ? "measure" : "units", measure, counted: Boolean(info) }
   };
 }

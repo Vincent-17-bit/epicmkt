@@ -1,7 +1,8 @@
 // Link previews for /b/:slug and /b/:slug/i/:itemId (also /b/:slug?item=:id, the form flash-sale links use).
 //
 // The app is a client-rendered SPA, so WhatsApp, Facebook, X, Telegram and most crawlers, which do not run JavaScript, only
-// ever saw the generic shell. vercel.json routes these two paths here. The handler fetches the built index.html, puts this
+// ever saw the generic shell. vercel.json routes these two paths here, for crawlers only (matched by user agent); people get the static
+// page straight from the CDN, with no function and no database read in front of it. The handler fetches the built index.html, puts this
 // page's title, description, share image and JSON-LD into its head and returns it. Everyone gets the same page, the app
 // boots as before. The head is only filled in for the crawlers' sake.
 //
@@ -9,12 +10,12 @@
 // (This cannot be a Supabase edge function: on the default domain those return HTML as text/plain, which crawlers ignore.)
 
 import { categories } from "../src/data/categories.js";
-import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath } from "./_lib/meta.js";
+import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath, variantLabel } from "./_lib/meta.js";
 import { cloudinaryCloud, configured, rest, rpc, siteOrigin, supabaseUrl } from "./_lib/supabase.js";
 
 export const config = { runtime: "edge" };
 
-const BUSINESS = "id,slug,name,category_id,tagline,description,phone,socials,county,town,address,lat,lng,logo_path,cover_path";
+const BUSINESS = "id,slug,name,category_id,tagline,description,phone,socials,country,county,town,address,lat,lng,logo_path,cover_path";
 const ITEM = "id,business_id,name,description,short_description,price,price_max,price_type,availability,image_paths,media";
 
 const html = (body, status, cache) =>
@@ -48,7 +49,8 @@ export default async function handler(req) {
     const categoryName = cat?.name ?? categories.find((c) => c.id === business.category_id)?.name ?? "";
     const options = item && variant ? await rpc("public_item_options", { p_item: item.id }, { timeoutMs: 2500 }).catch(() => null) : null;
     const variantPath = options ? variantImagePath({ options, param: variant, media: item.media }) : null;
-    const page = injectHead(shell, buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath }));
+    const variantName = options ? variantLabel({ options, param: variant }) : "";
+    const page = injectHead(shell, buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath, variantName, variantParam: variantName ? variant : "" }));
     return html(page, 200, "public, s-maxage=300, stale-while-revalidate=86400");
   } catch {
     return html(shell, 200, "no-store");

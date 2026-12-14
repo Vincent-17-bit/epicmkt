@@ -1,15 +1,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/validate.ts";
-import { clientIp, corsHeaders, json, sha256Hex } from "../_shared/http.ts";
-import { deliverSms, useDevOtp } from "../_shared/providers.ts";
+import { clientIp, corsHeaders, escapeHtml, json, sha256Hex } from "../_shared/http.ts";
+import { deliverEmail, deliverSms, useDevOtp } from "../_shared/providers.ts";
 import { OTP_MINUTES, nowPlus } from "../_shared/status.ts";
-import { otpSms } from "../_shared/messages.ts";
+import { otpMail, otpSms } from "../_shared/messages.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
 
-const GENERIC = { ok: true, message: "If these details match an application, we have sent a code." };
+const GENERIC = { ok: true, message: "If these details match an application, we have sent a code by SMS and email." };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders() });
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   const ip = await db.rpc("hit_rate_limit", { p_key: `otp:ip:${ipHash}`, p_max: 20, p_window_seconds: 3600 });
   if (hour.data !== true || ip.data !== true) return json({ error: "rate_limited", retryAfter: 3600 }, 429);
 
-  const { data: app } = await db.from("applications").select("id")
+  const { data: app } = await db.from("applications").select("id, email")
     .eq("reference_no", ref).eq("phone", phone).neq("status", "uploading").maybeSingle();
   if (!app) return json(GENERIC);
 
@@ -44,10 +44,19 @@ Deno.serve(async (req) => {
   // SMS is recorded where staff can see it: the application's event log, and the function log. Never the code.
   let delivery: Record<string, unknown> = { sms: "skipped_dev_code" };
   if (!devOtp) {
-    const sent = await deliverSms(phone, otpSms(code, OTP_MINUTES));
-    delivery = sent.ok ? { sms: sent.mock ? "mock" : "sent", providerId: sent.providerId } : { sms: "failed", error: sent.error };
+    // SMS reaches some countries and not others, so the code also goes by email, to the address on this application only.
+    const m = otpMail(code, OTP_MINUTES);
+    const [sent, mailed] = await Promise.all([
+      deliverSms(phone, otpSms(code, OTP_MINUTES)),
+      deliverEmail(app.email, m.subject, `<p style="white-space:pre-line">${escapeHtml(m.text)}</p>`),
+    ]);
+    delivery = {
+      ...(sent.ok ? { sms: sent.mock ? "mock" : "sent", providerId: sent.providerId } : { sms: "failed", error: sent.error }),
+      email: mailed.ok ? (mailed.mock ? "mock" : "sent") : "failed",
+    };
     if (!sent.ok) console.error("otp_sms_failed", sent.error);
-    else if (sent.mock) console.error("otp_sms_mock", "a random code was issued but MESSAGING_MODE is mock, so nothing was sent");
+    if (!mailed.ok) console.error("otp_email_failed", mailed.error);
+    if (sent.ok && sent.mock) console.error("otp_sms_mock", "a random code was issued but MESSAGING_MODE is mock, so nothing was sent");
   }
   await db.from("application_events").insert({ application_id: app.id, actor: "seller", type: "otp_requested", data: delivery });
   return json(GENERIC);

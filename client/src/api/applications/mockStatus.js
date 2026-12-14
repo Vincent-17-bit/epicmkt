@@ -35,6 +35,7 @@ function paymentView(rec) {
     method: 'paybill', number: '123456', account: rec.referenceNo, name: 'EpicMKT (demo)', amount: price,
     received, balance: Math.max(price - received, 0), months: price > 0 ? Math.floor(received / price) : 0, code: rec.paymentCode ?? null,
     stk: rec.status === 'approved', maxMonths: 12,
+    other: { title: 'Pay by bank transfer or card (demo)', instructions: 'Bank: Demo Bank\nIBAN: GB00 DEMO 0000 0000 00\nSWIFT: DEMOGB2L', url: null },
   };
 }
 
@@ -202,8 +203,9 @@ export async function saveCorrections(session, patch = {}, files = []) {
       : parsed.error.issues
           .map((i) => ({ path: i.path.join('.'), message: i.message }))
           .filter((i) => paths.some((p) => i.path === p || i.path.startsWith(`${p}.`) || p.startsWith(`${i.path}.`)));
-    if (issues.length || !parsed.success) throw apiError('invalid', { issues });
-    nextPayload = parsed.data;
+    if (issues.length) throw apiError('invalid', { issues });
+    // Same as the server: a field nobody is editing may fail the new rules on an older application; that must not block the fix.
+    nextPayload = parsed.success ? parsed.data : draft;
   }
 
   if (files.length) await saveFiles(rec.referenceNo, files);
@@ -276,11 +278,11 @@ const demoPayload = (name, extra = {}) =>
   applicationSchema.parse({
     categoryId: 'bakery',
     planKey: 'standard',
-    owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idNumber: '12345678' },
+    owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idCountry: 'KE', idNumber: '12345678' },
     phone: '0712345678',
     email: 'jane@example.com',
-    business: { name, registered: false, yearEstablished: 2019, sbpNumber: 'SBP-2026-0042', sbpExpiry: '2027-12-31' },
-    location: { county: 'Kisumu', town: 'Maseno', address: 'Next to Maseno market gate', lat: -0.0053, lng: 34.6, ...extra.location },
+    business: { name, yearEstablished: 2019, regNumber: 'REG-2026-0042' },
+    location: { country: 'KE', region: 'Kisumu', town: 'Maseno', address: 'Next to Maseno market gate', lat: -0.0053, lng: 34.6, ...extra.location },
     contacts: { businessPhones: ['0712345678'], whatsapp: '0712345678', socials: {} },
     templateValues: {},
     conditionalDocs: {},
@@ -291,7 +293,7 @@ const demoPayload = (name, extra = {}) =>
     authorised: true
   });
 
-const DOCS = ['owner_id_front', 'owner_id_back', 'sbp', 'signboard'].map((slot, i) => ({
+const DOCS = ['owner_id_front', 'owner_id_back', 'business_proof', 'workplace_photo'].map((slot, i) => ({
   slot,
   name: `${slot}.${i % 2 ? 'jpg' : 'pdf'}`,
   mime: i % 2 ? 'image/jpeg' : 'application/pdf',
@@ -312,19 +314,19 @@ export function simSeed() {
         adminNote: 'Please fix the items below and resubmit.',
         flags: [
           flag('owner.fullName', 'Write your full names exactly as on your ID.'),
-          flag('documents.sbp', 'The permit photo is blurry. Upload a clear photo or PDF.'),
+          flag('documents.business_proof', 'The proof of business photo is blurry. Upload a clear photo or PDF.'),
           flag('location.address', 'Add a landmark customers can find.')
         ]
       }
     ],
     [
       'DEMO04', 'changes_requested', 'Sunrise Bakers',
-      { flags: [flag('business.sbpNumber', 'The permit number does not match the document.', { addressedAt: now })] }
+      { flags: [flag('business.regNumber', 'The registration number does not match the document.', { addressedAt: now })] }
     ],
     ['DEMO05', 'approved', 'Dala Cakes', { adminNote: 'Welcome. Please pay to activate.' }],
     ['DEMO06', 'payment_confirming', 'Pwani Pastries', { paymentCode: 'QWE4RTY5UI', creditKes: 500 }],
     ['DEMO07', 'activated', 'Nyanza Breads', {}],
-    ['DEMO08', 'rejected', 'Quick Cakes', { rejectionReason: 'The permit has been cancelled by the county.' }]
+    ['DEMO08', 'rejected', 'Quick Cakes', { rejectionReason: 'The business could not be verified.' }]
   ];
   const kept = listApplications().filter((a) => !a.demo);
   const demos = rows.map(([tail, status, name, extra]) => ({

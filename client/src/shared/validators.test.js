@@ -5,15 +5,14 @@ import { applicationSchema, normalizePhone, requiredSlots, allowedSlots, clean }
 const base = () => ({
   categoryId: 'bakery',
   planKey: 'standard',
-  owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idNumber: '12345678' },
+  owner: { fullName: 'Jane Wanjiku', idType: 'national_id', idCountry: 'KE', idNumber: '12345678' },
   phone: '0712 345 678',
   altPhone: '',
   email: ' Jane@Example.com ',
   business: {
-    name: 'Jane Bakes', registered: false, yearEstablished: 2020, sbpNumber: 'SBP-001',
-    sbpExpiry: '2099-12-31', shortDescription: 'Fresh bread daily',
+    name: 'Jane Bakes', yearEstablished: 2020, shortDescription: 'Fresh bread daily',
   },
-  location: { county: 'Kisumu', town: 'Maseno', address: 'Market Road', lat: -0.0, lng: 34.6 },
+  location: { country: 'KE', region: 'Kisumu', town: 'Maseno', address: 'Market Road', lat: -0.0, lng: 34.6 },
   contacts: { businessPhones: ['0712345678'], whatsapp: '+254712345678', website: '', socials: {} },
   templateValues: {},
   conditionalDocs: {},
@@ -50,40 +49,83 @@ describe('applicationSchema', () => {
     expect(r.data.contacts.website).toBeUndefined();
   });
 
-  it('validates ID numbers by type', () => {
+  it('accepts an ID from any country and any of the four document kinds', () => {
+    const cases = [
+      ['passport', 'GB', '123456789'],
+      ['national_id', 'DE', 'T22000129'],
+      ['drivers_licence', 'US', 'D123-4567-8901'],
+      ['residence_permit', 'AE', '784-1990-1234567-1'],
+      ['passport', 'IN', 'ab 123456'],
+    ];
+    for (const [idType, idCountry, idNumber] of cases) {
+      const a = base();
+      a.owner = { fullName: 'Jane Wanjiku', idType, idCountry, idNumber };
+      expect(applicationSchema.safeParse(a).success, `${idType} ${idNumber}`).toBe(true);
+    }
+  });
+
+  it('accepts applicants from every region: any script in names, ID numbers with dots or slashes, local phone formats', () => {
+    const cases = [
+      ['BR', 'João da Silva', 'national_id', '123.456.789-09', '+5511987654321'],
+      ['JP', '山田 太郎', 'residence_permit', 'AB12345678CD', '+819012345678'],
+      ['CN', '王小明', 'national_id', '11010519491231002X', '+8613812345678'],
+      ['SA', 'محمد العتيبي', 'national_id', '1234567890', '+966512345678'],
+      ['EG', 'أحمد حسن', 'national_id', '٢٩٠٠١٠١١٢٣٤٥٦٧', '+201001234567'],
+      ['IN', 'अनिल कुमार', 'national_id', '2345 6789 0123', '+919876543210'],
+      ['RU', 'Иван Петров', 'passport', '1234 567890', '+79123456789'],
+      ['PK', 'محمد علی', 'national_id', '35202-1234567-1', '+923001234567'],
+      ['MX', 'José Hernández', 'national_id', 'HEGJ800101HDFRRN09', '+525512345678'],
+      ['US', 'Maria Garcia', 'drivers_licence', 'D123-4567-8901', '+14155552671'],
+      ['ZA', 'Thabo Mokoena', 'national_id', '8001015009087', '+27821234567'],
+      ['NG', 'Chinedu Okafor', 'national_id', '12345678901', '+2348012345678'],
+      ['NZ', 'Aroha Ngata', 'drivers_licence', 'AB123456', '+64211234567'],
+      ['ET', 'አበበ በቀለ', 'national_id', '1234567890123456', '+251911234567'],
+    ];
+    for (const [c, fullName, idType, idNumber, ph] of cases) {
+      const a = base();
+      a.owner = { fullName, idType, idCountry: c, idNumber };
+      a.location = { country: c, town: 'Town', address: '1 Main Street', lat: -33.9, lng: 151.2 };
+      a.phone = ph; a.contacts = { businessPhones: [ph], whatsapp: ph, socials: {} };
+      const r = applicationSchema.safeParse(a);
+      expect(r.success, `${c} ${JSON.stringify(r.error?.issues)}`).toBe(true);
+    }
+  });
+
+  it('takes the shop time zone from the device, and rejects an unknown one', () => {
     const a = base();
-    a.owner.idNumber = '123';
+    a.timezone = 'Asia/Tokyo';
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+    a.timezone = 'Mars/Olympus';
+    expect(paths(applicationSchema.safeParse(a))).toContain('timezone');
+    delete a.timezone;
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+  });
+
+  it('still reads a Maisha Card from an older application', () => {
+    const a = base();
+    a.owner.idType = 'maisha_card';
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+  });
+
+  it('rejects an implausible ID number, an unknown kind and a missing country', () => {
+    const a = base();
+    a.owner.idNumber = 'A1';
     expect(paths(applicationSchema.safeParse(a))).toContain('owner.idNumber');
     const b = base();
-    b.owner.idType = 'passport';
-    b.owner.idNumber = 'ab 123456';
-    expect(applicationSchema.safeParse(b).success).toBe(true);
-    b.owner.idNumber = 'A1';
-    expect(paths(applicationSchema.safeParse(b))).toContain('owner.idNumber');
+    b.owner.idType = 'library_card';
+    expect(paths(applicationSchema.safeParse(b))).toContain('owner.idType');
+    const c = base();
+    delete c.owner.idCountry;
+    delete c.location.country;
+    expect(paths(applicationSchema.safeParse(c))).toEqual(expect.arrayContaining(['owner.idCountry', 'location.country']));
   });
 
-  it('rejects an expired permit', () => {
+  it('needs no permit, tax PIN or registration, and takes them as plain optional text', () => {
     const a = base();
-    a.business.sbpExpiry = '2020-01-01';
-    expect(paths(applicationSchema.safeParse(a))).toContain('business.sbpExpiry');
-  });
-
-  it('requires registration details and a valid KRA PIN when registered', () => {
-    const a = base();
-    a.business.registered = true;
-    expect(paths(applicationSchema.safeParse(a))).toEqual(expect.arrayContaining(['business.regType', 'business.regNumber', 'business.kraPin']));
-    a.business.regType = 'sole_proprietor';
-    a.business.regNumber = 'BN-123';
-    a.business.kraPin = 'a123456789z';
-    const ok = applicationSchema.safeParse(a);
-    expect(ok.success).toBe(true);
-    expect(ok.data.business.kraPin).toBe('A123456789Z');
-  });
-
-  it('checks an optional KRA PIN when not registered', () => {
-    const a = base();
-    a.business.kraPin = 'bad';
-    expect(paths(applicationSchema.safeParse(a))).toContain('business.kraPin');
+    expect(applicationSchema.safeParse(a).success).toBe(true);
+    a.business.regNumber = 'HRB 12345';
+    a.business.taxId = 'GB123456789';
+    expect(applicationSchema.safeParse(a).success).toBe(true);
   });
 
   it('blocks links and emoji in names and strips tags', () => {
@@ -94,9 +136,12 @@ describe('applicationSchema', () => {
     expect(clean(' <b>Hi</b>   there ')).toBe('Hi there');
   });
 
-  it('keeps coordinates inside Kenya bounds and requires consent', () => {
+  it('accepts a pin anywhere on Earth, rejects one off the map, and requires consent', () => {
+    const far = base();
+    far.location = { country: 'NZ', town: 'Auckland', address: '1 Queen Street', lat: -36.85, lng: 174.76 };
+    expect(applicationSchema.safeParse(far).success).toBe(true);
     const a = base();
-    a.location.lat = 40;
+    a.location.lat = 95;
     a.agreeTerms = false;
     expect(paths(applicationSchema.safeParse(a))).toEqual(expect.arrayContaining(['location.lat', 'agreeTerms']));
   });
@@ -118,15 +163,13 @@ describe('document slots', () => {
     ],
   };
 
-  it('computes required slots', () => {
-    expect(requiredSlots(cat, { ownerIdType: 'passport', registered: false })).toEqual(['owner_id_front', 'sbp', 'signboard', 'cat_a']);
-    expect(requiredSlots(cat, { ownerIdType: 'national_id', registered: true, conditionalDocs: { b: true } })).toEqual([
-      'owner_id_front', 'sbp', 'signboard', 'owner_id_back', 'br_cert', 'kra_pin_cert', 'cat_a', 'cat_b',
-    ]);
+  it('asks for a photo ID and one proof of the business, whatever the ID or registration', () => {
+    expect(requiredSlots(cat, {})).toEqual(['owner_id_front', 'business_proof', 'cat_a']);
+    expect(requiredSlots(cat, { conditionalDocs: { b: true } })).toEqual(['owner_id_front', 'business_proof', 'cat_a', 'cat_b']);
   });
 
   it('computes allowed slots including optional documents', () => {
-    expect(allowedSlots(cat)).toEqual(expect.arrayContaining(['cat_a', 'cat_b', 'cat_c', 'br_cert']));
+    expect(allowedSlots(cat)).toEqual(expect.arrayContaining(['cat_a', 'cat_b', 'cat_c', 'owner_id_back', 'business_proof', 'workplace_photo', 'br_cert']));
   });
 
   it('also reads the database field name extra_docs', () => {
@@ -136,14 +179,10 @@ describe('document slots', () => {
 
 describe('required slots for real categories', () => {
   const cat = (id) => categories.find((c) => c.id === id);
-  const base = { ownerIdType: 'passport', registered: false, conditionalDocs: {} };
+  const base = { conditionalDocs: {} };
 
-  it('handles registered, unregistered and ID type', () => {
-    const shop = cat('supermarket-minimart');
-    expect(requiredSlots(shop, base)).toEqual(['owner_id_front', 'sbp', 'signboard']);
-    expect(requiredSlots(shop, { ...base, ownerIdType: 'national_id' })).toContain('owner_id_back');
-    expect(requiredSlots(shop, { ...base, registered: true })).toEqual(expect.arrayContaining(['br_cert', 'kra_pin_cert']));
-    expect(requiredSlots(shop, base)).not.toContain('br_cert');
+  it('asks every shop for the same two documents', () => {
+    expect(requiredSlots(cat('supermarket-minimart'), base)).toEqual(['owner_id_front', 'business_proof']);
   });
 
   it('adds category documents', () => {
@@ -163,36 +202,7 @@ describe('required slots for real categories', () => {
   });
 });
 
-describe('Maisha Card and optional year', () => {
-  it('accepts a Maisha Card number of 7 to 9 digits and rejects the rest', () => {
-    for (const ok of ['1234567', '12345678', '123456789', '123 456 789']) {
-      const a = base();
-      a.owner.idType = 'maisha_card';
-      a.owner.idNumber = ok;
-      expect(applicationSchema.safeParse(a).success, ok).toBe(true);
-    }
-    for (const bad of ['123456', '1234567890', '12345678A', '']) {
-      const a = base();
-      a.owner.idType = 'maisha_card';
-      a.owner.idNumber = bad;
-      expect(paths(applicationSchema.safeParse(a)), bad).toContain('owner.idNumber');
-    }
-  });
-
-  it('keeps National ID at 7 or 8 digits', () => {
-    const a = base();
-    a.owner.idNumber = '123456789';
-    expect(paths(applicationSchema.safeParse(a))).toContain('owner.idNumber');
-  });
-
-  it('needs the back of a Maisha Card like a National ID, but not of a passport', () => {
-    const cat = categories.find((c) => c.id === 'bakery');
-    const need = (ownerIdType) => requiredSlots(cat, { ownerIdType, registered: false, conditionalDocs: {} });
-    expect(need('maisha_card')).toContain('owner_id_back');
-    expect(need('national_id')).toContain('owner_id_back');
-    expect(need('passport')).not.toContain('owner_id_back');
-  });
-
+describe('optional year', () => {
   it('does not require the year established', () => {
     const a = base();
     delete a.business.yearEstablished;

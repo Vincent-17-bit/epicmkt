@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
-import { useSavedCount } from "../../stores/saved.js";
+import { useEffect, useMemo, useRef } from "react";
+import { useSaved, useSavedCount } from "../../stores/saved.js";
 import { useAnnounce } from "../../stores/savedAnnounce.js";
 import { t } from "../../i18n/index.js";
 import { fill } from "./text.js";
 import { loadSavedDrawer } from "./lazy.js";
+import { queryClient as client } from "../../lib/queryClient.js";
+import { savedIds, savedQueryOptions, savedShopIds } from "./savedQuery.js";
 import { SAVED_ID, useSavedDrawer } from "./useSavedDrawer.js";
 import styles from "./HeaderSaved.module.css";
 
@@ -17,9 +19,23 @@ export default function HeaderSaved() {
   useEffect(() => {
     before.current = count;
   }, [count]);
+  const entries = useSaved((s) => s.entries);
+  const ids = useMemo(() => savedIds(entries), [entries]);
+  const shopIds = useMemo(() => savedShopIds(entries), [entries]);
   const warm = () => {
     loadSavedDrawer().catch(() => {});
+    if (ids.length) client.prefetchQuery(savedQueryOptions(ids, shopIds)).catch(() => {});
   };
+  useEffect(() => {
+    if (!ids.length || typeof window === "undefined") return undefined;
+    const run = () => client.prefetchQuery(savedQueryOptions(ids, shopIds)).catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(run, 2000);
+    return () => window.clearTimeout(timer);
+  }, [ids, shopIds]);
   const label = count > 0 ? fill("saved.button", { count: String(count) }) : t("saved.buttonNone");
 
   return (

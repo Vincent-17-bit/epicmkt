@@ -1,8 +1,8 @@
-/* A compact card inside the shop's box: no card-in-card border, a hairline between lines. About 72 px tall on a phone. */
+/* A compact card inside the shop's box: no card-in-card border, a hairline between lines. About 92 px tall on a phone. */
 .line {
   position: relative;
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   column-gap: 12px;
   row-gap: 2px;
@@ -28,8 +28,8 @@
 .pic {
   position: relative;
   grid-row: 1 / span 2;
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -220,16 +220,27 @@
 .optionHint {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
+  position: relative;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--text);
   font: inherit;
   font-size: 12px;
+  font-weight: 600;
   text-align: start;
   cursor: pointer;
+}
+
+.option::before,
+.optionHint::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
 }
 
 .optionHint {

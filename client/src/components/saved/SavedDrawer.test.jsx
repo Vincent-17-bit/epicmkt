@@ -84,7 +84,7 @@ describe("SavedDrawer", () => {
     expect(screen.getByText("2 items · 2 shops")).toBeInTheDocument();
     expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 11,500");
     expect(screen.getByText("Shops confirm final prices.")).toBeInTheDocument();
-    expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"]);
+    expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"], { shopIds: ["bA", "bB"] });
   });
 
   it("shows the first four lines of a shop, then Show more", async () => {
@@ -286,10 +286,10 @@ describe("SavedDrawer", () => {
     const text = decodeURIComponent(mine);
     expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n\n1. *Lamp*\n   Qty 2 · KES 1,800");
     expect(text).toContain("Total: KES 1,800");
-    expect(text).toContain("Please confirm it is available and how I can pay and receive it.\nSent from EpicMKT");
+    expect(text).toContain("Please confirm it is available and how I can pay and receive it.\nSent from EpicMKT\nhttp");
     expect(text).not.toMatch(/×| each/);
     // Each item carries its own page, so the shop sees which product (and option) is meant.
-    expect(text).toMatch(/\n   https?:\/\/[^\s]+\/b\/[^\s]+\/i\/[^\s]+\n/);
+    expect(text.split("\n").at(-1)).toMatch(/^https?:\/\/[^\s]+\/b\/[^\s]+\/i\/[^\s]+$/);
     const glow = links.find((h) => h.includes("254722000111"));
     expect(decodeURIComponent(glow)).toContain("I'd like to book:");
     expect(decodeURIComponent(glow)).toContain("Please confirm when you are free.");

@@ -1,12 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { matchTowns, mergePlaces, searchPlaces } from "../lib/places.js";
+import { matchTowns, mergePlaces, reversePlace, searchPlaces } from "../lib/places.js";
+
+const MapPicker = lazy(() => import("../pages/seller-apply/MapPicker.jsx"));
 import styles from "./PlaceSearch.module.css";
 
 const DELAY_MS = 250;
 
-/** A search box for any Kenyan area or town: type, pick from the list (arrow keys and Enter work). `onPick({ name, lat, lng })` gets the choice. */
+/** A search box for any place in the world (town, area, school, hospital, building, street), with a map to drop a pin when a place is not found: type, pick from the list (arrow keys and Enter work). `onPick({ name, lat, lng })` gets the choice. */
 export default function PlaceSearch({ label, placeholder, onPick, near = null, search = searchPlaces, delay = DELAY_MS }) {
   const id = useId();
   const [text, setText] = useState("");
@@ -14,6 +16,8 @@ export default function PlaceSearch({ label, placeholder, onPick, near = null, s
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [pin, setPin] = useState(null);
   const run = useRef(0);
   const inputRef = useRef(null);
 
@@ -50,6 +54,16 @@ export default function PlaceSearch({ label, placeholder, onPick, near = null, s
     setOpen(false);
   };
 
+  const usePin = async () => {
+    if (!pin) return;
+    const found = await reversePlace(pin);
+    const name = found?.label ?? `Pinned place (${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)})`;
+    onPick({ name, lat: pin.lat, lng: pin.lng });
+    setMapOpen(false);
+    setPin(null);
+    setText("");
+  };
+
   const onKey = (event) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -72,7 +86,7 @@ export default function PlaceSearch({ label, placeholder, onPick, near = null, s
 
   const listed = open && items.length > 0;
   const none = query.length >= 2 && !busy && items.length === 0;
-  const status = busy && !items.length ? "Searching" : none ? "No place found. Try the nearest town." : items.length ? `${items.length} place${items.length === 1 ? "" : "s"} found` : "";
+  const status = busy && !items.length ? "Searching" : none ? "No place found. Check the spelling, or drop a pin on the map." : items.length ? `${items.length} place${items.length === 1 ? "" : "s"} found` : "";
 
   return (
     <div className={styles.root}>
@@ -119,6 +133,19 @@ export default function PlaceSearch({ label, placeholder, onPick, near = null, s
         ))}
       </ul>
       {none && open ? <p className={styles.empty} role="status">{status}</p> : <p className={styles.sr} role="status" aria-live="polite">{status}</p>}
+      <button type="button" className={styles.clear} style={{ position: "static", width: "auto", padding: "6px 0" }} aria-expanded={mapOpen} onClick={() => setMapOpen((v) => !v)}>
+        {mapOpen ? "Hide the map" : "Can't find it? Drop a pin on the map"}
+      </button>
+      {mapOpen && (
+        <div>
+          <Suspense fallback={<p role="status">Loading the map</p>}>
+            <MapPicker value={pin} onChange={setPin} />
+          </Suspense>
+          <button type="button" className={styles.clear} style={{ position: "static", width: "auto", padding: "8px 0" }} disabled={!pin} onClick={usePin}>
+            Use this spot
+          </button>
+        </div>
+      )}
     </div>
   );
 }

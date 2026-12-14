@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { TOWNS } from "@epicmkt/shared";
+import { PLACES } from "@epicmkt/shared";
 import { coarsenCoords } from "@epicmkt/backend";
 import { queryClient } from "../lib/queryClient.js";
 import { reversePlace } from "../lib/places.js";
@@ -23,7 +23,7 @@ const readTown = () => {
       const p = JSON.parse(raw);
       return validPlace(p) ? { name: p.name, lat: p.lat, lng: p.lng } : null;
     }
-    return TOWNS.find((t) => t.name === raw) ?? null;
+    return PLACES.find((t) => t.name === raw) ?? null;
   } catch {
     return null;
   }
@@ -32,7 +32,7 @@ const readTown = () => {
 const writeTown = (place) => {
   try {
     if (!place) localStorage.removeItem(KEY);
-    else if (TOWNS.some((t) => t.name === place.name && t.lat === place.lat && t.lng === place.lng)) localStorage.setItem(KEY, place.name);
+    else if (PLACES.some((t) => t.name === place.name && t.lat === place.lat && t.lng === place.lng)) localStorage.setItem(KEY, place.name);
     else localStorage.setItem(KEY, JSON.stringify({ name: place.name, lat: place.lat, lng: place.lng }));
   } catch {
     return;
@@ -57,7 +57,7 @@ const writeOptOut = (on) => {
 };
 
 const round4 = (n) => Math.round(n * 10000) / 10000;
-const isTown = (p) => TOWNS.some((t) => t.name === p.name && t.lat === p.lat && t.lng === p.lng);
+const isTown = (p) => PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lng === p.lng);
 
 // `coords` is the approximate position (about 1 km) that is sent with searches and used for sorting. `exact` (about 10 m) stays on this
 // device and is used only to work out how far the shop is and to name the place; it is never sent in a search or stored for a device fix.
@@ -149,7 +149,7 @@ export const useGeoStore = create((set, get) => {
       locate();
     },
     chooseTown: (name) => {
-      const town = TOWNS.find((t) => t.name === name);
+      const town = PLACES.find((t) => t.name === name);
       if (!town) return;
       get().choosePlace({ name: town.name, lat: town.lat, lng: town.lng });
     },

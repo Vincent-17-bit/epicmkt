@@ -6,7 +6,8 @@ import { addCalendarMonth, nairobiDay, nairobiMidnight, eatToday, formatDay, lat
 const Body = z.object({
   applicationId: z.string().uuid().optional(),
   businessId: z.string().uuid().optional(),
-  mpesaCode: z.string().trim().transform((s) => s.toUpperCase()).pipe(z.string().regex(/^[A-Z0-9]{10}$/, "Use the 10-character M-Pesa code")),
+  // An M-Pesa code (10 characters) or, for a bank transfer or card payment, any reference of 6 to 40 letters or digits.
+  mpesaCode: z.string().trim().transform((s) => s.toUpperCase().replace(/[\s-]/g, "")).pipe(z.string().regex(/^[A-Z0-9]{6,40}$/, "Use the M-Pesa code, or the bank or card payment reference (6 to 40 letters or digits)")),
   amount: z.number().int().positive(),
   months: z.number().int().min(1).max(24).default(1),
   action: z.enum(["confirm", "reject"]),

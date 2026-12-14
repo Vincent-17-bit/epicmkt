@@ -2,12 +2,12 @@ import { memo, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faBolt, faCircleCheck, faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
-import { formatDistance } from "@epicmkt/shared";
+import { formatDistance, getDisplayCurrency } from "@epicmkt/shared";
 import { LazyImage, SaveButton } from "@epicmkt/ui";
 import { useCardLife } from "../hooks/useCardLife.js";
 import { useLiveStatus } from "../hooks/useLiveStatus.js";
 import { useCountdownLabel, useUrgency } from "../hooks/useCountdown.js";
-import { URGENCY, discountBadge, saleHref, urgencyLabel } from "../lib/flash.js";
+import { URGENCY, discountBadge, kes, saleHref, urgencyLabel } from "../lib/flash.js";
 import { t } from "../i18n/index.js";
 import { useSaveAction } from "./saved/useSave.js";
 import CountdownTiles from "./CountdownTiles.jsx";
@@ -15,7 +15,6 @@ import FuseBar from "./FuseBar.jsx";
 import Starburst from "./Starburst.jsx";
 import styles from "./FlashSaleCard.module.css";
 
-const kes = (n) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 // A store logo is a 32 px circle: 96 px covers 3x screens, 160 px anything beyond. The default 240-1600 px list would send a 480 px file.
 const LOGO_WIDTHS = [96, 160];
 
@@ -54,7 +53,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
   const price = (
     <span className={styles.prices}>
       <span className={styles.sale}>
-        <span className={styles.cur}>{t("flash.currency")}</span>
+        <span className={styles.cur}>{getDisplayCurrency()}</span>
         {kes(pricing.salePrice)}
       </span>
       {pricing.savings > 0 && (
@@ -124,7 +123,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
           <span className={styles.tags}>
             {pricing.savings > 0 && (
               <span className={styles.save}>
-                {t("flash.save")} {t("flash.currency")} {kes(pricing.savings)}
+                {t("flash.save")} {getDisplayCurrency()} {kes(pricing.savings)}
               </span>
             )}
             {sale.quantityNote && <span className={styles.note}>{sale.quantityNote}</span>}

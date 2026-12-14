@@ -33,7 +33,7 @@ export default function SuccessScreen({ referenceNo, email, remembered }) {
       {remembered && <p className={styles.sent}>This device is remembered for 30 days, so you can check your application here without a code.</p>}
       <ol className={styles.next}>
         <li>We review your application. You may be asked to correct items.</li>
-        <li>When approved, you pay the monthly fee by M-Pesa.</li>
+        <li>When approved, you pay the monthly fee (M-Pesa in Kenya, bank transfer elsewhere).</li>
         <li>After payment is confirmed, we send your login details by SMS or WhatsApp.</li>
       </ol>
       <div className={styles.links}>

@@ -32,7 +32,9 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
     queryKey: ["flash-facets"],
     queryFn: flash.facets,
     staleTime: 30_000,
-    refetchInterval: 60_000
+    // Only while the menu is open: it used to read every running sale of every shop on every page, menu shut or not, and again every minute.
+    enabled: open,
+    refetchInterval: open ? 60_000 : false
   });
 
   // What shoppers search for, every kind in one ranking: popular this week and rising now, rebuilt every hour (migration 0146).

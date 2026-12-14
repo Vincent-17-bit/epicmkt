@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@epicmkt/ui";
+import { countryName } from "@epicmkt/shared";
 import * as api from "../api/index.js";
 import { errorText } from "../lib/errors.js";
 import { FACTS_KEY, useBusinessFacts } from "../lib/useBusinessFacts.js";
@@ -11,8 +12,8 @@ import styles from "./settings.module.css";
 // Loaded only when the section is on screen: the map library is large and most visits to Settings never touch it.
 const MapPicker = lazy(() => import("./MapPicker.jsx"));
 
-// The same box the application form and seller_set_location accept.
-const inKenya = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat >= -5 && p.lat <= 5.5 && p.lng >= 33.5 && p.lng <= 42;
+// Any real point on Earth, the same as the application form and seller_set_location accept.
+const onEarth = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat >= -90 && p.lat <= 90 && p.lng >= -180 && p.lng <= 180;
 const ADDRESS_MAX = 200;
 
 export default function ShopLocation() {
@@ -36,7 +37,7 @@ export default function ShopLocation() {
 
   const moved = (pin?.lat !== saved?.lat || pin?.lng !== saved?.lng) || address.trim() !== (facts.address ?? "").trim();
   const tooLong = address.length > ADDRESS_MAX;
-  const readyToSave = moved && inKenya(pin) && !tooLong && !busy;
+  const readyToSave = moved && onEarth(pin) && !tooLong && !busy;
 
   const choose = (next) => { setError(null); setPin(next); };
 
@@ -58,7 +59,7 @@ export default function ShopLocation() {
   };
 
   const save = async () => {
-    if (!inKenya(pin)) return setError("Place the pin on the map inside Kenya first.");
+    if (!onEarth(pin)) return setError("Place the pin on the map first.");
     setBusy(true);
     setError(null);
     try {
@@ -77,7 +78,7 @@ export default function ShopLocation() {
   return (
     <Section id="location" title="Shop location">
       <Row label="Area" hint="Contact the team to change.">
-        <strong className={styles.value}>{[facts.town, facts.county].filter(Boolean).join(", ") || "Not set"}</strong>
+        <strong className={styles.value}>{[facts.town, facts.county, facts.country && countryName(facts.country)].filter(Boolean).join(", ") || "Not set"}</strong>
       </Row>
       <div className={styles.field}>
         <label className={styles.fieldLabel} htmlFor="shop-landmark">Address or landmark</label>
@@ -94,7 +95,7 @@ export default function ShopLocation() {
         </Suspense>
         <div className={styles.saveBar}>
           <p className={styles.note} role="status" data-testid="pin-state">
-            {inKenya(pin) ? `Pin at ${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}` : "No pin yet. Tap the map to place it."}
+            {onEarth(pin) ? `Pin at ${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}` : "No pin yet. Tap the map to place it."}
           </p>
           <Button size="sm" variant="secondary" onClick={locate} disabled={locating || busy}>{locating ? "Finding you…" : "Use my location"}</Button>
         </div>

@@ -256,7 +256,7 @@ export default function HomeProducts() {
           <div className={styles.footer}>
             {pages > 1 && (
               <p className={styles.progress}>
-                Showing {from.toLocaleString("en-KE")}–{to.toLocaleString("en-KE")} of {reachable.toLocaleString("en-KE")}
+                Showing {from.toLocaleString(undefined)}–{to.toLocaleString(undefined)} of {reachable.toLocaleString(undefined)}
               </p>
             )}
             {moreFailed ? (

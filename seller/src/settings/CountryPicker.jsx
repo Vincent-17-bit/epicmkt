@@ -3,10 +3,10 @@ import { COUNTRIES, HOME_COUNTRY, countryName } from "@epicmkt/shared";
 import styles from "./settings.module.css";
 
 /** Pick countries from the list: type to narrow it, tick to add, each chosen one is a button that removes it. `only` limits the list. */
-export default function CountryPicker({ legend, value, onChange, only = null, disabled = false }) {
+export default function CountryPicker({ legend, value, onChange, only = null, home = HOME_COUNTRY, disabled = false }) {
   const uid = useId();
   const [q, setQ] = useState("");
-  const pool = useMemo(() => COUNTRIES.filter((c) => c.code !== HOME_COUNTRY && (!only || only.includes(c.code))), [only]);
+  const pool = useMemo(() => COUNTRIES.filter((c) => c.code !== home && (!only || only.includes(c.code))), [only, home]);
   const shown = pool.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
   const toggle = (code) => onChange(value.includes(code) ? value.filter((c) => c !== code) : [...value, code]);
   return (

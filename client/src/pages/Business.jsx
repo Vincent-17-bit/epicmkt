@@ -180,7 +180,7 @@ export default function Business() {
       flash={
         <>
           <SeasonPicks businessId={data.id} wrap={false} />
-          <FlashStrip id="business-flash-title" businessId={data.id} heat={false} />
+          <FlashStrip id="business-flash-title" businessId={data.id} businessSlug={data.slug} heat={false} />
         </>
       }
       socials={socialLinks(data.socials)}

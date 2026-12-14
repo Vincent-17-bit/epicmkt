@@ -8,6 +8,7 @@ import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { getLegalDocs, submitApplication } from "../../api/applications/index.js";
 import { clearDraft, loadDraft, loadDraftFiles, saveDraft } from "./draftStore.js";
+import { ID_TYPES } from "./idTypes.js";
 import { STEPS, emptyValues, flattenErrors, makeResolver, stepHasErrors, toPayload, validateAll } from "./formModel.js";
 import { documentCards, missingSlots } from "./slots.js";
 import { fieldId } from "./Field.jsx";
@@ -20,7 +21,6 @@ import CategoryPicker from "./CategoryPicker.jsx";
 import BusinessStep from "./StepBusiness.jsx";
 import YouStep from "./StepYou.jsx";
 import LocationStep from "./StepLocation.jsx";
-import PapersStep from "./StepPapers.jsx";
 import PlanStep from "./PlanStep.jsx";
 import ReviewStep from "./ReviewStep.jsx";
 import SuccessScreen from "./SuccessScreen.jsx";
@@ -31,18 +31,18 @@ import styles from "./page.module.css";
 
 const LEADS = [
   "Pick your business type, then name it. Everything is required unless marked optional.",
-  "Tell us who you are. We may call or message this number while we review.",
-  "Show customers where you are and how to reach you.",
-  "Your permit details and clear photos of your documents.",
+  "Tell us who you are and add a photo of your ID. We may call or message you while we review.",
+  "Where customers find you, how they reach you, and one proof of your business.",
   "Choose a package, check your answers and send. You pay only after approval."
 ];
 
 const merge = (base, saved) => ({
   ...base,
   ...saved,
-  owner: { ...base.owner, ...saved.owner },
-  business: { ...base.business, ...saved.business },
-  location: { ...base.location, ...saved.location },
+  // A draft from the older Kenya-only form: keep what still applies, fall back to a type we still accept.
+  owner: { ...base.owner, ...saved.owner, idType: ID_TYPES[saved.owner?.idType] ? saved.owner.idType : "national_id" },
+  business: { ...base.business, regNumber: saved.business?.regNumber ?? "", taxId: saved.business?.taxId ?? "", name: saved.business?.name ?? "", shortDescription: saved.business?.shortDescription ?? "" },
+  location: { ...base.location, ...saved.location, region: saved.location?.region ?? "" },
   contacts: { ...base.contacts, ...saved.contacts, socials: { ...base.contacts.socials, ...saved.contacts?.socials } },
   agreeTerms: false,
   agreePrivacy: false,
@@ -173,13 +173,14 @@ export default function BecomeASeller() {
     const step = STEPS[idx];
     const ok = step.paths.length ? await trigger(step.paths) : true;
     let docsOk = true;
-    if (step.id === "papers") {
+    const stepCards = step.docs ? cards.filter((c) => step.docs(c.group)) : [];
+    if (step.docs) {
       setAttempted(true);
-      docsOk = missingSlots(cards, docs.files).length === 0 && !Object.values(docs.files).some((f) => f.status === "working");
+      docsOk = missingSlots(stepCards, docs.files).length === 0 && !Object.values(docs.files).some((f) => f.status === "working");
     }
     if (!ok || !docsOk) {
       const errs = flattenErrors(methods.formState.errors).filter(({ path }) => step.paths.some((p) => path === p || path.startsWith(`${p}.`)));
-      const docErrs = step.id === "papers" ? missingSlots(cards, docs.files).map((c) => ({ path: `slot-${c.key}`, message: `${c.label} is required` })) : [];
+      const docErrs = step.docs ? missingSlots(stepCards, docs.files).map((c) => ({ path: `slot-${c.key}`, message: `${c.label} is required` })) : [];
       setSummary([...errs, ...docErrs]);
       focusFirstError();
       return;
@@ -247,7 +248,7 @@ export default function BecomeASeller() {
         e.details.issues.forEach((i) => setError(i.path, { type: "server", message: i.message }));
         go(stepOfPath(e.details.issues[0]?.path ?? ""));
       }
-      if (code === "missing_documents") go(3);
+      if (code === "missing_documents") go((e.details?.slots ?? []).includes("owner_id_front") ? 1 : 2);
     }
   };
 
@@ -266,9 +267,8 @@ export default function BecomeASeller() {
   const step = STEPS[idx];
   const content = {
     business: <BusinessStep catalog={catalog} category={category} />,
-    you: <YouStep />,
-    place: <LocationStep />,
-    papers: <PapersStep category={category} docs={docs} showErrors={attempted} />,
+    you: <YouStep category={category} docs={docs} showErrors={attempted} />,
+    place: <LocationStep category={category} docs={docs} showErrors={attempted} />,
     send: (
       <div className={styles.sendStack}>
         <PlanStep catalog={catalog} />

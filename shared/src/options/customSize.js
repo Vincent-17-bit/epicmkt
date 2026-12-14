@@ -98,7 +98,7 @@ export const customPrice = (cfg, values = {}) => {
 };
 
 // Exactly what the buyer chose, for the message to the seller: "Wrap dress, Made to measure: Bust 92 cm, Waist 74 cm, KES 4,500".
-export const customSizeMessage = (itemName, cfg, values, price, fmt = (n) => `KES ${n.toLocaleString("en-KE")}`) => {
+export const customSizeMessage = (itemName, cfg, values, price, fmt = (n) => `KES ${n.toLocaleString("en-US")}`) => {
   const parts = (cfg?.fields ?? []).filter((f) => typeof values?.[f.key] === "number").map((f) => `${f.label} ${values[f.key]} ${f.unit}`);
   return [itemName, `Made to measure: ${parts.join(", ")}`, price === null || price === undefined ? null : fmt(price)].filter(Boolean).join(", ");
 };

@@ -8,6 +8,7 @@ import "@epicmkt/ui/reset.css";
 import "./styles/seller.css";
 import App from "./App.jsx";
 import { ErrorBoundary, recoverFromStaleBuild } from "@epicmkt/ui";
+import { refreshRate } from "./lib/priceEntry.js";
 
 // A data router, because the item editor blocks navigation while there are unsaved changes (useBlocker needs one).
 const router = createBrowserRouter([{ path: "*", element: <App /> }]);
@@ -15,6 +16,7 @@ const router = createBrowserRouter([{ path: "*", element: <App /> }]);
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: true } } });
 
 recoverFromStaleBuild();
+refreshRate();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -11,10 +11,10 @@ const setup = (search = vi.fn().mockResolvedValue([kilimani])) => {
 };
 
 describe("PlaceSearch", () => {
-  it("lists nothing for a single letter that matches no town, and does not search", async () => {
+  it("lists built-in places for a single letter, and does not search online", async () => {
     const { box, search } = setup();
-    await userEvent.type(box, "z");
-    expect(screen.queryByRole("option")).toBeNull();
+    await userEvent.type(box, "x");
+    expect(screen.queryAllByRole("option").length).toBeGreaterThan(0);
     expect(search).not.toHaveBeenCalled();
   });
 
@@ -51,7 +51,7 @@ describe("PlaceSearch", () => {
   it("says when nothing is found, and still works when the online search fails", async () => {
     const { box } = setup(vi.fn().mockResolvedValue([]));
     await userEvent.type(box, "qqqqq");
-    expect(await screen.findByText("No place found. Try the nearest town.")).toBeInTheDocument();
+    expect(await screen.findByText("No place found. Check the spelling, or drop a pin on the map.")).toBeInTheDocument();
   });
 
   it("an older slow answer never replaces a newer one", async () => {

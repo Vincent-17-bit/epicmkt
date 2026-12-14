@@ -103,3 +103,17 @@ describe("formatEndsAt", () => {
     expect(formatEndsAt("2026-11-08T15:00:00")).toBe("");
   });
 });
+
+describe("flash prices follow the display currency", () => {
+  it("converts the amount as well as the label", async () => {
+    const { setDisplayCurrency, setKesPerUsd, resetCurrencyForTests } = await import("@epicmkt/shared");
+    const { kes, kesText, discountBadge } = await import("./flash.js");
+    setKesPerUsd(100);
+    setDisplayCurrency("USD");
+    expect(kes(2800)).toBe("28");
+    expect(kesText(2750)).toBe("USD 27.50");
+    expect(discountBadge({ type: "amount_off", value: 700 }).text).toContain("USD 7");
+    resetCurrencyForTests();
+    expect(kesText(2800)).toBe("KES 2,800");
+  });
+});

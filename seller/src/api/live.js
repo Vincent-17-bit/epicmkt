@@ -412,6 +412,8 @@ export const getSubscription = async () => {
     limits: { standard: limits?.standard ?? {}, premium: limits?.premium ?? {} },
   };
 };
+/** { country, other }: the shop's own country and the other way to pay (null when the owner has set none). */
+export const getPaymentOther = async () => (await rpc("seller_payment_other", {})) ?? { country: "KE", other: null };
 export const getPaymentInstructions = async ({ purpose = null, targetPlan = null, category = null } = {}) =>
   shape.instructions(await rpc("seller_payment_instructions", { p_purpose: purpose, p_target_plan: targetPlan, p_category: category }));
 export const applyCredit = async ({ purpose = null, targetPlan = null, category = null, changeId = null } = {}) =>
@@ -715,7 +717,7 @@ export const deleteOffer = (id) => rpc("seller_delete_offer", { p_id: id });
 // ---- Settings, help and onboarding ----
 // The few business columns the settings and setup screens read that the shared business shape does not carry.
 export const getBusinessFacts = async () => {
-  const b = await rows(need().from("businesses").select("id, seller_id, name, status, plan_key, category_id, phone, whatsapp, email, logo_path, cover_path, county, town, address, lat, lng, delivers, delivery_area").maybeSingle());
+  const b = await rows(need().from("businesses").select("id, seller_id, name, status, plan_key, category_id, phone, whatsapp, email, logo_path, cover_path, country, county, town, address, lat, lng, delivers, delivery_area").maybeSingle());
   if (!b) throw new ApiError("not_a_seller");
   return b;
 };

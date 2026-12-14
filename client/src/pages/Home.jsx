@@ -62,7 +62,7 @@ export default function Home() {
 
   usePageTitle(missing ? "Page not found" : category ? category.name : query ? `Search: ${query}` : isSearch ? (isNewest ? "Recently added" : "All businesses") : undefined);
 
-  usePageMeta(category ? { description: `Browse ${category.name} listings across Kenya on EpicMKT. Call, WhatsApp or get directions in one tap.`, path: `/c/${category.id}` } : undefined);
+  usePageMeta(category ? { description: `Browse ${category.name} listings near you on EpicMKT. Call, WhatsApp or get directions in one tap.`, path: `/c/${category.id}` } : undefined);
   useNoindex(missing);
 
   if (missing) return <NotFound />;

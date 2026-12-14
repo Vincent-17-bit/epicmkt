@@ -285,6 +285,9 @@ export function listMessage({ business, lines }) {
         ? `Please confirm ${products.length === 1 ? "it is" : "they are"} available and how I can pay and receive ${products.length === 1 ? "it" : "them"}.`
         : "Please confirm when you are free.";
 
+  // One item: its page goes last, as in the item page's own message, so the picture WhatsApp draws from it sits above a clean message. Several
+  // items: each page goes under its item (WhatsApp draws a picture only for the first link).
+  const single = ordered.length === 1 && Boolean(ordered[0].link);
   const build = (shown, links) => {
     const out = [open, ""];
     let n = 0;
@@ -295,12 +298,13 @@ export function listMessage({ business, lines }) {
         marked = true;
       }
       n += 1;
-      out.push(...row(l, n, links));
+      out.push(...row(l, n, links && !single));
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     out.push("");
     if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`, "");
     out.push(closing, "Sent from EpicMKT");
+    if (single && links) out.push(ordered[0].link);
     return out.join("\n");
   };
   const fits = (text) => encodeURIComponent(text).length <= MESSAGE_LIMIT;

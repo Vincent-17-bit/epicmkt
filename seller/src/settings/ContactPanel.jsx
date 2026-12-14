@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { faEnvelope, faGlobe, faPhone } from "@fortawesome/free-solid-svg-icons";
-import { formatPhoneKE, telLink, whatsappLink } from "@epicmkt/shared";
+import { formatPhoneIntl, telLink, whatsappLink } from "@epicmkt/shared";
 import { useEffect, useState } from "react";
 import * as api from "../api/index.js";
 import { site } from "../lib/site.js";
@@ -12,8 +12,8 @@ export const contactRows = (s = site, c = {}) => {
   const d = { ...s, ...Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === "string" && v.trim())) };
   const page = d.url ? `${d.url}/contact` : "";
   return [
-    d.phone && { key: "phone", icon: faPhone, label: formatPhoneKE(d.phone), href: telLink(d.phone) },
-    d.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `WhatsApp ${formatPhoneKE(d.whatsapp)}`, href: whatsappLink(d.whatsapp), external: true },
+    d.phone && { key: "phone", icon: faPhone, label: formatPhoneIntl(d.phone), href: telLink(d.phone) },
+    d.whatsapp && { key: "whatsapp", icon: faWhatsapp, label: `WhatsApp ${formatPhoneIntl(d.whatsapp)}`, href: whatsappLink(d.whatsapp), external: true },
     d.email && { key: "email", icon: faEnvelope, label: d.email, href: `mailto:${d.email}` },
     page && { key: "page", icon: faGlobe, label: "Contact page", href: page, external: true }
   ].filter(Boolean);
