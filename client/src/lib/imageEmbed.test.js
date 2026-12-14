@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, preloadWhenIdle, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -204,7 +204,7 @@ describe("preloadModel", () => {
 
 describe("embedImageStaged", () => {
   const unit = (i) => Array.from({ length: DIM }, (_, k) => (k === i ? 1 : 0));
-  it("runs two model passes up front and the crop passes only when asked", async () => {
+  it("runs one model pass up front and the rest only when asked", async () => {
     let passes = 0;
     const out = await embedImageStaged(file("a.jpg", "image/jpeg"), {
       prepare: async () => ["full", "centre", "g1", "g2", "g3", "g4"],
@@ -212,9 +212,10 @@ describe("embedImageStaged", () => {
       embedder: async () => (passes += 1, unit(passes % DIM))
     });
     expect(out.embedding).toHaveLength(DIM);
-    expect(passes).toBe(2);
-    const crops = await out.cropEmbeddings();
-    expect(crops).toHaveLength(5);
+    expect(passes).toBe(1);
+    const more = await out.refine();
+    expect(more.embedding).toHaveLength(DIM);
+    expect(more.crops).toHaveLength(5);
     expect(passes).toBe(8);
   });
 });
@@ -238,5 +239,33 @@ describe("embedImageMulti timing", () => {
     expect(decodes).toBe(1);
     expect(passes).toBe(8);
     expect(elapsed).toBeLessThan(1200);
+  });
+});
+
+describe("preloadWhenIdle", () => {
+  const setLink = (value) => Object.defineProperty(navigator, "connection", { value, configurable: true });
+  afterEach(() => {
+    delete navigator.connection;
+    delete window.requestIdleCallback;
+    delete window.cancelIdleCallback;
+  });
+  it("waits for an idle moment on a fast connection", () => {
+    const idle = vi.fn(() => 7);
+    window.requestIdleCallback = idle;
+    window.cancelIdleCallback = vi.fn();
+    setLink({ effectiveType: "4g" });
+    const stop = preloadWhenIdle();
+    expect(idle).toHaveBeenCalledTimes(1);
+    stop();
+    expect(window.cancelIdleCallback).toHaveBeenCalledWith(7);
+  });
+  it("does nothing with Data Saver or a slow connection", () => {
+    const idle = vi.fn();
+    window.requestIdleCallback = idle;
+    setLink({ saveData: true, effectiveType: "4g" });
+    preloadWhenIdle();
+    setLink({ effectiveType: "3g" });
+    preloadWhenIdle();
+    expect(idle).not.toHaveBeenCalled();
   });
 });

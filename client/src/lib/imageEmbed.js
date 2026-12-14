@@ -173,6 +173,18 @@ export function preloadModel() {
   loadModel().catch(() => {});
 }
 
+export function preloadWhenIdle() {
+  if (typeof window === "undefined") return () => {};
+  const link = navigator.connection;
+  if (link?.saveData || (link?.effectiveType && link.effectiveType !== "4g")) return () => {};
+  if (window.requestIdleCallback) {
+    const id = window.requestIdleCallback(preloadModel, { timeout: 8000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(preloadModel, 4000);
+  return () => clearTimeout(id);
+}
+
 export async function embedWithModel(canvas, onProgress) {
   const { lib, model, processor } = await loadModel(onProgress);
   const image = lib.RawImage.fromCanvas(canvas);
@@ -214,17 +226,18 @@ const checked = (vectors) => {
 export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
   checkFile(file);
   const [full, centre, ...grid] = await prepare(file, crop);
-  const embedding = averageVectors(checked([await embedder(full, onProgress), await embedder(flip(full), onProgress)]));
-  const cropEmbeddings = async () => {
+  const [embedding] = checked([await embedder(full, onProgress)]);
+  const refine = async () => {
+    const mirrored = averageVectors(checked([embedding, await embedder(flip(full), onProgress)]));
     const crops = [];
     if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
     for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
-    return crops;
+    return { embedding: mirrored, crops };
   };
-  return { embedding, cropEmbeddings };
+  return { embedding, refine };
 }
 
 export async function embedImageMulti(file, options = {}) {
-  const { embedding, cropEmbeddings } = await embedImageStaged(file, options);
-  return { embedding, crops: await cropEmbeddings() };
+  const { refine } = await embedImageStaged(file, options);
+  return refine();
 }
