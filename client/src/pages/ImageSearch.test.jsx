@@ -52,13 +52,14 @@ describe("image search results", () => {
     expect(searchByImage).toHaveBeenCalledTimes(1);
   });
 
-  it("searches the extra crops only when the first search is not confident", async () => {
+  it("shows the first result at once and refines it with the extra crops in the background", async () => {
     const crops = [new Array(512).fill(0.2)];
     searchByImage.mockResolvedValueOnce({ products: [product("a", 0.84), product("b", 0.83)], demo: false }).mockResolvedValueOnce({ products: [product("a", 0.9), product("b", 0.7)], demo: false });
     act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
     mount();
     expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
-    expect(searchByImage).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(searchByImage).toHaveBeenCalledTimes(2));
+    expect(sendFeedback).toHaveBeenCalledTimes(1);
     expect(searchByImage.mock.calls[0][1]).toBeUndefined();
     expect(searchByImage.mock.calls[1][1]).toEqual({ crops });
   });

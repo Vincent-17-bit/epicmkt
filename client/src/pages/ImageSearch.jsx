@@ -62,6 +62,9 @@ export default function ImageSearch() {
   const [progress, setProgress] = useState(null);
   const { crop, draft, on, setOn, setCrop, handlers } = useCrop();
   const [typeId, setTypeId] = useState(null);
+  const [refined, setRefined] = useState(null);
+  const [refining, setRefining] = useState(null);
+  const runKey = `${token}|${JSON.stringify(crop)}`;
 
   useEffect(() => {
     setCrop(null);
@@ -84,16 +87,22 @@ export default function ImageSearch() {
         setProgress(null);
         const first = await searchByImage(embedding);
         if (crop || pickBest(first.products, { strong: STRONG, margin: BEST_MARGIN })) return first;
-        const crops = await cropEmbeddings();
-        return await searchByImage(embedding, { crops });
+        setRefining(runKey);
+        cropEmbeddings()
+          .then((crops) => searchByImage(embedding, { crops }))
+          .then((data) => setRefined({ key: runKey, data }))
+          .catch(() => {})
+          .finally(() => setRefining((k) => (k === runKey ? null : k)));
+        return first;
       } finally {
         setProgress(null);
       }
     }
   });
 
-  const found = query.data?.products ?? [];
-  const { lead, open, restricted } = arrange(found, { strong: STRONG, margin: BEST_MARGIN, catalog: query.data?.catalog ?? null });
+  const data = refined?.key === runKey ? refined.data : query.data;
+  const found = data?.products ?? [];
+  const { lead, open, restricted } = arrange(found, { strong: STRONG, margin: BEST_MARGIN, catalog: data?.catalog ?? null });
   const groups = lead ? [] : typeGroups(open);
   const products = lead ? open : filterByType(open, groups.length ? typeId : null);
   const close = products.filter((p) => p.similarity >= STRONG);
@@ -104,10 +113,10 @@ export default function ImageSearch() {
   const first = lead?.best ?? close[0] ?? similar[0] ?? restricted[0] ?? null;
   const reported = useRef(null);
   useEffect(() => {
-    if (!searchId || !first || query.data?.demo || reported.current === searchId) return;
+    if (!searchId || !first || query.data?.demo || refining === runKey || reported.current === searchId) return;
     reported.current = searchId;
     sendFeedback({ searchId, event: "shown", rank: 1, layout, item: first });
-  }, [searchId, first, layout, query.data]);
+  }, [searchId, first, layout, query.data, refining, runKey]);
   const opened = (item, rank) => sendFeedback({ searchId, event: "open", rank, layout, item });
   const message = query.error?.code ? query.error.message : "Image search could not be completed. Check your connection and try again.";
 
