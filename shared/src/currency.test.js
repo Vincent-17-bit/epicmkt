@@ -1,7 +1,7 @@
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { formatKes } from "./utils.js";
-import { DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
+import { entryToKes, kesToEntry, moneyIn, otherCurrencyNote, DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
 
 afterEach(resetCurrencyForTests);
 
@@ -52,4 +52,30 @@ describe("display currency", () => {
     setDisplayCurrency("KES");
     assert.equal(calls, 2);
   });
+});
+
+
+it("typing in dollars stores shillings to the cent; typing in shillings changes nothing", () => {
+  assert.equal(entryToKes("10", "USD", 129), "1290");
+  assert.equal(entryToKes("1,000.50", "USD", 129), "129064.5");
+  assert.equal(entryToKes("0.01", "USD", 129), "1.29");
+  assert.equal(entryToKes("50.40", "KES", 129), "50.40");
+  assert.equal(entryToKes("abc", "USD", 129), "abc", "not an amount: left for validation");
+  assert.equal(entryToKes("", "USD", 129), "");
+});
+
+it("stored shillings read back in dollars with cents", () => {
+  assert.equal(kesToEntry("1290", "USD", 129), "10.00");
+  assert.equal(kesToEntry("1290", "KES", 129), "1290");
+  assert.equal(kesToEntry("", "USD", 129), "");
+  assert.equal(kesToEntry("x", "USD", 129), "x");
+});
+
+it("the other-currency readout", () => {
+  assert.equal(otherCurrencyNote("1290", "KES", 129), "≈ USD 10.00");
+  assert.equal(otherCurrencyNote("50.40", "KES", 129), "≈ USD 0.39");
+  assert.equal(otherCurrencyNote("1290.50", "USD", 129), "≈ KES 1,290.50");
+  assert.equal(otherCurrencyNote("", "KES", 129), "");
+  assert.equal(otherCurrencyNote("0", "KES", 129), "");
+  assert.equal(moneyIn(1290, "KES", 129), "KES 1,290");
 });

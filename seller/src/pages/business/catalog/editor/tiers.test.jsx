@@ -24,10 +24,11 @@ describe("tier model", () => {
   it("names each problem next to its row", () => {
     expect(tierIssues(rows([2, 10], [11, 7])).rows[0].from).toBe("The first quantity must be 1.");
     expect(tierIssues(rows([1, 10], [1, 7])).rows[1].from).toBe("Must be more than 1.");
-    expect(tierIssues(rows([1, 10], [5, 0])).rows[1].price).toBe("Enter a price of KES 1 or more, without cents.");
+    expect(tierIssues(rows([1, 10], [5, 0])).rows[1].price).toBe("Enter a price above 0, with at most two decimals, such as 50.40.");
     expect(tierIssues(rows([1, 10], [5, 12])).rows[1].price).toBe("A bigger quantity should not cost more each.");
     expect(tierIssues(rows([1, 10], ["x", 7])).rows[1].from).toBe("Enter a whole number.");
-    expect(tierIssues(rows([1, "7.5"], [5, 5])).rows[0].price).toBeTruthy();
+    expect(tierIssues(rows([1, "7.50"], [5, "5.25"])).list).toEqual([]);
+    expect(tierIssues(rows([1, "7.555"], [5, 5])).rows[0].price).toBeTruthy();
     expect(tierIssues(rows([1, 10])).list[0]).toMatch(/at least two/);
     expect(tierIssues({ mode: "whole", rows: Array.from({ length: 11 }, (_, i) => ({ from: String(i + 1), price: String(20 - i) })) }).list.join(" ")).toMatch(/at most 10/);
   });

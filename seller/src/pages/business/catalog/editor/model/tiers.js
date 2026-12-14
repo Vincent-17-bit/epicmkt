@@ -7,6 +7,11 @@ export const TIER_TYPES_NOTE = "Quantity prices need the price type “Starting 
 export const blankTiers = () => ({ mode: "whole", rows: [{ from: "1", price: "" }, { from: "", price: "" }] });
 
 const whole = (text) => (/^\d{1,9}$/.test(String(text ?? "").trim()) ? Number(String(text).trim()) : null);
+// A tier price: an amount with up to two decimals (KES 50.40), commas allowed.
+const money = (text) => {
+  const t = String(text ?? "").replace(/,/g, "").trim();
+  return /^\d{1,10}(?:\.\d{1,2})?$/.test(t) ? Number(t) : null;
+};
 
 /** Stored tiers -> editor state. */
 export const tiersFromServer = (read) => {
@@ -22,7 +27,7 @@ export function tiersOf(rows) {
   const out = [];
   for (let i = 0; i < list.length; i += 1) {
     const from = whole(list[i].from);
-    const price = whole(list[i].price);
+    const price = money(list[i].price);
     if (from === null || price === null) return null;
     const next = i + 1 < list.length ? whole(list[i + 1].from) : null;
     if (i + 1 < list.length && next === null) return null;
@@ -42,15 +47,15 @@ export function tierIssues(state) {
   let previous = 0;
   rows.forEach((r, i) => {
     const from = whole(r.from);
-    const price = whole(r.price);
+    const price = money(r.price);
     if (from === null) add(i, "from", i === 0 ? "Start at 1." : "Enter a whole number.");
     else if (i === 0 && from !== 1) add(i, "from", "The first quantity must be 1.");
-    else if (from > TIER_LIMITS.qty) add(i, "from", `At most ${TIER_LIMITS.qty.toLocaleString("en-KE")}.`);
+    else if (from > TIER_LIMITS.qty) add(i, "from", `At most ${TIER_LIMITS.qty.toLocaleString("en-US")}.`);
     else if (i > 0 && from <= previous) add(i, "from", `Must be more than ${previous}.`);
     if (from !== null) previous = Math.max(previous, from);
-    if (price === null || price < 1) add(i, "price", "Enter a price of KES 1 or more, without cents.");
+    if (price === null || price < 0.01) add(i, "price", "Enter a price above 0, with at most two decimals, such as 50.40.");
     else if (price > TIER_LIMITS.price) add(i, "price", "That price is too high.");
-    else if (i > 0 && whole(rows[i - 1].price) !== null && price > whole(rows[i - 1].price)) add(i, "price", "A bigger quantity should not cost more each.");
+    else if (i > 0 && money(rows[i - 1].price) !== null && price > money(rows[i - 1].price)) add(i, "price", "A bigger quantity should not cost more each.");
   });
   if (list.length === 0) {
     const tiers = tiersOf(rows);
@@ -67,7 +72,7 @@ export function tierPreview(state, qty = 50, unit = "item") {
   const w = priceTiered({ tiers, mode: "whole", qty }).total;
   const g = priceTiered({ tiers, mode: "graduated", qty }).total;
   const plural = qty === 1 || /s$/i.test(unit) ? unit : `${unit}s`;
-  return { qty, whole: w, graduated: g, text: `${qty} ${plural} = KES ${w.toLocaleString("en-KE")} (whole) or KES ${g.toLocaleString("en-KE")} (graduated)` };
+  return { qty, whole: w, graduated: g, text: `${qty} ${plural} = KES ${w.toLocaleString("en-US")} (whole) or KES ${g.toLocaleString("en-US")} (graduated)` };
 }
 
 /**

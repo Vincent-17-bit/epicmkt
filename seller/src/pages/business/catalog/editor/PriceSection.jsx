@@ -4,6 +4,7 @@ import { PRICED, priceSummary, stockStatusOf } from "./model.js";
 import { faLayerGroup } from "@fortawesome/free-solid-svg-icons";
 import { LIMITS } from "./model.js";
 import { CheckRow, Field, RowList, SectionCard } from "./parts.jsx";
+import PriceField, { PriceCurrencySwitch } from "./PriceField.jsx";
 import TiersEditor from "./TiersEditor.jsx";
 import styles from "./editor.module.css";
 
@@ -31,6 +32,7 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
   const resulting = form.trackStock ? stockStatusOf(form) : null;
   const countOk = /^\d{1,6}$/.test(String(form.stockCount).trim()) && /^\d{1,4}$/.test(String(form.lowStockThreshold).trim());
   const on = (k) => (e) => patch(k, e.target.value);
+  const onKes = (k) => (text) => patch(k, text);
 
   return (
     <SectionCard id="price" title="Price and stock" required why="Clear prices get more messages. Stock tells customers what they can actually buy today.">
@@ -38,13 +40,14 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
         {ITEM_PRICE_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
       </Field>
 
+      {priced && <PriceCurrencySwitch />}
       {priced && (
         <div className={styles.pair}>
-          <Field name="price" label={range ? "Lowest price (KES)" : "Price (KES)"} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.price} error={errors.price} onChange={on("price")} />
-          {range && <Field name="priceMax" label="Highest price (KES)" area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.priceMax} error={errors.priceMax} onChange={on("priceMax")} />}
+          <PriceField name="price" label={range ? "Lowest price" : "Price"} area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.price} error={errors.price} onValue={onKes("price")} />
+          {range && <PriceField name="priceMax" label="Highest price" area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.priceMax} error={errors.priceMax} onValue={onKes("priceMax")} />}
           {showSale && (
             <div className={styles.saleBox}>
-              <Field name="salePrice" label="Sale price (KES, optional)" area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.salePrice} error={errors.salePrice} onChange={on("salePrice")}
+              <PriceField name="salePrice" label="Sale price" optional area="price" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={form.salePrice} error={errors.salePrice} onValue={onKes("salePrice")}
                 hint="Must be below the regular price. Customers see the old price crossed out." />
               <button type="button" className={styles.linkBtn} onClick={() => { patch("salePrice", ""); setSaleOpen(false); }}>Remove sale price</button>
             </div>
@@ -74,7 +77,7 @@ export default function PriceSection({ form, patch, errors, focusOn, goTo = null
             renderRow={(v, i, edit) => (
               <>
                 <Field name={`var-${i}-label`} label={`Option ${i + 1} name`} area="variants" max={LIMITS.variants.label} value={v.label} error={errors.variants?.[i]?.label} onChange={(e) => edit((r) => ({ ...r, label: e.target.value }))} autoComplete="off" />
-                <Field name={`var-${i}-price`} label={`Option ${i + 1} price (KES)`} area="variants" inputMode="decimal" autoComplete="off" value={v.price} error={errors.variants?.[i]?.price} onChange={(e) => edit((r) => ({ ...r, price: e.target.value }))} />
+                <PriceField name={`var-${i}-price`} label={`Option ${i + 1} price`} area="variants" inputMode="decimal" autoComplete="off" value={v.price} error={errors.variants?.[i]?.price} onValue={(t) => edit((r) => ({ ...r, price: t }))} />
                 <Field name={`var-${i}-stock`} label={`Option ${i + 1} in stock (optional)`} area="variants" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="off" value={v.stock} error={errors.variants?.[i]?.stock} onChange={(e) => edit((r) => ({ ...r, stock: e.target.value }))} />
               </>
             )}

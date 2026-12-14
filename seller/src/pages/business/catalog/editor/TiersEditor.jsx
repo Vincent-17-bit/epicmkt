@@ -2,6 +2,7 @@ import { useId } from "react";
 import { faLayerGroup } from "@fortawesome/free-solid-svg-icons";
 import { TIER_LIMITS } from "@epicmkt/shared";
 import { CheckRow, Field } from "./parts.jsx";
+import PriceField from "./PriceField.jsx";
 import { blankTiers, tierIssues, tierPreview } from "./model/tiers.js";
 import styles from "./editor.module.css";
 
@@ -37,7 +38,7 @@ export default function TiersEditor({ state, onChange, unit = "item", serverErro
 
           <table className={styles.tierTable}>
             <caption className={styles.srOnly}>Quantity prices</caption>
-            <thead><tr><th scope="col">From quantity</th><th scope="col">Price each (KES)</th><th scope="col"><span className={styles.srOnly}>Remove</span></th></tr></thead>
+            <thead><tr><th scope="col">From quantity</th><th scope="col">Price each</th><th scope="col"><span className={styles.srOnly}>Remove</span></th></tr></thead>
             <tbody>
               {state.rows.map((r, i) => (
                 <tr key={i}>
@@ -46,8 +47,8 @@ export default function TiersEditor({ state, onChange, unit = "item", serverErro
                       value={r.from} error={issues.rows[i].from} onChange={(e) => setRow(i, "from", e.target.value)} />
                   </td>
                   <td>
-                    <Field name={`tier-${i}-price`} label={`Tier ${i + 1} price each (KES)`} area="tiers" inputMode="numeric" pattern="[0-9]*" maxLength={10} autoComplete="off"
-                      value={r.price} error={issues.rows[i].price} onChange={(e) => setRow(i, "price", e.target.value)} />
+                    <PriceField name={`tier-${i}-price`} label={`Tier ${i + 1} price each`} area="tiers" inputMode="decimal" maxLength={13} autoComplete="off"
+                      value={r.price} error={issues.rows[i].price} onValue={(t) => setRow(i, "price", t)} />
                   </td>
                   <td>
                     {state.rows.length > 2 && (

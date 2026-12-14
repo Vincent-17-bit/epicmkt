@@ -55,6 +55,11 @@ test("valid tiers pass in both modes", () => {
   assert.ok(validateTiers(printing, "graduated").ok);
 });
 
+test("tier prices keep their cents", () => {
+  assert.equal(validateTiers([{ minQty: 1, maxQty: null, unitPrice: 7.5 }]).ok, true);
+  assert.equal(validateTiers([{ minQty: 1, maxQty: 10, unitPrice: 50.4 }, { minQty: 11, maxQty: null, unitPrice: 0.01 }]).ok, true);
+});
+
 test("invalid tiers are refused", () => {
   const bad = (tiers, mode) => assert.equal(validateTiers(tiers, mode).ok, false, JSON.stringify(tiers));
   bad([]);
@@ -68,7 +73,7 @@ test("invalid tiers are refused", () => {
   bad([{ minQty: 1, maxQty: null, unitPrice: 10 }, { minQty: 11, maxQty: null, unitPrice: 7 }]);
   bad([{ minQty: 1, maxQty: null, unitPrice: 0 }]);
   bad([{ minQty: 1, maxQty: null, unitPrice: -3 }]);
-  bad([{ minQty: 1, maxQty: null, unitPrice: 7.5 }]);
+  bad([{ minQty: 1, maxQty: null, unitPrice: 7.555 }]);
   bad([{ minQty: 1.5, maxQty: null, unitPrice: 5 }]);
   bad([{ minQty: 1, unitPrice: 5 }]);
   bad([{ minQty: 1, maxQty: null, unitPrice: 5, note: "x" }]);

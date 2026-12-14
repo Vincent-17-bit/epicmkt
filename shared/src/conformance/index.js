@@ -52,13 +52,13 @@ export function checkType(type) {
   failures.push(...guard("save", () => checkItemDetail(detail).map((m) => fail("save", m))));
   failures.push(...guard("save", () => checkItemAgainstProductType(detail, type).map((m) => fail("save", m))));
 
-  // price: the default pick must have a whole price above zero (the cheapest sold combination)
+  // price: the default pick must have a price above zero, to the cent (the cheapest sold combination)
   failures.push(...guard("price", () => {
     const first = (detail.optionVariants ?? []).find((v) => v.status === "available" || v.status === "limited_stock");
     const selection = first ? first.choice ?? first.combo ?? {} : {};
     const out = priceFor(detail, selection, 1, NOW);
     if (out.available === false) return [fail("price", `the sample cannot be priced (${out.reason})`)];
-    return Number.isInteger(out.unit) && out.unit > 0 ? [] : [fail("price", `unit price ${out.unit} is not a whole amount above zero`)];
+    return Number.isFinite(out.unit) && out.unit > 0 && Math.round(out.unit * 100) / 100 === out.unit ? [] : [fail("price", `unit price ${out.unit} is not an amount above zero with at most two decimals`)];
   }));
 
   // gate: a complete sample must have no blocker left, or no seller could ever publish this type

@@ -21,8 +21,8 @@ export function validateTiers(tiers, mode = "whole") {
     if (!("maxQty" in t)) errors.push(`priceTiers.${i}.maxQty: required (null on the last tier)`);
     if (isWhole(t.minQty) && t.minQty > TIER_LIMITS.qty) errors.push(`priceTiers.${i}.minQty: at most ${TIER_LIMITS.qty}`);
     if (isWhole(t.maxQty) && t.maxQty > TIER_LIMITS.qty) errors.push(`priceTiers.${i}.maxQty: at most ${TIER_LIMITS.qty}`);
-    if (typeof t.unitPrice === "number" && (!Number.isInteger(t.unitPrice) || t.unitPrice < 1 || t.unitPrice > TIER_LIMITS.price)) {
-      errors.push(`priceTiers.${i}.unitPrice: a whole amount of 1 or more`);
+    if (typeof t.unitPrice === "number" && (cents(t.unitPrice) !== t.unitPrice || t.unitPrice < 0.01 || t.unitPrice > TIER_LIMITS.price)) {
+      errors.push(`priceTiers.${i}.unitPrice: an amount from 0.01, with at most two decimals`);
     }
   });
   errors.push(...checkPriceTiers(tiers));
