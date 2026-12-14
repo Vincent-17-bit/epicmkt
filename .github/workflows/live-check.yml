@@ -1,0 +1,42 @@
+# Is the LIVE project ready for the code that is live? Every 15 minutes, after every "Deploy Supabase" run, and on demand.
+# Reads only, with the public anon key. A failure makes GitHub email the repository's watchers, so a release that got ahead of its
+# database is heard about by you before a shopper meets it. It checks every column of every public view the app reads
+# (supabase/live-contract.json, kept current by a test) and that the site's home page answers.
+#
+# Needs three repository VARIABLES (Settings → Secrets and variables → Actions → Variables; all three are public values):
+#   SUPABASE_URL        e.g. https://abcdefghijklmnopqrst.supabase.co
+#   SUPABASE_ANON_KEY   the project's anon (public) key
+#   SITE_URL            the shoppers' address, e.g. https://epicmkt.example
+# With none set it does nothing and says so.
+name: Live check
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_run:
+    workflows: ["Deploy Supabase"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Database matches the code, site answers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/check-live-contract.mjs
