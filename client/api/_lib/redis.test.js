@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cached, pack, unpack } from "./redis.js";
+import { allow, cached, pack, unpack } from "./redis.js";
 
 const WINDOW = { freshMs: 30_000, staleMs: 600_000 };
 
@@ -96,5 +96,32 @@ describe("shared snapshot cache", () => {
     const result = await cached("k", WINDOW, async () => ({ a: 3 }));
     expect(result.data).toEqual({ a: 3 });
     expect(redis.calls).toEqual([]);
+  });
+});
+
+describe("allow", () => {
+  const counter = () => {
+    const seen = new Map();
+    const run = vi.fn(async ([name, key]) => {
+      if (name === "INCR") {
+        seen.set(key, (seen.get(key) ?? 0) + 1);
+        return seen.get(key);
+      }
+      return 1;
+    });
+    return run;
+  };
+  it("lets requests through up to the limit and expires the key once", async () => {
+    const run = counter();
+    const results = [];
+    for (let i = 0; i < 4; i += 1) results.push(await allow("k", 3, 60, { run, on: () => true }));
+    expect(results).toEqual([true, true, true, false]);
+    expect(run.mock.calls.filter(([cmd]) => cmd[0] === "EXPIRE")).toHaveLength(1);
+  });
+  it("lets everyone through when Redis is off or fails", async () => {
+    const run = vi.fn();
+    expect(await allow("k", 1, 60, { run, on: () => false })).toBe(true);
+    expect(run).not.toHaveBeenCalled();
+    expect(await allow("k", 1, 60, { run: async () => { throw new Error("down"); }, on: () => true })).toBe(true);
   });
 });

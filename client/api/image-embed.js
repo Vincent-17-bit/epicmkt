@@ -1,10 +1,21 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { allow } from "./_lib/redis.js";
 import { embedViews, loadServerModel, readBody, splitViews } from "./_lib/embedServer.js";
 
 export const config = { maxDuration: 30 };
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "_model");
+
+export const LIMIT = 10;
+export const WINDOW_SEC = 60;
+
+export const visitorKey = (req, now = Date.now()) => {
+  const header = req.headers?.["x-forwarded-for"] ?? req.headers?.["x-real-ip"] ?? "";
+  const ip = String(Array.isArray(header) ? header[0] : header).split(",")[0].trim() || "unknown";
+  return `embed:rl:${createHash("sha256").update(ip).digest("hex").slice(0, 24)}:${Math.floor(now / (WINDOW_SEC * 1000))}`;
+};
 
 const send = (res, status, body) => {
   res.statusCode = status;
@@ -14,9 +25,10 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-export function createHandler({ ready = () => loadServerModel({ root }) } = {}) {
+export function createHandler({ ready = () => loadServerModel({ root }), permit = allow } = {}) {
   return async function handler(req, res) {
     if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
+    if (!(await permit(visitorKey(req), LIMIT, WINDOW_SEC))) return send(res, 429, { error: "rate_limited" });
     const body = await readBody(req).catch(() => null);
     const views = splitViews(body);
     if (!views) return send(res, 400, { error: "bad_request" });
