@@ -9,7 +9,7 @@ export { getSettings, saveSettings, setBusinessGrace } from "./mockSettings.js";
 export { getHealthConfig, saveHealthConfig } from "./mockHealth.js";
 export { getZoomSettings, saveZoomSettings } from "./mockZoom.js";
 export { getSeasons, saveSeason, seasonsDefault } from "./mockSeasons.js";
-export { endFlashSale, listFlashSales } from "./mockFlash.js";
+export { endFlashSale, getShopCurrencies, listFlashSales } from "./mockFlash.js";
 export { getAnalytics, getAuditGroups, listAudit } from "./mockAudit.js";
 export { getPlanHistory, getPlanLimits, listCategories, listPlans, saveCategory, savePlan, savePlanLimits } from "./mockCatalogue.js";
 export { deleteSizeChart, getShoeConversion, listItemsForSizeChart, listProductTypes, listSizeCharts, saveShoeConversion, saveSizeChart, setItemSizeChart } from "./mockSizeCharts.js";   // Sizes 1.9

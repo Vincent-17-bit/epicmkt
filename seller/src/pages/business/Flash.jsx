@@ -1,4 +1,4 @@
-import { shopCurrency as cur, useShopCurrency } from "../../lib/priceEntry.js";
+import { shopCurrency as cur } from "../../lib/priceEntry.js";
 import { useEffect, useMemo, useState } from "react";
 import FlashOptions from "./FlashOptions.jsx";
 import { flashOptionTable } from "@epicmkt/shared";
@@ -94,7 +94,7 @@ function SaleForm({ items, quota, onDone, onCancel }) {
         </div>
         <div className={ui.field}>
           <label className={ui.label} htmlFor="fs-value">{type === "percent" ? "Percent (1 to 99)" : type === "amount_off" ? `Amount off (${cur()})` : `Sale price (${cur()})`}</label>
-          <input id="fs-value" className={ui.input} type="number" inputMode="numeric" min="1" value={value} onChange={(e) => setValue(e.target.value)} />
+          <input id="fs-value" className={ui.input} type="number" inputMode="decimal" step="any" min="0.01" value={value} onChange={(e) => setValue(e.target.value)} />
         </div>
         {price !== null && !options && <p className={styles.preview} data-testid="fs-preview">Customers pay {formatKes(price)} instead of {formatKes(item.price)}</p>}
       </fieldset>
@@ -245,7 +245,7 @@ function SaleRow({ sale, now, onChanged, quota, canRenew = false }) {
   );
 }
 
-function FlashPage() {
+export default function Flash() {
   const qc = useQueryClient();
   const [creating, setCreating] = useState(false);
   useServerClock();
@@ -324,16 +324,3 @@ function FlashPage() {
   );
 }
 
-// Sale and offer amounts are not yet shown in dollars to visitors, so a shop that prices in USD cannot create them yet.
-export default function Flash() {
-  const currency = useShopCurrency();
-  if (currency === "USD") {
-    return (
-      <section>
-        <h1>Flash sales</h1>
-        <p className={ui.muted} role="note">Flash sales are not available while this shop prices in USD. They work for shops that price in KES.</p>
-      </section>
-    );
-  }
-  return <FlashPage />;
-}

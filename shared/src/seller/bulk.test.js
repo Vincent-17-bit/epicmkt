@@ -16,13 +16,15 @@ test("percent validation", () => {
   assert.equal(validatePercent(-90).ok, true);
 });
 
-test("whole KES rounding: halves round up and never below 1", () => {
+test("prices round to the nearest cent: halves round up and never below 0.01", () => {
   assert.equal(scalePrice(100, 100), 110);
-  assert.equal(scalePrice(15, 100), 17);
-  assert.equal(scalePrice(199, -500), 100);
-  assert.equal(scalePrice(1, -900), 1);
-  assert.equal(scalePrice(99.5, 0), 100);
-  assert.equal(scalePrice(333, 75), 358);
+  assert.equal(scalePrice(15, 100), 16.5);
+  assert.equal(scalePrice(199, -500), 99.5);
+  assert.equal(scalePrice(1, -900), 0.1);
+  assert.equal(scalePrice(0.01, -900), 0.01);
+  assert.equal(scalePrice(99.5, 0), 99.5);
+  assert.equal(scalePrice(333, 75), 357.98);
+  assert.equal(scalePrice(4.5, 100), 4.95);
   assert.equal(scalePrice(null, 100), null);
 });
 
@@ -41,11 +43,11 @@ test("preview lists before and after, skips unpriced items and keeps sale below 
   assert.equal(p.skipped, 2);
   const by = Object.fromEntries(p.rows.map((r) => [r.id, r.after]));
   assert.deepEqual(by.a, { price: 1100, priceMax: null, salePrice: 880 });
-  assert.equal(by.b.price, 17);
+  assert.equal(by.b.price, 16.5);
   assert.deepEqual(by.c, { price: 2200, priceMax: 3300, salePrice: null });
-  assert.equal(by.f.price, 2);
+  assert.equal(by.f.price, 2.2);
   assert.ok(by.f.salePrice < by.f.price);
-  assert.match(p.rule, /whole KES/);
+  assert.match(p.rule, /nearest cent/);
 });
 
 test("the preview is exactly what gets applied", () => {
@@ -53,7 +55,7 @@ test("the preview is exactly what gets applied", () => {
   const p = previewPriceChange(items, -12.5);
   const applied = applyPricePreview(items, p);
   assert.deepEqual(applied.slice(0, 2).map((i) => i.price), p.rows.map((r) => r.after.price));
-  assert.deepEqual(applied.slice(0, 2).map((i) => i.price), [291, 43]);
+  assert.deepEqual(applied.slice(0, 2).map((i) => i.price), [291.38, 43.31]);
   assert.equal(applied[2].price, null);
   assert.equal(previewPriceChange(items, 0).ok, false);
 });

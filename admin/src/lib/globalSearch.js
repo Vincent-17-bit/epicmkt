@@ -1,4 +1,5 @@
 import { formatKes } from "@epicmkt/shared";
+import { itemMoney } from "./shopMoney.js";
 // Turns the raw jsonb from the admin_search() RPC into groups the header search can list, and says where each
 // result should open. Pure functions, no browser or Supabase. The demo API returns the same raw shape.
 //
@@ -30,7 +31,7 @@ const GROUPS = [
   {
     key: "items",
     label: "Items",
-    map: (r) => ({ id: r.id, title: r.name, subtitle: join(r.business_name, r.price !== null && r.price !== undefined ? formatKes(r.price, { decimals: 0 }) : null), to: r.business_id ? toBusiness(r.business_id, "items") : toBusinesses(r.business_name) }),
+    map: (r) => ({ id: r.id, title: r.name, subtitle: join(r.business_name, r.price !== null && r.price !== undefined ? itemMoney(r.price, r.business_id, { decimals: 2 }) : null), to: r.business_id ? toBusiness(r.business_id, "items") : toBusinesses(r.business_name) }),
   },
   {
     key: "faqs",

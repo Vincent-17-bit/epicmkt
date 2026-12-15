@@ -60,7 +60,7 @@ export const OFFER_KINDS = {
   amount_off: {
     name: "Amount off",
     blurb: "Take a fixed amount off the product.",
-    fields: [{ key: "amount", label: "Amount off", type: "number", min: 1, prefix: "KES", placeholder: "50" }],
+    fields: [{ key: "amount", label: "Amount off", type: "number", min: 0.01, prefix: "KES", placeholder: "50" }],
     defaults: { amount: 50 },
     check: (c) => (num(c.amount) > 0 && num(c.amount) <= 10_000_000 ? { amount: Math.round(num(c.amount) * 100) / 100 } : null),
     label: (c) => `${money(c.amount)} off`,
@@ -89,7 +89,7 @@ export const OFFER_KINDS = {
     blurb: "A set price for a number of units, like 3 for KES 1,000.",
     fields: [
       { key: "qty", label: "Number of units", type: "number", min: 2, max: 100, placeholder: "3" },
-      { key: "price", label: "Price for all of them", type: "number", min: 1, prefix: "KES", placeholder: "1000" }
+      { key: "price", label: "Price for all of them", type: "number", min: 0.01, prefix: "KES", placeholder: "1000" }
     ],
     defaults: { qty: 3 },
     check: (c) => (int(c.qty) >= 2 && int(c.qty) <= 100 && num(c.price) > 0 ? { qty: int(c.qty), price: Math.round(num(c.price) * 100) / 100 } : null),
@@ -102,7 +102,7 @@ export const OFFER_KINDS = {
     needs: { min: 1, withMin: 1 },
     fields: [
       { key: "rewardType", label: "Reward", type: "select", options: [["bundle_price", "A bundle price"], ["percent_off", "Percent off the bundle"], ["amount_off", "Amount off the bundle"], ["free_gift", "A free gift"]] },
-      { key: "rewardValue", label: "Value", type: "number", min: 1, showFor: ["bundle_price", "percent_off", "amount_off"], placeholder: "250" },
+      { key: "rewardValue", label: "Value", type: "number", min: 0.01, showFor: ["bundle_price", "percent_off", "amount_off"], placeholder: "250" },
       { key: "gift", label: "Free gift", type: "text", showFor: ["free_gift"], placeholder: "Reusable cap" }
     ],
     defaults: { rewardType: "bundle_price" },
@@ -176,7 +176,7 @@ export const STORE_OFFER_KINDS = {
   amount_off: {
     name: "Amount off the whole order",
     blurb: "Take a fixed amount off the order. Pair it with a minimum spend.",
-    fields: [{ key: "amount", label: "Amount off", type: "number", min: 1, prefix: "KES", placeholder: "200" }],
+    fields: [{ key: "amount", label: "Amount off", type: "number", min: 0.01, prefix: "KES", placeholder: "200" }],
     defaults: { amount: 100 },
     check: (c) => (num(c.amount) > 0 && num(c.amount) <= 10_000_000 ? { amount: Math.round(num(c.amount) * 100) / 100 } : null),
     label: (c) => `${money(c.amount)} off`,
@@ -221,7 +221,7 @@ function checkConditions(raw) {
   if (c.minSpend !== undefined && c.minSpend !== null && c.minSpend !== "") {
     const spend = num(c.minSpend);
     if (!(spend > 0 && spend <= 10_000_000)) return null;
-    out.minSpend = Math.round(spend);
+    out.minSpend = Math.round(spend * 100) / 100;
   }
   return out;
 }

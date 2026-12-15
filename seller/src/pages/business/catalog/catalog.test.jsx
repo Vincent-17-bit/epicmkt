@@ -658,7 +658,7 @@ describe("bulk tools", () => {
     await user.click(within(screen.getByTestId("bulk-bar")).getByRole("button", { name: "Change prices" }));
     const dialog = await screen.findByRole("dialog", { name: "Change prices" });
     expect(within(dialog).getByRole("button", { name: "Change prices" })).toBeDisabled();
-    expect(within(dialog).getByText(/rounded to the nearest whole KES/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/rounded to the nearest cent/)).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText("Percent change"), "400");
     expect(within(dialog).getByRole("alert")).toHaveTextContent(/at most 300/);
     await user.clear(within(dialog).getByLabelText("Percent change"));

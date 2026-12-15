@@ -8,7 +8,7 @@
 //     price: { mode: "fixed", base }                                       // one price for any made-to-measure order
 //          | { mode: "per-extra", base, perUnit, field, over }             // base, plus perUnit for each unit of `field` above `over`
 //   }
-// Money is whole KES. Measurements are kept in the field's own unit; typed inches are converted.
+// Money is in the shop's currency, to the cent. Measurements are kept in the field's own unit; typed inches are converted.
 
 export const CUSTOM_SIZE_LIMITS = { fields: 6, label: 30, max: 10000, note: 200 };
 export const CUSTOM_SIZE_UNITS = ["cm", "in"];
@@ -25,6 +25,11 @@ export const DIMENSION_FIELDS = [
 ];
 
 const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "field";
+// A price: up to two decimals (50.40), commas allowed. Quantities such as the size where the extra price starts stay whole numbers.
+const money = (v) => {
+  const t = String(v ?? "").replace(/,/g, "").trim();
+  return /^\d{1,9}(?:\.\d{1,2})?$/.test(t) ? Number(t) : null;
+};
 const whole = (v) => (/^\d{1,9}$/.test(String(v ?? "").replace(/,/g, "").trim()) ? Number(String(v).replace(/,/g, "").trim()) : null);
 
 export const emptyCustomSize = (axisKey = "") => ({ enabled: true, axisKey, fields: [], price: { mode: "fixed", base: "" } });
@@ -50,9 +55,9 @@ export const validateCustomSize = (cfg) => {
     if (!(lo > 0) || !(hi > lo) || hi > CUSTOM_SIZE_LIMITS.max) errors[`fields.${i}.max`] = "Give a smallest and a larger biggest value, such as 60 and 200.";
   });
   const price = cfg.price ?? {};
-  if (whole(price.base) === null) errors["price.base"] = "Enter the price in whole KES, such as 4500.";
+  if (money(price.base) === null) errors["price.base"] = "Enter the price, with at most two decimals, such as 4500 or 45.50.";
   if (price.mode === "per-extra") {
-    if (whole(price.perUnit) === null) errors["price.perUnit"] = "Enter the extra price for each unit, such as 50.";
+    if (money(price.perUnit) === null) errors["price.perUnit"] = "Enter the extra price for each unit, such as 50 or 0.50.";
     if (!fields.some((f) => f.key === price.field)) errors["price.field"] = "Choose which measurement adds to the price.";
     if (whole(price.over) === null) errors["price.over"] = "Enter the size where the extra price starts, such as 100.";
   } else if (price.mode !== "fixed") errors["price.mode"] = "Choose how made to measure is priced.";
@@ -85,16 +90,16 @@ export const checkMeasurements = (cfg, raw = {}) => {
   return { ok: Object.keys(errors).length === 0, values, errors };
 };
 
-// Whole KES for these measurements, or null when the rule cannot be applied yet.
+// The price in the shop's currency for these measurements, or null when the rule cannot be applied yet.
 export const customPrice = (cfg, values = {}) => {
-  const base = whole(cfg?.price?.base);
+  const base = money(cfg?.price?.base);
   if (base === null) return null;
   if (cfg.price.mode !== "per-extra") return base;
   const n = values[cfg.price.field];
-  const per = whole(cfg.price.perUnit);
+  const per = money(cfg.price.perUnit);
   const over = whole(cfg.price.over);
   if (typeof n !== "number" || per === null || over === null) return null;
-  return base + Math.ceil(Math.max(0, n - over)) * per;
+  return Math.round((base + Math.ceil(Math.max(0, n - over)) * per) * 100) / 100;
 };
 
 // Exactly what the buyer chose, for the message to the seller: "Wrap dress, Made to measure: Bust 92 cm, Waist 74 cm, KES 4,500".

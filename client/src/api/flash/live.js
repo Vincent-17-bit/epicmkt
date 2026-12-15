@@ -8,7 +8,7 @@ import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
 import { mediaUrl, businessOf, galleryOf, teamOf, timetableOf, cardOfBusiness, cardBusinessOf, statusCard, entryOf, flashParts, itemOf, pricingOf, cardPricing, rangeOfRow, serviceOf } from "./shape.js";
 import { chipsByItem, chipsForShops, dealsForStore, viewsForItem } from "../offers/live.js";
-import { deepInKes, isUsdShop, rowInKes, usdReady } from "../shopCurrency.js";
+import { customSizeInKes, deepInKes, isUsdShop, rowInKes, usdReady } from "../shopCurrency.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HOUR_MS = 3600000;
@@ -40,6 +40,7 @@ const loadRows = () =>
 const nowOf = (snap) => (isSynced() || snap.serverAt === null ? serverNow() : snap.serverAt + (Date.now() - snap.fetchedAt));
 
 const liveEntries = async (origin = null) => {
+  await usdReady();
   const snap = await loadRows();
   const now = nowOf(snap);
   return {
@@ -49,6 +50,7 @@ const liveEntries = async (origin = null) => {
 };
 
 const shopEntries = async (businessId, origin = null, slug = null) => {
+  await usdReady();
   // The page asked for this store's sales while it was still loading (see early.js); use that answer once if it is this store's.
   const early = await takeEarlyShopFlashRows(slug);
   const usable = early && early.rows.every((row) => row.business_id === businessId) ? early : null;
@@ -66,6 +68,7 @@ const shopEntries = async (businessId, origin = null, slug = null) => {
  * (ending soonest first), so a caller that keeps the last sale per item keeps the same one.
  */
 const flashForItems = async (itemIds, origin = null) => {
+  await usdReady();
   const ids = [...new Set(itemIds)].filter(Boolean);
   const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, (i + 1) * 100));
   const batches = await Promise.all(parts.map(async (part) => unwrap(await supabase.from("public_flash_sales").select("*").in("item_id", part).order("ends_at", { ascending: true }).limit(MAX_ROWS)) ?? []));
@@ -315,7 +318,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
   // A USD shop stores USD amounts: its option prices, quantity prices and custom-size price are read in shillings.
   const options = usd ? deepInKes(rawOptions) : rawOptions;
   const tiers = usd ? deepInKes(rawTiers) : rawTiers;
-  const customSize = usd ? deepInKes(rawCustomSize) : rawCustomSize;
+  const customSize = usd ? customSizeInKes(rawCustomSize) : rawCustomSize;
   const entry = entries.find((e) => e.item.id === itemId);
   const { discount } = entry?.sale ?? {};
   const pricing = entry

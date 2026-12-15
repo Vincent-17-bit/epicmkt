@@ -539,6 +539,16 @@ export async function openMessageFile(path) {
   return data.signedUrl;
 }
 
+// Which shops price in USD: Map(businessId -> "USD"). A database without migration 0211 (or any failure) is "no USD shops".
+export async function getShopCurrencies() {
+  try {
+    const { data, error } = await client().from("businesses").select("id").eq("currency", "USD").limit(5000);
+    return error || !Array.isArray(data) ? new Map() : new Map(data.map((r) => [r.id, "USD"]));
+  } catch {
+    return new Map();
+  }
+}
+
 // ---- Flash sales (migration 0013_flash_sales.sql) ---------------------------------------------------------------
 
 // Admins read every flash sale (policy "admin all flash_sales"). The business and item names come along in the
@@ -546,18 +556,19 @@ export async function openMessageFile(path) {
 export async function listFlashSales({ status = "" } = {}) {
   let query = client()
     .from("flash_sales")
-    .select("id, starts_at, ends_at, status, ended_reason, discount_type, discount_value, business:businesses(name), item:items(name)")
+    .select("id, business_id, starts_at, ends_at, status, ended_reason, discount_type, discount_value, business:businesses(name), item:items(name)")
     .order("ends_at", { ascending: false })
     .limit(200);
   if (status === "ended") query = query.in("status", ["ended", "cancelled"]);
   else if (status) query = query.eq("status", status);
 
   const { data } = check(await query);
+  const usd = await getShopCurrencies();
   return (data ?? []).map((row) => ({
     id: row.id,
     businessName: row.business?.name ?? "Unknown business",
     itemName: row.item?.name ?? "Removed item",
-    discount: describeDiscount(row.discount_type, row.discount_value),
+    discount: describeDiscount(row.discount_type, row.discount_value, usd.get(row.business_id) ?? "KES"),
     startsAt: row.starts_at,
     endsAt: row.ends_at,
     status: row.status,
