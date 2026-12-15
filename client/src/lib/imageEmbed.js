@@ -173,18 +173,6 @@ export function preloadModel() {
   loadModel().catch(() => {});
 }
 
-export function preloadWhenIdle() {
-  if (typeof window === "undefined") return () => {};
-  const link = navigator.connection;
-  if (link?.saveData || (link?.effectiveType && link.effectiveType !== "4g")) return () => {};
-  if (window.requestIdleCallback) {
-    const id = window.requestIdleCallback(preloadModel, { timeout: 8000 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = setTimeout(preloadModel, 4000);
-  return () => clearTimeout(id);
-}
-
 export async function embedWithModel(canvas, onProgress) {
   const { lib, model, processor } = await loadModel(onProgress);
   const image = lib.RawImage.fromCanvas(canvas);
@@ -223,16 +211,55 @@ const checked = (vectors) => {
   return vectors;
 };
 
-export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
+export function toRgb(canvas) {
+  const { data } = canvas.getContext("2d").getImageData(0, 0, SIDE, SIDE);
+  const rgb = new Uint8Array(SIDE * SIDE * 3);
+  for (let i = 0, j = 0; i < data.length; i += 4) {
+    rgb[j++] = data[i];
+    rgb[j++] = data[i + 1];
+    rgb[j++] = data[i + 2];
+  }
+  return rgb;
+}
+
+export async function embedOnServer(canvases, { fetcher = fetch } = {}) {
+  const view = SIDE * SIDE * 3;
+  const body = new Uint8Array(canvases.length * view);
+  canvases.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
+  const res = await fetcher("/api/image-embed", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`image_embed_${res.status}`);
+  const { embeddings } = await res.json();
+  if (!Array.isArray(embeddings) || embeddings.length !== canvases.length) throw new Error("image_embed_shape");
+  return embeddings;
+}
+
+export async function embedBatch(canvases, onProgress, { server = embedOnServer, local = embedWithModel } = {}) {
+  try {
+    return await server(canvases);
+  } catch {
+    const out = [];
+    for (const canvas of canvases) out.push(await local(canvas, onProgress));
+    return out;
+  }
+}
+
+export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, batch = null, prepare = prepareViews, flip = flipCanvas } = {}) {
   checkFile(file);
+  const run = async (views) => {
+    if (batch) return batch(views, onProgress);
+    const out = [];
+    for (const view of views) out.push(await embedder(view, onProgress));
+    return out;
+  };
   const [full, centre, ...grid] = await prepare(file, crop);
-  const [embedding] = checked([await embedder(full, onProgress)]);
+  const [embedding] = checked(await run([full]));
   const refine = async () => {
-    const mirrored = averageVectors(checked([embedding, await embedder(flip(full), onProgress)]));
+    const views = [flip(full), ...(centre ? [centre, flip(centre)] : []), ...grid];
+    const [mirror, ...rest] = checked(await run(views));
     const crops = [];
-    if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
-    for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
-    return { embedding: mirrored, crops };
+    if (centre) crops.push(averageVectors([rest.shift(), rest.shift()]));
+    crops.push(...rest);
+    return { embedding: averageVectors([embedding, mirror]), crops };
   };
   return { embedding, refine };
 }

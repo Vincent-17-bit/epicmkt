@@ -20,7 +20,6 @@ import { trendPath, useTrending } from "../hooks/useTrending.js";
 import { addRecent, clearRecent, getRecent, normalizeTerm, removeRecent } from "../lib/recentSearches.js";
 import { matchCategories, suggestKey } from "../lib/suggest.js";
 import ImageSearchDialog from "./search/ImageSearchDialog.jsx";
-import { preloadModel } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { Container, IconButton, Skeleton } from "@epicmkt/ui";
 import TrendingList from "./TrendingList.jsx";
@@ -273,7 +272,6 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                 placeholder={scope === "products" ? "Search products, stores, categories…" : "Search stores and services…"}
                 value={term}
                 onChange={(event) => change(event.target.value)}
-                onFocus={() => scope === "products" && preloadModel()}
                 onKeyDown={onKeyDown}
                 className={styles.input}
               />
