@@ -21,7 +21,7 @@ const columns = [
     titleKey: "footer.quickLinks",
     links: [
       { to: "/", labelKey: "footer.home" },
-      { to: "/#categories", labelKey: "footer.categories" },
+      { to: "/categories", labelKey: "footer.categories" },
       { to: "/search", labelKey: "footer.browseAll" },
       links.about
     ]

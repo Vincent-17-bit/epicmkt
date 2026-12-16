@@ -1,31 +1,79 @@
-.page {
-  --page-pad-y: clamp(var(--space-4), 3vw, var(--space-6));
-  padding-block: var(--page-pad-y);
+/* The shared look of the information pages: a tinted hero, then a readable column of sections. */
+.hero {
+  background: linear-gradient(180deg, var(--primary-tint), var(--bg));
+  border-bottom: 1px solid var(--border);
 }
 
-.column {
+.heroInner {
   display: grid;
-  gap: var(--space-4);
-  max-width: 48rem;
+  gap: var(--space-3);
+  padding-block: clamp(var(--space-4), 4vw, var(--space-7)) clamp(var(--space-5), 4vw, var(--space-7));
+}
+
+.heroInner > :first-child {
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.badgeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8125rem;
 }
 
 .title {
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  max-width: 22ch;
+  font-size: clamp(var(--text-3xl), 2.2rem + 2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .intro {
-  font-size: var(--text-lg);
+  max-width: 60ch;
+  color: var(--text);
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.page {
+  padding-block: clamp(var(--space-5), 4vw, var(--space-7)) clamp(var(--space-6), 5vw, var(--space-8));
 }
 
 .body {
   display: grid;
-  gap: var(--space-4);
+  gap: clamp(var(--space-6), 5vw, var(--space-8));
 }
 
-.page > :first-child {
-  margin-top: calc(var(--page-pad-y) * -1);
-  margin-bottom: clamp(var(--space-3), 2vw, var(--space-4));
+/* The plain pages (contact, suggest a business) keep a narrower column so a form line stays readable. */
+.narrow {
+  max-width: 44rem;
 }

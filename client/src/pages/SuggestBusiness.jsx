@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faStore } from "@fortawesome/free-solid-svg-icons";
 import { Button, Field, PhoneInput, Select } from "@epicmkt/ui";
 import InfoPage from "../components/InfoPage.jsx";
 import { ContactCard, SiblingLinks } from "../components/LegalPage.jsx";
@@ -44,6 +44,9 @@ export default function SuggestBusiness() {
 
   return (
     <InfoPage
+      eyebrow="Help"
+      icon={faStore}
+      narrow
       title="Suggest a business"
       intro="Know a local business that should be on EpicMKT? Tell us about it and we will look into it."
     >

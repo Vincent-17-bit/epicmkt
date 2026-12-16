@@ -40,6 +40,7 @@ export const router = createBrowserRouter([
           // The seller editor's live preview (see pages/PreviewItem.jsx): the real item page, filled by the editor. Not indexed.
           { path: "preview/item", lazy: async () => ({ Component: (await import("./pages/PreviewItem.jsx")).default }) },
           { path: "s/:shortcode", lazy: async () => ({ Component: (await import("./pages/ShortLink.jsx")).default }) },
+          { path: "categories", lazy: async () => ({ Component: (await import("./pages/Categories.jsx")).default }) },
           { path: "about", lazy: async () => ({ Component: (await import("./pages/About.jsx")).default }) },
           { path: "contact", lazy: async () => ({ Component: (await import("./pages/Contact.jsx")).default }) },
           { path: "help", lazy: async () => ({ Component: (await import("./pages/Help.jsx")).default }) },

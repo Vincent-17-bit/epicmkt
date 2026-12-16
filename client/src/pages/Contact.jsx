@@ -71,7 +71,7 @@ export default function Contact() {
 
   if (topic) {
     return (
-      <InfoPage title={topic.title} intro={topic.intro}>
+      <InfoPage eyebrow="Contact" icon={faEnvelope} narrow title={topic.title} intro={topic.intro}>
         <section className={styles.request} aria-labelledby="request-title">
           <span className={styles.requestIcon}>
             <FontAwesomeIcon icon={faFilePdf} />
@@ -89,6 +89,9 @@ export default function Contact() {
 
   return (
     <InfoPage
+      eyebrow="Contact"
+      icon={faEnvelope}
+      narrow
       title="Contact us"
       intro="Questions about a listing, feedback, or want your business listed? Get in touch with the EpicMKT team."
     >

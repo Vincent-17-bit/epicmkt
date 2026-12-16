@@ -6,6 +6,7 @@ export const routes = Object.freeze({
   pricing: "/pricing",
   sellerGuide: "/seller-guide",
   about: "/about",
+  categories: "/categories",
   contact: "/contact",
   terms: "/terms",
   help: "/help",

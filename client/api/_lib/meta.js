@@ -201,7 +201,7 @@ const XML = (value) => esc(value);
 
 export const SITEMAP_LIMIT = 50000;
 
-export const STATIC_PATHS = ["/", "/flash", "/offers", "/featured", "/sell", "/pricing", "/seller-guide", "/become-a-seller", "/about", "/contact", "/help", "/faq", "/how-it-works", "/report-a-problem", "/suggest-a-business", "/privacy", "/terms", "/cookies"];
+export const STATIC_PATHS = ["/", "/flash", "/offers", "/featured", "/sell", "/pricing", "/seller-guide", "/become-a-seller", "/categories", "/about", "/contact", "/help", "/faq", "/how-it-works", "/report-a-problem", "/suggest-a-business", "/privacy", "/terms", "/cookies"];
 
 const day = (value) => {
   const time = Date.parse(value ?? "");
@@ -236,6 +236,7 @@ export const llmsTxt = (origin) =>
 
 ## About EpicMKT
 
+- [Categories](${origin}/categories)
 - [About](${origin}/about)
 - [How it works](${origin}/how-it-works)
 - [FAQ](${origin}/faq)
