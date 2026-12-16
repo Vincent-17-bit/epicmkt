@@ -26,17 +26,48 @@ const noBase = process.argv.includes("--no-baseline");
 const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || "";
 const db = createDb(url, key);
 const fetchJson = async (u) => (await fetch(u, { signal: AbortSignal.timeout(20000) })).json();
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const download = async (u) => {
-  const res = await fetch(u, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) throw new Error(`http ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  let last;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      const res = await fetch(u, { signal: AbortSignal.timeout(45000) });
+      if (!res.ok) throw new Error(`http ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      last = err;
+      await pause(attempt * 1500);
+    }
+  }
+  throw last;
 };
 
 const { data, error } = await db.from("item_image_embeddings").select("item_id,image_path").order("item_id").order("image_path").limit(maxPhotos);
 if (error) throw new Error(error.message);
 const photos = data.map((r) => ({ itemId: r.item_id, path: r.image_path, url: imageUrl(r.image_path, { cloudName, supabaseUrl: url, width: 512 }) })).filter((p) => p.url);
 console.log(`${photos.length} photos`);
-const sample = await download(photos[0].url);
+const fetched = new Map();
+let cursor = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (cursor < photos.length) {
+      const photo = photos[cursor++];
+      try {
+        fetched.set(photo.url, await download(photo.url));
+      } catch {
+        continue;
+      }
+    }
+  })
+);
+const missing = photos.length - fetched.size;
+console.log(`${fetched.size} downloaded, ${missing} failed`);
+if (missing) {
+  console.error("Some photos could not be downloaded. Check the connection and run again; scores would not cover the same photos.");
+  process.exit(1);
+}
+const cached = async (u) => fetched.get(u);
+const sample = fetched.get(photos[0].url);
 
 async function sideEmbedder({ modelId, dtype, side }) {
   const [{ default: sharp }, lib] = await Promise.all([import("sharp"), import("@huggingface/transformers")]);
@@ -63,8 +94,9 @@ async function textCheck(modelId, dtype) {
   const lib = await import("@huggingface/transformers");
   const model = await lib.CLIPTextModelWithProjection.from_pretrained(modelId, { dtype });
   const tokenizer = await lib.AutoTokenizer.from_pretrained(modelId);
-  const { text_embeds } = await model(tokenizer(["a red dress", "a leather shoe"], { padding: true, truncation: true }));
-  return text_embeds.dims.join("x");
+  const { text_embeds } = await model(tokenizer(["a red dress", "a leather shoe"], { padding: "max_length", max_length: 77, truncation: true }));
+  const [a, b] = [0, 1].map((i) => Array.from(text_embeds.data.slice(i * text_embeds.dims[1], (i + 1) * text_embeds.dims[1])));
+  return `${text_embeds.dims.join("x")} finite=${a.concat(b).every(Number.isFinite)}`;
 }
 
 const entries = [];
@@ -109,18 +141,35 @@ if (entries.length < 1) {
   process.exit(1);
 }
 
-await download(photos[0].url);
-for (const e of entries) await e.embed(sample).catch(() => null);
+const timings = new Map();
+for (const e of entries) {
+  for (let i = 0; i < 5; i += 1) await e.embed(sample).catch(() => null);
+  const raw = e.embed;
+  const times = [];
+  timings.set(e.key, times);
+  e.embed = async (buffer) => {
+    const started = performance.now();
+    const out = await raw(buffer);
+    times.push(performance.now() - started);
+    return out;
+  };
+}
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
 
-const results = await compareModels({ photos, models: entries, download });
+const results = await compareModels({ photos, models: entries, download: cached });
 const byKey = new Map(entries.map((e) => [e.key, e]));
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
-const baseMs = noBase ? null : results[0].msPerPhoto;
+const medianOf = (r) => median(timings.get(r.key));
+const baseMs = noBase ? null : medianOf(results[0]);
 const rows = results.map((r, i) => {
   const e = byKey.get(r.key);
   const mb = r.downloadBytes === null ? null : r.downloadBytes / 1048576;
-  const gate = noBase || i === 0 ? "" : r.summary.top1 >= 0.9 && r.summary.top5 >= 0.99 && r.msPerPhoto <= baseMs && mb !== null && mb <= maxMb ? "PASS" : "fail";
-  return { model: e.id.split("/")[1], dtype: e.dtype, side: e.side, mb: mb === null ? "?" : mb.toFixed(0), top1: pct(r.summary.top1), top5: pct(r.summary.top5), ms: r.msPerPhoto.toFixed(0), n: `${r.photos}/${r.failed}`, gate };
+  const gate = noBase || i === 0 ? "" : r.summary.top1 >= 0.9 && r.summary.top5 >= 0.99 && medianOf(r) <= baseMs && mb !== null && mb <= maxMb ? "PASS" : "fail";
+  return { model: e.id.split("/")[1], dtype: e.dtype, side: e.side, mb: mb === null ? "?" : mb.toFixed(0), top1: pct(r.summary.top1), top5: pct(r.summary.top5), median_ms: medianOf(r).toFixed(0), mean_ms: r.msPerPhoto.toFixed(0), n: `${r.photos}/${r.failed}`, gate };
 });
 console.table(rows);
 
