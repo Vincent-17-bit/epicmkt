@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     template_values: p.templateValues,
     conditional_docs: p.conditionalDocs,
     timezone: p.timezone ?? null,
-    // Only a dollar shop sends the column, so a database that has not had migration 0213 yet still takes every other application.
+    // Only a dollar shop sends the column, so a database that has not had migration 0214 yet still takes every other application.
     ...(p.currency === "USD" ? { currency: "USD" } : {}),
     country: p.location.country,
     region: p.location.region ?? null,
