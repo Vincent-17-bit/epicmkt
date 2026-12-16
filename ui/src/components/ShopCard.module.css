@@ -180,3 +180,170 @@
   bottom: var(--space-3);
   left: var(--space-3);
 }
+
+/* Compact: the browse and search results. Phones get a row (photo beside the
+   details, actions across the bottom); wider screens get a short upright card.
+   Every card in a row ends at the same line. */
+.compact {
+  container-type: inline-size;
+}
+
+.compact .cover {
+  aspect-ratio: 5 / 2;
+  font-size: 2rem;
+}
+
+.compact .body {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.compact .head {
+  gap: var(--space-2);
+}
+
+.compact .icon {
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.compact .titles {
+  flex: 1;
+}
+
+.compact .name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-md);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.compact .where {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact .tagline {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: calc(2 * 1.4em);
+  color: var(--text-muted);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.compact .meta {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.compact .open,
+.compact .closed {
+  flex: none;
+}
+
+.factsInline {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact .statusLine {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compactActions {
+  flex-wrap: nowrap;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.compactActions > * {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+}
+
+.lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow upright cards: icons only, the buttons keep their names for screen readers. */
+@container (max-width: 23rem) {
+  .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .compact {
+    display: grid;
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    grid-template-areas:
+      "top body"
+      "actions actions";
+  }
+
+  .compact .top {
+    grid-area: top;
+    position: relative;
+    min-height: 100%;
+  }
+
+  .compact .cover {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  .compact .body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .compact .icon {
+    display: none;
+  }
+
+  .compact .badges {
+    top: var(--space-2);
+    left: var(--space-2);
+    right: var(--space-2);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .compact .promo {
+    bottom: var(--space-2);
+    left: var(--space-2);
+  }
+
+  .compact .meta {
+    flex-wrap: wrap;
+  }
+
+  .compactActions {
+    grid-area: actions;
+    padding-top: var(--space-2);
+  }
+}

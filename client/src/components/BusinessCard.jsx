@@ -13,11 +13,12 @@ const renderLink = ({ href, children, ...rest }) => (
 
 const onContact = (business, type) => logContactEvent({ businessId: business.id, type });
 
-export default function BusinessCard({ business: source }) {
+export default function BusinessCard({ business: source, compact = false }) {
   const business = useLiveStatus(source);
   return (
     <ShopCard
       business={business}
+      compact={compact}
       href={`/b/${business.slug}`}
       renderLink={renderLink}
       icon={categoryIcon(business.categoryIcon)}

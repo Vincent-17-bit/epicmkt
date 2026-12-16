@@ -92,7 +92,7 @@ export default function BusinessResults({ query = "", categoryId = null, filters
       <CardGrid compact={compact}>
         {items.map((business) => (
           <li key={business.id}>
-            <BusinessCard business={business} />
+            <BusinessCard business={business} compact />
           </li>
         ))}
         {isFetchingNextPage &&

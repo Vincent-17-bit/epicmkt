@@ -31,7 +31,8 @@ export default function ShopCard({
   promoLabels,
   mode = "live",
   overlay,
-  quickActions
+  quickActions,
+  compact = false
 }) {
   const preview = isPreview(mode);
   const act = actionProps(preview);
@@ -41,9 +42,16 @@ export default function ShopCard({
   const to = preview ? undefined : href;
   const external = { target: "_blank", rel: "noopener noreferrer" };
 
+  const factsText = [
+    business.fromPriceKes != null && `From ${formatKes(business.fromPriceKes)}`,
+    business.distanceKm != null && `${formatDistance(business.distanceKm)} away`
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const card = (
     <article
-      className={styles.card}
+      className={`${styles.card} ${compact ? styles.compact : ""}`}
       style={{ "--hue": business.hue ?? 210 }}
       data-mode={preview ? "preview" : undefined}
     >
@@ -83,7 +91,7 @@ export default function ShopCard({
 
         <p className={styles.tagline}>{business.tagline}</p>
 
-        {business.highlights?.length > 0 && (
+        {!compact && business.highlights?.length > 0 && (
           <ul className={styles.highlights} aria-label="Highlights">
             {business.highlights.map((item) => (
               <li key={item} className={styles.highlight}>
@@ -93,7 +101,7 @@ export default function ShopCard({
           </ul>
         )}
 
-        {(business.fromPriceKes != null || business.distanceKm != null) && (
+        {!compact && (business.fromPriceKes != null || business.distanceKm != null) && (
           <p className={styles.facts}>
             {[
               business.fromPriceKes != null && `From ${formatKes(business.fromPriceKes)}`,
@@ -106,9 +114,11 @@ export default function ShopCard({
 
         <div className={styles.meta}>
           <span className={business.isOpen ? styles.open : styles.closed}>{business.isOpen ? "Open now" : "Closed"}</span>
+          {compact && factsText && <span className={styles.factsInline}>{factsText}</span>}
         </div>
         {business.statusLine && <p className={styles.statusLine}>{business.statusLine}</p>}
 
+        {!compact && (
         <div className={styles.actions}>
           <Button as="a" size="sm" icon={faPhone} {...act.link(telLink(business.phone), track("call"))}>
             Call
@@ -132,7 +142,35 @@ export default function ShopCard({
             Directions
           </Button>
         </div>
+        )}
       </div>
+      {compact && (
+        <div className={`${styles.actions} ${styles.compactActions}`}>
+          <Button as="a" size="sm" aria-label="Call" icon={faPhone} {...act.link(telLink(business.phone), track("call"))}>
+            <span className={styles.lbl}>Call</span>
+          </Button>
+          <Button
+            as="a"
+            size="sm"
+            aria-label="WhatsApp"
+            variant="secondary"
+            icon={faWhatsapp}
+            {...act.link(whatsappLink(business.whatsapp, `Hi ${business.name}, I found you on EpicMKT.`), track("whatsapp"), external)}
+          >
+            <span className={styles.lbl}>WhatsApp</span>
+          </Button>
+          <Button
+            as="a"
+            size="sm"
+            aria-label="Directions"
+            variant="secondary"
+            icon={faLocationArrow}
+            {...act.link(directionsLink(business.lat, business.lng), track("directions"), external)}
+          >
+            <span className={styles.lbl}>Directions</span>
+          </Button>
+        </div>
+      )}
     </article>
   );
 
