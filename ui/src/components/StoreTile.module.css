@@ -285,24 +285,20 @@
   font-size: 1rem;
 }
 
+/* Featured and Verified sit on the white strip beside the logo, at the right edge: always visible, never in the way of the name. */
 .badges {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  right: var(--pad);
+  bottom: -24px;
   z-index: 2;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
 }
 
-.badge {
+.mark {
   display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  font-size: 0.8rem;
+  font-size: 1.05rem;
 }
 
 .detailed .promo {

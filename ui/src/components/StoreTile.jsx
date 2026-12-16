@@ -63,8 +63,8 @@ export default function StoreTile({
           <PromoChip promo={business.promo} className={styles.promo} labels={promoLabels} />
           {detailed && (business.plan === "premium" || business.verified) && (
             <span className={styles.badges}>
-              {business.plan === "premium" && <FeaturedMark label={text.featured} className={styles.badge} />}
-              {business.verified && <VerifiedMark label={text.verified} className={styles.badge} />}
+              {business.plan === "premium" && <FeaturedMark label={text.featured} className={styles.mark} />}
+              {business.verified && <VerifiedMark label={text.verified} className={styles.mark} />}
             </span>
           )}
           {detailed && (
