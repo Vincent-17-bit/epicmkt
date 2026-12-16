@@ -226,3 +226,15 @@ describe("image search results", () => {
     });
   });
 });
+
+describe("image search results look like the homepage", () => {
+  it("shows every result, the best match included, as the same card with no extra button", async () => {
+    searchByImage.mockResolvedValue({ products: [product("a", 0.92), product("b", 0.8), product("c", 0.6)], demo: false });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByRole("link", { name: "View item" })).toBeNull();
+    expect(screen.queryByText("View item")).toBeNull();
+  });
+});

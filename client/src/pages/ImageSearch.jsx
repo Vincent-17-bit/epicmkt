@@ -122,14 +122,18 @@ export default function ImageSearch() {
 
   return (
     <Container className={styles.page}>
-      <ImageSearchDialog
-        open={pick || !file}
-        onClose={() => (file ? setPick(false) : navigate(-1))}
-        onPick={(next) => {
-          setFile(next);
-          setPick(false);
-        }}
-      />
+      {(pick || !file) && (
+        <div className={styles.picker}>
+          <ImageSearchDialog
+            open={pick || !file}
+            onClose={() => (file ? setPick(false) : navigate(-1))}
+            onPick={(next) => {
+              setFile(next);
+              setPick(false);
+            }}
+          />
+        </div>
+      )}
       {file && (
         <>
           <aside className={styles.side} aria-label="Your photo">
@@ -180,13 +184,13 @@ export default function ImageSearch() {
                 {lead && (
                   <>
                     <h2 className={results.resultsTitle}>Best match</h2>
-                    <ol className={`${results.list} ${styles.best}`}>
-                      <ResultRow item={lead.best} position={1} onOpen={opened} />
+                    <ol className={styles.grid}>
+                      <ResultRow compact item={lead.best} position={1} onOpen={opened} />
                     </ol>
                     {products.length > 0 && <h2 className={`${results.resultsTitle} ${styles.second}`}>More like this</h2>}
                     {products.length > 0 && (
-                      <ol className={results.list}>
-                        {products.map((item, i) => <ResultRow key={item.id} item={item} position={i + 2} onOpen={opened} />)}
+                      <ol className={styles.grid}>
+                        {products.map((item, i) => <ResultRow compact key={item.id} item={item} position={i + 2} onOpen={opened} />)}
                       </ol>
                     )}
                   </>
@@ -206,16 +210,16 @@ export default function ImageSearch() {
                 {!lead && close.length > 0 && (
                   <>
                     <h2 className={results.resultsTitle}>Closest matches</h2>
-                    <ol className={results.list}>
-                      {close.map((item, i) => <ResultRow key={item.id} item={item} position={i + 1} onOpen={opened} />)}
+                    <ol className={styles.grid}>
+                      {close.map((item, i) => <ResultRow compact key={item.id} item={item} position={i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}
                 {!lead && similar.length > 0 && (
                   <>
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>{close.length ? "Similar items" : "Similar items we found"}</h2>
-                    <ol className={results.list}>
-                      {similar.map((item, i) => <ResultRow key={item.id} item={item} position={close.length + i + 1} onOpen={opened} />)}
+                    <ol className={styles.grid}>
+                      {similar.map((item, i) => <ResultRow compact key={item.id} item={item} position={close.length + i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}
@@ -223,8 +227,8 @@ export default function ImageSearch() {
                   <>
                     <h2 className={`${results.resultsTitle} ${styles.second}`}>Similar</h2>
                     <p className={styles.statusNote}>These look similar to your photo. Check the product name and strength before you buy.</p>
-                    <ol className={results.list}>
-                      {restricted.map((item, i) => <ResultRow key={item.id} item={item} position={open.length + (lead ? 1 : 0) + i + 1} onOpen={opened} />)}
+                    <ol className={styles.grid}>
+                      {restricted.map((item, i) => <ResultRow compact key={item.id} item={item} position={open.length + (lead ? 1 : 0) + i + 1} onOpen={opened} />)}
                     </ol>
                   </>
                 )}

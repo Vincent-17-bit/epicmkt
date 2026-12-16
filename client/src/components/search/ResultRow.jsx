@@ -12,11 +12,11 @@ function serviceLine(item) {
 
 /**
  * One search result: the site's product card, with what a buyer compares in search added from the item itself: its
- * facts ("Bluetooth · 60 W"), its colours, how it can be had (delivery icons, products only), and a "See options" / "View item" button. No cart.
+ * facts ("Bluetooth · 60 W"), its colours, how it can be had (delivery icons, products only), and a "See options" / "View item" button. No cart. `compact` leaves the button off, so the whole card is the link and every card is the homepage card's size (image search).
  * Products and services are different listings: a service never shows stock ("Only 3 left" means nothing for a haircut),
  * and says where it is done instead of "Pick up".
  */
-export default function ResultRow({ item, position, onOpen }) {
+export default function ResultRow({ item, position, onOpen, compact = false }) {
   const service = item.search?.listing === "service";
   const shown = service && (item.availability === "limited_stock" || item.stockLeft) ? { ...item, availability: "available", stockLeft: null } : item;
   return (
@@ -28,7 +28,7 @@ export default function ResultRow({ item, position, onOpen }) {
         swatches={item.swatches ?? null}
         delivery={service ? serviceLine(item) : null}
         fulfilment={!service}
-        cta={item.hasOptions ? "See options" : service ? "View service" : "View item"}
+        cta={compact ? undefined : item.hasOptions ? "See options" : service ? "View service" : "View item"}
         titleLines={3}
         priority={position <= 4}
         onClick={() => onOpen?.(item, position)}
