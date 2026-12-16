@@ -92,6 +92,10 @@ jobs:
         with:
           deno-version: v2.x
       - run: npm ci
+      - name: Add pgvector to the database
+        run: |
+          id=$(docker ps --filter "ancestor=postgis/postgis:16-3.4" --format '{{.ID}}')
+          docker exec "$id" bash -c "apt-get update -qq && apt-get install -y -qq postgresql-16-pgvector"
       - name: Database tests (every migration applied in order)
         run: npm run test:db
       - name: Edge function tests
