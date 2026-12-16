@@ -180,7 +180,7 @@ export default function PriceTable({ items, refresh }) {
   const invalid = errors.size;
 
   return (
-    <section className={styles.wrap} aria-label="Prices and stock" data-testid="price-table">
+    <section className={styles.wrap} aria-label="Prices and stock" data-testid="price-table" data-dirty={drafts.size > 0 ? "" : undefined}>
       <div className={styles.bar}>
         <p className={styles.hint} id="pt-help">
           Change prices and stock below, then review and save them all at once. Enter moves to the next price.

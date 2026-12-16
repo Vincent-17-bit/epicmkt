@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { billingBanners } from "@epicmkt/shared/billing";
+import { inKes } from "../lib/billingMoney.js";
 import { now } from "../lib/clock.js";
 import ui from "../styles/ui.module.css";
 
 export default function Banners({ business, onAction, skip = [] }) {
-  const list = billingBanners(business, now()).filter((b) => !skip.includes(b.id));
+  const list = inKes(() => billingBanners(business, now())).filter((b) => !skip.includes(b.id));
   if (!list.length) return null;
   return (
     <div role="region" aria-label="Subscription notices" className={ui.page} style={{ padding: 0, gap: "var(--space-3)" }}>

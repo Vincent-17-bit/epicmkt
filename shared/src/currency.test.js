@@ -1,7 +1,7 @@
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { formatKes } from "./utils.js";
-import { moneyIn, otherCurrencyNote, DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
+import { formatIn, formatKes } from "./utils.js";
+import { inCurrency, convertAmount, moneyIn, otherCurrencyNote, DEFAULT_KES_PER_USD, fromKes, getDisplayCurrency, resetCurrencyForTests, setDisplayCurrency, setKesPerUsd, subscribeCurrency, toKes } from "./currency.js";
 
 afterEach(resetCurrencyForTests);
 
@@ -87,5 +87,37 @@ describe("shop currency", () => {
     assert.equal(formatKes(10.5), "USD 10.50");
     setDisplayCurrency("KES");
     assert.equal(formatKes(10), "KES 1,290");
+  });
+});
+
+describe("convertAmount and formatIn", () => {
+  it("moves an amount between currencies at the rate and leaves the same currency alone", () => {
+    assert.equal(convertAmount(1290, "KES", "USD", 129), 10);
+    assert.equal(convertAmount(10, "USD", "KES", 129), 1290);
+    assert.equal(convertAmount(500, "KES", "KES", 129), 500);
+    assert.equal(convertAmount("12.5", "USD", "USD", 129), 12.5);
+    assert.ok(Number.isNaN(convertAmount("abc", "KES", "USD", 129)));
+    assert.equal(convertAmount(100, "EUR", "USD", 129), 100);
+  });
+
+  it("formatIn writes an amount already in a currency; dollars keep cents", () => {
+    assert.equal(formatIn(1500, "KES"), "KES 1,500");
+    assert.equal(formatIn(12.5, "USD"), "USD 12.50");
+    assert.equal(formatIn(10, "USD"), "USD 10");
+    assert.equal(formatIn(1299.999, "KES", { decimals: 0 }), "KES 1,300");
+    assert.equal(formatIn(null, "USD"), "");
+    assert.equal(formatIn(null, "USD", { empty: "–" }), "–");
+    assert.equal(formatIn("abc", "KES"), "–");
+  });
+});
+
+describe("inCurrency", () => {
+  it("shows amounts as plain shillings inside, and restores the reader's choice after, even on a throw", () => {
+    setDisplayCurrency("USD");
+    assert.equal(formatKes(12900), "USD 100");
+    assert.equal(inCurrency("KES", () => formatKes(12900)), "KES 12,900");
+    assert.equal(formatKes(12900), "USD 100");
+    assert.throws(() => inCurrency("KES", () => { throw new Error("x"); }));
+    assert.equal(getDisplayCurrency(), "USD");
   });
 });

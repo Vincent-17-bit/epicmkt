@@ -76,10 +76,17 @@ export function formatKes(amount, { decimals = 2, empty, invalid = "–" } = {})
   if (amount === null || amount === undefined) return empty ?? `${code} 0`;
   const value = Number(amount);
   if (!Number.isFinite(value)) return invalid;
-  // Stored in shillings; shown in the buyer's chosen currency. Dollars always keep cents, whatever `decimals` says.
-  const shown = fromKes(value, code);
+  // Stored in shillings; shown in the buyer's chosen currency.
+  return formatIn(fromKes(value, code), code, { decimals });
+}
+
+/** An amount already in `code`, written out: "KES 1,500", "USD 12.50". Dollars always keep cents, whatever `decimals` says. */
+export function formatIn(amount, code, { decimals = 2, empty = "", invalid = "–" } = {}) {
+  if (amount === null || amount === undefined || amount === "") return empty;
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return invalid;
   const places2 = code === "KES" ? decimals : 2;
-  const rounded = Number(shown.toFixed(places2));
+  const rounded = Number(value.toFixed(places2));
   const places = Number.isInteger(rounded) ? 0 : places2;
   return `${code} ${rounded.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places })}`;
 }

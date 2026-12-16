@@ -1,0 +1,15 @@
+.admin-currency { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--border-control); border-radius: 999px; background: var(--surface); }
+.admin-currency__short { display: none; }
+.admin-currency__icon { margin: 0 2px 0 8px; font-size: var(--fs-xs); color: var(--text-muted); }
+.admin-currency button { min-height: 2rem; padding: 0 0.625rem; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); white-space: nowrap; cursor: pointer; }
+.admin-currency button:hover { background: var(--primary-tint); }
+.admin-currency button.is-on { background: var(--primary); color: var(--on-primary); }
+.admin-currency-note { margin: 0 0 1rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-muted); font-size: var(--fs-xs); }
+.admin-currency-note button { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-weight: var(--fw-semibold); text-decoration: underline; cursor: pointer; }
+.admin-header__right > .admin-currency { flex: none; }
+.admin-currency-cycle { display: none; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--border-control); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); white-space: nowrap; cursor: pointer; }
+.admin-currency-cycle:hover { background: var(--primary-tint); }
+@media (max-width: 47.99rem) {
+  .admin-currency { display: none; }
+  .admin-currency-cycle { display: inline-flex; }
+}

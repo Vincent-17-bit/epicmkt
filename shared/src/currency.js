@@ -63,6 +63,13 @@ export const toKes = (amount, from = display) => {
   return from === "USD" ? n * kesPerUsd : n / kesPerUsd;
 };
 
+/** An amount in one currency as an amount in another, at a rate (shillings per dollar). Same currency, or a bad amount, comes back as it is. */
+export function convertAmount(amount, from, to, rate = kesPerUsd) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || from === to || !isCurrency(from) || !isCurrency(to)) return n;
+  return to === "USD" ? n / Number(rate) : n * Number(rate);
+}
+
 /** An amount a shop typed in its own currency, as shillings to the cent. Shillings and empty values pass through unchanged. */
 export function inKes(amount, currency, rate = kesPerUsd) {
   if (amount === null || amount === undefined || amount === "") return amount;
@@ -77,6 +84,21 @@ export function scalePrices(row, keys, currency, rate = kesPerUsd) {
   const out = { ...row };
   for (const k of keys) if (k in out) out[k] = inKes(out[k], currency, rate);
   return out;
+}
+
+/**
+ * Runs `fn` with amounts read and shown as plain `code` (no conversion), then puts the currencies back. For text built in one go from
+ * amounts that are always in one currency, such as plan fees and payments, which are in shillings whatever the reader chose to see.
+ */
+export function inCurrency(code, fn) {
+  const before = [display, stored];
+  display = code;
+  stored = code;
+  try {
+    return fn();
+  } finally {
+    [display, stored] = before;
+  }
 }
 
 export const resetCurrencyForTests = () => {

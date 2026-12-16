@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { receiptModel } from "@epicmkt/shared/billing";
+import { inKes } from "../../lib/billingMoney.js";
 import * as api from "../../api/index.js";
 import { ISSUER } from "../../lib/issuer.js";
 import ui from "../../styles/ui.module.css";
@@ -18,7 +19,7 @@ export default function Receipt() {
       </div>
     );
   }
-  const r = receiptModel({ payment: q.data.payment, business: q.data.business, categoryName: q.data.categoryName, issuer: ISSUER });
+  const r = inKes(() => receiptModel({ payment: q.data.payment, business: q.data.business, categoryName: q.data.categoryName, issuer: ISSUER }));
   const rows = [
     ["Receipt number", r.receiptNo],
     ["Business", r.businessName],

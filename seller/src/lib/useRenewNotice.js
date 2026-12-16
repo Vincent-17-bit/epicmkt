@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { billingBanners } from "@epicmkt/shared/billing";
+import { inKes } from "./billingMoney.js";
 import * as api from "../api/index.js";
 import { now } from "./clock.js";
 
@@ -14,5 +15,5 @@ export function useRenewNotice() {
   const me = useQuery({ queryKey: ["subscription"], queryFn: api.getSubscription, retry: false });
   const business = me.data?.business;
   if (!business || business.status === "suspended") return null;
-  return billingBanners(business, now()).find((b) => RENEW_NOTICES.includes(b.id)) ?? null;
+  return inKes(() => billingBanners(business, now())).find((b) => RENEW_NOTICES.includes(b.id)) ?? null;
 }
