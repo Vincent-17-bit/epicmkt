@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:16-3.4
+        image: postgis/postgis:16-3.5
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -94,7 +94,7 @@ jobs:
       - run: npm ci
       - name: Add pgvector to the database
         run: |
-          id=$(docker ps --filter "ancestor=postgis/postgis:16-3.4" --format '{{.ID}}')
+          id=$(docker ps --filter "ancestor=postgis/postgis:16-3.5" --format '{{.ID}}')
           docker exec "$id" bash -c "apt-get update -qq && apt-get install -y -qq postgresql-16-pgvector"
       - name: Database tests (every migration applied in order)
         run: npm run test:db
