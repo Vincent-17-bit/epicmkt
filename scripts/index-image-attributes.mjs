@@ -1,8 +1,3 @@
-// Adds colours and auto-tags to indexed products. Run after index-product-images.mjs; safe to run twice.
-//
-//   node --env-file=scripts/.env scripts/index-image-attributes.mjs [--limit=200]
-//
-// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
 import { createDb } from "./lib/supabase-db.mjs";
 import sharp from "sharp";
 import { imageUrl } from "../shared/src/seller/images.js";

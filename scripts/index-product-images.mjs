@@ -1,8 +1,3 @@
-// Embeds product photos for image search. Run after deploys and on a schedule; safe to run twice.
-//
-//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200] [--augment] [--drop-augmented] [--prune]
-//
-// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
 import { createDb } from "./lib/supabase-db.mjs";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL, indexImages } from "./lib/image-index.mjs";
