@@ -2,8 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "cd .. && npm ci",
-  "buildCommand": "npm run build",
+  "buildCommand": "node ../scripts/fetch-image-model.mjs && npm run build",
   "outputDirectory": "dist",
+  "regions": ["fra1"],
+  "functions": {
+    "api/image-embed.js": { "memory": 1769, "maxDuration": 30, "includeFiles": "api/_model/**", "excludeFiles": "**/onnxruntime-node/bin/napi-v6/{darwin,win32}/**" }
+  },
   "headers": [
     {
       "source": "/assets/(.*)",

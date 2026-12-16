@@ -1,4 +1,4 @@
-import { shopCurrency as cur, useShopCurrency } from "../../lib/priceEntry.js";
+import { shopCurrency as cur } from "../../lib/priceEntry.js";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -84,8 +84,8 @@ function Field({ field, config, set }) {
   }
   return (
     <div className={ui.field}>
-      <label className={ui.label} htmlFor={id}>{field.label}{field.prefix ? ` (${field.prefix})` : ""}{field.suffix ? ` (${field.suffix})` : ""}</label>
-      <input id={id} className={ui.input} type={field.type === "number" ? "number" : "text"} inputMode={field.type === "number" ? "numeric" : undefined} min={field.min} max={field.max} placeholder={field.placeholder} value={value}
+      <label className={ui.label} htmlFor={id}>{field.label}{field.prefix ? ` (${cur()})` : ""}{field.suffix ? ` (${field.suffix})` : ""}</label>
+      <input id={id} className={ui.input} type={field.type === "number" ? "number" : "text"} inputMode={field.type === "number" ? "decimal" : undefined} step={field.type === "number" ? "any" : undefined} min={field.min} max={field.max} placeholder={field.placeholder} value={value}
         onChange={(e) => set(field.key, field.type === "number" ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)} />
     </div>
   );
@@ -325,7 +325,7 @@ function OfferRow({ offer, items, now, onEdit, onChanged }) {
   );
 }
 
-function OffersPage() {
+export default function Offers() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(null);
   useServerClock();
@@ -390,16 +390,3 @@ function OffersPage() {
 
 const phaseOpen = (o, now) => offerPhase(o, now) !== "ended";
 
-// Sale and offer amounts are not yet shown in dollars to visitors, so a shop that prices in USD cannot create them yet.
-export default function Offers() {
-  const currency = useShopCurrency();
-  if (currency === "USD") {
-    return (
-      <section>
-        <h1>Offers</h1>
-        <p className={ui.muted} role="note">Offers are not available while this shop prices in USD. They work for shops that price in KES.</p>
-      </section>
-    );
-  }
-  return <OffersPage />;
-}

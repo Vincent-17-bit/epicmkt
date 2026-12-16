@@ -1,4 +1,6 @@
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
+import MoneyBox from "../components/MoneyBox.jsx";
+import { useShownCurrency } from "../lib/priceUnits.js";
 import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
@@ -25,6 +27,7 @@ const number = (value) => {
 };
 
 export default function FlashSales() {
+  const shownCode = useShownCurrency();
   usePageTitle(t("flash.title"));
   const [params, set] = useListingParams();
   const coords = useGeoStore((s) => s.coords);
@@ -118,10 +121,10 @@ export default function FlashSales() {
             </div>
           </fieldset>
           <fieldset className={styles.field}>
-            <legend>{t("flash.filter.price")}</legend>
+            <legend>{`${t("flash.filter.price")} (${shownCode})`}</legend>
             <div className={styles.range}>
-              <input className={styles.control} type="number" inputMode="numeric" min="0" placeholder={t("flash.filter.min")} aria-label={t("flash.filter.min")} value={min} onChange={(e) => set({ min: e.target.value })} />
-              <input className={styles.control} type="number" inputMode="numeric" min="0" placeholder={t("flash.filter.max")} aria-label={t("flash.filter.max")} value={max} onChange={(e) => set({ max: e.target.value })} />
+              <MoneyBox className={styles.control} placeholder={t("flash.filter.min")} aria-label={t("flash.filter.min")} value={min} onKes={(v) => set({ min: v })} />
+              <MoneyBox className={styles.control} placeholder={t("flash.filter.max")} aria-label={t("flash.filter.max")} value={max} onKes={(v) => set({ max: v })} />
             </div>
           </fieldset>
         </>

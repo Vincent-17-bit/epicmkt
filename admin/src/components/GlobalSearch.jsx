@@ -1,3 +1,4 @@
+import { useShopCurrencies } from "../lib/useShopCurrencies.js";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { describeError } from "../lib/systemStatus.js";
 // The header search. Type 2 or more characters to search businesses, items, applications, payments and FAQs
 // together; arrow keys move, Enter opens, Escape closes. Press "/" or Ctrl+K anywhere to jump to it.
 export default function GlobalSearch() {
+  useShopCurrencies();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [text, setText] = useState("");

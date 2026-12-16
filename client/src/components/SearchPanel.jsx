@@ -14,13 +14,12 @@ import {
   faArrowRight,
   faArrowTrendUp
 } from "@fortawesome/free-solid-svg-icons";
-import { resizeImageUrl } from "@epicmkt/shared";
+import { formatKes, resizeImageUrl } from "@epicmkt/shared";
 import { getCategories, items, logSearch } from "../api/index.js";
 import { trendPath, useTrending } from "../hooks/useTrending.js";
 import { addRecent, clearRecent, getRecent, normalizeTerm, removeRecent } from "../lib/recentSearches.js";
 import { matchCategories, suggestKey } from "../lib/suggest.js";
 import ImageSearchDialog from "./search/ImageSearchDialog.jsx";
-import { preloadModel } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
 import { Container, IconButton, Skeleton } from "@epicmkt/ui";
 import TrendingList from "./TrendingList.jsx";
@@ -39,7 +38,7 @@ import styles from "./SearchPanel.module.css";
 //   * a misspelling is corrected ("mlik" -> showing "milk") instead of showing nothing.
 const DEBOUNCE_MS = 120;
 const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-const price = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `KES ${fmt.format(Number(n))}` : null);
+const price = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? formatKes(Number(n)) : null);
 const thumb = (url) => (url ? resizeImageUrl(url, 96) : null);
 
 // "mi" in "milk powder": typed part plain, completion bold. A match inside the text ("omo milk") marks the typed part instead.
@@ -273,7 +272,6 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                 placeholder={scope === "products" ? "Search products, stores, categories…" : "Search stores and services…"}
                 value={term}
                 onChange={(event) => change(event.target.value)}
-                onFocus={() => scope === "products" && preloadModel()}
                 onKeyDown={onKeyDown}
                 className={styles.input}
               />

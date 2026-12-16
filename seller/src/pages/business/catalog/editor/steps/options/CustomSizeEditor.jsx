@@ -1,3 +1,4 @@
+import { shopCurrency as cur } from "../../../../../../lib/priceEntry.js";
 import { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrashCan } from "@fortawesome/free-solid-svg-icons";
@@ -85,7 +86,7 @@ export default function CustomSizeEditor({ options, config, set, errors = {}, an
               </select>
             </div>
             <div className={s.toolGrid}>
-              {num("base", "Base price (KES)", price.base, (v) => put({ price: { ...price, base: v } }), "price.base")}
+              {num("base", `Base price (${cur()})`, price.base, (v) => put({ price: { ...price, base: v } }), "price.base")}
               {price.mode === "per-extra" && (
                 <>
                   <div className={ed.field}>
@@ -96,7 +97,7 @@ export default function CustomSizeEditor({ options, config, set, errors = {}, an
                     {err("price.field") && <p className={ed.error}>{err("price.field")}</p>}
                   </div>
                   {num("over", "Extra starts above", price.over, (v) => put({ price: { ...price, over: v } }), "price.over")}
-                  {num("per", "Extra price for each unit (KES)", price.perUnit, (v) => put({ price: { ...price, perUnit: v } }), "price.perUnit")}
+                  {num("per", `Extra price for each unit (${cur()})`, price.perUnit, (v) => put({ price: { ...price, perUnit: v } }), "price.perUnit")}
                 </>
               )}
             </div>

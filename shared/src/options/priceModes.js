@@ -1,3 +1,4 @@
+import { formatKes } from "../utils.js";
 // Prompt 4.6: "What changes the price?". Pure rules, no React.
 // Prices are always stored per combination (one absolute price per row). These helpers only decide which options the seller
 // types prices for, and write the typed price to every combination it covers. A warning is advice and never blocks a save.
@@ -130,7 +131,7 @@ export const priceIssues = (options, { itemPrice = null, itemUnit = "", name = (
   for (const r of rows) {
     if (clean(r.price) !== "") continue;
     if (!fallback) issues.push({ key: rowKeyOf(options, r.choice), kind: "missing", text: `${name(r)} has no price.` });
-    else if (mixed) issues.push({ key: rowKeyOf(options, r.choice), kind: "inherited", text: `${name(r)} has no price of its own, so buyers pay the item price (KES ${Math.round(amount(itemPrice)).toLocaleString("en-US")}). Type its price.` });
+    else if (mixed) issues.push({ key: rowKeyOf(options, r.choice), kind: "inherited", text: `${name(r)} has no price of its own, so buyers pay the item price (${formatKes(Math.round(amount(itemPrice)))}). Type its price.` });
   }
   for (const set of byUnit(priced, itemUnit)) {
     if (set.length < 3) continue;

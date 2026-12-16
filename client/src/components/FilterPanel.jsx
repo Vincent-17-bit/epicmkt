@@ -3,9 +3,12 @@ import Toggle from "./Toggle.jsx";
 import Radio from "./Radio.jsx";
 import TemplateFilters from "./TemplateFilters.jsx";
 import { RADII, STATUS_OPTIONS, TOGGLES } from "../lib/filters.js";
+import MoneyBox from "./MoneyBox.jsx";
+import { shownAmount, useShownCurrency } from "../lib/priceUnits.js";
 import styles from "./FilterPanel.module.css";
 
 export default function FilterPanel({ idPrefix, filters, facets, onChange }) {
+  const code = useShownCurrency();
   const [price, setPrice] = useState({ min: filters.minPrice, max: filters.maxPrice });
 
   useEffect(() => {
@@ -76,36 +79,30 @@ export default function FilterPanel({ idPrefix, filters, facets, onChange }) {
       </div>
 
       <fieldset className={styles.group}>
-        <legend className={styles.legend}>Price from (KES)</legend>
+        <legend className={styles.legend}>{`Price from (${code})`}</legend>
         <div className={styles.range}>
           <label htmlFor={id("pmin")} className="sr-only">
             Minimum price
           </label>
-          <input
+          <MoneyBox
             id={id("pmin")}
             className={styles.input}
-            type="number"
-            inputMode="numeric"
-            min="0"
-            placeholder={facets?.price ? String(facets.price.min) : "Min"}
+            placeholder={facets?.price ? shownAmount(facets.price.min, code) : "Min"}
             value={price.min}
-            onChange={(e) => setPrice((p) => ({ ...p, min: e.target.value }))}
-            onBlur={commitPrice}
+            onKes={(v) => setPrice((p) => ({ ...p, min: v }))}
+            onCommit={commitPrice}
           />
           <span aria-hidden="true">–</span>
           <label htmlFor={id("pmax")} className="sr-only">
             Maximum price
           </label>
-          <input
+          <MoneyBox
             id={id("pmax")}
             className={styles.input}
-            type="number"
-            inputMode="numeric"
-            min="0"
-            placeholder={facets?.price ? String(facets.price.max) : "Max"}
+            placeholder={facets?.price ? shownAmount(facets.price.max, code) : "Max"}
             value={price.max}
-            onChange={(e) => setPrice((p) => ({ ...p, max: e.target.value }))}
-            onBlur={commitPrice}
+            onKes={(v) => setPrice((p) => ({ ...p, max: v }))}
+            onCommit={commitPrice}
           />
         </div>
       </fieldset>

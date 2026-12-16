@@ -16,6 +16,7 @@ import FilterSheet from "../components/FilterSheet.jsx";
 import UnderstoodBar from "../components/search/UnderstoodBar.jsx";
 import ResultRow from "../components/search/ResultRow.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { rangeLabel, useShownCurrency } from "../lib/priceUnits.js";
 import styles from "../components/search/ProductSearch.module.css";
 
 // Shallow on purpose, like the 7 pages Amazon shows for a keyword: past this the shopper is better served by a filter.
@@ -203,7 +204,11 @@ export default function ProductSearch() {
   const goToPage = (n) => go({ page: n }, { keepPage: true });
   const count = activeCount(search);
 
-  const facets = data?.facets ?? [];
+  const shownCode = useShownCurrency(); // redraws the price words when the shopper switches KES and USD
+  const facets = useMemo(
+    () => (data?.facets ?? []).map((f) => (f.type === "price" ? { ...f, values: f.values.map((v) => ({ ...v, label: rangeLabel(v.min, v.max) })) } : f)),
+    [data, shownCode] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const chips = data ? chipsOf(facets, search) : [];
   const quick = (data?.quick ?? []).map((id) => facets.find((f) => f.id === id)).filter(Boolean);
   const panelFacet = panel ? facets.find((f) => f.id === panel) : null;
@@ -452,7 +457,7 @@ function quickLabel(f, search) {
   if (picked.length > 1) return `${f.label} (${picked.length})`;
   return f.label;
 }
-const priceText = (s) => (s.min !== null && s.max !== null ? `KES ${s.min.toLocaleString(undefined)} to ${s.max.toLocaleString(undefined)}` : s.min !== null ? `From KES ${s.min.toLocaleString(undefined)}` : `Up to KES ${s.max.toLocaleString(undefined)}`);
+const priceText = (s) => rangeLabel(s.min, s.max);
 
 // The filters in use, each a chip that takes itself off.
 function chipsOf(facets, search) {
@@ -463,7 +468,7 @@ function chipsOf(facets, search) {
       if (on) out.push({ key: `k-${on.id}`, label: on.label, remove: (h) => h.onKind("") });
     } else if (f.type === "price") {
       const on = f.values.find((v) => v.selected);
-      if (on) out.push({ key: "price", label: on.label, remove: (h) => h.onPrice({ price: "", min: null, max: null }) });
+      if (on) out.push({ key: "price", label: rangeLabel(on.min, on.max), remove: (h) => h.onPrice({ price: "", min: null, max: null }) });
     } else {
       for (const v of f.values.filter((x) => x.selected)) {
         out.push({ key: `${f.id}-${v.id}`, label: f.toggle ? v.label : `${f.label}: ${v.label}`, remove: (h) => h.onToggle(f.id, v.id) });

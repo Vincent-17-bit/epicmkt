@@ -4,7 +4,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLatency } from "@epicmkt/backend";
 
-vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageStaged: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), refine: vi.fn(async () => ({ embedding: new Array(512).fill(0.3), crops: [new Array(512).fill(0.2)] })) })) }));
+vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageStaged: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), colors: ["red"], refine: vi.fn(async () => ({ embedding: new Array(512).fill(0.3), crops: [new Array(512).fill(0.2)] })) })) }));
 vi.mock("../lib/imageFeedback.js", async (load) => ({ ...(await load()), sendFeedback: vi.fn() }));
 vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn() }));
 
@@ -60,9 +60,9 @@ describe("image search results", () => {
     expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
     await waitFor(() => expect(searchByImage).toHaveBeenCalledTimes(2));
     expect(sendFeedback).toHaveBeenCalledTimes(1);
-    expect(searchByImage.mock.calls[0][1]).toBeUndefined();
+    expect(searchByImage.mock.calls[0][1]).toEqual({ colors: ["red"] });
     expect(searchByImage.mock.calls[1][0]).toEqual(new Array(512).fill(0.3));
-    expect(searchByImage.mock.calls[1][1]).toEqual({ crops });
+    expect(searchByImage.mock.calls[1][1]).toEqual({ crops, colors: ["red"] });
   });
 
   it("shows only the best match when it is the one result", async () => {
@@ -224,5 +224,17 @@ describe("image search results", () => {
       await screen.findByText("No matching products");
       expect(sendFeedback).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("image search results look like the homepage", () => {
+  it("shows every result, the best match included, as the same card with no extra button", async () => {
+    searchByImage.mockResolvedValue({ products: [product("a", 0.92), product("b", 0.8), product("c", 0.6)], demo: false });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByRole("heading", { name: "Best match" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByRole("link", { name: "View item" })).toBeNull();
+    expect(screen.queryByText("View item")).toBeNull();
   });
 });

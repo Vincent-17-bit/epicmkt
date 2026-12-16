@@ -1,3 +1,4 @@
+import { dominantColors } from "@epicmkt/shared/imageColor";
 import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
 
 export const MODEL_ID = IMAGE_MODEL_ID;
@@ -173,18 +174,6 @@ export function preloadModel() {
   loadModel().catch(() => {});
 }
 
-export function preloadWhenIdle() {
-  if (typeof window === "undefined") return () => {};
-  const link = navigator.connection;
-  if (link?.saveData || (link?.effectiveType && link.effectiveType !== "4g")) return () => {};
-  if (window.requestIdleCallback) {
-    const id = window.requestIdleCallback(preloadModel, { timeout: 8000 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = setTimeout(preloadModel, 4000);
-  return () => clearTimeout(id);
-}
-
 export async function embedWithModel(canvas, onProgress) {
   const { lib, model, processor } = await loadModel(onProgress);
   const image = lib.RawImage.fromCanvas(canvas);
@@ -223,18 +212,85 @@ const checked = (vectors) => {
   return vectors;
 };
 
-export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, prepare = prepareViews, flip = flipCanvas } = {}) {
+export function toRgb(canvas) {
+  const { data } = canvas.getContext("2d").getImageData(0, 0, SIDE, SIDE);
+  const rgb = new Uint8Array(SIDE * SIDE * 3);
+  for (let i = 0, j = 0; i < data.length; i += 4) {
+    rgb[j++] = data[i];
+    rgb[j++] = data[i + 1];
+    rgb[j++] = data[i + 2];
+  }
+  return rgb;
+}
+
+export async function packViews(canvases, quality = 0.95) {
+  if (canvases.some((canvas) => typeof canvas.toBlob !== "function")) return null;
+  const blobs = await Promise.all(canvases.map((canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality))));
+  if (blobs.some((blob) => !blob || !blob.size)) return null;
+  const parts = await Promise.all(blobs.map((blob) => blob.arrayBuffer()));
+  const out = new Uint8Array(1 + 4 * parts.length + parts.reduce((sum, part) => sum + part.byteLength, 0));
+  const view = new DataView(out.buffer);
+  out[0] = parts.length;
+  let at = 1 + 4 * parts.length;
+  parts.forEach((part, i) => {
+    view.setUint32(1 + 4 * i, part.byteLength);
+    out.set(new Uint8Array(part), at);
+    at += part.byteLength;
+  });
+  return out;
+}
+
+export async function embedOnServer(canvases, { fetcher = fetch } = {}) {
+  const packed = await packViews(canvases).catch(() => null);
+  let body = packed;
+  if (!body) {
+    const view = SIDE * SIDE * 3;
+    body = new Uint8Array(canvases.length * view);
+    canvases.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
+  }
+  const type = packed ? "application/x-epic-views" : "application/octet-stream";
+  const res = await fetcher("/api/image-embed", { method: "POST", headers: { "Content-Type": type }, body, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`image_embed_${res.status}`);
+  const { embeddings } = await res.json();
+  if (!Array.isArray(embeddings) || embeddings.length !== canvases.length) throw new Error("image_embed_shape");
+  return embeddings;
+}
+
+export async function embedBatch(canvases, onProgress, { server = embedOnServer, local = embedWithModel } = {}) {
+  try {
+    return await server(canvases);
+  } catch {
+    const out = [];
+    for (const canvas of canvases) out.push(await local(canvas, onProgress));
+    return out;
+  }
+}
+
+export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, batch = null, prepare = prepareViews, flip = flipCanvas } = {}) {
   checkFile(file);
-  const [full, centre, ...grid] = await prepare(file, crop);
-  const [embedding] = checked([await embedder(full, onProgress)]);
-  const refine = async () => {
-    const mirrored = averageVectors(checked([embedding, await embedder(flip(full), onProgress)]));
-    const crops = [];
-    if (centre) crops.push(averageVectors(checked([await embedder(centre, onProgress), await embedder(flip(centre), onProgress)])));
-    for (const view of grid) crops.push(checked([await embedder(view, onProgress)])[0]);
-    return { embedding: mirrored, crops };
+  const run = async (views) => {
+    if (batch) return batch(views, onProgress);
+    const out = [];
+    for (const view of views) out.push(await embedder(view, onProgress));
+    return out;
   };
-  return { embedding, refine };
+  const [full, centre, ...grid] = await prepare(file, crop);
+  const [embedding] = checked(await run([full]));
+  let colors = [];
+  try {
+    colors = dominantColors(toRgb(full), { step: 2 });
+  } catch {
+    colors = [];
+  }
+  const refine = async () => {
+    const views = [flip(full), ...(centre ? [centre, flip(centre)] : []), ...grid];
+    const [mirror, ...rest] = checked(await run(views));
+    const crops = [];
+    if (centre) crops.push(averageVectors([rest.shift(), rest.shift()]));
+    crops.push(...rest);
+    return { embedding: averageVectors([embedding, mirror]), crops };
+  };
+  return { embedding, colors, refine };
 }
 
 export async function embedImageMulti(file, options = {}) {

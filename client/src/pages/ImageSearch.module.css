@@ -124,13 +124,51 @@
   cursor: pointer;
 }
 
+/* The photo picker is one centred panel across the whole page, not a card squeezed into the photo column. */
+.picker {
+  grid-column: 1 / -1;
+  inline-size: min(100%, 30rem);
+  margin: var(--space-6) auto;
+}
+
 .second {
   margin-top: var(--space-6);
 }
 
-.best {
-  grid-template-columns: minmax(0, 24rem);
-  margin-top: var(--space-2);
+/* Every result, the best match included, is the homepage's product card at the homepage's size: as many across as the column
+   holds, each between 10.5rem and about 15rem wide (about 175 to 215 px, what the homepage grid gives), all in a row the same
+   height. The best match is told apart by its heading, not by being bigger. */
+.grid {
+  --gap: clamp(0.5rem, 1.4vw, 0.875rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: var(--gap);
+  align-items: stretch;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 23.9375rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On a phone the photo is a thumbnail beside its buttons, so the results start near the top. While choosing a part of the photo
+   it opens to full size, where a finger can drag over it. */
+@media (max-width: 51.9375rem) {
+  .side:not(:has(.photo[data-crop])) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .side:not(:has(.photo[data-crop])) .photo,
+  .side:not(:has(.photo[data-crop])) .img {
+    max-height: 5.5rem;
+    width: 5.5rem;
+    height: 5.5rem;
+    object-fit: cover;
+  }
 }
 
 @media (min-width: 52rem) {

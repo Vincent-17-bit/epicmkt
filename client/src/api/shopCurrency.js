@@ -45,7 +45,29 @@ export const rowInKes = (row, businessId = row?.business_id) => {
   if (!row || !isUsdShop(businessId)) return row;
   const out = { ...row };
   for (const k of ["price", "price_min", "price_high", "price_max", "sale_price"]) if (k in out) out[k] = inKes(out[k], "USD");
+  if (Array.isArray(out.variants)) out.variants = deepInKes(out.variants); // the item's own list of priced options
   return out;
+};
+
+/** A public_flash_sales row of a USD shop in shillings: both prices, a money discount (not a percent), and per-option sale prices. */
+export const flashRowInKes = (row) => {
+  if (!row || !isUsdShop(row.business_id)) return row;
+  const out = { ...row, regular_price: inKes(row.regular_price, "USD"), sale_price: inKes(row.sale_price, "USD") };
+  if (row.discount_type === "amount_off" || row.discount_type === "sale_price") out.discount_value = inKes(row.discount_value, "USD");
+  if (Array.isArray(row.variant_overrides)) out.variant_overrides = deepInKes(row.variant_overrides);
+  return out;
+};
+
+/** An offer of a USD shop in shillings: the amount off, a multi-buy or bundle price, and the minimum spend. Percentages and quantities are untouched. */
+export const offerInKes = (offer) => {
+  if (!offer || !isUsdShop(offer.businessId)) return offer;
+  const c = { ...(offer.config ?? {}) };
+  if ("amount" in c) c.amount = inKes(c.amount, "USD");
+  if (offer.kind === "multi_buy" && "price" in c) c.price = inKes(c.price, "USD");
+  if (offer.kind === "bundle" && (c.rewardType === "bundle_price" || c.rewardType === "amount_off") && "rewardValue" in c) c.rewardValue = inKes(c.rewardValue, "USD");
+  const conditions = { ...(offer.conditions ?? {}) };
+  if (conditions.minSpend !== undefined && conditions.minSpend !== null && conditions.minSpend !== "") conditions.minSpend = inKes(conditions.minSpend, "USD");
+  return { ...offer, config: c, conditions };
 };
 
 /** A payload of options, quantity prices or the like, deep-copied with every money field converted. Used for one item of a USD shop. */
@@ -57,6 +79,15 @@ export const deepInKes = (value) => {
     return out;
   }
   return value;
+};
+
+/** An item's custom-size config of a USD shop in shillings: the base and per-unit prices (the size where the extra price starts is not money). */
+export const customSizeInKes = (config) => {
+  if (!config || typeof config !== "object" || !config.price) return config;
+  const price = { ...config.price };
+  if ("base" in price) price.base = inKes(price.base, "USD");
+  if ("perUnit" in price) price.perUnit = inKes(price.perUnit, "USD");
+  return { ...config, price };
 };
 
 /** For `items`-keyed lookups (tier-from prices): the ids among `itemIds` that belong to USD shops. One read, and only when a USD shop exists. */

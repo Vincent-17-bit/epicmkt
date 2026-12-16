@@ -18,6 +18,10 @@ const settle = () => {
   });
 };
 
+export async function getShopCurrencies() {
+  return new Map();
+}
+
 export async function listFlashSales({ status = "" } = {}) {
   await latency();
   settle();

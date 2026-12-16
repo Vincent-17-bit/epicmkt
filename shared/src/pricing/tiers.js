@@ -1,3 +1,4 @@
+import { formatKes } from "../utils.js";
 import { checkPriceTiers } from "../contracts/validators.js";
 import { cents, lineTotal } from "./money.js";
 
@@ -6,7 +7,8 @@ export const TIER_LIMITS = { tiers: 10, qty: 1_000_000, price: 9_999_999_999 };
 
 const TIER_KEYS = ["minQty", "maxQty", "unitPrice"];
 
-export const kesText = (amount) => `KES ${amount}`;
+// In the currency being shown: shillings for a KES shop, dollars for a USD shop, and whichever the shopper picked on the public site.
+export const kesText = (amount) => formatKes(amount);
 
 const isWhole = (n) => typeof n === "number" && Number.isInteger(n);
 

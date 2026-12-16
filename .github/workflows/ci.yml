@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:16-3.4
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -92,6 +92,10 @@ jobs:
         with:
           deno-version: v2.x
       - run: npm ci
+      - name: Add PostGIS to the database
+        run: |
+          id=$(docker ps --filter "ancestor=pgvector/pgvector:pg16" --format '{{.ID}}')
+          docker exec "$id" bash -c "apt-get update -qq && apt-get install -y -qq postgresql-16-postgis-3"
       - name: Database tests (every migration applied in order)
         run: npm run test:db
       - name: Edge function tests

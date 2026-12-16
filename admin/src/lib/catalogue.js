@@ -5,7 +5,7 @@ import { FEATURE_SWITCHES, PLAN_LIMIT_RULES, checkPlanLimits, formatKes, planLim
 export const MAX_FIELDS = 40;
 export const MAX_DOCS = 10;
 export const FIELD_TYPES = [
-  ["text", "Short text"], ["number", "Number"], ["price", "Price (KES)"], ["boolean", "Yes / no"],
+  ["text", "Short text"], ["number", "Number"], ["price", "Price (shop currency)"], ["boolean", "Yes / no"],
   ["select", "Choose one"], ["multiselect", "Choose several"], ["itemlist", "List of items"],
 ];
 export const BADGES = ["", "Popular", "Best value"];

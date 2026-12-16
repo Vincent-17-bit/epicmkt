@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faChevronLeft, faChevronUp } from "@fortawesome/free-solid-svg-icons";
+import { fromKes, toKes } from "@epicmkt/shared";
+import { rangeLabel, useShownCurrency } from "../../lib/priceUnits.js";
 import styles from "./ProductSearch.module.css";
 
 const SHOWN = 7;
@@ -169,7 +171,7 @@ const plainNumber = (v) => {
 const fmt = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 // Your own min and max, with the unit beside the boxes ("kg", "L", "GB", "cc").
-function MinMax({ id, unit, bounds, value, onSubmit, label, wholeNumbers = false }) {
+function MinMax({ id, unit, bounds, value, onSubmit, label, wholeNumbers = false, money = false }) {
   const [min, setMin] = useState(value?.min ?? "");
   const [max, setMax] = useState(value?.max ?? "");
   useEffect(() => {
@@ -181,7 +183,7 @@ function MinMax({ id, unit, bounds, value, onSubmit, label, wholeNumbers = false
     event.preventDefault();
     onSubmit({ min: plainNumber(min), max: plainNumber(max) });
   };
-  const prefix = unit === "KES" || unit === "EU";
+  const prefix = money || unit === "EU";
   const box = (which, val, set, bound) => (
     <span className={styles.unitBox}>
       {prefix && <span className={styles.unit} aria-hidden="true">{unit}</span>}
@@ -229,7 +231,13 @@ function RangeFacet({ facet, onToggle, onRange }) {
 
 function PriceFacet({ facet, search, onPrice }) {
   const uid = useId();
+  const code = useShownCurrency();
   const anyPrice = search.price || search.min !== null || search.max !== null;
+  // The search holds whole shillings; the boxes show and take the shopper's currency. A dollar amount is rounded outward to whole
+  // shillings so what was typed is always inside the window.
+  const show = (kes) => (kes === null || kes === undefined ? null : code === "USD" ? Number(fromKes(kes, "USD").toFixed(2)) : kes);
+  const bounds = facet.bounds ? { min: show(facet.bounds.min), max: show(facet.bounds.max) } : null;
+  const shillings = (n, up) => (n === null ? null : code === "USD" ? (up ? Math.ceil(toKes(n, "USD")) : Math.floor(toKes(n, "USD"))) : Math.round(n));
   return (
     <>
       {anyPrice && (
@@ -242,7 +250,7 @@ function PriceFacet({ facet, search, onPrice }) {
           {facet.values.map((v) => (
             <li key={v.id}>
               <button type="button" className={v.selected ? styles.linkOn : styles.link} aria-current={v.selected ? "true" : undefined} onClick={() => onPrice({ price: v.selected ? "" : v.id, min: null, max: null })}>
-                {v.label} <Count n={v.count} />
+                {rangeLabel(v.min, v.max)} <Count n={v.count} />
               </button>
             </li>
           ))}
@@ -250,12 +258,13 @@ function PriceFacet({ facet, search, onPrice }) {
       )}
       <MinMax
         id={uid}
-        unit="KES"
-        wholeNumbers
-        bounds={facet.bounds}
-        value={search.min !== null || search.max !== null ? { min: search.min, max: search.max } : null}
+        unit={code}
+        money
+        wholeNumbers={code !== "USD"}
+        bounds={bounds}
+        value={search.min !== null || search.max !== null ? { min: show(search.min), max: show(search.max) } : null}
         label="Price"
-        onSubmit={({ min, max }) => onPrice({ min: min === null ? null : Math.round(min), max: max === null ? null : Math.round(max), price: "" })}
+        onSubmit={({ min, max }) => onPrice({ min: shillings(min, false), max: shillings(max, true), price: "" })}
       />
     </>
   );

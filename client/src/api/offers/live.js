@@ -2,6 +2,7 @@ import { chipOf, dealOf, liveOffers, offerAvailableNow, offerProductCount, offer
 import { supabase } from "../applications/lazySupabase.js";
 import { cardOfBusiness, mediaUrl } from "../flash/shape.js";
 import { isSynced, serverNow } from "../../lib/clock.js";
+import { offerInKes, rowInKes, usdReady } from "../shopCurrency.js";
 
 // Shop and product offers from the public_offers view. Customers read nothing else: the view already hides anything that is
 // switched off, outside its window, hidden by an admin, or on no product they can see.
@@ -15,7 +16,7 @@ const unwrap = ({ data, error }) => {
   return data;
 };
 
-export const offerOf = (row) => ({
+const shapeOffer = (row) => ({
   id: row.id,
   businessId: row.business_id,
   scope: row.scope === "store" ? "store" : "product",
@@ -33,6 +34,9 @@ export const offerOf = (row) => ({
   active: true,
   items: (Array.isArray(row.items) ? row.items : []).map((entry) => ({ itemId: entry.item_id, role: entry.role === "with" ? "with" : "main" }))
 });
+
+// A USD shop stores its offer amounts in USD; they are read in shillings. usdReady() has run before any offer is shaped.
+export const offerOf = (row) => offerInKes(shapeOffer(row));
 
 const fetchPaged = async (table, columns, filter) => {
   const rows = [];
@@ -65,7 +69,8 @@ export async function loadOffers() {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
   if (inflight) return inflight;
   const started = generation;
-  const promise = fetchPaged("public_offers", "*")
+  const promise = usdReady()
+    .then(() => fetchPaged("public_offers", "*"))
     .then((rows) => rows.map(offerOf))
     .catch(() => [])
     .then((value) => {
@@ -121,7 +126,8 @@ async function offersOfShop(businessId) {
   const held = shopCache.get(businessId);
   if (held) return held.promise ?? held.value;
   const started = generation;
-  const promise = fetchPaged("public_offers", "*", (q) => q.eq("business_id", businessId))
+  const promise = usdReady()
+    .then(() => fetchPaged("public_offers", "*", (q) => q.eq("business_id", businessId)))
     .then((rows) => rows.map(offerOf))
     .catch(() => [])
     .then((value) => {
@@ -160,13 +166,14 @@ const productOf = (row, role) => ({
   id: row.id,
   name: row.name,
   imageUrl: mediaUrl(row.image_paths?.[0]),
-  price: row.price === null || row.price === undefined ? null : Number(row.price),
+  price: row.price === null || row.price === undefined ? null : Number(rowInKes(row).price),
   role
 });
 
 const productsFor = async (ids) => {
   if (!ids.length) return new Map();
-  const rows = unwrap(await supabase.from("public_items").select("id,name,price,image_paths").in("id", ids)) ?? [];
+  await usdReady();
+  const rows = unwrap(await supabase.from("public_items").select("id,business_id,name,price,image_paths").in("id", ids)) ?? [];
   return new Map(rows.map((row) => [row.id, row]));
 };
 

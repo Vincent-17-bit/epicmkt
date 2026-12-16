@@ -10,6 +10,8 @@ import { auditLabel, friendlyError } from "../../lib/businessDetail.js";
 import { daysLeft, formatBusinessDate, formatDate, formatDateTime, timeAgo } from "../../lib/time.js";
 import HealthPanel from "./HealthPanel.jsx";
 import { formatKes } from "@epicmkt/shared";
+import { itemMoney } from "../../lib/shopMoney.js";
+import { useShopCurrencies } from "../../lib/useShopCurrencies.js";
 import ContactHistory from "./ContactHistory.jsx";
 
 const PAYMENT_STATUS = { confirmed: "Confirmed", submitted: "Submitted", awaiting_confirmation: "Awaiting confirmation", needs_assignment: "Needs assignment", rejected: "Rejected", ignored: "Ignored" };
@@ -183,6 +185,7 @@ export function PaymentsTab({ id }) {
 
 // ---- Items (moderation) ------------------------------------------------------------------------------------------
 export function ItemsTab({ id }) {
+  useShopCurrencies();
   const { can, why } = usePermissions();
   const client = useQueryClient();
   const toast = useToast();
@@ -207,7 +210,7 @@ export function ItemsTab({ id }) {
       refresh();
     },
   });
-  const price = (i) => (i.price_type === "fixed" && i.price !== null ? formatKes(i.price, { decimals: 0 }) : label({}, i.price_type));
+  const price = (i) => (i.price_type === "fixed" && i.price !== null ? itemMoney(i.price, id, { decimals: 2 }) : label({}, i.price_type));
   const canModerate = can("moderation.resolve");
   return (
     <>
@@ -221,7 +224,7 @@ export function ItemsTab({ id }) {
                   <tr key={i.id}>
                     <td>{i.name}</td>
                     <td>{i.section ?? "—"}</td>
-                    <td>{price(i)}{i.sale_price ? <span className="muted"> · sale {formatKes(i.sale_price, { decimals: 0 })}</span> : null}</td>
+                    <td>{price(i)}{i.sale_price ? <span className="muted"> · sale {itemMoney(i.sale_price, id, { decimals: 2 })}</span> : null}</td>
                     <td>
                       {i.hidden_by_admin ? <span className="chip chip--black">Hidden by admin</span> : i.draft ? <span className="chip chip--neutral">Draft</span> : i.visible ? <span className="chip chip--live">Visible</span> : <span className="chip chip--neutral">Hidden by seller</span>}
                       {i.hidden_by_admin && i.admin_hide_reason ? <div className="muted">{i.admin_hide_reason}</div> : null}

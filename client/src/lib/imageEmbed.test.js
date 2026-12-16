@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, preloadWhenIdle, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, embedBatch, embedOnServer, packViews, toRgb, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -242,30 +242,67 @@ describe("embedImageMulti timing", () => {
   });
 });
 
-describe("preloadWhenIdle", () => {
-  const setLink = (value) => Object.defineProperty(navigator, "connection", { value, configurable: true });
-  afterEach(() => {
-    delete navigator.connection;
-    delete window.requestIdleCallback;
-    delete window.cancelIdleCallback;
+describe("server embedding", () => {
+  const unit = (i) => Array.from({ length: DIM }, (_, k) => (k === i ? 1 : 0));
+  const canvas = (fill) => ({ getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(224 * 224 * 4).fill(fill) }) }) });
+  it("turns a canvas into packed RGB bytes", () => {
+    const rgb = toRgb(canvas(9));
+    expect(rgb).toHaveLength(224 * 224 * 3);
+    expect(rgb[0]).toBe(9);
   });
-  it("waits for an idle moment on a fast connection", () => {
-    const idle = vi.fn(() => 7);
-    window.requestIdleCallback = idle;
-    window.cancelIdleCallback = vi.fn();
-    setLink({ effectiveType: "4g" });
-    const stop = preloadWhenIdle();
-    expect(idle).toHaveBeenCalledTimes(1);
-    stop();
-    expect(window.cancelIdleCallback).toHaveBeenCalledWith(7);
+  it("posts every view in one request and returns one vector each", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0), unit(1)] }) }));
+    const out = await embedOnServer([canvas(1), canvas(2)], { fetcher });
+    expect(out).toHaveLength(2);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0][1].body).toHaveLength(2 * 224 * 224 * 3);
   });
-  it("does nothing with Data Saver or a slow connection", () => {
-    const idle = vi.fn();
-    window.requestIdleCallback = idle;
-    setLink({ saveData: true, effectiveType: "4g" });
-    preloadWhenIdle();
-    setLink({ effectiveType: "3g" });
-    preloadWhenIdle();
-    expect(idle).not.toHaveBeenCalled();
+  it("rejects a failed or malformed answer", async () => {
+    await expect(embedOnServer([canvas(1)], { fetcher: async () => ({ ok: false, status: 503 }) })).rejects.toThrow("image_embed_503");
+    await expect(embedOnServer([canvas(1)], { fetcher: async () => ({ ok: true, json: async () => ({ embeddings: [] }) }) })).rejects.toThrow("image_embed_shape");
+  });
+  it("uses the server and never loads the phone model when it answers", async () => {
+    const local = vi.fn();
+    const out = await embedBatch(["a"], undefined, { server: async () => [unit(3)], local });
+    expect(out).toEqual([unit(3)]);
+    expect(local).not.toHaveBeenCalled();
+  });
+  it("falls back to the phone model only when the server fails", async () => {
+    const local = vi.fn(async () => unit(5));
+    const out = await embedBatch(["a", "b"], undefined, { server: async () => { throw new Error("down"); }, local });
+    expect(out).toEqual([unit(5), unit(5)]);
+    expect(local).toHaveBeenCalledTimes(2);
+  });
+  it("sends the first view alone, then the other seven together", async () => {
+    const sizes = [];
+    const batch = async (views) => (sizes.push(views.length), views.map((_, i) => unit(i)));
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch, prepare: async () => ["full", "centre", "g1", "g2", "g3", "g4"], flip: (v) => v });
+    expect(sizes).toEqual([1]);
+    const more = await out.refine();
+    expect(sizes).toEqual([1, 7]);
+    expect(more.crops).toHaveLength(5);
+  });
+  const encoded = (bytes) => ({ toBlob: (done) => done({ size: bytes.length, arrayBuffer: async () => Uint8Array.from(bytes).buffer }) });
+  it("packs encoded views with a count and lengths", async () => {
+    const out = await packViews([encoded([1, 2, 3]), encoded([4, 5])]);
+    expect(Array.from(out)).toEqual([2, 0, 0, 0, 3, 0, 0, 0, 2, 1, 2, 3, 4, 5]);
+  });
+  it("gives up on packing when a canvas cannot encode", async () => {
+    expect(await packViews([canvas(1)])).toBeNull();
+    expect(await packViews([{ toBlob: (done) => done(null) }])).toBeNull();
+  });
+  it("posts the packed views when the browser can encode them", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0)] }) }));
+    await embedOnServer([encoded([1, 2, 3])], { fetcher });
+    expect(fetcher.mock.calls[0][1].headers["Content-Type"]).toBe("application/x-epic-views");
+  });
+  it("reads the photo's colours from the full view", async () => {
+    const red = { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(224 * 224 * 4).map((_, i) => [220, 20, 30, 255][i % 4]) }) }) };
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch: async (views) => views.map(() => unit(0)), prepare: async () => [red], flip: (v) => v });
+    expect(out.colors).toEqual(["red"]);
+  });
+  it("gives no colours when the view cannot be read", async () => {
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch: async (views) => views.map(() => unit(0)), prepare: async () => ["full"], flip: (v) => v });
+    expect(out.colors).toEqual([]);
   });
 });

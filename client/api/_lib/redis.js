@@ -68,3 +68,15 @@ export async function cached(key, { freshMs, staleMs }, load) {
   }
   return fresh;
 }
+
+export async function allow(key, max, windowSec, { run = command, on = redisConfigured } = {}) {
+  if (!on()) return true;
+  try {
+    const count = await run(["INCR", key], 1500);
+    if (count === 1) await run(["EXPIRE", key, String(windowSec)], 1500);
+    return count <= max;
+  } catch (error) {
+    console.warn(`[redis] limit check failed (${error?.message ?? error})`);
+    return true;
+  }
+}

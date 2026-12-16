@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetCurrencyForTests, setKesPerUsd } from "@epicmkt/shared";
-import { anyUsdShop, deepInKes, isUsdShop, rowInKes, setUsdShopsForTests } from "./shopCurrency.js";
+import { anyUsdShop, customSizeInKes, deepInKes, flashRowInKes, isUsdShop, offerInKes, rowInKes, setUsdShopsForTests } from "./shopCurrency.js";
 
 beforeEach(() => {
   resetCurrencyForTests();
@@ -36,5 +36,34 @@ describe("USD shops are read in shillings", () => {
       priceTiers: [{ minQty: 10, maxQty: null, unitPrice: 50 }],
       price: { mode: "per-extra", base: 3, perUnit: 1, over: 4 }
     });
+  });
+
+  it("converts a USD shop's own option list on the item row", () => {
+    const row = { business_id: "usd-shop", price: 5, variants: [{ name: "Large", price: 6 }] };
+    expect(rowInKes(row).variants).toEqual([{ name: "Large", price: 600 }]);
+  });
+
+  it("converts flash sale prices and money discounts, not percentages", () => {
+    const base = { business_id: "usd-shop", regular_price: 10, sale_price: 8, variant_overrides: [{ variantId: "v", salePrice: 7 }] };
+    expect(flashRowInKes({ ...base, discount_type: "amount_off", discount_value: 2 })).toMatchObject({ regular_price: 1000, sale_price: 800, discount_value: 200, variant_overrides: [{ variantId: "v", salePrice: 700 }] });
+    expect(flashRowInKes({ ...base, discount_type: "percent", discount_value: 20 }).discount_value).toBe(20);
+    expect(flashRowInKes({ ...base, discount_type: "sale_price", discount_value: 8 }).discount_value).toBe(800);
+    const kes = { business_id: "kes-shop", regular_price: 10, sale_price: 8, discount_type: "amount_off", discount_value: 2 };
+    expect(flashRowInKes(kes)).toBe(kes);
+  });
+
+  it("converts offer amounts, multi-buy and bundle prices and the minimum spend, not quantities or percentages", () => {
+    const o = (kind, config, conditions = {}) => offerInKes({ businessId: "usd-shop", kind, config, conditions });
+    expect(o("amount_off", { amount: 2 }, { minSpend: 20 })).toMatchObject({ config: { amount: 200 }, conditions: { minSpend: 2000 } });
+    expect(o("multi_buy", { qty: 3, price: 5 }).config).toEqual({ qty: 3, price: 500 });
+    expect(o("bundle", { rewardType: "bundle_price", rewardValue: 9 }).config.rewardValue).toBe(900);
+    expect(o("bundle", { rewardType: "percent_off", rewardValue: 15 }).config.rewardValue).toBe(15);
+    const kes = { businessId: "kes-shop", kind: "amount_off", config: { amount: 2 }, conditions: {} };
+    expect(offerInKes(kes)).toBe(kes);
+  });
+
+  it("converts the custom-size base and per-unit prices, not the size where the extra starts", () => {
+    const cs = { enabled: true, price: { mode: "per-extra", base: 30, perUnit: 0.5, field: "bust", over: 100 } };
+    expect(customSizeInKes(cs).price).toEqual({ mode: "per-extra", base: 3000, perUnit: 50, field: "bust", over: 100 });
   });
 });

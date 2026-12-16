@@ -106,8 +106,7 @@ export default function PlansSection({ id = "plans", children }) {
         </div>
 
         <p className={styles.fine}>
-          <FontAwesomeIcon icon={faShieldHalved} /> Prices start at the amounts shown and depend on your type of business. They are in Kenya shillings per month, with
-          no commission on your sales. Applying is free and you pay only after we approve you.
+          <FontAwesomeIcon icon={faShieldHalved} /> Prices start at the amounts shown and depend on your type of business. Plans are billed in Kenya shillings (KES) per month; in USD you see today's equivalent. There is no commission on your sales. Applying is free and you pay only after we approve you.
         </p>
       </>
     );

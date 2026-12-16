@@ -70,7 +70,7 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
           ["Type", category?.name],
           ["Business name", v.business?.name],
           ["Description", v.business?.shortDescription],
-          ...templates.map((f) => [f.label, show(v.templateValues[f.key])])
+          ...templates.map((f) => [f.label, f.type === "price" ? `${v.currency === "USD" ? "USD" : "KES"} ${show(v.templateValues[f.key])}` : show(v.templateValues[f.key])])
         ]}
       />
       <Section

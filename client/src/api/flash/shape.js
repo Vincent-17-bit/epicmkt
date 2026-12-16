@@ -1,3 +1,4 @@
+import { flashRowInKes } from "../shopCurrency.js";
 import { variantPricing, variantsOf, BUSINESS_TIME_ZONE, distanceKm, imageUrl, isCloudinaryId, PLAN_FEATURES, slugify, statusOf, todayHours, cleanNotices, cleanWorksWith, imageSrcSet } from "@epicmkt/shared";
 import { shopperZone } from "../../lib/shopperZone.js";
 
@@ -255,7 +256,8 @@ export const cardOfBusiness = (row, origin) => ({
   distanceKm: distanceFrom(origin, row.lat, row.lng)
 });
 
-export const entryOf = (row, { origin = null, now }) => {
+export const entryOf = (source, { origin = null, now }) => {
+  const row = flashRowInKes(source); // a USD shop's amounts, in shillings
   const regularPrice = Number(row.regular_price);
   const salePrice = Number(row.sale_price);
   const endsAt = new Date(row.ends_at).toISOString();

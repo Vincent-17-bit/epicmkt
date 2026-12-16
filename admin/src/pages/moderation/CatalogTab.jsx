@@ -10,7 +10,8 @@ import Modal from "../../components/Modal.jsx";
 import Pager from "../../components/Pager.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
-import { formatKes } from "@epicmkt/shared";
+import { itemMoney } from "../../lib/shopMoney.js";
+import { useShopCurrencies } from "../../lib/useShopCurrencies.js";
 
 const PAGE_SIZE = 25;
 const STATES = [["all", "All items"], ["flagged", "Flagged or reported"], ["hidden", "Hidden by admin"], ["draft", "Drafts"], ["visible", "Visible"]];
@@ -56,6 +57,7 @@ function AskSellerDialog({ item, onClose }) {
 }
 
 export default function CatalogTab() {
+  useShopCurrencies();
   const { can, why } = usePermissions();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -141,7 +143,7 @@ export default function CatalogTab() {
                     <td><input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} /></td>
                     <td><strong>{row.name}</strong>{row.section ? <div className="muted">{row.section}</div> : null}</td>
                     <td><Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link></td>
-                    <td>{formatKes(row.sale_price ?? row.price, { empty: "–" })}</td>
+                    <td>{itemMoney(row.sale_price ?? row.price, row.business_id, { empty: "–" })}</td>
                     <td>
                       {row.hidden_by_admin ? <span className="status-pill status-pill--down">Hidden</span>
                         : row.draft ? <span className="status-pill status-pill--neutral">Draft</span>

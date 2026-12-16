@@ -1,9 +1,4 @@
-// Embeds product photos for image search. Run after deploys and on a schedule; safe to run twice.
-//
-//   node --env-file=scripts/.env scripts/index-product-images.mjs [--limit=200] [--augment] [--drop-augmented] [--prune]
-//
-// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; VITE_CLOUDINARY_CLOUD_NAME for Cloudinary photos.
-import { createClient } from "@supabase/supabase-js";
+import { createDb } from "./lib/supabase-db.mjs";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL, indexImages } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
@@ -18,7 +13,7 @@ if (!url || !key) {
 }
 const batch = Number(process.argv.find((a) => a.startsWith("--limit="))?.slice(8)) || 200;
 const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || "";
-const db = createClient(url, key, { auth: { persistSession: false } });
+const db = createDb(url, key);
 
 const [modelId, dtype] = MODEL.split(":");
 const embed = await createEmbedder({ modelId, dtype });

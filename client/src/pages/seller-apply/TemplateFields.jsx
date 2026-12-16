@@ -10,6 +10,7 @@ const num = (v) => (v === "" || v === null || v === undefined ? undefined : Numb
 
 function Control({ field, name, aria }) {
   const { register, control } = useFormContext();
+  const currency = useWatch({ control, name: "currency" }) === "USD" ? "USD" : "KES";
   switch (field.type) {
     case "longtext":
       return <textarea className={form.input} rows={3} {...aria} {...register(name)} />;
@@ -17,7 +18,7 @@ function Control({ field, name, aria }) {
     case "price":
       return (
         <div className={styles.priceWrap}>
-          {field.type === "price" && <span className={styles.prefix}>KES</span>}
+          {field.type === "price" && <span className={styles.prefix}>{currency}</span>}
           <input
             className={form.input}
             type="number"
@@ -141,11 +142,37 @@ function Control({ field, name, aria }) {
   }
 }
 
+// The prices a shop types in its application are in the shop's own currency: KES or USD.
+function CurrencyChoice() {
+  const { control } = useFormContext();
+  return (
+    <Controller
+      control={control}
+      name="currency"
+      render={({ field: f }) => (
+        <div className={form.span2}>
+          <div className={form.choices} role="radiogroup" aria-label="Currency your prices are in">
+            {["KES", "USD"].map((c) => (
+              <label key={c} className={form.choice}>
+                <input type="radio" name="currency" checked={(f.value ?? "KES") === c} onChange={() => f.onChange(c)} />
+                Prices in {c}
+              </label>
+            ))}
+          </div>
+          <p className={form.hint ?? ""}>Pick the currency you price in. Shoppers can view prices in KES or USD whichever you choose, and you can change it later until you list your first priced item.</p>
+        </div>
+      )}
+    />
+  );
+}
+
 export default function TemplateFields({ fields }) {
   const { control } = useFormContext();
   const values = useWatch({ control, name: "templateValues" }) ?? {};
+  const anyPrice = fields.some((f) => f.type === "price");
   return (
     <div className={form.grid}>
+      {anyPrice && <CurrencyChoice />}
       {fields
         .filter((f) => fieldVisible(f, values))
         .map((f) => (

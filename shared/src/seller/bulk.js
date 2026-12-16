@@ -1,6 +1,6 @@
 export const MAX_PERCENT_UP = 300;
 export const MAX_PERCENT_DOWN = -90;
-export const ROUNDING_RULE = "Prices are rounded to the nearest whole KES (halves round up) and never go below KES 1.";
+export const ROUNDING_RULE = "Prices are rounded to the nearest cent (halves round up) and never go below 0.01.";
 export const MAX_SAVED_VIEWS = 10;
 export const VIEW_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._&'()-]{0,29}$/;
 export const BULK_ACTIONS = ["hide", "show", "delete", "move_section", "set_availability", "price_percent", "confirm_prices", "set_rows"];   // set_type is its own call, see seller_set_item_types
@@ -18,8 +18,8 @@ export const validatePercent = (value) => {
 export const scalePrice = (value, tenths) => {
   if (value === null || value === undefined) return null;
   const cents = Math.round(value * 100);
-  const scaled = Math.floor((cents * (1000 + tenths) + 50000) / 100000);
-  return Math.max(1, scaled);
+  const scaled = Math.floor((cents * (1000 + tenths) + 500) / 1000);
+  return Math.max(1, scaled) / 100;
 };
 
 const collideSale = (sale, price) => {

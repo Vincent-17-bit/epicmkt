@@ -82,6 +82,7 @@ export const applicationSchema = z
       socials: z.record(z.string().max(200)).default({}),
     }),
     timezone: z.string().max(64).refine(isZone, "Unknown time zone").optional(),
+    currency: z.enum(["KES", "USD"]).optional(),
     templateValues: z.record(z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, "Too large"),
     conditionalDocs: z.record(z.boolean()).default({}),
     termsVersion: z.string().max(40),

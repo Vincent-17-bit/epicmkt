@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0211). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0216). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -1118,7 +1118,7 @@ declare
   v_at integer;
 begin
   select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
-  if position('b.country' in v_def) = 0 then
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'public_businesses' and column_name = 'country') then
     v_def := rtrim(btrim(v_def), ';');
     v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
     if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
@@ -1582,7 +1582,7 @@ declare
   v_at integer;
 begin
   select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
-  if position('b.currency' in v_def) = 0 then
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'public_businesses' and column_name = 'currency') then
     v_def := rtrim(btrim(v_def), ';');
     v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
     if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
@@ -1646,7 +1646,211 @@ end $$;
 revoke all on function public.seller_set_currency(text) from public, anon;
 grant execute on function public.seller_set_currency(text) to authenticated, service_role;
 
-$m_0211_shop_currency$)
+$m_0211_shop_currency$),
+    ('0212_custom_size_keeps_cents', $m_0212_custom_size_keeps_cents$
+-- 0212: a made-to-measure (custom size) price keeps its cents, like every other price (see 0162 and 0207).
+-- custom_size_valid accepted only whole numbers for price.base and price.perUnit. They now accept up to two decimals.
+-- price.over is a size, not money, and stays a whole number. Patched in place; fails loudly if the text it replaces is not found. Safe to run again.
+do $$
+declare
+  v_def text;
+  v_new text;
+begin
+  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'custom_size_valid';
+  if position('{1,2}' in v_def) = 0 then
+    v_new := replace(v_def, '(v_price ->> ''base'') !~ v_whole', '(v_price ->> ''base'') !~ ''^[0-9]{1,9}(\.[0-9]{1,2})?$''');
+    v_new := replace(v_new, '(v_price ->> ''perUnit'') !~ v_whole', '(v_price ->> ''perUnit'') !~ ''^[0-9]{1,9}(\.[0-9]{1,2})?$''');
+    if v_new = v_def then raise exception 'custom_size_valid: price checks not found'; end if;
+    execute v_new;
+  end if;
+end $$;
+
+-- Bulk price changes (a percentage up or down) rounded every price to a whole number and never went below 1. They now round to the
+-- nearest cent (halves up) and never go below 0.01, so a USD shop's 4.50 is not turned into 5 and a KES price keeps its cents.
+-- Only this small pure function changes; the bulk action that calls it is untouched.
+create or replace function public.seller_scale_price(p_value numeric, p_tenths integer) returns numeric
+language sql immutable as
+$$ select case when p_value is null then null
+  else greatest(0.01, floor((round(p_value * 100) * (1000 + p_tenths) + 500) / 1000.0) / 100.0) end $$;
+
+$m_0212_custom_size_keeps_cents$),
+    ('0213_image_search_attributes', $m_0213_image_search_attributes$
+create table if not exists public.item_image_attributes (
+  item_id uuid primary key references public.items(id) on delete cascade,
+  model text not null,
+  colors text[] not null default '{}',
+  tags text[] not null default '{}',
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.image_tag_vocab (
+  tag text not null,
+  model text not null,
+  embedding extensions.vector(512) not null,
+  primary key (tag, model)
+);
+
+alter table public.item_image_attributes enable row level security;
+alter table public.image_tag_vocab enable row level security;
+revoke all on public.item_image_attributes from public, anon, authenticated;
+revoke all on public.image_tag_vocab from public, anon, authenticated;
+
+create or replace function public.items_missing_attributes(p_model text, p_limit int default 200)
+returns table (item_id uuid, image_path text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.id, first_photo.path
+  from public.items i
+  join lateral (
+    select m.path
+    from public.item_media m
+    where m.item_id = i.id and m.kind = 'image'
+    order by m.sort, m.created_at, m.id
+    limit 1
+  ) first_photo on true
+  where i.visible and not i.draft
+    and exists (select 1 from public.item_image_embeddings e where e.item_id = i.id and e.model = p_model)
+    and not exists (select 1 from public.item_image_attributes a where a.item_id = i.id and a.model = p_model)
+  limit greatest(1, least(coalesce(p_limit, 200), 1000));
+$$;
+
+create or replace function public.save_image_attributes(p_item_id uuid, p_model text, p_colors text[], p_tag_count int default 3)
+returns text[]
+language plpgsql
+volatile
+security definer
+set search_path = public, extensions
+as $$
+declare
+  centre extensions.vector(512);
+  picked text[];
+begin
+  select avg(e.embedding) into centre
+  from public.item_image_embeddings e
+  where e.item_id = p_item_id and e.model = p_model and position('#aug:' in e.image_path) = 0;
+
+  if centre is null then
+    picked := '{}';
+  else
+    select coalesce(array_agg(t.tag order by t.dist), '{}') into picked
+    from (
+      select v.tag, v.embedding <=> centre as dist
+      from public.image_tag_vocab v
+      where v.model = p_model
+      order by v.embedding <=> centre
+      limit greatest(1, least(coalesce(p_tag_count, 3), 5))
+    ) t;
+  end if;
+
+  insert into public.item_image_attributes (item_id, model, colors, tags, updated_at)
+  values (p_item_id, p_model, coalesce(p_colors, '{}'), picked, now())
+  on conflict (item_id) do update
+    set model = excluded.model, colors = excluded.colors, tags = excluded.tags, updated_at = now();
+  return picked;
+end;
+$$;
+
+create or replace function public.image_search_hints(p_embedding extensions.vector(512), p_ids uuid[], p_tag_count int default 3)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select jsonb_build_object(
+    'queryTags',
+    coalesce((
+      select jsonb_agg(t.tag order by t.dist)
+      from (
+        select v.tag, v.embedding <=> p_embedding as dist
+        from public.image_tag_vocab v
+        order by v.embedding <=> p_embedding
+        limit greatest(1, least(coalesce(p_tag_count, 3), 5))
+      ) t
+    ), '[]'::jsonb),
+    'items',
+    coalesce((
+      select jsonb_agg(jsonb_build_object('id', a.item_id, 'colors', a.colors, 'tags', a.tags))
+      from public.item_image_attributes a
+      join public.public_items pi on pi.id = a.item_id
+      where a.item_id = any (p_ids[1:200])
+    ), '[]'::jsonb)
+  );
+$$;
+
+revoke all on function public.items_missing_attributes(text, int) from public, anon, authenticated;
+revoke all on function public.save_image_attributes(uuid, text, text[], int) from public, anon, authenticated;
+revoke all on function public.image_search_hints(extensions.vector, uuid[], int) from public;
+grant execute on function public.items_missing_attributes(text, int) to service_role;
+grant execute on function public.save_image_attributes(uuid, text, text[], int) to service_role;
+grant execute on function public.image_search_hints(extensions.vector, uuid[], int) to anon, authenticated, service_role;
+
+$m_0213_image_search_attributes$),
+    ('0214_application_currency', $m_0214_application_currency$
+-- 0214_application_currency.sql
+-- An applicant can say whether the shop prices in KES or USD. The choice is copied to businesses.currency when the shop goes live
+-- (migration 0211 added that column). Existing and KES applications are unchanged: the column is null or 'KES'.
+-- Rollback: alter table public.applications drop column currency;
+alter table public.applications add column if not exists currency text
+  check (currency is null or currency in ('KES', 'USD'));
+
+$m_0214_application_currency$),
+    ('0215_image_search_restricted_words', $m_0215_image_search_restricted_words$
+create or replace function public.photo_match_restricted_name(p_name text, p_group text default '')
+returns boolean
+language sql
+immutable
+set search_path = public
+as $$
+  select
+    coalesce(p_name, '') ~* '\m(pharmac[a-z]*|chemists?|drugstores?|drugs?|medicines?|medications?|medicinal|ointments?|syrups?|first aid|supplements?)\M'
+    or (
+      coalesce(p_name, '') ~* '\mtablets?\M'
+      and coalesce(p_name, '') !~* '\m(stand|case|cover|holder|mount|stylus|charger|screen|pc|computer|android|ipad|galaxy tab|windows)\M'
+      and coalesce(p_group, '') !~* '(electronic|computer|phone|gadget)'
+    )
+    or (
+      coalesce(p_name, '') ~* '\mcapsules?\M'
+      and coalesce(p_name, '') !~* '\m(coffee|espresso|nespresso|machine|pod|pods|maker|storage|toy|time)\M'
+    )
+    or (
+      coalesce(p_name, '') ~* '\mvitamins?\M'
+      and coalesce(p_name, '') !~* '\m(serum|cream|lotion|shampoo|conditioner|face|skin|hair|cleanser|mask|toner)\M'
+    );
+$$;
+
+update public.product_types
+set photo_match_restricted = false
+where coalesce(name, '') ~* '(pharmac|chemist|medicine|drug|tablet|capsule|syrup|ointment|vitamin|supplement|first aid)';
+
+update public.categories
+set photo_match_restricted = false
+where (name || ' ' || id) ~* '(pharmac|chemist|medicine|drug|tablet|capsule|syrup|ointment|vitamin|supplement|first aid)';
+
+update public.product_types pt
+set photo_match_restricted = true
+where public.photo_match_restricted_name(
+  pt.name,
+  coalesce((select string_agg(c.grp || ' ' || c.name, ' ') from public.categories c where c.id = any (pt.category_ids)), '')
+);
+
+update public.categories
+set photo_match_restricted = true
+where public.photo_match_restricted_name(name || ' ' || replace(id, '-', ' '), grp);
+
+revoke all on function public.photo_match_restricted_name(text, text) from public, anon, authenticated;
+grant execute on function public.photo_match_restricted_name(text, text) to service_role;
+
+$m_0215_image_search_restricted_words$),
+    ('0216_image_search_attributes_grants', $m_0216_image_search_attributes_grants$
+grant all on public.item_image_attributes to service_role;
+grant all on public.image_tag_vocab to service_role;
+
+$m_0216_image_search_attributes_grants$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

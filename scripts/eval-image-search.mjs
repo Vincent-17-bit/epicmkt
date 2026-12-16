@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createClient } from "@supabase/supabase-js";
+import { createDb } from "./lib/supabase-db.mjs";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
 import { parseAugPath } from "./lib/image-augment.mjs";
@@ -31,7 +31,7 @@ const getEmbed = async () => {
   }
   return embedder;
 };
-const db = createClient(url, key, { auth: { persistSession: false } });
+const db = createDb(url, key);
 
 async function pages(table, columns, order, filter) {
   const all = [];

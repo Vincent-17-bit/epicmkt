@@ -12,7 +12,6 @@ import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import { BackToTop } from "@epicmkt/ui";
 import { scrollToTop } from "../lib/scrollToTop.js";
-import { preloadWhenIdle } from "../lib/imageEmbed.js";
 import OfflineBanner from "./OfflineBanner.jsx";
 import UpdatePrompt from "./UpdatePrompt.jsx";
 import { loadSavedDrawer } from "./saved/lazy.js";
@@ -35,7 +34,6 @@ export default function Layout() {
   const searchOpen = useUiStore((s) => s.searchOpen);
   const { isOpen: savedOpen, open: openSaved } = useSavedDrawer();
   useEffect(() => onSavedOpenRequest(openSaved), [openSaved]);
-  useEffect(() => preloadWhenIdle(), []);
   const layered = menuOpen || searchOpen || savedOpen;
   const behind = layered ? { inert: "", "aria-hidden": true } : {};
 
