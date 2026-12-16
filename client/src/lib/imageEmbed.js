@@ -1,3 +1,4 @@
+import { dominantColors } from "@epicmkt/shared/imageColor";
 import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
 
 export const MODEL_ID = IMAGE_MODEL_ID;
@@ -275,6 +276,12 @@ export async function embedImageStaged(file, { crop = null, onProgress, embedder
   };
   const [full, centre, ...grid] = await prepare(file, crop);
   const [embedding] = checked(await run([full]));
+  let colors = [];
+  try {
+    colors = dominantColors(toRgb(full), { step: 2 });
+  } catch {
+    colors = [];
+  }
   const refine = async () => {
     const views = [flip(full), ...(centre ? [centre, flip(centre)] : []), ...grid];
     const [mirror, ...rest] = checked(await run(views));
@@ -283,7 +290,7 @@ export async function embedImageStaged(file, { crop = null, onProgress, embedder
     crops.push(...rest);
     return { embedding: averageVectors([embedding, mirror]), crops };
   };
-  return { embedding, refine };
+  return { embedding, colors, refine };
 }
 
 export async function embedImageMulti(file, options = {}) {

@@ -33,3 +33,7 @@ test("the public values come from repository variables", () => {
 test("caches the model between nights", () => {
   assert.match(text, /node_modules\/@huggingface\/transformers\/\.cache/);
 });
+
+test("adds colours and tags after the photos are embedded", () => {
+  assert.match(text, /node scripts\/index-product-images\.mjs[^\n]*\n(?:[^\n]*\n){4}\s+- run: node scripts\/index-image-attributes\.mjs/);
+});

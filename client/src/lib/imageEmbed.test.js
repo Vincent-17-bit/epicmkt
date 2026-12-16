@@ -296,4 +296,13 @@ describe("server embedding", () => {
     await embedOnServer([encoded([1, 2, 3])], { fetcher });
     expect(fetcher.mock.calls[0][1].headers["Content-Type"]).toBe("application/x-epic-views");
   });
+  it("reads the photo's colours from the full view", async () => {
+    const red = { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(224 * 224 * 4).map((_, i) => [220, 20, 30, 255][i % 4]) }) }) };
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch: async (views) => views.map(() => unit(0)), prepare: async () => [red], flip: (v) => v });
+    expect(out.colors).toEqual(["red"]);
+  });
+  it("gives no colours when the view cannot be read", async () => {
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch: async (views) => views.map(() => unit(0)), prepare: async () => ["full"], flip: (v) => v });
+    expect(out.colors).toEqual([]);
+  });
 });

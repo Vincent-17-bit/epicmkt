@@ -1,5 +1,6 @@
 import { configured, rpc } from "./_lib/supabase.js";
 import { mergeCrops } from "./_lib/mergeCrops.js";
+import { parseColors, parseHints, rerank } from "./_lib/rerank.js";
 
 export const config = { runtime: "edge" };
 
@@ -23,6 +24,11 @@ const typeBoost = () => {
 const margin = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MARGIN : undefined);
   return Number.isFinite(n) && n >= 0 && n < 1 ? n : 0.06;
+};
+
+const boost = (name) => {
+  const n = Number(typeof process !== "undefined" ? process.env?.[name] : undefined);
+  return Number.isFinite(n) && n >= 0 && n <= 0.1 ? n : 0.02;
 };
 
 const variantMargin = () => {
@@ -72,8 +78,17 @@ export default async function handler(req) {
   };
   try {
     const [full, ...rest] = await Promise.all([embedding, ...crops].map(ask));
-    const results = rest.length ? mergeCrops(full, rest, { floor: floor() }).slice(0, limit) : full;
-    return reply({ results });
+    const merged = rest.length ? mergeCrops(full, rest, { floor: floor() }).slice(0, limit) : full;
+    const colors = parseColors(body?.colors);
+    const colorBoost = colors.length ? boost("IMAGE_SEARCH_COLOR_BOOST") : 0;
+    const tagBoost = boost("IMAGE_SEARCH_TAG_BOOST");
+    if (!merged.length || (colorBoost === 0 && tagBoost === 0)) return reply({ results: merged });
+    try {
+      const hints = parseHints(await rpc("image_search_hints", { p_embedding: `[${embedding.join(",")}]`, p_ids: merged.map((r) => r.id) }));
+      return reply({ results: rerank(merged, hints, { colors, colorBoost, tagBoost }) });
+    } catch {
+      return reply({ results: merged });
+    }
   } catch {
     return reply({ error: "search_failed" }, 502);
   }

@@ -83,13 +83,13 @@ export default function ImageSearch() {
     queryFn: async () => {
       setProgress(0);
       try {
-        const { embedding, refine } = await embedImageStaged(file, { crop, batch: embedBatch, onProgress: (p) => setProgress(Math.round(p)) });
+        const { embedding, colors, refine } = await embedImageStaged(file, { crop, batch: embedBatch, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);
-        const first = await searchByImage(embedding);
+        const first = await searchByImage(embedding, { colors });
         if (crop || pickBest(first.products, { strong: STRONG, margin: BEST_MARGIN })) return first;
         setRefining(runKey);
         refine()
-          .then((more) => searchByImage(more.embedding, { crops: more.crops }))
+          .then((more) => searchByImage(more.embedding, { crops: more.crops, colors }))
           .then((data) => setRefined({ key: runKey, data }))
           .catch(() => {})
           .finally(() => setRefining((k) => (k === runKey ? null : k)));
