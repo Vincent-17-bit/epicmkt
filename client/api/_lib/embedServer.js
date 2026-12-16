@@ -1,4 +1,6 @@
-import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
+export const MODEL_ID = "Xenova/clip-vit-base-patch32";
+export const MODEL_DTYPE = "q8";
+export const EMBEDDING_DIM = 512;
 
 export const SIDE = 224;
 export const VIEW_BYTES = SIDE * SIDE * 3;
@@ -14,7 +16,7 @@ export function splitViews(bytes) {
 export function l2(values) {
   const list = Array.from(values);
   const norm = Math.sqrt(list.reduce((s, v) => s + v * v, 0));
-  if (!norm || !Number.isFinite(norm) || list.length !== IMAGE_EMBEDDING_DIM) throw new Error("bad_vector");
+  if (!norm || !Number.isFinite(norm) || list.length !== EMBEDDING_DIM) throw new Error("bad_vector");
   return list.map((v) => v / norm);
 }
 
@@ -28,8 +30,8 @@ export function loadServerModel({ importer = () => import("@huggingface/transfor
     lib.env.allowLocalModels = true;
     lib.env.localModelPath = root;
     const [model, processor] = await Promise.all([
-      lib.CLIPVisionModelWithProjection.from_pretrained(IMAGE_MODEL_ID, { dtype: IMAGE_MODEL_DTYPE }),
-      lib.AutoProcessor.from_pretrained(IMAGE_MODEL_ID)
+      lib.CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, { dtype: MODEL_DTYPE }),
+      lib.AutoProcessor.from_pretrained(MODEL_ID)
     ]);
     return { lib, model, processor };
   })();
@@ -59,4 +61,32 @@ export async function readBody(req, limit = VIEW_BYTES * MAX_VIEWS) {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
+}
+
+export const PACKED_TYPE = "application/x-epic-views";
+export const MAX_PACKED = 1_600_000;
+
+export function unpackViews(bytes) {
+  if (!bytes || bytes.length < 5) return null;
+  const count = bytes[0];
+  if (count < 1 || count > MAX_VIEWS || bytes.length < 1 + 4 * count) return null;
+  const parts = [];
+  let at = 1 + 4 * count;
+  for (let i = 0; i < count; i += 1) {
+    const size = bytes.readUInt32BE(1 + 4 * i);
+    if (!size || at + size > bytes.length) return null;
+    parts.push(bytes.subarray(at, at + size));
+    at += size;
+  }
+  return at === bytes.length ? parts : null;
+}
+
+export async function decodeViews(parts, { loadSharp = async () => (await import("sharp")).default } = {}) {
+  const sharp = await loadSharp();
+  return Promise.all(
+    parts.map(async (part) => {
+      const { data } = await sharp(part).flatten({ background: "#ffffff" }).removeAlpha().resize(SIDE, SIDE, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
+      return new Uint8Array(data);
+    })
+  );
 }

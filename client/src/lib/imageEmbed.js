@@ -222,11 +222,33 @@ export function toRgb(canvas) {
   return rgb;
 }
 
+export async function packViews(canvases, quality = 0.95) {
+  if (canvases.some((canvas) => typeof canvas.toBlob !== "function")) return null;
+  const blobs = await Promise.all(canvases.map((canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality))));
+  if (blobs.some((blob) => !blob || !blob.size)) return null;
+  const parts = await Promise.all(blobs.map((blob) => blob.arrayBuffer()));
+  const out = new Uint8Array(1 + 4 * parts.length + parts.reduce((sum, part) => sum + part.byteLength, 0));
+  const view = new DataView(out.buffer);
+  out[0] = parts.length;
+  let at = 1 + 4 * parts.length;
+  parts.forEach((part, i) => {
+    view.setUint32(1 + 4 * i, part.byteLength);
+    out.set(new Uint8Array(part), at);
+    at += part.byteLength;
+  });
+  return out;
+}
+
 export async function embedOnServer(canvases, { fetcher = fetch } = {}) {
-  const view = SIDE * SIDE * 3;
-  const body = new Uint8Array(canvases.length * view);
-  canvases.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
-  const res = await fetcher("/api/image-embed", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body, signal: AbortSignal.timeout(15000) });
+  const packed = await packViews(canvases).catch(() => null);
+  let body = packed;
+  if (!body) {
+    const view = SIDE * SIDE * 3;
+    body = new Uint8Array(canvases.length * view);
+    canvases.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
+  }
+  const type = packed ? "application/x-epic-views" : "application/octet-stream";
+  const res = await fetcher("/api/image-embed", { method: "POST", headers: { "Content-Type": type }, body, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`image_embed_${res.status}`);
   const { embeddings } = await res.json();
   if (!Array.isArray(embeddings) || embeddings.length !== canvases.length) throw new Error("image_embed_shape");

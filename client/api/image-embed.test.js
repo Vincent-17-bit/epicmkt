@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { LIMIT, createHandler, visitorKey } from "./image-embed.js";
-import { VIEW_BYTES, l2, splitViews } from "./_lib/embedServer.js";
+import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
+import { PACKED_TYPE, decodeViews, unpackViews, EMBEDDING_DIM, MODEL_DTYPE, MODEL_ID, VIEW_BYTES, l2, splitViews } from "./_lib/embedServer.js";
 
 const call = async (handler, { method = "POST", bytes = Buffer.alloc(VIEW_BYTES, 7), headers = {} } = {}) => {
   const req = Object.assign(Readable.from(bytes.length ? [bytes] : []), { method, headers });
@@ -58,5 +59,31 @@ describe("image-embed", () => {
     expect(visitorKey({ headers: { "x-forwarded-for": "1.2.3.4" } }, 130000)).toBe(a);
     expect(visitorKey({ headers: { "x-forwarded-for": "5.6.7.8" } }, 120000)).not.toBe(a);
     expect(LIMIT).toBe(10);
+  });
+  it("uses the same model as the index", () => {
+    expect([MODEL_ID, MODEL_DTYPE, EMBEDDING_DIM]).toEqual([IMAGE_MODEL_ID, IMAGE_MODEL_DTYPE, IMAGE_EMBEDDING_DIM]);
+  });
+  it("decodes packed views through the decoder", async () => {
+    const packed = Buffer.concat([Buffer.from([2, 0, 0, 0, 3, 0, 0, 0, 2]), Buffer.from("abc"), Buffer.from("de")]);
+    const seen = [];
+    const decode = async (parts) => (seen.push(...parts.map(String)), parts.map(() => new Uint8Array(VIEW_BYTES)));
+    const res = await call(createHandler({ permit: async () => true, ready: () => model(), decode }), { bytes: packed, headers: { "content-type": PACKED_TYPE } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.embeddings).toHaveLength(2);
+    expect(seen).toEqual(["abc", "de"]);
+  });
+  it("refuses a packed body that does not add up", async () => {
+    const handler = createHandler({ permit: async () => true, ready: () => model() });
+    const res = await call(handler, { bytes: Buffer.from([2, 0, 0, 0, 9, 0, 0, 0, 9, 1]), headers: { "content-type": PACKED_TYPE } });
+    expect(res.statusCode).toBe(400);
+    expect(unpackViews(Buffer.from([1, 0, 0, 0, 1, 7]))).toHaveLength(1);
+    expect(unpackViews(Buffer.from([0, 0, 0, 0, 1, 7]))).toBeNull();
+  });
+  it("turns each decoded photo into 224 square RGB bytes", async () => {
+    const calls = [];
+    const chain = { flatten: () => chain, removeAlpha: () => chain, resize: (w, h) => (calls.push([w, h]), chain), raw: () => chain, toBuffer: async () => ({ data: Buffer.alloc(VIEW_BYTES) }) };
+    const out = await decodeViews([Buffer.from("x")], { loadSharp: async () => () => chain });
+    expect(out[0]).toHaveLength(VIEW_BYTES);
+    expect(calls).toEqual([[224, 224]]);
   });
 });

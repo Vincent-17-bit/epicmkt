@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allow } from "./_lib/redis.js";
-import { embedViews, loadServerModel, readBody, splitViews } from "./_lib/embedServer.js";
+import { MAX_PACKED, PACKED_TYPE, decodeViews, embedViews, loadServerModel, readBody, splitViews, unpackViews } from "./_lib/embedServer.js";
 
 export const config = { maxDuration: 30 };
 
@@ -25,13 +25,19 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-export function createHandler({ ready = () => loadServerModel({ root }), permit = allow } = {}) {
+export function createHandler({ ready = () => loadServerModel({ root }), permit = allow, decode = decodeViews } = {}) {
   return async function handler(req, res) {
     if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
     if (!(await permit(visitorKey(req), LIMIT, WINDOW_SEC))) return send(res, 429, { error: "rate_limited" });
-    const body = await readBody(req).catch(() => null);
-    const views = splitViews(body);
-    if (!views) return send(res, 400, { error: "bad_request" });
+    const packed = String(req.headers?.["content-type"] ?? "").startsWith(PACKED_TYPE);
+    const body = await readBody(req, packed ? MAX_PACKED : undefined).catch(() => null);
+    let views;
+    try {
+      views = packed ? await decode(unpackViews(body) ?? []) : splitViews(body);
+    } catch {
+      views = null;
+    }
+    if (!views?.length) return send(res, 400, { error: "bad_request" });
     try {
       return send(res, 200, { embeddings: await embedViews(views, ready()) });
     } catch {

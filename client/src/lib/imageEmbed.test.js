@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, embedBatch, embedOnServer, toRgb, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, embedBatch, embedOnServer, packViews, toRgb, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -281,5 +281,19 @@ describe("server embedding", () => {
     const more = await out.refine();
     expect(sizes).toEqual([1, 7]);
     expect(more.crops).toHaveLength(5);
+  });
+  const encoded = (bytes) => ({ toBlob: (done) => done({ size: bytes.length, arrayBuffer: async () => Uint8Array.from(bytes).buffer }) });
+  it("packs encoded views with a count and lengths", async () => {
+    const out = await packViews([encoded([1, 2, 3]), encoded([4, 5])]);
+    expect(Array.from(out)).toEqual([2, 0, 0, 0, 3, 0, 0, 0, 2, 1, 2, 3, 4, 5]);
+  });
+  it("gives up on packing when a canvas cannot encode", async () => {
+    expect(await packViews([canvas(1)])).toBeNull();
+    expect(await packViews([{ toBlob: (done) => done(null) }])).toBeNull();
+  });
+  it("posts the packed views when the browser can encode them", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0)] }) }));
+    await embedOnServer([encoded([1, 2, 3])], { fetcher });
+    expect(fetcher.mock.calls[0][1].headers["Content-Type"]).toBe("application/x-epic-views");
   });
 });

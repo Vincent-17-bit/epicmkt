@@ -14,7 +14,7 @@ if (!url || !key) {
   process.exit(1);
 }
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const keys = [MODEL, ...arg("models", "Xenova/clip-vit-base-patch16:q8").split(",").map((m) => m.trim()).filter(Boolean)];
+const keys = [MODEL, ...arg("models", "Xenova/clip-vit-base-patch16:q8,Xenova/mobileclip_s2:q8,Xenova/mobileclip_s0:q8").split(",").map((m) => m.trim()).filter(Boolean)];
 const maxPhotos = Number(arg("max-photos", 400)) || 400;
 const outDir = arg("out", "scripts/.eval-output");
 const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || "";

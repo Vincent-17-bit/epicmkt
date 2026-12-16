@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const apiDir = join(dirname(fileURLToPath(import.meta.url)), "..", "client", "api");
-const entries = readdirSync(apiDir).filter((name) => name.endsWith(".js") && !name.endsWith(".test.js"));
+const nodeFunctions = new Set(["image-embed.js"]);
+const entries = readdirSync(apiDir).filter((name) => name.endsWith(".js") && !name.endsWith(".test.js") && !nodeFunctions.has(name));
 
 for (const name of entries) {
   test(`edge function ${name} bundles on its own, with no package imports Vercel cannot resolve`, async () => {
