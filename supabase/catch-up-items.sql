@@ -28316,7 +28316,7 @@ declare
   v_at integer;
 begin
   select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
-  if position('b.country' in v_def) = 0 then
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'public_businesses' and column_name = 'country') then
     v_def := rtrim(btrim(v_def), ';');
     v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
     if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
@@ -28780,7 +28780,7 @@ declare
   v_at integer;
 begin
   select pg_get_viewdef('public.public_businesses'::regclass) into strict v_def;
-  if position('b.currency' in v_def) = 0 then
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'public_businesses' and column_name = 'currency') then
     v_def := rtrim(btrim(v_def), ';');
     v_at := length(v_def) - position(reverse(' FROM businesses b') in reverse(v_def)) - length(' FROM businesses b') + 2;
     if v_at < 1 or substr(v_def, v_at, length(' FROM businesses b')) <> ' FROM businesses b' then raise exception 'public_businesses: outer FROM not found'; end if;
