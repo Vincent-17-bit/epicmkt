@@ -277,9 +277,9 @@ describe("HomeProducts filters", () => {
     await screen.findByText("Bread");
     await userEvent.click(screen.getByRole("button", { name: /Filters/ }));
     const dialog = await screen.findByRole("dialog", { hidden: true });
-    await userEvent.click(within(dialog).getByRole("button", { name: "1,000 – 5,000" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "KES 1,000 to KES 5,000" }));
     await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("Show 2 products"));
-    expect(screen.getByRole("button", { name: /Remove filter: KES 1000 to 5000/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Remove filter: KES 1,000 to KES 5,000/ })).toBeInTheDocument();
   });
   describe("brand filter (A18)", () => {
     const phones = () => serve([

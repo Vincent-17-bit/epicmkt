@@ -28872,7 +28872,16 @@ language sql immutable as
 $$ select case when p_value is null then null
   else greatest(0.01, floor((round(p_value * 100) * (1000 + p_tenths) + 500) / 1000.0) / 100.0) end $$;
 
-$m_0212_custom_size_keeps_cents$)
+$m_0212_custom_size_keeps_cents$),
+    ('0213_application_currency', $m_0213_application_currency$
+-- 0213_application_currency.sql
+-- An applicant can say whether the shop prices in KES or USD. The choice is copied to businesses.currency when the shop goes live
+-- (migration 0211 added that column). Existing and KES applications are unchanged: the column is null or 'KES'.
+-- Rollback: alter table public.applications drop column currency;
+alter table public.applications add column if not exists currency text
+  check (currency is null or currency in ('KES', 'USD'));
+
+$m_0213_application_currency$)
   ) as t(f, body) order by t.f loop
     if m.f >= v_first then
       v_step := v_step + 1;

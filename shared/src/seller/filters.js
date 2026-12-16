@@ -1,3 +1,4 @@
+import { formatKes } from "../utils.js";
 import { isSoldOut } from "../availability.js";
 
 export const DAY_MS = 86400000;
@@ -404,7 +405,7 @@ export const activeChips = (query) => {
   for (const k of f.vis) chips.push({ id: `vis:${k}`, label: labelOf(VISIBILITY_OPTIONS, k), patch: { vis: f.vis.filter((x) => x !== k) } });
   for (const k of f.issues) chips.push({ id: `issues:${k}`, label: labelOf(ISSUE_OPTIONS, k), patch: { issues: f.issues.filter((x) => x !== k) } });
   if (f.min !== null || f.max !== null) {
-    const label = f.min !== null && f.max !== null ? `KES ${f.min} to ${f.max}` : f.min !== null ? `KES ${f.min} and up` : `KES ${f.max} and under`;
+    const label = f.min !== null && f.max !== null ? `${formatKes(f.min)} to ${formatKes(f.max)}` : f.min !== null ? `${formatKes(f.min)} and up` : `${formatKes(f.max)} and under`;
     chips.push({ id: "price", label, patch: { min: null, max: null } });
   }
   if (f.sale) chips.push({ id: "sale", label: "On sale", patch: { sale: false } });

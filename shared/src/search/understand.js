@@ -10,7 +10,8 @@
 // with the query as it would read without that piece (`without`), so the page can show "Under KES 20,000 ×" and the shopper can
 // undo a guess with one tap.
 
-import { normalizeText } from "../utils.js";
+import { formatKes, normalizeText } from "../utils.js";
+import { toKes } from "../currency.js";
 import { WORLD_CITIES } from "../constants.js";
 
 // World cities a shopper may name. Names that are also common product words are left out of the built-in list: the shop catalogue still adds them when a shop is really there.
@@ -67,7 +68,7 @@ const unitAfter = new RegExp(`^\\s*(?:${UNITS})(?![a-z])`);
 const RESOLUTION_AFTER = /^\s*(?:tv|tvs|monitor|monitors|screen|display|camera|cameras|video|resolution|ultra|uhd|projector|hdmi|gaming|cable|hd)\b/;
 
 // One amount: an optional currency before, digits (commas allowed), an optional k, an optional currency after.
-const NUM = String.raw`((?:ksh?s?|kes|shs?|bob)\.?\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand)(?![a-z]))?(\s*(?:/=|/-|ksh?s?(?![a-z])|kes(?![a-z])|shs?(?![a-z])|bob(?![a-z])|shillings?(?![a-z])))?`;
+const NUM = String.raw`((?:ksh?s?|kes|shs?|bob|usd|us\$|\$)\.?\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand)(?![a-z]))?(\s*(?:/=|/-|ksh?s?(?![a-z])|kes(?![a-z])|shs?(?![a-z])|bob(?![a-z])|shillings?(?![a-z])|usd(?![a-z])|dollars?(?![a-z])|bucks(?![a-z])))?`;
 const MAX_WORDS = String.raw`(?:under|below|beneath|less than|lower than|cheaper than|not more than|not above|not over|no more than|not exceeding|up to|upto|within|at most|maximum|max|budget of|budget|<=?|≤)`;
 const MIN_WORDS = String.raw`(?:over|above|more than|at least|minimum|min|starting at|starting from|from|greater than|not less than|>=?|≥)`;
 const AROUND_WORDS = String.raw`(?:around|about|approx\.?|approximately|roughly|~|near|close to)`;
@@ -79,7 +80,9 @@ const RE_AROUND = new RegExp(String.raw`(?<![a-z])${AROUND_WORDS}\s*${NUM}`, "g"
 const RE_MARKED = new RegExp(String.raw`(?<![a-z0-9.,])${NUM}(?![a-z0-9])`, "g");
 const RE_PLAIN = /(?<![a-z0-9.,/-])(\d{1,3}(?:,\d{3})+|\d{3,8})(?![a-z0-9.,/])/g;
 
-const kes = (n) => `KES ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+// Chips say the amount in the currency the shopper is browsing in; the window itself is always shillings.
+const kes = (n) => formatKes(Number(n));
+const isUsd = (pre, post) => /^(?:usd|us\$|\$)/.test(String(pre ?? "")) || /^\s*(?:usd|dollars?|bucks)/.test(String(post ?? ""));
 const valueOf = (amount, k) => Number(String(amount).replace(/,/g, "")) * (k ? 1000 : 1);
 const isYear = (n) => Number.isInteger(n) && n >= 1950 && n <= 2035;
 
@@ -160,7 +163,9 @@ export function understandQuery(raw, { places = placePhrases(), modelNumbers = n
 
   // 2. Money.
   const amountOf = (curPre, amount, k, curPost) => {
-    const value = valueOf(amount, k);
+    const typed = valueOf(amount, k);
+    // "under $100" or "100 usd": the shopper typed dollars, and the window is in shillings (to a whole shilling).
+    const value = isUsd(curPre, curPost) ? Math.round(toKes(typed, "USD")) : typed;
     return { value, marked: Boolean(curPre || k || curPost) };
   };
   const guard = (end, marked, value, hasKeyword = true) => {
@@ -177,8 +182,10 @@ export function understandQuery(raw, { places = placePhrases(), modelNumbers = n
     chip("price", `From ${kes(n)}`, from, to);
   };
   scan(RE_RANGE, (m, from, to) => {
-    const a = amountOf(m[1], m[2], m[3], m[4]);
-    const b = amountOf(m[5], m[6], m[7], m[8]);
+    // One currency word covers both ends: "200 to 500 usd".
+    const dollars = isUsd(m[1], m[4]) || isUsd(m[5], m[8]);
+    const a = amountOf(dollars ? m[1] || "usd" : m[1], m[2], m[3], m[4]);
+    const b = amountOf(dollars ? m[5] || "usd" : m[5], m[6], m[7], m[8]);
     const big = (x) => x.marked || x.value >= 100;
     if (!big(a) || !big(b) || (isYear(a.value) && isYear(b.value))) return false;
     if (!b.marked && unitAfter.test(state.s.slice(to))) return false;

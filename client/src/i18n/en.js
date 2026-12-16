@@ -190,7 +190,7 @@ export default {
   "flash.filter.day": "24 hours",
   "flash.filter.shop": "Shop",
   "flash.filter.openNow": "Open now",
-  "flash.filter.price": "Price (KES)",
+  "flash.filter.price": "Price",
   "flash.filter.min": "Min",
   "flash.filter.max": "Max",
   "flash.filter.clear": "Clear filters",

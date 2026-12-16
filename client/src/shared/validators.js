@@ -90,6 +90,7 @@ export const applicationSchema = z
     }),
     // The shop's own clock (an IANA name such as Asia/Tokyo), taken from the applicant's device. Opening hours follow it.
     timezone: z.string().max(64).refine(isZone, 'Unknown time zone').optional(),
+    currency: z.enum(['KES', 'USD']).optional(),
     templateValues: z.record(z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, 'Too large'),
     conditionalDocs: z.record(z.boolean()).default({}),
     termsVersion: z.string().max(40),

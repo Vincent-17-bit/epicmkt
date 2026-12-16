@@ -75,3 +75,12 @@ test("a slip of the finger is one step away, a swap included", () => {
   assert.deepEqual(closestWords("harcut", known, 1), ["haircut"]);
   assert.deepEqual(closestWords("pima", new Map([["pizza", 1]]), 1), [], "short words must be almost exact");
 });
+
+test("dollar amounts become shillings windows", () => {
+  const a = understandQuery("phone under $100");
+  assert.equal(a.max, 12900);
+  const b = understandQuery("laptop between 200 and 500 usd");
+  assert.equal(b.min, 25800);
+  assert.equal(b.max, 64500);
+  assert.equal(understandQuery("tv above 50 dollars").min, 6450);
+});

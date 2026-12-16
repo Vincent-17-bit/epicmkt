@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useShownCurrency } from "../lib/priceUnits.js";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,6 +14,7 @@ import FilterSheet from "./FilterSheet.jsx";
 import styles from "./BrowseResults.module.css";
 
 export default function BrowseResults({ query = "", categoryId = null }) {
+  useShownCurrency(); // redraws the price chips when KES and USD are switched
   const [params, setParams] = useSearchParams();
   const geoStatus = useGeoStore((s) => s.status);
   const coords = useGeoStore((s) => s.coords);

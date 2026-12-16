@@ -7,6 +7,7 @@ import { NotFoundError } from "@epicmkt/backend";
 import { store } from "@epicmkt/backend/store";
 import { supabase } from "../applications/supabaseClient";
 import { mediaUrl } from "../flash/shape.js";
+import { anyUsdShop, usdReady } from "../shopCurrency.js";
 import * as engine from "./engine.js";
 
 const PAGE = 1000;
@@ -214,9 +215,18 @@ const LOCAL_ONLY = ["closedNow", "open24", "openLate", "openSunday", "flashSale"
 
 const needsLocal = (params) => params.minRating > 0 || LOCAL_ONLY.some((key) => params[key]);
 
-export const searchBusinesses = (params = {}) =>
-  needsLocal(params) ? searchLocal(params) : viaDatabase(() => searchRemote(params), () => searchLocal(params));
-export const getSearchFacets = (params = {}) => viaDatabase(() => facetsRemote(params), () => facetsLocal(params));
+// The database functions compare prices as stored. Once any shop prices in USD those amounts are not shillings, so price filters, price
+// sorting and the price bounds are answered from the snapshot instead, where every amount is already in shillings.
+const priceAware = (params) => params.minPrice != null || params.maxPrice != null || String(params.sort ?? "").startsWith("price");
+
+export const searchBusinesses = async (params = {}) => {
+  await usdReady();
+  return needsLocal(params) || (anyUsdShop() && priceAware(params)) ? searchLocal(params) : viaDatabase(() => searchRemote(params), () => searchLocal(params));
+};
+export const getSearchFacets = async (params = {}) => {
+  await usdReady();
+  return anyUsdShop() ? facetsLocal(params) : viaDatabase(() => facetsRemote(params), () => facetsLocal(params));
+};
 export const getSuggestions = (prefix, limit = 6) => viaDatabase(() => suggestionsRemote(prefix, limit), () => suggestionsLocal(prefix, limit));
 export const getFeaturedBusinesses = async (params) => engine.getFeaturedBusinesses(await load(), params);
 export const getNearbyBusinesses = async (params) => engine.getNearbyBusinesses(await load(), params);

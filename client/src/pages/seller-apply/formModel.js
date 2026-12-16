@@ -48,6 +48,7 @@ export const emptyValues = () => ({
     website: "",
     socials: { facebook: "", instagram: "", x: "", tiktok: "" }
   },
+  currency: "KES",
   templateValues: {},
   conditionalDocs: {},
   termsVersion: "",
@@ -115,6 +116,7 @@ export function toPayload(values, cat) {
       socials: values.contacts.socials
     },
     timezone: deviceZone(),
+    currency: values.currency === "USD" ? "USD" : "KES",
     templateValues: templatePayload(cat, values.templateValues),
     conditionalDocs: values.conditionalDocs,
     termsVersion: values.termsVersion,

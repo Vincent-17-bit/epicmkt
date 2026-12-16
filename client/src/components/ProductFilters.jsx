@@ -5,17 +5,18 @@ import { SORTS } from "../lib/productFilters.js";
 import { RANGE_SCALES } from "../lib/sizeFilters.js";
 import { sizeLabel } from "../lib/sizeFilterLabels.js";
 import { useTypedSearchLog } from "../hooks/useTypedSearchLog.js";
+import MoneyBox from "./MoneyBox.jsx";
+import { rangeLabel, shownAmount, useShownCurrency } from "../lib/priceUnits.js";
 import ShoeSystemSwitch from "./item/ShoeSystemSwitch.jsx";
 import styles from "./ProductFilters.module.css";
 
 const toggle = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-const digits = (value) => value.replace(/\D/g, "").slice(0, 9);
-const kes = (n) => Number(n).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
+// Windows in shillings; the label is drawn in the shopper's currency.
 const PRESETS = [
-  { label: "Under 500", min: "", max: "499" },
-  { label: "500 – 1,000", min: "500", max: "1000" },
-  { label: "1,000 – 5,000", min: "1000", max: "5000" },
-  { label: "5,000 +", min: "5000", max: "" }
+  { min: "", max: "499" },
+  { min: "500", max: "1000" },
+  { min: "1000", max: "5000" },
+  { min: "5000", max: "" }
 ];
 const stepFor = (span) => (span > 20000 ? 500 : span > 5000 ? 100 : span > 1000 ? 50 : span > 200 ? 10 : 1);
 
@@ -74,6 +75,7 @@ function CheckList({ rows, selected, onToggle, limit = 6, noun }) {
 }
 
 function PriceRange({ filters, bounds, onChange }) {
+  const code = useShownCurrency();
   const lo = bounds?.min ?? 0;
   const hi = Math.max(bounds?.max ?? 0, lo + 1);
   const step = stepFor(hi - lo);
@@ -117,19 +119,19 @@ function PriceRange({ filters, bounds, onChange }) {
       )}
       <div className={styles.fields}>
         <label className={styles.money}>
-          <span className={styles.cur}>KES</span>
-          <input className={styles.moneyInput} inputMode="numeric" aria-label="Minimum price in KES" placeholder={bounds ? kes(lo) : "Min"} value={filters.min} onChange={(e) => onChange({ min: digits(e.target.value) })} />
+          <span className={styles.cur}>{code}</span>
+          <MoneyBox className={styles.moneyInput} aria-label={`Minimum price in ${code}`} placeholder={bounds ? shownAmount(lo, code) : "Min"} value={filters.min} onKes={(v) => onChange({ min: v })} />
         </label>
         <span aria-hidden="true" className={styles.dash}>to</span>
         <label className={styles.money}>
-          <span className={styles.cur}>KES</span>
-          <input className={styles.moneyInput} inputMode="numeric" aria-label="Maximum price in KES" placeholder={bounds ? kes(hi) : "Max"} value={filters.max} onChange={(e) => onChange({ max: digits(e.target.value) })} />
+          <span className={styles.cur}>{code}</span>
+          <MoneyBox className={styles.moneyInput} aria-label={`Maximum price in ${code}`} placeholder={bounds ? shownAmount(hi, code) : "Max"} value={filters.max} onKes={(v) => onChange({ max: v })} />
         </label>
       </div>
       <div className={styles.presets} role="group" aria-label="Price ranges">
         {PRESETS.map((p) => (
-          <button key={p.label} type="button" className={styles.preset} aria-pressed={active === p} onClick={() => onChange(active === p ? { min: "", max: "" } : { min: p.min, max: p.max })}>
-            {p.label}
+          <button key={`${p.min}-${p.max}`} type="button" className={styles.preset} aria-pressed={active === p} onClick={() => onChange(active === p ? { min: "", max: "" } : { min: p.min, max: p.max })}>
+            {rangeLabel(p.min, p.max)}
           </button>
         ))}
       </div>
@@ -243,7 +245,8 @@ export default function ProductFilters({ filters, facets, counts: liveCounts, ca
     [facets, liveCounts]
   );
 
-  const priceSummary = filters.min || filters.max ? `KES ${filters.min || "0"} – ${filters.max || "any"}` : null;
+  const shownCode = useShownCurrency();
+  const priceSummary = filters.min || filters.max ? `${shownCode} ${shownAmount(filters.min || "0", shownCode)} – ${filters.max ? shownAmount(filters.max, shownCode) : "any"}` : null;
 
   return (
     <form

@@ -1,3 +1,4 @@
+import { formatKes } from "../utils.js";
 // Made to measure (Prompts 3.4 and 3.7), optional: tailors and furniture makers let the buyer give measurements instead of picking a size.
 // Pure functions shared by the seller editor and the buyer page.
 //
@@ -103,7 +104,7 @@ export const customPrice = (cfg, values = {}) => {
 };
 
 // Exactly what the buyer chose, for the message to the seller: "Wrap dress, Made to measure: Bust 92 cm, Waist 74 cm, KES 4,500".
-export const customSizeMessage = (itemName, cfg, values, price, fmt = (n) => `KES ${n.toLocaleString("en-US")}`) => {
+export const customSizeMessage = (itemName, cfg, values, price, fmt = (n) => formatKes(n)) => {
   const parts = (cfg?.fields ?? []).filter((f) => typeof values?.[f.key] === "number").map((f) => `${f.label} ${values[f.key]} ${f.unit}`);
   return [itemName, `Made to measure: ${parts.join(", ")}`, price === null || price === undefined ? null : fmt(price)].filter(Boolean).join(", ");
 };

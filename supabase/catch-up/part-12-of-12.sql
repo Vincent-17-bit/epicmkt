@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0212). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0213). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -1674,7 +1674,16 @@ language sql immutable as
 $$ select case when p_value is null then null
   else greatest(0.01, floor((round(p_value * 100) * (1000 + p_tenths) + 500) / 1000.0) / 100.0) end $$;
 
-$m_0212_custom_size_keeps_cents$)
+$m_0212_custom_size_keeps_cents$),
+    ('0213_application_currency', $m_0213_application_currency$
+-- 0213_application_currency.sql
+-- An applicant can say whether the shop prices in KES or USD. The choice is copied to businesses.currency when the shop goes live
+-- (migration 0211 added that column). Existing and KES applications are unchanged: the column is null or 'KES'.
+-- Rollback: alter table public.applications drop column currency;
+alter table public.applications add column if not exists currency text
+  check (currency is null or currency in ('KES', 'USD'));
+
+$m_0213_application_currency$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

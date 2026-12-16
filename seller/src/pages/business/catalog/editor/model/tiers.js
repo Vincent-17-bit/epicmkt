@@ -1,6 +1,7 @@
 // Quantity-tier prices in the editor: "from quantity, unit price" rows and a mode. The rows hold what the seller typed (text); the stored
 // shape is [{ minQty, maxQty, unitPrice }] with each maxQty one below the next row's start and null on the last row, which is what
 // validateTiers (shared, the same check the database makes) accepts.
+import { formatKes } from "@epicmkt/shared";
 import { TIER_LIMITS, priceTiered, validateTiers } from "@epicmkt/shared";
 
 export const TIER_TYPES_NOTE = "Quantity prices need the price type “Starting from”.";
@@ -72,7 +73,7 @@ export function tierPreview(state, qty = 50, unit = "item") {
   const w = priceTiered({ tiers, mode: "whole", qty }).total;
   const g = priceTiered({ tiers, mode: "graduated", qty }).total;
   const plural = qty === 1 || /s$/i.test(unit) ? unit : `${unit}s`;
-  return { qty, whole: w, graduated: g, text: `${qty} ${plural} = KES ${w.toLocaleString("en-US")} (whole) or KES ${g.toLocaleString("en-US")} (graduated)` };
+  return { qty, whole: w, graduated: g, text: `${qty} ${plural} = ${formatKes(w)} (whole) or ${formatKes(g)} (graduated)` };
 }
 
 /**

@@ -10,6 +10,7 @@
 // the form (so its typed price comes back if they change their mind) and left out of the save, where an absent combination means
 // "not sold". A DEPENDENT axis (Style -> Capacity) stores nothing extra: its per-parent value lists are the `sold` flags of the rows.
 
+import { formatKes } from "../utils.js";
 import { OPTION_LIMITS, VARIANT_STATUSES, comboKey, optionSlug, validateOptions } from "../seller/options.js";
 import { generateCombinations } from "./combinations.js";
 import { rowTiersProblem, rowTiersToStored } from "./rowTiers.js";
@@ -299,7 +300,7 @@ export const summarize = (options, itemPrice = null) => {
   return { combos: sold.length, notSold: liveRows(options).length - sold.length, inStock: sold.filter(inStock).length, from: prices.length ? Math.min(...prices) : null };
 };
 
-export const summaryText = (s, fmt = (n) => `KES ${n.toLocaleString("en-US")}`) => {
+export const summaryText = (s, fmt = (n) => formatKes(n)) => {
   if (s.combos === 0) return "No combinations are on sale yet.";
   const parts = [`${s.combos} ${s.combos === 1 ? "combination" : "combinations"}`, `${s.inStock} in stock`];
   if (s.from !== null) parts.push(`from ${fmt(s.from)}`);

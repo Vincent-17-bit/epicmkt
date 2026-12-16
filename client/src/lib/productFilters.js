@@ -1,3 +1,4 @@
+import { rangeLabel } from "./priceFormat.js";
 import { normalizeText } from "../../../shared/src/utils.js";
 import { normalizeValueKey } from "../../../shared/src/openValues.js";
 import { coloursOf } from "../../../shared/src/search/search.js";
@@ -203,7 +204,7 @@ export function chipsOf(filters, { categoryName = (id) => id, townName = (slug) 
   const chips = [];
   if (filters.q.trim()) chips.push({ key: "q", label: `"${filters.q.trim()}"`, clear: (f) => ({ ...f, q: "" }) });
   if (filters.min !== "" || filters.max !== "") {
-    const label = filters.min !== "" && filters.max !== "" ? `KES ${filters.min} to ${filters.max}` : filters.min !== "" ? `KES ${filters.min} and up` : `Up to KES ${filters.max}`;
+    const label = rangeLabel(filters.min, filters.max);
     chips.push({ key: "price", label, clear: (f) => ({ ...f, min: "", max: "" }) });
   }
   for (const id of filters.categories) chips.push({ key: `cat:${id}`, label: categoryName(id), clear: (f) => ({ ...f, categories: f.categories.filter((c) => c !== id) }) });
