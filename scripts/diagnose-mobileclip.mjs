@@ -47,15 +47,16 @@ if (error) throw new Error(error.message);
 const photos = data.map((r) => ({ itemId: r.item_id, path: r.image_path, url: imageUrl(r.image_path, { cloudName, supabaseUrl: url, width: 512 }) })).filter((p) => p.url);
 console.log(`${photos.length} photos`);
 const fetched = new Map();
+const reasons = new Map();
 let cursor = 0;
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
+  Array.from({ length: 2 }, async () => {
     while (cursor < photos.length) {
       const photo = photos[cursor++];
       try {
         fetched.set(photo.url, await download(photo.url));
-      } catch {
-        continue;
+      } catch (err) {
+        reasons.set(err.message, [...(reasons.get(err.message) ?? []), photo.path]);
       }
     }
   })
@@ -63,6 +64,7 @@ await Promise.all(
 const missing = photos.length - fetched.size;
 console.log(`${fetched.size} downloaded, ${missing} failed`);
 if (missing) {
+  for (const [reason, paths] of reasons) console.error(`${paths.length} x ${reason}, e.g. ${paths[0]}`);
   console.error("Some photos could not be downloaded. Check the connection and run again; scores would not cover the same photos.");
   process.exit(1);
 }
