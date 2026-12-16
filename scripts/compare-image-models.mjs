@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createClient } from "@supabase/supabase-js";
+import { createDb } from "./lib/supabase-db.mjs";
 import { imageUrl } from "../shared/src/seller/images.js";
 import { MODEL } from "./lib/image-index.mjs";
 import { createEmbedder } from "./lib/image-embed-node.mjs";
@@ -18,7 +18,7 @@ const keys = [MODEL, ...arg("models", "Xenova/clip-vit-base-patch16:q8,Xenova/mo
 const maxPhotos = Number(arg("max-photos", 400)) || 400;
 const outDir = arg("out", "scripts/.eval-output");
 const cloudName = process.env.VITE_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || "";
-const db = createClient(url, key, { auth: { persistSession: false } });
+const db = createDb(url, key);
 
 for (const k of keys) {
   if (!parseModelKey(k)) {
@@ -35,8 +35,16 @@ console.log(`${photos.length} photos, ${keys.length} models`);
 
 const models = [];
 for (const k of keys) {
-  const { id, dtype } = parseModelKey(k);
-  models.push({ key: k, embed: await createEmbedder({ modelId: id, dtype }), downloadBytes: await modelDownloadBytes(k, fetchJson).catch(() => null) });
+  try {
+    const { id, dtype } = parseModelKey(k);
+    models.push({ key: k, embed: await createEmbedder({ modelId: id, dtype }), downloadBytes: await modelDownloadBytes(k, fetchJson).catch(() => null) });
+  } catch (error) {
+    console.warn(`skipping ${k}: ${error.message}`);
+  }
+}
+if (models.length < 2) {
+  console.error("Fewer than two models loaded, nothing to compare.");
+  process.exit(1);
 }
 
 const results = await compareModels({

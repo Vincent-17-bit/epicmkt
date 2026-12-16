@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createDb } from "./lib/supabase-db.mjs";
 import { MODEL } from "./lib/image-index.mjs";
 import { createTextEmbedder } from "./lib/text-embed-node.mjs";
 import { indexText, typePrompt } from "./lib/text-index.mjs";
@@ -9,7 +9,7 @@ if (!url || !key) {
   console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (scripts/.env).");
   process.exit(1);
 }
-const db = createClient(url, key, { auth: { persistSession: false } });
+const db = createDb(url, key);
 const [modelId, dtype] = MODEL.split(":");
 const embed = await createTextEmbedder({ modelId, dtype });
 
