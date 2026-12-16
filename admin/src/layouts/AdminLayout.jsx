@@ -1,7 +1,7 @@
 import { useFocusTrap } from "../hooks/useFocusTrap.js";
 import { LogoMark } from "@epicmkt/ui";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAnglesLeft, faAnglesRight, faEllipsis, faRightFromBracket, faUser } from "@fortawesome/free-solid-svg-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -18,6 +18,8 @@ import { usePermissions } from "../hooks/usePermissions.js";
 import useSidebar from "../hooks/useSidebar.js";
 import useTableLabels from "../hooks/useTableLabels.js";
 import NotificationBell from "../components/NotificationBell.jsx";
+import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
+import { refreshRate, useAdminView } from "../lib/displayCurrency.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
 import { navGroups, tabPaths } from "./navConfig.js";
 
@@ -39,6 +41,21 @@ export default function AdminLayout() {
   const { collapsed, toggle: toggleSidebar } = useSidebar();
   const [tip, setTip] = useState(null);
   const contentRef = useRef(null);
+  // Switching currency redraws the page, which clears anything typed and not saved. Remember that something was typed on this page.
+  const view = useAdminView();
+  const typed = useRef(false);
+  useEffect(() => {
+    typed.current = false;
+  }, [pathname]);
+  useEffect(() => {
+    refreshRate();
+  }, []);
+  const confirmLeave = () => {
+    if (!typed.current) return true;
+    const ok = window.confirm("You have typed something on this page that is not saved. Switching currency redraws the page and clears it. Switch anyway?");
+    if (ok) typed.current = false;
+    return ok;
+  };
   useTableLabels(contentRef);
   useEffect(() => setMoreOpen(false), [pathname]);
   useEffect(() => setTip(null), [pathname, collapsed]);
@@ -179,6 +196,7 @@ export default function AdminLayout() {
 
           <div className="admin-header__right">
             <GlobalSearch />
+            <CurrencyChip confirmLeave={confirmLeave} />
             <NotificationBell />
             <ThemeToggle />
             <Link
@@ -197,9 +215,10 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef}>
+        <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
+          <ConvertedNote />
           <MessagingModeBanner />
-          <Outlet />
+          <Fragment key={view}><Outlet /></Fragment>
         </main>
       </div>
 

@@ -6,10 +6,12 @@ import * as api from "../api/index.js";
 // A shop prices in KES or in USD, and its amounts are stored in that currency. This is the seller site's one place that knows which.
 // The shop's currency also becomes the stored and display currency of formatKes, so every amount on the seller site reads as stored.
 const KEY = "epicmkt.seller.shopCurrency";
+const VIEW_KEY = "epicmkt.seller.viewCurrency";
 const RATE_KEY = "epicmkt.seller.kesPerUsd";
 const FRESH_MS = 6 * 60 * 60 * 1000;
 
 let shop = "KES";
+let view = null; // the currency the seller chose to read prices in; null follows the shop. Display only: nothing saved depends on it.
 let live = false;
 const listeners = new Set();
 const tell = () => listeners.forEach((fn) => fn());
@@ -17,7 +19,7 @@ const tell = () => listeners.forEach((fn) => fn());
 export const applyShopCurrency = (code) => {
   if (!isCurrency(code)) return shop;
   setStoredCurrency(code);
-  setDisplayCurrency(code);
+  setDisplayCurrency(view ?? code);
   if (code !== shop) {
     shop = code;
     tell();
@@ -31,6 +33,8 @@ export const applyShopCurrency = (code) => {
 };
 
 try {
+  const savedView = localStorage.getItem(VIEW_KEY);
+  if (isCurrency(savedView)) view = savedView;
   const saved = localStorage.getItem(KEY);
   if (isCurrency(saved)) applyShopCurrency(saved);
   const rate = JSON.parse(localStorage.getItem(RATE_KEY) ?? "null");
@@ -44,6 +48,25 @@ try {
 
 export const PRICE_CURRENCIES = CURRENCIES;
 export const getShopCurrency = () => shop;
+/** The currency prices are read in on this dashboard: the seller's choice, or the shop's own currency until they choose. */
+export const getViewCurrency = () => view ?? shop;
+export const isConvertedView = () => getViewCurrency() !== shop;
+
+/** Read prices in KES or USD. Display only: what is typed and saved stays in the shop's currency. Null goes back to following the shop. */
+export function setViewCurrency(code) {
+  const next = isCurrency(code) ? code : null;
+  if (next === view) return getViewCurrency();
+  view = next;
+  setDisplayCurrency(view ?? shop);
+  try {
+    if (view) localStorage.setItem(VIEW_KEY, view);
+    else localStorage.removeItem(VIEW_KEY);
+  } catch {
+    /* kept for this visit only */
+  }
+  tell();
+  return getViewCurrency();
+}
 export const shopCurrency = getShopCurrency;
 
 const subscribe = (fn) => {
@@ -56,6 +79,7 @@ const subscribe = (fn) => {
 };
 
 export const useShopCurrency = () => useSyncExternalStore(subscribe, getShopCurrency, getShopCurrency);
+export const useViewCurrency = () => useSyncExternalStore(subscribe, getViewCurrency, getViewCurrency);
 export const useKesPerUsd = () => useSyncExternalStore(subscribe, getKesPerUsd, getKesPerUsd);
 /** True once a real rate (not the built-in estimate) has been read on this device. */
 export const useRateIsLive = () => useSyncExternalStore(subscribe, () => live, () => live);

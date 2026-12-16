@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { subscriptionView } from "@epicmkt/shared/billing";
+import { inKes } from "../../lib/billingMoney.js";
 import * as api from "../../api/index.js";
 import Banners from "../../components/Banners.jsx";
 import SetupCard from "../../onboarding/SetupCard.jsx";
@@ -94,7 +95,7 @@ export default function Subscription() {
 
   const { business } = sub.data;
   const today = now();
-  const view = subscriptionView(business, today);
+  const view = inKes(() => subscriptionView(business, today));
   const open = (payments.data ?? []).find((p) => p.status === "submitted") ?? null;
   // Paying always works. Changing the plan or the category does not: the server refuses those for a suspended seller, so the page does not offer them.
   const suspended = business.status === "suspended";

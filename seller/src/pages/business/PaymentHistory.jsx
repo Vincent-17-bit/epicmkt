@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { formatDateTime, formatDay, formatPrice, PAYMENT_KIND_LABELS, PAYMENT_STATUS_LABELS } from "@epicmkt/shared/billing";
+import { formatDateTime, formatDay, PAYMENT_KIND_LABELS, PAYMENT_STATUS_LABELS } from "@epicmkt/shared/billing";
+import { formatPrice } from "../../lib/billingMoney.js";
 import ui from "../../styles/ui.module.css";
 import styles from "./subscription.module.css";
 

@@ -17,7 +17,9 @@ import { adminBusinessesUrl, clearAdminAccess, getAdminAccess } from "../lib/adm
 import { initialsOf } from "../lib/initials.js";
 import ui from "../styles/ui.module.css";
 import styles from "./Layout.module.css";
-import { useShopCurrency, useShopCurrencySync } from "../lib/priceEntry.js";
+import { useShopCurrency, useShopCurrencySync, useViewCurrency } from "../lib/priceEntry.js";
+import CurrencyChip from "./CurrencyChip.jsx";
+import ConvertedNote from "./ConvertedNote.jsx";
 
 export const BELL_KEY = ["unread"];
 
@@ -90,6 +92,7 @@ export function SetupNotice() {
 export default function Layout() {
   useShopCurrencySync();
   const shopCurrency = useShopCurrency();
+  const viewCurrency = useViewCurrency();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [theme, setThemeState] = useState(getTheme());
@@ -223,6 +226,7 @@ export default function Layout() {
         </nav>
         {more && <button type="button" className={styles.scrim} tabIndex={-1} aria-hidden="true" onClick={() => setMore(false)} />}
         <div className={styles.tools}>
+          {!suspended && <CurrencyChip />}
           <button type="button" className={styles.iconBtn} onClick={toggle} aria-pressed={theme === "dark"} aria-label="Dark theme">
             <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} aria-hidden="true" />
             <span className="sr-only">{theme === "dark" ? "Light" : "Dark"}</span>
@@ -242,7 +246,8 @@ export default function Layout() {
         )}
         {renew && <RenewReminder notice={renew} />}
         {!suspended && !adminAccess && business?.mustChangePassword && !pathname.startsWith("/business/account") && <SetupNotice />}
-        {allowed ? <Fragment key={shopCurrency}><Outlet /></Fragment> : <p className={ui.muted} data-testid="locked">This page is not available while your account is suspended.</p>}
+        {allowed && <ConvertedNote />}
+        {allowed ? <Fragment key={`${shopCurrency}-${viewCurrency}`}><Outlet /></Fragment> : <p className={ui.muted} data-testid="locked">This page is not available while your account is suspended.</p>}
       </main>
       {/* Only mounted while there is a message, so it never adds a second status region to a page. */}
       {toasts.length > 0 && <Toaster toasts={toasts} onDismiss={dismissToast} />}

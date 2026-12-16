@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faCircleInfo, faCircleXmark, faClock } from "@fortawesome/free-solid-svg-icons";
-import { billingBanners, dayOf, daysLeft, formatDay, formatPrice, planLabel } from "@epicmkt/shared/billing";
+import { billingBanners, dayOf, daysLeft, formatDay, planLabel } from "@epicmkt/shared/billing";
+import { formatPrice, inKes } from "../../lib/billingMoney.js";
 import ui from "../../styles/ui.module.css";
 import styles from "./subscription.module.css";
 
@@ -21,7 +22,7 @@ function monthLength(paidUntil) {
  * It replaces the separate "expiring / grace / expired" banner and the summary that repeated the same dates.
  */
 export default function SubscriptionStatus({ business, view, price, now }) {
-  const notice = billingBanners(business, now).find((b) => ["expiring", "grace", "expired", "first-payment"].includes(b.id));
+  const notice = inKes(() => billingBanners(business, now)).find((b) => ["expiring", "grace", "expired", "first-payment"].includes(b.id));
   const left = daysLeft(business.paidUntil, now);
   const hidden = view.state === "expired";
   let tone = notice?.tone ?? "ok";

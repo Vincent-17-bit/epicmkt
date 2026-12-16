@@ -31,3 +31,40 @@ describe("shop currency", () => {
     expect(getKesPerUsd()).toBe(130.5);
   });
 });
+
+describe("the currency prices are read in", () => {
+  it("follows the shop until a choice is made, converts for display only, and keeps the shop's currency", async () => {
+    const { getViewCurrency, setViewCurrency, isConvertedView } = await import("./priceEntry.js");
+    applyShopCurrency("KES");
+    expect(getViewCurrency()).toBe("KES");
+    expect(isConvertedView()).toBe(false);
+    setViewCurrency("USD");
+    expect(getViewCurrency()).toBe("USD");
+    expect(isConvertedView()).toBe(true);
+    expect(getShopCurrency()).toBe("KES");
+    expect(getStoredCurrency()).toBe("KES");
+    expect(formatKes(12900)).toBe("USD 100");
+    setViewCurrency(null);
+    expect(formatKes(12900)).toBe("KES 12,900");
+  });
+
+  it("converts a dollar shop's prices into shillings, and keeps the choice across a reload", async () => {
+    const { getViewCurrency, setViewCurrency } = await import("./priceEntry.js");
+    applyShopCurrency("USD");
+    expect(formatKes(10)).toBe("USD 10");
+    setViewCurrency("KES");
+    expect(formatKes(10)).toBe("KES 1,290");
+    expect(localStorage.getItem("epicmkt.seller.viewCurrency")).toBe("KES");
+    expect(getViewCurrency()).toBe("KES");
+    applyShopCurrency("USD");
+    expect(formatKes(10)).toBe("KES 1,290");
+  });
+
+  it("ignores anything but KES or USD", async () => {
+    const { getViewCurrency, setViewCurrency } = await import("./priceEntry.js");
+    applyShopCurrency("KES");
+    setViewCurrency("USD");
+    setViewCurrency("EUR");
+    expect(getViewCurrency()).toBe("KES");
+  });
+});
