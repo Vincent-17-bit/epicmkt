@@ -9,11 +9,11 @@ test("createTextEmbedder loads the requested model and returns a unit vector", a
       from_pretrained: async (id, o) => (calls.push(["model", id, o.dtype]), async () => ({ text_embeds: { data: [3, 4] } }))
     },
     AutoTokenizer: {
-      from_pretrained: async (id) => (calls.push(["tokenizer", id]), (text, o) => (calls.push(["tokenize", text, o.truncation, o.padding]), { ids: 1 }))
+      from_pretrained: async (id) => (calls.push(["tokenizer", id]), (text, o) => (calls.push(["tokenize", text, o.truncation, o.padding, o.max_length]), { ids: 1 }))
     }
   };
   const embed = await createTextEmbedder({ modelId: "org/m", dtype: "q8", deps });
   const v = await embed("hello");
-  assert.deepEqual(calls, [["model", "org/m", "q8"], ["tokenizer", "org/m"], ["tokenize", "hello", true, true]]);
+  assert.deepEqual(calls, [["model", "org/m", "q8"], ["tokenizer", "org/m"], ["tokenize", "hello", true, "max_length", 77]]);
   assert.ok(Math.abs(v[0] - 0.6) < 1e-9 && Math.abs(v[1] - 0.8) < 1e-9);
 });
