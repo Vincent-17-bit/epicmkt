@@ -24,10 +24,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - id: model
+        run: |
+          node --input-type=module -e "import { IMAGE_MODEL } from './shared/src/imageSearchModel.js'; console.log('key=' + IMAGE_MODEL.replace(/[^A-Za-z0-9.]+/g, '-'))" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: node_modules/@huggingface/transformers/.cache
-          key: clip-vit-base-patch32-q8
+          key: image-model-${{ steps.model.outputs.key }}
       - run: node scripts/index-product-images.mjs --augment --prune
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
