@@ -27,7 +27,7 @@ const as = async (role, text, params = []) => {
 };
 
 const search = (vector, { margin = 0.04, min = 0.1 } = {}) =>
-  as("anon", `select * from search_items_by_image($1::extensions.vector, 48, $2, 1, 0, null, 0, $3)`, [vector, min, margin]);
+  as("anon", `select * from search_items_by_image($1, 48, $2, 1, 0, null, 0, $3)`, [vector, min, margin]);
 
 const business = async (suffix, userSuffix, category) => {
   await sql(c, `insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000fff${userSuffix}', 'rv${suffix}@test') on conflict do nothing`);
@@ -132,7 +132,7 @@ test("tags and colours are saved for indexed products and read back for public i
   await sql(c, `select save_image_attributes($1, $2, array['black'], 1)`, [ids.hidden, MODEL]);
   const after = await sql(c, `select item_id from items_missing_attributes($1, 100)`, [MODEL]);
   assert.equal(after.some((r) => r.item_id === ids.plain), false);
-  const hints = (await as("anon", `select image_search_hints($1::extensions.vector, $2::uuid[]) as h`, [unit(1), [ids.plain, ids.hidden]]))[0].h;
+  const hints = (await as("anon", `select image_search_hints($1, $2::uuid[]) as h`, [unit(1), [ids.plain, ids.hidden]]))[0].h;
   assert.equal(hints.queryTags[0], "mug");
   assert.deepEqual(hints.items.map((i) => i.id), [ids.plain]);
   assert.deepEqual(hints.items[0].colors, ["white"]);
