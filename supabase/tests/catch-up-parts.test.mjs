@@ -27,6 +27,8 @@ test("the checked-in catch-up files are current (run node supabase/tools/build-c
 });
 
 async function schema(c) {
+  // Type names print with their schema unless it is on the search path; pgvector lives in `extensions`, so both databases are read with the same path.
+  await c.query(`set search_path = "$user", public, extensions`);
   const fns = await sql(c, `select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as k, md5(pg_get_functiondef(p.oid)) as h from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' order by 1`);
   const cols = await sql(c, `select table_name || '.' || column_name as k, data_type as h from information_schema.columns where table_schema = 'public' order by 1`);
   return { fns: Object.fromEntries(fns.map((r) => [r.k, r.h])), cols: Object.fromEntries(cols.map((r) => [r.k, r.h])) };
