@@ -1,5 +1,9 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faStore } from "@fortawesome/free-solid-svg-icons";
 import { formatKes } from "@epicmkt/shared";
 import { isPreview } from "../preview.js";
+import FulfilmentIcons from "./FulfilmentIcons.jsx";
+import LazyImage from "./LazyImage.jsx";
 import { FeaturedMark, OpenStatus, VerifiedMark } from "./Marks.jsx";
 import PromoChip from "./PromoChip.jsx";
 import StoreActions from "./StoreActions.jsx";
@@ -40,6 +44,7 @@ export default function StoreTile({
   labels = DEFAULT_LABELS,
   promoLabels,
   mode = "live",
+  detailed = false,
   className = ""
 }) {
   const preview = isPreview(mode);
@@ -50,12 +55,23 @@ export default function StoreTile({
   const hasPrice = business.fromPriceKes != null && Number.isFinite(Number(business.fromPriceKes));
 
   return (
-    <article className={`${styles.tile} ${className}`} data-mode={preview ? "preview" : undefined}>
+    <article className={`${styles.tile} ${detailed ? styles.detailed : ""} ${className}`} data-mode={preview ? "preview" : undefined}>
       <div className={styles.inner}>
       <div className={styles.top}>
         <div className={styles.media}>
           <StoreThumb coverUrl={business.coverUrl} logoUrl={business.logoUrl} />
           <PromoChip promo={business.promo} className={styles.promo} labels={promoLabels} />
+          {detailed && (business.plan === "premium" || business.verified) && (
+            <span className={styles.badges}>
+              {business.plan === "premium" && <FeaturedMark label={text.featured} className={styles.badge} />}
+              {business.verified && <VerifiedMark label={text.verified} className={styles.badge} />}
+            </span>
+          )}
+          {detailed && (
+            <span className={styles.avatar} aria-hidden="true">
+              {business.logoUrl ? <LazyImage fill src={business.logoUrl} width={160} /> : <FontAwesomeIcon icon={faStore} />}
+            </span>
+          )}
         </div>
 
         <div className={styles.info}>
@@ -63,10 +79,11 @@ export default function StoreTile({
             <Link href={to} className={styles.nameLink} title={business.name}>
               {business.name}
             </Link>
-            {business.plan === "premium" && <FeaturedMark label={text.featured} className={styles.featuredMark} />}
-            {business.verified && <VerifiedMark label={text.verified} />}
+            {!detailed && business.plan === "premium" && <FeaturedMark label={text.featured} className={styles.featuredMark} />}
+            {!detailed && business.verified && <VerifiedMark label={text.verified} />}
           </h3>
           {where && <p className={styles.where}>{where}</p>}
+          {detailed && business.tagline && <p className={styles.tagline}>{business.tagline}</p>}
           <p className={styles.facts}>
             <OpenStatus isOpen={Boolean(business.isOpen)} labels={text} title={business.statusLine} />
             {hasPrice && (
@@ -76,6 +93,7 @@ export default function StoreTile({
               </span>
             )}
           </p>
+          {detailed && <FulfilmentIcons business={business} className={styles.ways} />}
         </div>
       </div>
 

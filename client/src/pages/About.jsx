@@ -9,6 +9,7 @@ import {
   faEnvelope,
   faGlobe,
   faHeart,
+  faLightbulb,
   faLocationDot,
   faMagnifyingGlass,
   faPhone,
@@ -164,7 +165,7 @@ export default function About() {
         <Button as={Link} to={routes.contact} icon={faEnvelope}>
           Contact us
         </Button>
-        <Button as={Link} to={routes.suggestBusiness} variant="secondary">
+        <Button as={Link} to={routes.suggestBusiness} variant="secondary" icon={faLightbulb}>
           Suggest a business
         </Button>
       </Cta>

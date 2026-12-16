@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faMagnifyingGlass, faRotateRight, faTableCells } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faLightbulb, faMagnifyingGlass, faRotateRight, faTableCells } from "@fortawesome/free-solid-svg-icons";
 import { Button, Container, Skeleton, StateCard } from "@epicmkt/ui";
 import { getCategories } from "../api/index.js";
 import PageBanner from "../components/PageBanner.jsx";
@@ -90,9 +90,17 @@ export default function Categories() {
             </StateCard>
           )}
 
-          <p className={styles.more}>
-            Cannot find yours? <Link to="/suggest-a-business">Suggest a business</Link> or <Link to="/search">browse every business</Link>.
-          </p>
+          <div className={styles.more}>
+            <p>Cannot find yours?</p>
+            <div className={styles.moreActions}>
+              <Button as={Link} to="/suggest-a-business" size="sm" icon={faLightbulb}>
+                Suggest a business
+              </Button>
+              <Button as={Link} to="/search" size="sm" variant="secondary" icon={faMagnifyingGlass}>
+                Browse all businesses
+              </Button>
+            </div>
+          </div>
         </Container>
       </section>
     </>

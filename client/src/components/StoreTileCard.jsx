@@ -21,11 +21,12 @@ export const storeTileLabels = () => ({
 });
 
 /** The compact store card (two thirds picture, details, contact strip) wired to the router and contact tracking. */
-export default function StoreTileCard({ business: source }) {
+export default function StoreTileCard({ business: source, detailed = false }) {
   const business = useLiveStatus(source);
   return (
     <StoreTile
       business={business}
+      detailed={detailed}
       href={`/b/${business.slug}`}
       renderLink={renderLink}
       onContact={onContact}

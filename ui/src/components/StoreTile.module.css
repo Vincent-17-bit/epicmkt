@@ -197,3 +197,122 @@
     transform: none;
   }
 }
+
+/*
+ * Detailed: the browse and search results. The picture is a wide cover with the store's round logo sitting on its
+ * lower edge (the same pairing as the store page), then name, category and town, a two-line description, open or
+ * closed with the starting price, how it can be received, and the contact strip. The details grow to fit, and every
+ * card in a row is the same height. The whole card is one link to the store page; only the contact buttons sit above it.
+ */
+.detailed .top {
+  position: static;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  aspect-ratio: auto;
+}
+
+.detailed .media {
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+}
+
+.detailed .info {
+  justify-content: flex-start;
+  flex: 1;
+  gap: 3px;
+  padding: calc(var(--pad) + 16px) var(--pad) var(--pad);
+  overflow: visible;
+}
+
+.detailed .name {
+  font-size: clamp(0.8125rem, 7.2cqw, 0.9375rem);
+}
+
+.detailed .nameLink {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.detailed .name {
+  align-items: flex-start;
+}
+
+.detailed .where {
+  font-size: clamp(0.6875rem, 5.8cqw, 0.75rem);
+}
+
+.tagline {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: clamp(0.6875rem, 5.8cqw, 0.75rem);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.detailed .facts {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.ways {
+  margin-top: 2px;
+  min-height: 1.4rem;
+}
+
+.avatar {
+  position: absolute;
+  bottom: 0;
+  left: var(--pad);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(2.25rem, 22cqw, 2.9rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  transform: translateY(50%);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: var(--shadow-sm);
+  color: var(--on-primary);
+  font-size: 1rem;
+}
+
+.badges {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.8rem;
+}
+
+.detailed .promo {
+  bottom: auto;
+  top: 6px;
+  left: 6px;
+}
+
+.detailed .actions {
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+}

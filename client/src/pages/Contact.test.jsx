@@ -40,19 +40,19 @@ describe("Contact page", () => {
   it("ignores unknown topics, including object property names", () => {
     view("?topic=constructor");
     expect(screen.queryByText("Your message is ready")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "hello@epicmkt.test" })).toHaveAttribute("href", "mailto:hello@epicmkt.test");
+    expect(screen.getByRole("link", { name: /hello@epicmkt\.test/ })).toHaveAttribute("href", "mailto:hello@epicmkt.test");
   });
 
   it("keeps the listing suggestion message working", () => {
     view("?suggest=Maseno%20Gym");
-    const mail = screen.getByRole("link", { name: "hello@epicmkt.test" }).getAttribute("href");
+    const mail = screen.getByRole("link", { name: /hello@epicmkt\.test/ }).getAttribute("href");
     expect(mail).toContain("subject=Listing%20suggestion");
     expect(decodeURIComponent(mail)).toContain('Please add "Maseno Gym" to EpicMKT.');
   });
 
   it("adds the category, town and phone from the Suggest a business page to the same message", () => {
     view("?suggest=Maseno%20Gym&category=barbershop&town=Maseno&phone=0712%20345%20678");
-    const mail = screen.getByRole("link", { name: "hello@epicmkt.test" }).getAttribute("href");
+    const mail = screen.getByRole("link", { name: /hello@epicmkt\.test/ }).getAttribute("href");
     const body = decodeURIComponent(mail);
     expect(body).toContain('Please add "Maseno Gym" to EpicMKT.');
     expect(body).toContain("Category: Barbershop.");
@@ -62,7 +62,7 @@ describe("Contact page", () => {
 
   it("ignores a category it does not know", () => {
     view("?suggest=Maseno%20Gym&category=%3Cscript%3E");
-    const mail = decodeURIComponent(screen.getByRole("link", { name: "hello@epicmkt.test" }).getAttribute("href"));
+    const mail = decodeURIComponent(screen.getByRole("link", { name: /hello@epicmkt\.test/ }).getAttribute("href"));
     expect(mail).not.toContain("Category:");
   });
 });

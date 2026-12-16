@@ -1,11 +1,12 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEnvelope, faFilePdf, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faEnvelope, faFilePdf, faLightbulb, faMagnifyingGlass, faPhone, faStore } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { formatPhoneIntl, telLink, whatsappLink } from "@epicmkt/shared";
 import InfoPage from "../components/InfoPage.jsx";
 import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../hooks/usePageTitle.js";
+import { routes } from "../config/routes.js";
 import { useSiteContact } from "../api/siteContact.js";
 import { readSuggestion } from "../lib/suggestion.js";
 import styles from "./Contact.module.css";
@@ -24,13 +25,15 @@ const buildChannels = ({ email, phone, whatsapp }, message, requesting) =>
   [
     email && {
       key: "email",
+      title: "Email us",
       label: requesting ? "Send by email" : email,
       href: message ? `mailto:${email}?subject=${encodeURIComponent(message.subject)}&body=${encodeURIComponent(message.note)}` : `mailto:${email}`,
       icon: faEnvelope
     },
-    phone && { key: "phone", label: requesting ? `Call ${formatPhoneIntl(phone)}` : formatPhoneIntl(phone), href: telLink(phone), icon: faPhone },
+    phone && { key: "phone", title: "Call us", label: requesting ? `Call ${formatPhoneIntl(phone)}` : formatPhoneIntl(phone), href: telLink(phone), icon: faPhone },
     whatsapp && {
       key: "whatsapp",
+      title: "WhatsApp",
       label: requesting ? "Send on WhatsApp" : "Chat on WhatsApp",
       href: whatsappLink(whatsapp, message?.note),
       icon: faWhatsapp,
@@ -91,12 +94,55 @@ export default function Contact() {
     <InfoPage
       eyebrow="Contact"
       icon={faEnvelope}
-      narrow
       title="Contact us"
       intro="Questions about a listing, feedback, or want your business listed? Get in touch with the EpicMKT team."
     >
-      {suggestion && <p>Suggesting &ldquo;{suggestion.name}&rdquo;. Send it to us by email or WhatsApp and we will look into it.</p>}
-      {buttons}
+      {suggestion && <p className={styles.note}>Suggesting &ldquo;{suggestion.name}&rdquo;. Send it to us by email or WhatsApp and we will look into it.</p>}
+      <div className={styles.layout}>
+        {channels.length ? (
+          <ul className={styles.cards} aria-label="Ways to reach us">
+            {channels.map((channel) => (
+              <li key={channel.key}>
+                <a
+                  className={styles.channel}
+                  href={channel.href}
+                  data-channel={channel.key}
+                  {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  <span className={styles.channelIcon}>
+                    <FontAwesomeIcon icon={channel.icon} />
+                  </span>
+                  <span className={styles.channelText}>
+                    <span className={styles.channelTitle}>{channel.title}</span>
+                    <span className={styles.channelValue}>{channel.label}</span>
+                  </span>
+                  <FontAwesomeIcon icon={faArrowRight} className={styles.channelArrow} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Contact details are not available right now. Please check back soon.</p>
+        )}
+
+        <aside className={styles.help} aria-labelledby="contact-help">
+          <h2 id="contact-help" className={styles.helpTitle}>
+            Looking for something else?
+          </h2>
+          <p className={styles.helpText}>You may not need to write to us at all. These are the quickest ways to get where you are going.</p>
+          <div className={styles.helpActions}>
+            <Button as={Link} to={routes.apply} icon={faStore}>
+              List your business
+            </Button>
+            <Button as={Link} to="/search" variant="secondary" icon={faMagnifyingGlass}>
+              Browse all businesses
+            </Button>
+            <Button as={Link} to={routes.suggestBusiness} variant="secondary" icon={faLightbulb}>
+              Suggest a business
+            </Button>
+          </div>
+        </aside>
+      </div>
     </InfoPage>
   );
 }

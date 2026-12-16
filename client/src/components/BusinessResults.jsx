@@ -4,7 +4,7 @@ import { faRotateRight, faArrowDown, faTableCells } from "@fortawesome/free-soli
 import { Link } from "react-router-dom";
 import { searchBusinesses } from "../api/index.js";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
-import BusinessCard from "./BusinessCard.jsx";
+import StoreTileCard from "./StoreTileCard.jsx";
 import CardGrid from "./CardGrid.jsx";
 import { Button, Skeleton, StateCard } from "@epicmkt/ui";
 import styles from "./BusinessResults.module.css";
@@ -55,7 +55,7 @@ export default function BusinessResults({ query = "", categoryId = null, filters
 
   if (isPending) {
     return (
-      <CardGrid aria-busy="true" compact={compact}>
+      <CardGrid aria-busy="true" compact={compact} tiles>
         {Array.from({ length: 8 }, (_, i) => (
           <li key={i}>
             <CardSkeleton />
@@ -89,10 +89,10 @@ export default function BusinessResults({ query = "", categoryId = null, filters
       <p className={styles.count} aria-live="polite">
         {total} {total === 1 ? "business" : "businesses"} found
       </p>
-      <CardGrid compact={compact}>
+      <CardGrid compact={compact} tiles>
         {items.map((business) => (
           <li key={business.id}>
-            <BusinessCard business={business} compact />
+            <StoreTileCard business={business} detailed />
           </li>
         ))}
         {isFetchingNextPage &&
