@@ -44,8 +44,8 @@ const download = async (u) => {
 
 const { data, error } = await db.from("item_image_embeddings").select("item_id,image_path").order("item_id").order("image_path").limit(maxPhotos);
 if (error) throw new Error(error.message);
-const photos = data.map((r) => ({ itemId: r.item_id, path: r.image_path, url: imageUrl(r.image_path, { cloudName, supabaseUrl: url, width: 512 }) })).filter((p) => p.url);
-console.log(`${photos.length} photos`);
+const photos = data.map((r) => ({ itemId: r.item_id, path: r.image_path, url: imageUrl(r.image_path, { cloudName, supabaseUrl: url, width: 512 }) })).filter((p) => p.url && !p.path.includes("#aug:"));
+console.log(`${photos.length} real photos, ${data.length - photos.length} augmented copies skipped`);
 const fetched = new Map();
 const reasons = new Map();
 let cursor = 0;
