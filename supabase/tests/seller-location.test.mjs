@@ -36,9 +36,14 @@ test("it never touches another seller's shop", async () => {
   assert.deepEqual(await row(ids.bizB), before);
 });
 
-test("pins outside Kenya, missing values and long addresses are refused", async () => {
-  for (const [lat, lng] of [[51.5, -0.12], [0, 20], [-6, 37], [0, 43], [null, 34], [0, null]]) {
+test("pins off the map, missing values and long addresses are refused; a pin anywhere on earth is allowed (0205)", async () => {
+  for (const [lat, lng] of [[91, 34], [0, 181], [-90.5, 0], [null, 34], [0, null]]) {
     await rejects(c, asA, `select seller_set_location($1, $2)`, [lat, lng], /invalid_location/);
+  }
+  for (const [lat, lng] of [[51.5, -0.12], [-6, 37], [41.88, -87.63]]) {
+    await move(asA, lat, lng, "Abroad");
+    const r = await row(ids.bizA);
+    assert.deepEqual([Number(r.lat), Number(r.lng)], [lat, lng]);
   }
   await rejects(c, asA, `select seller_set_location(0, 34, $1)`, ["x".repeat(201)], /invalid_address/);
   await rejects(c, asA, `select seller_set_location('NaN'::float8, 34)`, [], /invalid_location/);

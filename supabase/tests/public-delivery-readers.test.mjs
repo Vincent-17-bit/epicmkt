@@ -16,8 +16,8 @@ const read = (who) => tx(c, who, (k) => sql(k, `select id, delivery from public_
 for (const [name, who] of [["a visitor", { role: "anon" }], ["a signed-in user", { role: "authenticated", sub: ids.userB }], ["the owner", asA]]) {
   test(`${name} can read the shop list with delivery and overseas shipping`, async () => {
     const rows = await read(who);
-    assert.deepEqual(rows.find((r) => r.id === ids.bizA).delivery, { offers: true, overseas: { ships: true, countries: ["ZA", "IN"], note: "Courier only" } });
-    assert.deepEqual(rows.find((r) => r.id === ids.bizB).delivery, { offers: true });
+    assert.deepEqual(rows.find((r) => r.id === ids.bizA).delivery, { offers: true, country: "KE", overseas: { ships: true, countries: ["ZA", "IN"], note: "Courier only" } });
+    assert.deepEqual(rows.find((r) => r.id === ids.bizB).delivery, { offers: true, country: "KE" });
   });
 }
 

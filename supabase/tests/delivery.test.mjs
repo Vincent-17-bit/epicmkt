@@ -13,17 +13,18 @@ beforeEach(async () => {
 const set = (offers, who = asA) => tx(c, who, (k) => sql(k, `select seller_set_delivery($1::boolean) as r`, [offers]), { commit: true }).then((r) => r[0].r);
 const pub = async (id) => (await sql(c, `select delivery from public_businesses where id = $1`, [id]))[0]?.delivery;
 
+// The public object also carries the shop's home country (0203), which the shipping line needs; the fixtures are Kenyan shops.
 test("a shop that has not answered publishes no delivery, and the shared reader agrees", async () => {
-  assert.deepEqual(await pub(ids.bizA), { offers: false });
+  assert.deepEqual(await pub(ids.bizA), { offers: false, country: "KE" });
   assert.equal(deliveryInfo({ delivery: await pub(ids.bizA) }).offers, false);
 });
 
 test("a shop says it delivers or not, and the public object carries only that", async () => {
-  assert.deepEqual(await set(true), { offers: true });
-  assert.deepEqual(await pub(ids.bizA), { offers: true });
+  assert.deepEqual(await set(true), { offers: true, country: "KE" });
+  assert.deepEqual(await pub(ids.bizA), { offers: true, country: "KE" });
   assert.deepEqual(deliveryInfo({ delivery: await pub(ids.bizA) }), { offers: true });
-  assert.deepEqual(await set(false), { offers: false });
-  assert.deepEqual(await pub(ids.bizA), { offers: false });
+  assert.deepEqual(await set(false), { offers: false, country: "KE" });
+  assert.deepEqual(await pub(ids.bizA), { offers: false, country: "KE" });
 });
 
 test("the cost columns, the bands table and the old setters are gone", async () => {
@@ -37,12 +38,12 @@ test("the cost columns, the bands table and the old setters are gone", async () 
 
 test("a missing answer is refused and nothing is saved", async () => {
   await rejects(c, asA, `select seller_set_delivery(null::boolean)`, [], /invalid_offers/);
-  assert.deepEqual(await pub(ids.bizA), { offers: false });
+  assert.deepEqual(await pub(ids.bizA), { offers: false, country: "KE" });
 });
 
 test("a shop sets only its own, and anonymous callers cannot set anything", async () => {
   await set(true, asA);
-  assert.deepEqual(await pub(ids.bizB), { offers: false });
+  assert.deepEqual(await pub(ids.bizB), { offers: false, country: "KE" });
   await rejects(c, { role: "anon" }, `select seller_set_delivery(true)`, [], /permission denied|not_a_seller|42501/);
 });
 

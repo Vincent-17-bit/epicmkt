@@ -33,7 +33,8 @@
       "announcement",
       "returns_policy",
       "hero_video_path",
-      "country"
+      "country",
+      "currency"
     ],
     "public_flash_sales": [
       "id",
