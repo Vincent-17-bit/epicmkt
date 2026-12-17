@@ -1,11 +1,11 @@
 .page {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: 100%;
   max-width: 96rem;
   min-width: 0;
   margin: 0 auto;
-  padding: var(--space-2) var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-5);
   box-sizing: border-box;
 }
 
@@ -47,15 +47,21 @@
 
 @media (max-width: 47.99rem) {
   .head > .headActions {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     inline-size: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   .head > .headActions > * {
-    flex: 0 0 auto;
-    white-space: nowrap;
+    min-width: 0;
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .head > .headActions > .primary {
+    grid-column: 1 / -1;
+    font-size: var(--text-md);
   }
 }
 
@@ -145,11 +151,11 @@
 
 @media (max-width: 47.99rem) {
   .tracker {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: minmax(6.5rem, 1fr);
-    overflow-x: auto;
-    scrollbar-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tile {
+    padding: var(--space-2);
   }
 }
 
@@ -1043,6 +1049,5 @@
   .pick { min-height: var(--tap); }
 }
 @media (max-width: 47.99rem) {
-  .head > .headActions { flex-wrap: wrap; overflow-x: visible; }
-  .head > .headActions > * { flex: 0 1 auto; white-space: normal; }
+  .head > .headActions > * { white-space: normal; line-height: 1.2; }
 }
