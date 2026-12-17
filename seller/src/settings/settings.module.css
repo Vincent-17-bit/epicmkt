@@ -10,20 +10,14 @@
 }
 
 .nav {
-  position: sticky;
-  top: var(--header-h);
+  position: static;
   z-index: 5;
   display: flex;
   gap: var(--space-2);
   margin: 0 calc(-1 * var(--space-4));
+  flex-wrap: wrap;
   padding: var(--space-2) var(--space-4);
-  overflow-x: auto;
   background: var(--bg);
-  scrollbar-width: none;
-}
-
-.nav::-webkit-scrollbar {
-  display: none;
 }
 
 .nav a {

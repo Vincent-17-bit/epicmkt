@@ -30,7 +30,7 @@ function SignInSummary({ business }) {
       ) : (
         <div className={styles.notice} data-testid="signin-setup">
           <p className={styles.lead}>Make your sign-in your own.</p>
-          <p>We sent you a Seller ID and a temporary password so you could get in. To keep your account safe, do these two things below. After that you can sign in with your email and your own password.</p>
+          <p>You are using a temporary password. Do both steps below, then sign in with your email and your own password.</p>
           <ol className={styles.steps}>
             <li data-done={!needsEmail}>{needsEmail ? "Add and verify your email." : "Email added and verified."}</li>
             <li data-done={!needsPassword}>{needsPassword ? "Choose your own password." : "Password chosen by you."}</li>
@@ -38,7 +38,6 @@ function SignInSummary({ business }) {
         </div>
       )}
       <dl className={styles.facts}>
-        <div><dt>Seller ID</dt><dd data-testid="signin-seller-id">{business.sellerId}</dd></div>
         <div><dt>Sign-in email</dt><dd data-testid="signin-email">{business.loginEmailVerified ? business.loginEmail : "Not added yet"}</dd></div>
         <div>
           <dt>Password</dt>
