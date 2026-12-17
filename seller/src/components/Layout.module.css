@@ -15,6 +15,7 @@
   padding: var(--safe-top) max(var(--space-3), var(--safe-right)) 0 max(var(--space-3), var(--safe-left));
   background: var(--header-bg);
   border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
 }
 
 .brand {
@@ -34,6 +35,7 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border);
   border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--on-primary);
@@ -69,7 +71,9 @@
 
 .tools {
   display: flex;
-  gap: var(--space-1);
+  flex: none;
+  align-items: center;
+  gap: 2px;
 }
 
 .iconBtn {
@@ -81,7 +85,7 @@
   min-height: var(--tap);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -124,7 +128,8 @@
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
 }
@@ -190,11 +195,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   max-height: 70dvh;
-  padding: var(--space-3);
+  padding: var(--space-4) var(--space-3);
   overflow-y: auto;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-radius: 20px 20px 0 0;
   box-shadow: var(--shadow-2);
 }
 
@@ -226,9 +231,10 @@
   flex-direction: row;
   justify-content: flex-start;
   gap: var(--space-3);
-  min-height: var(--tap);
+  min-height: 3rem;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: var(--surface-2);
   color: var(--text);
   font-size: var(--text-sm);
@@ -237,6 +243,7 @@
 
 .moreLinks a[aria-current="page"] {
   box-shadow: none;
+  border-color: var(--primary);
   background: var(--primary-tint);
 }
 
@@ -282,6 +289,17 @@
 .reminder p {
   flex: 1 1 18rem;
   margin: 0;
+}
+
+/* The shop name has the room on a phone; the product name under it comes back on wider screens. */
+@media (max-width: 47.99rem) {
+  .app {
+    display: none;
+  }
+
+  .shop {
+    font-size: var(--text-md);
+  }
 }
 
 @media (max-width: 19.99rem) {
@@ -366,6 +384,7 @@
   }
 
   .moreLinks a {
+    border-color: transparent;
     background: transparent;
     color: var(--text-muted);
     font-weight: inherit;
