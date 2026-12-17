@@ -149,6 +149,7 @@ describe("hints re-rank", () => {
     expect(results.map((r) => r.id)).toEqual(["b", "a"]);
     expect(named("image_search_hints")).toHaveLength(1);
     expect(named("image_search_hints")[0][1].p_ids).toEqual(["a", "b"]);
+    expect(named("image_search_hints")[0][1].p_model).toBe(MODEL_KEY);
   });
   it("keeps the plain order when the hints call fails", async () => {
     rpc.mockReset();

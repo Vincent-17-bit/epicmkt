@@ -85,7 +85,7 @@ export default async function handler(req) {
     const tagBoost = boost("IMAGE_SEARCH_TAG_BOOST");
     if (!merged.length || (colorBoost === 0 && tagBoost === 0)) return reply({ results: merged });
     try {
-      const hints = parseHints(await rpc("image_search_hints", { p_embedding: `[${embedding.join(",")}]`, p_ids: merged.map((r) => r.id) }));
+      const hints = parseHints(await rpc("image_search_hints", { p_embedding: `[${embedding.join(",")}]`, p_ids: merged.map((r) => r.id), p_model: MODEL_KEY }));
       return reply({ results: rerank(merged, hints, { colors, colorBoost, tagBoost }) });
     } catch {
       return reply({ results: merged });
