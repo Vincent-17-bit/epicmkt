@@ -57,7 +57,7 @@ test("delivery: a shop cannot start offering it, can still say it does not, and 
   const shown = async () => (await sql(c, `select delivery from public_businesses where id = $1`, [ids.bizA]))[0].delivery;
   assert.equal((await shown()).offers, true);
   await off("standard", "delivery");
-  assert.deepEqual(await shown(), { offers: false });
+  assert.deepEqual(await shown(), { offers: false, country: "KE" });
   await assert.rejects(set(asA, true), /feature_off/);
   await set(asA, false);
   await set(asB, true);
