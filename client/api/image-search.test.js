@@ -4,6 +4,7 @@ vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async 
 
 import handler, { parseEmbedding, variantParam } from "./image-search.js";
 import { rpc } from "./_lib/supabase.js";
+import { MODEL_KEY } from "./_lib/model.js";
 
 const searches = () => rpc.mock.calls.filter(([name]) => name === "search_items_by_image");
 const vec = (n = 512, v = 1) => new Array(n).fill(v);
@@ -93,6 +94,11 @@ describe("handler", () => {
       delete process.env.IMAGE_SEARCH_MIN;
     }
   });
+  it("asks only for vectors of the configured model", async () => {
+    await handler(post({ embedding: vec() }));
+    expect(searches().at(-1)[1].p_model).toBe(MODEL_KEY);
+  });
+
   it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0", async () => {
     await handler(post({ embedding: vec() }));
     expect(searches().at(-1)[1].p_text_weight).toBe(0);
