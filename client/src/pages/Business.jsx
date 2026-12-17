@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet, parseStore, writeStore } from "@epicmkt/ui";
 import { distanceKm, shopUrl } from "@epicmkt/shared";
@@ -16,7 +16,6 @@ import { usePageMeta } from "../hooks/usePageMeta.js";
 import { visibleFields } from "@epicmkt/shared";
 import TemplateDetails from "../components/TemplateDetails.jsx";
 import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
-import ItemDetail from "../components/ItemDetail.jsx";
 import Pagination from "../components/Pagination.jsx";
 import Delivery, { FulfilmentChips } from "../components/item/Delivery.jsx";
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
@@ -102,38 +101,8 @@ export default function Business() {
   const store = useMemo(() => parseStore(searchParams), [searchParams]);
   const setStore = (next, { replace = false } = {}) => setSearchParams((prev) => writeStore(prev, next), { replace, state: { ...location.state, keepScroll: true } });
 
-  const openItem = (id) =>
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("item", id);
-        return next;
-      },
-      { state: { sheetFrom: "page" } }
-    );
-  const swapItem = (id) =>
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("item", id);
-        next.delete("v");
-        return next;
-      },
-      { replace: true, state: location.state }
-    );
-  const closeItem = () => {
-    if (location.state?.sheetFrom === "page") navigate(-1);
-    else
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          next.delete("item");
-          next.delete("v"); // the option choice belongs to the item
-          return next;
-        },
-        { replace: true }
-      );
-  };
+  // A product opens as a page of its own (/b/<store>/i/<item>), never as a sheet over this one.
+  const openItem = (id) => navigate(`/b/${slug}/i/${encodeURIComponent(id)}`);
 
   if (isError && !data && error?.name === "NotFoundError") return <NotFound />;
 
@@ -149,6 +118,9 @@ export default function Business() {
 
   const locateLabel =
     geo.status === "asking" ? "Finding you" : geo.status === "denied" || geo.status === "unsupported" ? "Choose your town to see distance" : "Show distance from me";
+
+  // Older links and shares use /b/<store>?item=<item>: they land on the item's own page.
+  if (itemId) return <Navigate replace to={`/b/${data.slug}/i/${encodeURIComponent(itemId)}${searchParams.get("v") ? `?v=${encodeURIComponent(searchParams.get("v"))}` : ""}`} />;
 
   return (
     <BusinessPage
@@ -192,8 +164,6 @@ export default function Business() {
       onStore={setStore}
       hitSection={hit}
       focusSection={sectionId}
-      focusItem={itemId}
-      crumbInert={Boolean(itemId)}
       breadcrumbs={<PageBreadcrumbs />}
       onContact={(business, type) => logContactEvent({ businessId: business.id, type })}
       onShare={() => setSharing(true)}
@@ -205,16 +175,6 @@ export default function Business() {
       renderCard={(svc, extra) => <StoreItemCard svc={svc} business={data} {...extra} />}
       onReport={() => { setReportItem(null); setReporting(true); }}
     >
-      {itemId && (
-        <ItemDetail
-          business={data}
-          itemId={itemId}
-          distanceKm={distance}
-          onClose={closeItem}
-          onSelect={swapItem}
-          onReport={() => { setReportItem(itemId); setReporting(true); }}
-        />
-      )}
       <ReportDialog business={data} item={reportItem ? { id: reportItem } : null} open={reporting} onClose={() => setReporting(false)} />
       <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} />
     </BusinessPage>

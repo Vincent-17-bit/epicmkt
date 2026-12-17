@@ -28,15 +28,6 @@ vi.mock("../components/FlashStrip.jsx", () => ({ default: () => null }));
 vi.mock("../components/TemplateDetails.jsx", () => ({ default: () => null }));
 vi.mock("../components/QrCode.jsx", () => ({ default: () => null }));
 vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => <nav aria-label="page trail" /> }));
-vi.mock("../components/ItemDetail.jsx", () => ({
-  default: ({ itemId, onClose, onSelect }) => (
-    <div role="dialog" aria-label="sheet">
-      <span>open:{itemId}</span>
-      <button onClick={() => onSelect("kids")}>swap</button>
-      <button onClick={onClose}>close</button>
-    </div>
-  )
-}));
 
 function Probe() {
   const { pathname, search, state } = useLocation();
@@ -64,33 +55,20 @@ const mount = (entries, index) =>
 
 const loc = () => screen.getByTestId("loc").textContent;
 
-describe("Business sheet history", () => {
-  it("pushes from a page card with sheetFrom, swaps by replace, closes with back", async () => {
+describe("Business items open as pages", () => {
+  it("a product card goes to the product's own page, and back returns to the store", async () => {
     const user = userEvent.setup();
     mount(["/", "/b/fade-kings"], 1);
     await user.click(await screen.findByRole("link", { name: /^Fade/ }));
-    expect(loc()).toBe('/b/fade-kings?item=fade|{"sheetFrom":"page"}');
-
-    await user.click(screen.getByText("swap"));
-    expect(loc()).toBe('/b/fade-kings?item=kids|{"sheetFrom":"page"}');
-
-    await user.click(screen.getByText("close"));
-    expect(loc()).toBe("/b/fade-kings|null");
-    await user.click(screen.getByText("back"));
-    expect(loc()).toBe("/|null");
-  });
-
-  it("closes a cold or cross-page open by replacing, never leaving the page", async () => {
-    const user = userEvent.setup();
-    mount(["/b/fade-kings?item=fade"], 0);
-    await user.click(await screen.findByText("close"));
-    expect(loc()).toBe("/b/fade-kings|null");
+    expect(loc()).toBe("/b/fade-kings/i/fade|null");
     expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByText("back"));
+    expect(loc()).toBe("/b/fade-kings|null");
   });
 
-  it("makes the page trail inert while the sheet is open", async () => {
-    mount(["/b/fade-kings?item=fade"], 0);
-    await screen.findByRole("dialog");
-    expect(screen.getByLabelText("page trail", { selector: "nav", hidden: true }).parentElement).toHaveAttribute("inert");
+  it("an older ?item= link lands on the product's page, keeping the chosen option", async () => {
+    mount(["/b/fade-kings?item=fade&v=grey.256"], 0);
+    await screen.findByTestId("loc");
+    await vi.waitFor(() => expect(loc()).toBe("/b/fade-kings/i/fade?v=grey.256|null"));
   });
 });
