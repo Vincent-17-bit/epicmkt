@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faBolt } from "@fortawesome/free-solid-svg-icons";
 import { useFlashStrip } from "../hooks/useFlashSales.js";
-import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 import { t } from "../i18n/index.js";
 import FlashSaleCard from "./FlashSaleCard.jsx";
@@ -27,7 +26,6 @@ function SeeAllTile({ to }) {
 
 function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null, categoryId = null, heat = true, heading = null }) {
   const { entries, isPending, isError, refetch } = useFlashStrip({ businessId, businessSlug, categoryId });
-  const desktop = useMediaQuery("(min-width: 1024px)");
   const online = useOnlineStatus();
   const seeAll = categoryId ? `/flash?category=${encodeURIComponent(categoryId)}` : "/flash";
 
@@ -52,7 +50,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
         ? Array.from({ length: 4 }, (_, index) => <FlashSkeleton key={index} />)
         : [
             ...entries.map((entry, index) => (
-              <FlashSaleCard key={entry.sale.id} entry={entry} size={desktop && index === 0 && heat ? "hero" : "standard"} priority={heat && index === 0} data-wide={desktop && index === 0 && heat ? "true" : undefined} />
+              <FlashSaleCard key={entry.sale.id} entry={entry} size="standard" priority={heat && index === 0} />
             )),
             ...(businessId ? [] : [<SeeAllTile key="all" to={seeAll} />])
           ]}
