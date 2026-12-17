@@ -1,5 +1,5 @@
-export const IMAGE_MODEL_ID = "Xenova/clip-vit-base-patch32";
-export const IMAGE_MODEL_DTYPE = "q8";
+export const IMAGE_MODEL_ID = "Xenova/mobileclip_s0";
+export const IMAGE_MODEL_DTYPE = "fp32";
 export const IMAGE_EMBEDDING_DIM = 512;
 
 export const modelKey = (id = IMAGE_MODEL_ID, dtype = IMAGE_MODEL_DTYPE) => `${id}:${dtype}`;
