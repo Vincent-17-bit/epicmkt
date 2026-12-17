@@ -53,7 +53,7 @@
   -webkit-line-clamp: 2;
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -93,7 +93,7 @@
 }
 
 .price {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -112,7 +112,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
   cursor: pointer;
   transition: background-color 120ms, color 120ms;
 }
@@ -136,17 +136,17 @@
   align-items: center;
   gap: 2px 8px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .muted {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .hint {
   color: var(--text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -169,7 +169,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -230,7 +230,7 @@
   background: #fff;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: start;
   cursor: pointer;
@@ -261,7 +261,7 @@
 }
 
 .caret {
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 button.action {
@@ -269,6 +269,6 @@ button.action {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }

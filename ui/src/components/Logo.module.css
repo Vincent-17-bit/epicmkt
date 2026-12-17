@@ -26,3 +26,9 @@
   font-weight: 500;
   opacity: 0.75;
 }
+
+/* Follows the root size, so the mark keeps its proportion to the name on big screens. */
+.mark {
+  width: var(--mark);
+  height: var(--mark);
+}

@@ -231,6 +231,35 @@
   }
 }
 
+/* Big screens (TVs, 2K and 4K monitors): scale the whole interface with the screen, so text, cards and buttons stay
+   a comfortable size from across a room instead of shrinking to a small strip. Everything is sized in rem, so one
+   step here scales it all. The breakpoints above stay keyed to the browser's own 16px, not to this step. */
+@media (min-width: 110rem) {
+  :root {
+    font-size: 112.5%;
+    --bar-h: 4rem;
+    --tap: 2.75rem;
+  }
+}
+
+@media (min-width: 150rem) {
+  :root {
+    font-size: 137.5%;
+  }
+}
+
+@media (min-width: 190rem) {
+  :root {
+    font-size: 168.75%;
+  }
+}
+
+@media (min-width: 235rem) {
+  :root {
+    font-size: 200%;
+  }
+}
+
 /* A compact scale for dense flows (the seller application): smaller type and tighter spacing. Put
    data-density="compact" on the flow's root and everything inside reads these. Tap targets stay at 44px. */
 [data-density="compact"] {

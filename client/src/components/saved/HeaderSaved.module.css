@@ -54,7 +54,7 @@
   box-shadow: 0 0 0 2px var(--header-bg);
   background: var(--saved);
   color: var(--on-saved);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   line-height: 18px;
   text-align: center;

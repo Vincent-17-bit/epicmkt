@@ -90,7 +90,7 @@
 .counts {
   margin: 2px 0 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -185,7 +185,7 @@
   padding: 8px calc(16px + var(--safe-left));
   background: var(--status-warn-bg);
   color: var(--status-warn-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -222,7 +222,7 @@
 .note {
   margin: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .empty {
