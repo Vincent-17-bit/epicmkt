@@ -1,15 +1,74 @@
+/* One page rhythm for every seller screen: 16 px side margins on a phone, 16 px between blocks, the same title and subtitle. */
 .page {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: 100%;
   max-width: 64rem;
+  min-width: 0;
   margin: 0 auto;
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
-.pageHead h1 {
+.page > * {
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    padding: var(--space-5) var(--space-5) var(--space-7);
+  }
+}
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pageHeadText {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.pageHead h1,
+.pageHeadText h1 {
   margin: 0;
   font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.pageSub {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 47.99rem) {
+  .pageHead {
+    align-items: stretch;
+  }
+
+  .pageActions {
+    flex: 1 1 100%;
+  }
+
+  .pageActions > * {
+    flex: 1 1 auto;
+  }
 }
 
 .muted {
@@ -18,44 +77,21 @@
 }
 
 .intro {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
+  margin: 0;
 }
 
 .introText {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.introText[data-open="true"] {
-  display: block;
-  overflow: visible;
-}
-
-.introMore {
-  min-height: 2rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--link);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--link-underline);
-  cursor: pointer;
+  line-height: 1.5;
+  max-width: 44rem;
 }
 
 .card {
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -66,7 +102,9 @@
 .card > h2,
 .card > header > h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .btn {
@@ -77,7 +115,7 @@
   min-height: var(--tap);
   padding: 0 var(--space-4);
   border: 1px solid var(--primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--on-primary);
   font: inherit;
@@ -127,7 +165,7 @@
   min-height: var(--tap);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -204,28 +242,69 @@ textarea.input {
   font-weight: 600;
 }
 
+/* Segmented control: a row of options that always fits the screen, sharing the width evenly. */
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.segments > * {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segments > [aria-pressed="true"],
+.segments > [aria-selected="true"],
+.segments > [aria-current="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.empty h2,
+.empty p {
+  margin: 0;
+}
+
+.empty h2 {
+  font-size: var(--text-md);
+}
+
+.empty p {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
 @media (max-width: 47.99rem) {
-  .chips {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--space-4));
-    padding-inline: var(--space-4);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .chips::-webkit-scrollbar {
-    display: none;
-  }
-
   .chip {
-    flex: none;
     min-height: 2.5rem;
     padding: 0 var(--space-3);
-    white-space: nowrap;
-  }
-
-  .card {
-    padding: var(--space-3);
   }
 }
 
@@ -238,5 +317,4 @@ textarea.input {
 /* touch targets */
 @media (pointer: coarse) {
   .chip { min-height: var(--tap); }
-  .introMore { min-height: var(--tap); padding-inline: var(--space-2); }
 }
