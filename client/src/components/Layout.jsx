@@ -19,6 +19,7 @@ import { useSavedDrawer } from "./saved/useSavedDrawer.js";
 import NeonStrip from "./season/NeonStrip.jsx";
 import SeasonAmbient from "./season/SeasonAmbient.jsx";
 import { SeasonRibbon } from "./season/SeasonBand.jsx";
+import { watchStoreLinks } from "../lib/prefetchStore.js";
 import styles from "./Layout.module.css";
 
 const SavedDrawer = lazy(loadSavedDrawer);
@@ -38,6 +39,7 @@ export default function Layout() {
   const behind = layered ? { inert: "", "aria-hidden": true } : {};
 
   useRouteSeo();
+  useEffect(() => watchStoreLinks(), []);
 
   useEffect(() => {
     useGeoStore.getState().restore();

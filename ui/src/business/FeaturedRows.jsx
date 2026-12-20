@@ -39,7 +39,7 @@ export default function FeaturedRows({ rows, renderCard, onSeeAll, disabled, arr
             </header>
             <Scroller label={row.title.toLowerCase()}>
               {row.items.map((svc) => (
-                <div key={svc.id} className={styles.slot}>{renderCard(svc, row.id === "new" ? { ribbon: arrivalLabel } : {})}</div>
+                <div key={svc.id} className={styles.slot}>{renderCard(svc, row.id === "new" ? { ribbon: arrivalLabel, minimal: true } : { minimal: true })}</div>
               ))}
             </Scroller>
           </section>

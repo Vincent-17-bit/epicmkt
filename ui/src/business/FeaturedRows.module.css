@@ -7,7 +7,7 @@
 /* Each row is a panel of its own, tinted by its accent, with a little air above and below it. */
 .row {
   --accent: #e11d1d;
-  --cell: 7.75rem;
+  --cell: 6.5rem;
   --scroll-gap: var(--space-2);
   --tile-pad: clamp(5px, 3.6cqw, 9px);
   --tile-media-ratio: 5 / 4;
@@ -95,13 +95,13 @@
 
 @container biz (min-width: 45rem) {
   .row {
-    --cell: 9rem;
+    --cell: 7.5rem;
     padding: var(--space-3);
   }
 }
 
 @container biz (min-width: 80rem) {
   .row {
-    --cell: 9.75rem;
+    --cell: 8rem;
   }
 }
