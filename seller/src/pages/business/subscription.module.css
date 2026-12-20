@@ -154,6 +154,7 @@
 .choose,
 .ways {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-3);
   min-width: 0;
@@ -592,4 +593,27 @@
 .payOther[open] {
   display: grid;
   gap: var(--space-3);
+}
+
+/* Narrow phones (320 px): the Paybill rows stack, and the month and plan cards keep each price on one line. */
+@media (max-width: 30rem) {
+  .pay > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .month,
+  .planPick {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .month > :first-child,
+  .planPick > :first-child {
+    padding-right: 1.5rem;
+  }
+
+  .monthPrice {
+    font-size: var(--text-md);
+    white-space: nowrap;
+  }
 }

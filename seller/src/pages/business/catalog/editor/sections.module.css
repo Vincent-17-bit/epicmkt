@@ -7,7 +7,7 @@
 .count { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .hint { margin: 0; font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; }
 .example { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--text); background: var(--surface-2); border-inline-start: 3px solid var(--primary); border-radius: var(--radius-sm); }
-.exampleTag { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); }
+.exampleTag { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--link); }
 .legend { padding: 0; margin-block-end: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text); }
 .problem { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--danger-text); }
 
@@ -27,7 +27,7 @@
 .tool:disabled { opacity: 0.4; cursor: default; }
 .tool:focus-visible, .toolDanger:focus-visible, .add:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .addWrap { display: grid; justify-items: start; gap: var(--space-1); }
-.add { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--primary); background: var(--primary-tint); border: 1px dashed var(--primary); border-radius: var(--radius-pill); cursor: pointer; }
+.add { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--link); background: var(--primary-tint); border: 1px dashed var(--primary); border-radius: var(--radius-pill); cursor: pointer; }
 .add:disabled { opacity: 0.5; cursor: default; }
 .brandBanner { display: grid; gap: var(--space-2); margin-block: var(--space-2); }
 .bannerRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
@@ -59,7 +59,7 @@
 .mode:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .mode[data-on] { background: var(--primary-tint); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .mode[data-off] { opacity: 0.55; cursor: not-allowed; }
-.modeIcon { margin-block-start: 2px; font-size: 1.1rem; color: var(--primary); }
+.modeIcon { margin-block-start: 2px; font-size: 1.1rem; color: var(--link); }
 .modeText { display: grid; gap: 2px; min-width: 0; }
 .modeText strong { font-size: var(--text-sm); color: var(--text); }
 .modeText span { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
