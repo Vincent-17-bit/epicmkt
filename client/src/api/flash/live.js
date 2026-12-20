@@ -754,9 +754,9 @@ export async function getBusinessLite(ref, origin = null) {
 }
 
 export async function getBusiness(ref, origin = null) {
-  await usdReady();
+  // The shop row, the categories and the USD rate are all independent, so they are read together, not one after another.
   categoriesCache ??= getCategories();
-  const row = await findBusiness(ref);
+  const [row] = await Promise.all([findBusiness(ref), usdReady()]);
   if (!row) throw new NotFoundError("Business not found");
   const itemsRead = supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
   const lowsRead = itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id)));

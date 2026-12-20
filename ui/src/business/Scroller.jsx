@@ -25,7 +25,7 @@ export default function Scroller({ children, label, className = "" }) {
     return () => watch.disconnect();
   }, [measure, count]);
 
-  const page = (dir) => () => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.85, behavior: "auto" });
+  const page = (dir) => () => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.85, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   const keys = (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;

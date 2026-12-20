@@ -38,9 +38,10 @@ describe("featured rows", () => {
     expect(rows.find((r) => r.id === "new").items.map((s) => s.id)).toEqual(["b", "c", "a"]);
   });
 
-  it("shows New arrivals for even one new item, and hides Popular under 3", () => {
+  it("shows New arrivals for even one new item, and Popular from two viewed products", () => {
     const few = [item("a", { views: 9, createdAt: day(1) }), item("b", { views: 8, createdAt: day(2) }), item("c", { views: 0, createdAt: day(60) })];
-    expect(featuredRows(few, NOW).map((r) => r.id)).toEqual(["new"]);
+    expect(featuredRows(few, NOW).map((r) => r.id)).toEqual(["new", "popular"]);
+    expect(featuredRows([item("a", { views: 9, createdAt: day(1) }), item("b", { views: 0, createdAt: day(60) }), item("c", { views: 0, createdAt: day(70) })], NOW).map((r) => r.id)).toEqual(["new"]);
     const one = [item("a", { createdAt: day(1) }), item("b", { createdAt: day(60) }), item("c", { createdAt: day(70) })];
     expect(featuredRows(one, NOW).map((r) => [r.id, r.items.length])).toEqual([["new", 1]]);
   });

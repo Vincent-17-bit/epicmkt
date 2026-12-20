@@ -121,8 +121,8 @@ export default function Services({ services: all, count, hitSection, focusSectio
 
   return (
     <section className={styles.shop} id="services" aria-labelledby="services-title">
+      <FeaturedRows rows={rows} renderCard={card} disabled={preview} arrivalLabel={ARRIVAL} onSeeAll={(id) => change({ ...EMPTY_FILTERS, dept: filters.dept, fresh: id === "new", sort: id === "popular" ? "popular" : "newest" })} />
       <div className={styles.results}>
-        <FeaturedRows rows={rows} renderCard={card} disabled={preview} arrivalLabel={ARRIVAL} onSeeAll={(id) => change({ ...EMPTY_FILTERS, dept: filters.dept, fresh: id === "new", sort: "newest" })} />
         <header className={styles.head} ref={headRef}>
           <h2 id="services-title" className={styles.title}>{`All products (${filters.dept ? scoped.length : total})`}</h2>
           {canFilter && (
