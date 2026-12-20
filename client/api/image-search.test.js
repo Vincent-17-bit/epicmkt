@@ -80,16 +80,16 @@ describe("handler", () => {
     expect(variantParam(5)).toBeNull();
     expect(variantParam("")).toBeNull();
   });
-  it("drops weak matches with a floor of 0.7 unless IMAGE_SEARCH_MIN overrides it", async () => {
+  it("drops weak matches with a floor of 0.725 unless IMAGE_SEARCH_MIN overrides it", async () => {
     await handler(post({ embedding: vec() }));
-    expect(searches().at(-1)[1].p_min).toBe(0.7);
+    expect(searches().at(-1)[1].p_min).toBe(0.725);
     process.env.IMAGE_SEARCH_MIN = "0.8";
     try {
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_min).toBe(0.8);
       process.env.IMAGE_SEARCH_MIN = "nonsense";
       await handler(post({ embedding: vec() }));
-      expect(searches().at(-1)[1].p_min).toBe(0.7);
+      expect(searches().at(-1)[1].p_min).toBe(0.725);
     } finally {
       delete process.env.IMAGE_SEARCH_MIN;
     }
@@ -99,14 +99,17 @@ describe("handler", () => {
     expect(searches().at(-1)[1].p_model).toBe(MODEL_KEY);
   });
 
-  it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0", async () => {
+  it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0.5", async () => {
     await handler(post({ embedding: vec() }));
-    expect(searches().at(-1)[1].p_text_weight).toBe(0);
+    expect(searches().at(-1)[1].p_text_weight).toBe(0.5);
     process.env.IMAGE_SEARCH_TEXT_WEIGHT = "0.3";
     try {
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_text_weight).toBe(0.3);
       process.env.IMAGE_SEARCH_TEXT_WEIGHT = "5";
+      await handler(post({ embedding: vec() }));
+      expect(searches().at(-1)[1].p_text_weight).toBe(0.5);
+      process.env.IMAGE_SEARCH_TEXT_WEIGHT = "0";
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_text_weight).toBe(0);
     } finally {

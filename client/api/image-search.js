@@ -9,12 +9,12 @@ const DIM = 512;
 const MAX_CROPS = 5;
 const floor = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MIN : undefined);
-  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.7;
+  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.725;
 };
 
 const textWeight = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_TEXT_WEIGHT : undefined);
-  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0;
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0.5;
 };
 
 const typeBoost = () => {
