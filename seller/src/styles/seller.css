@@ -1,15 +1,17 @@
 /* Seller tokens and appearance preferences. */
 :root,
 [data-theme="light"] {
-  --ok-bg: #e7f6ec;
-  --ok-text: #14532d;
-  --ok-border: #86d1a0;
-  --warn-bg: #fff4d6;
-  --warn-text: #6b4200;
-  --warn-border: #f0c261;
-  --danger-bg: #fde8e8;
-  --danger-text: #8a1c1c;
-  --danger-border: #f0a3a3;
+  /* Status colours are the storefront's own: ok, warn (the flash-sale orange) and bad come from ui/tokens.css, so a message looks the same
+     on the seller portal as it does to shoppers, in both themes. */
+  --ok-bg: var(--status-ok-bg);
+  --ok-text: var(--status-ok-fg);
+  --ok-border: color-mix(in srgb, var(--status-ok-dot) 45%, var(--surface, transparent));
+  --warn-bg: var(--flash-save-bg);
+  --warn-text: var(--status-warn-text);
+  --warn-border: color-mix(in srgb, var(--status-warn) 50%, var(--surface, transparent));
+  --danger-bg: var(--status-bad-bg);
+  --danger-text: var(--status-bad-fg);
+  --danger-border: var(--status-bad-border);
   --info-bg: #e6f5ff;
   --info-text: #0b3a5a;
   --info-border: #8fd0f7;
@@ -19,20 +21,24 @@
   --media-scrim: rgb(0 0 0 / 0.55);
   --media-label-bg: rgb(0 0 0 / 0.6);
   --on-media: #ffffff;
-  --danger-solid: #b91c1c;
+  /* The storefront's "New arrival" red, for count badges and flags. White text on it. */
+  --alert-solid: #ff0000;
+  --alert-on: #ffffff;
+  --danger-solid: var(--status-bad-fg);
   --track: #e5e7eb;
 }
 
 [data-theme="dark"] {
-  --ok-bg: #12301d;
-  --ok-text: #b7f0c9;
-  --ok-border: #2f6b45;
-  --warn-bg: #3a2c0c;
-  --warn-text: #ffe3a1;
-  --warn-border: #7a5a14;
-  --danger-bg: #3d1717;
-  --danger-text: #ffc9c9;
-  --danger-border: #7d2f2f;
+  /* Same names as the light block: the values come from the storefront's tokens, which switch with the theme. */
+  --ok-bg: var(--status-ok-bg);
+  --ok-text: var(--status-ok-fg);
+  --ok-border: color-mix(in srgb, var(--status-ok-dot) 45%, var(--surface, transparent));
+  --warn-bg: var(--flash-save-bg);
+  --warn-text: var(--status-warn-text);
+  --warn-border: color-mix(in srgb, var(--status-warn) 50%, var(--surface, transparent));
+  --danger-bg: var(--status-bad-bg);
+  --danger-text: var(--status-bad-fg);
+  --danger-border: var(--status-bad-border);
   --info-bg: #0e2a3c;
   --info-text: #bfe6ff;
   --info-border: #1f5f87;
@@ -42,7 +48,9 @@
   --media-scrim: rgb(0 0 0 / 0.55);
   --media-label-bg: rgb(0 0 0 / 0.6);
   --on-media: #ffffff;
-  --danger-solid: #ef4444;
+  --alert-solid: #ff0000;
+  --alert-on: #ffffff;
+  --danger-solid: var(--status-bad);
   --track: #2a2a2a;
 }
 

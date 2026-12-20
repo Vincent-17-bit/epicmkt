@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPaperclip } from "@fortawesome/free-solid-svg-icons";
 import { PROOF_ACCEPT, PROOF_MAX_FILES, checkProofBatch } from "@epicmkt/shared";
 import { formatDateTime } from "@epicmkt/shared/billing";
 import * as api from "../api/index.js";
@@ -89,10 +91,6 @@ export function ReplyBox({ id, onSend, label = "Your reply" }) {
     <form onSubmit={send} noValidate className={`${ui.field} ${styles.reply}`}>
       <label className={ui.label} htmlFor={`msg-${id}`}>{label}</label>
       <textarea id={`msg-${id}`} className={ui.input} value={text} rows={3} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-invalid={error ? true : undefined} />
-      <div>
-        <input ref={input} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} data-testid={`msg-file-${id}`} />
-        <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => input.current?.click()} disabled={busy || files.length >= PROOF_MAX_FILES}>Attach a file (JPG, PNG, WebP or PDF, up to 8 MB)</button>
-      </div>
       {files.length > 0 && (
         <ul className={styles.files} aria-label="Files to send">
           {files.map((f, i) => (
@@ -104,7 +102,12 @@ export function ReplyBox({ id, onSend, label = "Your reply" }) {
         </ul>
       )}
       {error && <p className={ui.error} role="alert">{error}</p>}
-      <button type="submit" className={ui.btn} disabled={busy} style={{ justifySelf: "start" }}>{busy ? "Sending" : "Send reply"}</button>
+      <div className={styles.bar}>
+        <input ref={input} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} data-testid={`msg-file-${id}`} />
+        <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={busy || files.length >= PROOF_MAX_FILES}><FontAwesomeIcon icon={faPaperclip} aria-hidden="true" /> Attach a file</button>
+        <button type="submit" className={styles.send} disabled={busy}>{busy ? "Sending" : "Send reply"}</button>
+      </div>
+      <p className={styles.hint}>Files can be JPG, PNG, WebP or PDF, up to 8 MB each.</p>
     </form>
   );
 }

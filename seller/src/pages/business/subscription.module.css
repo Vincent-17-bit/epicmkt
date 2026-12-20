@@ -1,58 +1,69 @@
-/* Where the subscription stands: one card with a tone (ok, warning, danger, info). */
+/* Where the subscription stands: one compact card. The tone (ok, warning, danger, info) colours the left edge, the icon, the pill and the
+   days-left bar, using the same status colours shoppers see on the storefront. */
 .status {
-  gap: var(--space-3);
-  border-top: 4px solid var(--ok-border);
+  --tone-solid: var(--status-ok-dot);
+  --tone-bg: var(--ok-bg);
+  --tone-fg: var(--ok-text);
+  --tone-edge: var(--ok-border);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 0;
+  box-shadow: inset 4px 0 0 var(--tone-solid);
 }
 
-.status[data-tone="warning"] { border-top-color: var(--warn-border); }
-.status[data-tone="danger"] { border-top-color: var(--danger-border); }
-.status[data-tone="info"] { border-top-color: var(--info-border); }
+.status[data-tone="warning"] { --tone-solid: var(--status-warn); --tone-bg: var(--warn-bg); --tone-fg: var(--warn-text); --tone-edge: var(--warn-border); }
+.status[data-tone="danger"] { --tone-solid: var(--status-bad); --tone-bg: var(--danger-bg); --tone-fg: var(--danger-text); --tone-edge: var(--danger-border); }
+.status[data-tone="info"] { --tone-solid: var(--primary); --tone-bg: var(--info-bg); --tone-fg: var(--info-text); --tone-edge: var(--info-border); }
 
 .statusIcon,
 .statePill {
-  background: var(--ok-bg);
-  color: var(--ok-text);
-  border-color: var(--ok-border);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  border-color: var(--tone-edge);
 }
-
-.status[data-tone="warning"] :is(.statusIcon, .statePill) { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
-.status[data-tone="danger"] :is(.statusIcon, .statePill) { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
-.status[data-tone="info"] :is(.statusIcon, .statePill) { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
 
 .statusHead {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .statusIcon {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--tone-edge);
   border-radius: 50%;
-  font-size: 1.25rem;
+  font-size: var(--text-sm);
+}
+
+.statePill {
+  align-self: start;
 }
 
 .statusText {
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
 }
 
 .statusText h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   line-height: 1.25;
 }
 
 .statusText p {
   margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .meter {
-  height: 0.5rem;
+  height: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--surface-3);
   overflow: hidden;
@@ -62,46 +73,34 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--ok-border);
-}
-
-.status[data-tone="warning"] .meter > span {
-  background: var(--warn-border);
+  background: var(--tone-solid);
 }
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--space-3) var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
   margin: 0;
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
 
 .facts dt {
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .facts dd {
   margin: 0;
+  font-size: var(--text-sm);
   font-weight: 700;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-/* Phones: the state pill goes under the headline so the headline keeps the width. */
-@media (max-width: 40rem) {
-  .statusHead {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .statePill {
-    grid-column: 2;
-    justify-self: start;
-  }
-
+@media (min-width: 40rem) {
   .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

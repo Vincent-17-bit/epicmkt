@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPaperclip } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROOF_ACCEPT, PROOF_MAX_FILES, REPLY_MAX, REPLY_MIN, checkProofBatch, checkReply, groupThreads, receiptOf } from "@epicmkt/shared";
@@ -82,17 +84,18 @@ export function ReplyForm({ q, onDone }) {
     <form onSubmit={send} noValidate className={ui.field}>
       <label className={ui.label} htmlFor={`reply-${q.id}`}>Your reply</label>
       <textarea
-        id={`reply-${q.id}`} className={ui.input} value={text} onChange={(e) => setText(e.target.value)} rows={4}
+        id={`reply-${q.id}`} className={ui.input} value={text} onChange={(e) => setText(e.target.value)} rows={3}
         aria-invalid={error ? true : undefined} aria-describedby={`count-${q.id}${error ? ` err-${q.id}` : ""}`}
       />
       <span id={`count-${q.id}`} className={styles.count} data-bad={bad} aria-live="polite">{len} / {REPLY_MAX} characters (at least {REPLY_MIN})</span>
-      <div>
-        <input ref={input} id={`file-${q.id}`} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} />
-        <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => input.current?.click()} disabled={files.length >= PROOF_MAX_FILES || busy}>Add proof (JPG, PNG, WebP or PDF, up to 8 MB)</button>
-      </div>
       <FileList files={files} onRemove={(i) => setFiles(files.filter((_, k) => k !== i))} />
       {error && <p id={`err-${q.id}`} className={ui.error} role="alert">{error}</p>}
-      <button type="submit" className={ui.btn} disabled={busy} style={{ justifySelf: "start" }}>{busy ? (files.length ? "Checking files" : "Sending") : "Send reply"}</button>
+      <div className={styles.bar}>
+        <input ref={input} id={`file-${q.id}`} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} />
+        <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={files.length >= PROOF_MAX_FILES || busy}><FontAwesomeIcon icon={faPaperclip} aria-hidden="true" /> Add proof</button>
+        <button type="submit" className={styles.send} disabled={busy}>{busy ? (files.length ? "Checking files" : "Sending") : "Send reply"}</button>
+      </div>
+      <p className={styles.hint}>Proof can be JPG, PNG, WebP or PDF, up to 8 MB each.</p>
     </form>
   );
 }
@@ -138,7 +141,7 @@ export default function Questions() {
     <div className={ui.page}>
       <div className={ui.pageHead}>
         <h1>Questions from EpicMKT</h1>
-        <Intro>Answer in plain text. You can attach up to 3 proof files. EpicMKT staff can open them; you cannot download them again.</Intro>
+        <Intro>Answer in plain text and attach up to 3 proof files. Staff can open them; you cannot download them again.</Intro>
       </div>
       {threads.length > 0 && (
         <ul className={styles.list} aria-label="Conversations">
@@ -157,14 +160,14 @@ export default function Questions() {
             const s = STATUS[q.status] ?? STATUS.open;
             const overdue = q.status === "open" && q.dueAt && new Date(q.dueAt) < now();
             return (
-              <li key={q.id} className={styles.q} data-testid="question" data-status={q.status}>
+              <li key={q.id} className={styles.q} data-testid="question" data-status={q.status} data-overdue={overdue || undefined}>
                 <div className={styles.meta}>
                   <span className={`${ui.pill} ${ui[s.tone]}`}>{s.label}</span>
                   {q.dueAt && <span className={overdue ? styles.overdue : undefined}>{overdue ? "Overdue: " : "Due "}{formatDateTime(q.dueAt)}</span>}
                 </div>
                 <h2>{q.message}</h2>
                 {(q.item || q.faq) && (
-                  <p style={{ margin: 0 }} className={styles.meta}>
+                  <p className={styles.about}>
                     About {q.item ? "item" : "FAQ"}:{" "}
                     {q.item ? <Link className={ui.link} to={`/business/items/${q.item.id}`}>{q.item.name}</Link> : <Link className={ui.link} to={`/business/faqs?focus=${q.faq.id}`}>{q.faq.question}</Link>}
                   </p>
