@@ -988,7 +988,16 @@ describe("item editor sections", () => {
     await user.click(within(dialog).getByRole("button", { name: "Add custom row" }));
     await user.type(within(dialog).getAllByLabelText("Label")[2], "weight");
     expect(quick.getByRole("button", { name: "Weight" })).toBeDisabled();
-    expect(within(dialog).getByText("3 of 100")).toBeInTheDocument();
+    expect(within(dialog).getByText("3 of 10")).toBeInTheDocument();
+  });
+
+  it("stops custom specification rows at ten", async () => {
+    const user = userEvent.setup();
+    const dialog = await openForm(user);
+    const add = within(dialog).getByRole("button", { name: "Add custom row" });
+    for (let i = 0; i < 10; i++) await user.click(add);
+    expect(within(dialog).getByText("10 of 10")).toBeInTheDocument();
+    expect(add).toBeDisabled();
   });
 
   it("counts highlights and moves them up and down", async () => {
