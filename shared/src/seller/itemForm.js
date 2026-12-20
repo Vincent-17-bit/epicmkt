@@ -12,8 +12,8 @@ const money = (raw) => {
   return value > 9999999999.99 ? { error: true } : { value };
 };
 
-// Sellers can write as many facts as they need (migration 0137): the limits are only there to stop abuse, not to make anyone shorten.
-export const PLAIN_SPEC_ROWS = 100;
+// Custom rows a seller adds by hand are capped at PLAIN_SPEC_ROWS (10) per item; SPEC_LIMITS.rows is the stored ceiling for all rows (typed, FAQ and info rows included), so existing items with more keep saving.
+export const PLAIN_SPEC_ROWS = 10;
 export const SPEC_LIMITS = { rows: 200, label: 100, value: 2000 };
 export const SPEC_GROUPS = ["Features & Specs", "Measurements", "Additional details", "User guide", "Item details"];
 export const SPEC_DEFAULT_GROUP = SPEC_GROUPS[0];

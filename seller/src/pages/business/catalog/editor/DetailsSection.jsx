@@ -110,17 +110,12 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
           )}
           <div className={styles.subBlock} data-area="highlights">
             <h3 className={styles.subTitle}>About this item</h3>
-            <p className={styles.hint}>Short selling points, shown as a list near the top of the item page. Give each a bold lead if you like.</p>
-            <div className={styles.example}>
-              <span className={styles.exampleTag}>Example</span>
-              <span>Lead: <em>Freshness guaranteed</em> · Text: <em>Baked every morning and packed at once to stay soft.</em></span>
-              <span>Buyers see: <strong>【Freshness guaranteed】</strong>: Baked every morning and packed at once to stay soft.</span>
-              <span className={styles.exampleNote}>No need to type bullets, brackets or colons; we add them.</span>
-            </div>
+            <p className={styles.hint}>Short selling points near the top of the item page. A bold lead is optional.</p>
+            <p className={styles.eg}>For example: <strong>Freshness guaranteed</strong> Baked every morning and packed at once to stay soft. We add the bullets for you.</p>
             <RowList
               noun={{ key: "hl", label: "Highlight", name: "highlight" }} rows={form.highlights} max={hl.rows} onChange={(v) => patch("highlights", v)} focusOn={focusOn}
               blank={{ title: "", text: "" }} focusFirst={(n) => `hl-${n}-title`} addLabel="Add highlight" addKey="add-highlight" icon={faListCheck}
-              empty={{ title: "No highlights yet", body: `Add up to ${hl.rows} short points, like "Free delivery in Kisumu" or "Made with real butter".` }}
+              empty={{ title: "No highlights yet", body: `Add up to ${hl.rows} short points.` }}
               error={errors.highlightsCount} errorKey="highlightsCount"
               renderRow={(h, i, edit) => (
                 <>
@@ -131,7 +126,7 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
             />
           </div>
 
-          {(type?.worksWith || (page.worksWith && (page.worksWith.partner || page.worksWith.fits?.length))) && (
+          {(type?.worksWith || (page.worksWith && (page.worksWith.partner || page.worksWith.fits?.length > 0))) && (
             <WorksWithEditor value={page.worksWith} onChange={(v) => setPage("worksWith", v)} partners={type?.worksWith?.partners ?? []} errors={errors.worksWith} focusOn={focusOn} />
           )}
 
@@ -139,7 +134,7 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
 
           <div className={styles.subBlock} data-area="specs">
             <h3 className={styles.subTitle}>Specifications</h3>
-            <p className={styles.hint}>Facts buyers check before they buy: size, weight, material, what it fits. Tap a suggestion or add your own row; write as much as you need. The <strong>group</strong> decides where the fact shows on the item page (Features & Specs, Measurements, Additional details, User guide or Item details).</p>
+            <p className={styles.hint}>Facts buyers check before they buy, like size, weight or material. Tap a suggestion or add up to {PLAIN_SPEC_ROWS} custom rows. The <strong>group</strong> sets where each fact shows on the item page.</p>
             <SpecQuickAdd form={form} typeName={type?.name ?? ""} category={category} used={used} full={specsFull} onAdd={addSpec} />
             {moved && <p className={styles.notice} role="status">{moved}</p>}
             <RowList
@@ -179,13 +174,8 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
 
           <div className={styles.subBlock} data-area="includes">
             <h3 className={styles.subTitle}>What is included</h3>
-            <p className={styles.hint}>Everything that comes with one purchase or booking, one line each. Give each a short name; details and a picture are optional, but a picture always needs a name.</p>
-            <div className={styles.example}>
-              <span className={styles.exampleTag}>Example</span>
-              <span>Name: <em>Remote control</em> · Details: <em>Batteries not included</em> · Picture: optional</span>
-              <span>Buyers see the name in bold: <strong>● Remote control:</strong> Batteries not included. With a picture, the name sits under it.</span>
-              <span className={styles.exampleNote}>No need to type bullets, colons or bold; we add them.</span>
-            </div>
+            <p className={styles.hint}>Everything that comes with one purchase or booking. Each needs a short name; details and a picture are optional.</p>
+            <p className={styles.eg}>For example: <strong>Remote control</strong> Batteries not included. We add the bullets for you.</p>
             <RowList
               noun={{ key: "inc", label: "Included item", name: "included item" }} rows={incRows} max={inc.rows} onChange={setIncludes} focusOn={focusOn}
               blank={{ text: "", photo: null }} focusFirst={(n) => `inc-${n}`} addLabel="Add included item" addKey="add-include" icon={faBoxOpen}
