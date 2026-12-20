@@ -212,6 +212,12 @@
   padding-inline: var(--space-5);
 }
 
+.followBtn.followBtn {
+  min-height: 2rem;
+  padding-inline: var(--space-4);
+  font-size: var(--text-sm);
+}
+
 .followBtn:disabled {
   opacity: 1;
   cursor: default;

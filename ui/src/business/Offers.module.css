@@ -584,3 +584,53 @@
   display: grid;
   gap: inherit;
 }
+
+/* Phones: a small ticket. A thin strip for the deal, then the title and a line or two, with nothing stretched. */
+@media (max-width: 26rem) {
+  .stub {
+    padding: 2px var(--space-3);
+  }
+
+  .stubText {
+    font-size: var(--text-xs);
+  }
+
+  .body {
+    gap: 2px;
+    padding: var(--space-1) var(--space-3) var(--space-2);
+  }
+
+  .title,
+  .description {
+    font-size: var(--text-xs);
+  }
+
+  .headline {
+    font-size: var(--text-sm);
+  }
+
+  .description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .toggle {
+    min-height: 2rem;
+  }
+
+  .product {
+    padding: 2px var(--space-2) 2px 2px;
+    font-size: var(--text-xs);
+  }
+
+  .thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .storeOffers {
+    gap: var(--space-2);
+  }
+}
