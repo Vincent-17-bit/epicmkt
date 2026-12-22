@@ -34,6 +34,20 @@
   background: var(--media-stage);
 }
 
+/* Tablets, laptops and wide screens: a shorter picture area, so the cards are not tall. Home, store pages and every list that
+   uses this card follow it (a list can still set --tile-media-ratio itself). */
+@media (min-width: 46rem) {
+  .media {
+    aspect-ratio: var(--tile-media-ratio, 5 / 4);
+  }
+}
+
+@media (min-width: 78rem) {
+  .media {
+    aspect-ratio: var(--tile-media-ratio, 4 / 3);
+  }
+}
+
 /* Product photos are made on white; a light grey stage keeps them from melting into the card, in dark mode too. */
 
 /* Once the photo is in, the loading artwork behind it goes, so the grey stage shows around a photo that is not square. */

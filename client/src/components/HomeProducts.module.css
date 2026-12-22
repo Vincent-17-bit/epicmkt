@@ -127,6 +127,10 @@
   .grid {
     --cols: 4;
   }
+
+  .cell {
+    contain-intrinsic-size: auto calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.35);
+  }
 }
 
 /* No 5-across band: a page is 24 cards, and 24 (and 72, after the automatic pages) leave a half-empty last row in 5 columns.
