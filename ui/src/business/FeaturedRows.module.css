@@ -1,116 +1,120 @@
+/* On a phone the panels run edge to edge: the page's side gutter is cancelled, so there is no space left or right of them. */
 .rows {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.row {
+  margin-inline: calc(-1 * max(var(--space-3), var(--safe-left)));
   display: grid;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.stripRow {
-  gap: 0;
-  padding: var(--space-2);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, #ff0000 7%, var(--surface));
+/* Each row is a panel of its own, tinted by its accent, with a little air above and below it. */
+.row {
+  --accent: #e11d1d;
+  --cell: 6.5rem;
+  --scroll-gap: var(--space-2);
+  --tile-pad: clamp(5px, 3.6cqw, 9px);
+  --tile-media-ratio: 5 / 4;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-width: 1px 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.row[data-tone="popular"] {
+  --accent: #e8710a;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
 }
 
 .title {
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.hint {
   overflow: hidden;
-  clip-path: inset(50%);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seeAll {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.seeAll:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .slot {
   height: 100%;
 }
 
-.stripBody {
-  --cell: 8.75rem;
-  --scroll-gap: var(--space-1);
-  --tile-pad: clamp(5px, 3.4cqw, 9px);
-  display: grid;
-  grid-template-columns: var(--cell) minmax(0, 1fr);
-  gap: var(--space-1);
-  align-items: stretch;
-  min-width: 0;
+@container biz (min-width: 45rem) {
+  .row {
+    --cell: 7.5rem;
+    padding: 0;
+  }
 }
 
-.normal {
-  --cell: 10.5rem;
+@container biz (min-width: 80rem) {
+  .row {
+    --cell: 8rem;
+  }
 }
 
 @container biz (min-width: 45rem) {
-  .stripBody {
-    --cell: 9.5rem;
+  .rows {
+    margin-inline: 0;
   }
-
-  .normal {
-    --cell: 12.5rem;
+  .row {
+    border-width: 1px;
+    border-radius: var(--radius-card);
   }
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  width: 100%;
-  height: 100%;
-  min-height: 12rem;
-  padding: var(--space-3);
-  border: 1px solid #ff0000;
-  border-radius: var(--radius-card);
-  background: #ff0000;
-  color: #ffffff;
-  font: inherit;
-  text-align: center;
-}
-
-button.tile {
-  cursor: pointer;
-}
-
-button.tile:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.ribbonArt {
-  width: 100%;
-  max-width: 7.5rem;
-  height: auto;
-}
-
-.tileTitle {
-  font-size: var(--text-lg);
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.tileHint {
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.tileAction {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  background: #111111;
-  color: #ffffff;
-  font-size: var(--text-sm);
-  font-weight: 700;
 }

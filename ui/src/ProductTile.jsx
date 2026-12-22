@@ -84,6 +84,8 @@ export default function ProductTile({
   onClick,
   tag = null,
   ribbon = null,
+  hideStore = false,
+  minimal = false,
   action = null,
   className = ""
 }) {
@@ -102,7 +104,7 @@ export default function ProductTile({
   // "From KES 10" is the lowest price, not the price of every option: say so, so nobody expects the smallest size's price on the biggest.
   const optionsText = ranged && optionsBase ? `${optionsBase} · ${text.priceVaries}` : optionsBase;
   // A short line after the name, sharing the name's lines: it fills the space a short name leaves and is cut when long.
-  const blurb = showBlurb ? cardBlurb(item) || String(item.section ?? "").trim() : "";
+  const blurb = showBlurb && !minimal ? cardBlurb(item) || String(item.section ?? "").trim() : "";
   const dots = Array.isArray(swatches) ? swatches.filter((s) => s?.label) : [];
   const hasVideo = (item.videos?.length ?? 0) > 0 || (item.media ?? []).some((m) => m?.kind === "video");
   const headline = pricing ? (ranged ? pricing.priceMin : pricing.salePrice) : null;
@@ -177,7 +179,7 @@ export default function ProductTile({
           </span>
         )}
 
-        <span className={styles.foot}>
+        {!minimal && <span className={styles.foot}>
           {priceBlock}
           {delivery?.text && (
             <span className={styles.delivery} data-kind={delivery.kind}>
@@ -185,7 +187,7 @@ export default function ProductTile({
               <span className={styles.lineText}>{delivery.text}</span>
             </span>
           )}
-          <span className={styles.store}>
+          {!hideStore && <span className={styles.store}>
             {store.featured && <FeaturedMark label={text.featured} />}
             <span className={styles.storeName}>{store.name}</span>
             {store.verified && <VerifiedMark label={text.verified} />}
@@ -195,10 +197,10 @@ export default function ProductTile({
               </span>
             )}
             {store.isOpen === true && <span className={styles.openDot} title={text.open} aria-label={text.open} role="img" />}
-          </span>
+          </span>}
           {fulfilment && <FulfilmentIcons business={store} item={item} className={styles.fulfilment} />}
           {cta && <span className={styles.cta} aria-hidden="true">{cta}</span>}
-        </span>
+        </span>}
       </span>
   );
 
@@ -206,7 +208,7 @@ export default function ProductTile({
     // The card is a div holding two siblings: one link around the picture and everything under it (name, price, shop: all open
     // the product), and the heart, top right of the picture. The heart is never inside the link, so a tap on it only saves.
     return (
-      <div className={`${styles.tile} ${styles.tileSave} ${className}`} style={{ "--title-lines": titleLines }}>
+      <div className={`${styles.tile} ${styles.tileSave} ${className}`} style={{ "--title-lines": titleLines }} data-minimal={minimal ? "" : undefined}>
         <Link href={href} className={styles.cardLink} onClick={onClick}>
           {picture}
           {body}
@@ -217,7 +219,7 @@ export default function ProductTile({
   }
 
   return (
-    <Link href={preview ? undefined : href} className={`${styles.tile} ${className}`} data-mode={preview ? "preview" : undefined} style={{ "--title-lines": titleLines }} onClick={preview ? undefined : onClick}>
+    <Link href={preview ? undefined : href} className={`${styles.tile} ${className}`} data-mode={preview ? "preview" : undefined} style={{ "--title-lines": titleLines }} data-minimal={minimal ? "" : undefined} onClick={preview ? undefined : onClick}>
       {picture}
       {body}
     </Link>

@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0216). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0218). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -1850,7 +1850,229 @@ $m_0215_image_search_restricted_words$),
 grant all on public.item_image_attributes to service_role;
 grant all on public.image_tag_vocab to service_role;
 
-$m_0216_image_search_attributes_grants$)
+$m_0216_image_search_attributes_grants$),
+    ('0217_image_search_model_filter', $m_0217_image_search_model_filter$
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0,
+  p_variant_margin real default 0.04
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text, restricted boolean, variant_id uuid, variant_param text)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    where p_model is null or e.model = p_model
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      (coalesce(pt.photo_match_restricted, false) or coalesce(c.photo_match_restricted, false)) as restricted,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join public.businesses bz on bz.id = it.business_id
+    left join public.categories c on c.id = bz.category_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  ), kept as (
+    select s.item_id, s.score, s.product_type_id, s.type_name, s.restricted
+    from scored s, top t
+    where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+    order by s.score desc
+    limit greatest(1, least(coalesce(p_limit, 48), 100))
+  ), vsim as (
+    select e.item_id, e.variant_id, max(1 - (e.embedding <=> p_embedding)) as sim
+    from public.item_image_embeddings e
+    where e.variant_id is not null and (p_model is null or e.model = p_model) and e.item_id in (select k.item_id from kept k)
+    group by e.item_id, e.variant_id
+  ), vrank as (
+    select v.item_id, v.variant_id, v.sim,
+      row_number() over (partition by v.item_id order by v.sim desc, v.variant_id) as rn,
+      lead(v.sim) over (partition by v.item_id order by v.sim desc, v.variant_id) as next_sim
+    from vsim v
+  ), vpick as (
+    select r.item_id, r.variant_id
+    from vrank r
+    where r.rn = 1 and r.next_sim is not null
+      and r.sim - r.next_sim >= least(1, greatest(coalesce(p_variant_margin, 0.04), 0))
+  )
+  select k.item_id, k.score::real, k.product_type_id, k.type_name, k.restricted,
+    case when k.restricted then null else vp.variant_id end,
+    case when k.restricted or vp.variant_id is null then null else (
+      select string_agg(split_part(part, '=', 2), '.' order by ord)
+      from public.item_variants iv, unnest(string_to_array(iv.combo_key, '|')) with ordinality as t(part, ord)
+      where iv.id = vp.variant_id
+    ) end
+  from kept k
+  left join vpick vp on vp.item_id = k.item_id
+  order by k.score desc;
+$$;
+
+drop function if exists public.image_search_hints(extensions.vector, uuid[], int);
+
+create or replace function public.image_search_hints(p_embedding extensions.vector(512), p_ids uuid[], p_tag_count int default 3, p_model text default null)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select jsonb_build_object(
+    'queryTags',
+    coalesce((
+      select jsonb_agg(t.tag order by t.dist)
+      from (
+        select v.tag, v.embedding <=> p_embedding as dist
+        from public.image_tag_vocab v
+        where p_model is null or v.model = p_model
+        order by v.embedding <=> p_embedding
+        limit greatest(1, least(coalesce(p_tag_count, 3), 5))
+      ) t
+    ), '[]'::jsonb),
+    'items',
+    coalesce((
+      select jsonb_agg(jsonb_build_object('id', a.item_id, 'colors', a.colors, 'tags', a.tags))
+      from public.item_image_attributes a
+      join public.public_items pi on pi.id = a.item_id
+      where a.item_id = any (p_ids[1:200]) and (p_model is null or a.model = p_model)
+    ), '[]'::jsonb)
+  );
+$$;
+
+revoke all on function public.image_search_hints(extensions.vector, uuid[], int, text) from public;
+grant execute on function public.image_search_hints(extensions.vector, uuid[], int, text) to anon, authenticated, service_role;
+
+$m_0217_image_search_model_filter$),
+    ('0218_image_search_text_neutral', $m_0218_image_search_text_neutral$
+create or replace function public.search_items_by_image(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0,
+  p_variant_margin real default 0.04
+)
+returns table (item_id uuid, similarity real, type_id text, type_name text, restricted boolean, variant_id uuid, variant_param text)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  with near as (
+    select e.item_id, 1 - (e.embedding <=> p_embedding) as sim
+    from public.item_image_embeddings e
+    where p_model is null or e.model = p_model
+    order by e.embedding <=> p_embedding
+    limit greatest(1, least(coalesce(p_limit, 48), 100)) * 4
+  ), best as (
+    select n.item_id, max(n.sim) as sim
+    from near n
+    join public.public_items pi on pi.id = n.item_id
+    group by n.item_id
+  ), words as (
+    select avg(1 - (t.embedding <=> p_embedding)) as v
+    from best b
+    join public.item_text_embeddings t on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), kinds as (
+    select t.product_type_id, 1 - (t.embedding <=> p_embedding) as cos
+    from public.product_type_text_embeddings t
+    join public.product_types pt on pt.id = t.product_type_id and pt.active
+    where p_model is null or t.model = p_model
+  ), odds as (
+    select k.product_type_id, exp(100 * (k.cos - max(k.cos) over ())) as e
+    from kinds k
+  ), prob as (
+    select o.product_type_id, o.e / sum(o.e) over () as p
+    from odds o
+  ), scored as (
+    select b.item_id, b.sim as image_sim, it.product_type_id, pt.name as type_name,
+      (coalesce(pt.photo_match_restricted, false) or coalesce(c.photo_match_restricted, false)) as restricted,
+      least(1, (1 - w.v) * b.sim + w.v * coalesce(1 - (t.embedding <=> p_embedding), (select v from words), b.sim) + w.boost * coalesce(pr.p, 0)) as score
+    from best b
+    join public.items it on it.id = b.item_id
+    left join public.product_types pt on pt.id = it.product_type_id
+    left join public.businesses bz on bz.id = it.business_id
+    left join public.categories c on c.id = bz.category_id
+    left join prob pr on pr.product_type_id = it.product_type_id
+    cross join (
+      select least(1, greatest(coalesce(p_text_weight, 0), 0)) as v,
+             least(0.5, greatest(coalesce(p_type_boost, 0), 0)) as boost
+    ) w
+    left join public.item_text_embeddings t
+      on t.item_id = b.item_id and (p_model is null or t.model = p_model)
+  ), top as (
+    select max(score) as score from scored
+  ), kept as (
+    select s.item_id, s.score, s.product_type_id, s.type_name, s.restricted
+    from scored s, top t
+    where s.image_sim >= p_min and s.score >= t.score - greatest(coalesce(p_margin, 0.06), 0)
+    order by s.score desc
+    limit greatest(1, least(coalesce(p_limit, 48), 100))
+  ), vsim as (
+    select e.item_id, e.variant_id, max(1 - (e.embedding <=> p_embedding)) as sim
+    from public.item_image_embeddings e
+    where e.variant_id is not null and (p_model is null or e.model = p_model) and e.item_id in (select k.item_id from kept k)
+    group by e.item_id, e.variant_id
+  ), vrank as (
+    select v.item_id, v.variant_id, v.sim,
+      row_number() over (partition by v.item_id order by v.sim desc, v.variant_id) as rn,
+      lead(v.sim) over (partition by v.item_id order by v.sim desc, v.variant_id) as next_sim
+    from vsim v
+  ), vpick as (
+    select r.item_id, r.variant_id
+    from vrank r
+    where r.rn = 1 and r.next_sim is not null
+      and r.sim - r.next_sim >= least(1, greatest(coalesce(p_variant_margin, 0.04), 0))
+  )
+  select k.item_id, k.score::real, k.product_type_id, k.type_name, k.restricted,
+    case when k.restricted then null else vp.variant_id end,
+    case when k.restricted or vp.variant_id is null then null else (
+      select string_agg(split_part(part, '=', 2), '.' order by ord)
+      from public.item_variants iv, unnest(string_to_array(iv.combo_key, '|')) with ordinality as t(part, ord)
+      where iv.id = vp.variant_id
+    ) end
+  from kept k
+  left join vpick vp on vp.item_id = k.item_id
+  order by k.score desc;
+$$;
+
+$m_0218_image_search_text_neutral$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then

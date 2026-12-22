@@ -11,6 +11,8 @@ const DAY = 86400000;
 export const NEW_DAYS = 14;
 const ROW_SIZE = 6;
 const ROW_MIN = 3;
+// A store with only a couple of viewed products still shows them: Popular is about what shoppers open, not about how many.
+const POPULAR_MIN = 2;
 
 export const SORTS = [
   { value: "relevance", label: "Relevance" },
@@ -51,7 +53,7 @@ export function featuredRows(services, now = Date.now()) {
     const dated = services.filter((svc) => stamp(svc) !== null);
     if (dated.length >= ROW_MIN) rows.push({ id: "latest", title: "Latest products", items: dated.sort(byNewest) });
   }
-  if (popular.length >= ROW_MIN) rows.push({ id: "popular", title: "Popular", items: popular });
+  if (popular.length >= POPULAR_MIN) rows.push({ id: "popular", title: "Popular", items: popular });
   return rows;
 }
 

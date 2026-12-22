@@ -1,6 +1,6 @@
-export const MODEL_ID = "Xenova/clip-vit-base-patch32";
-export const MODEL_DTYPE = "q8";
-export const EMBEDDING_DIM = 512;
+import { EMBEDDING_DIM, MODEL_DTYPE, MODEL_ID } from "./model.js";
+
+export { EMBEDDING_DIM, MODEL_DTYPE, MODEL_ID };
 
 export const SIDE = 224;
 export const VIEW_BYTES = SIDE * SIDE * 3;

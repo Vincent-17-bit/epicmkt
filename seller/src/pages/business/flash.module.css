@@ -9,10 +9,17 @@
 .quota {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-1) var(--space-2);
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+}
+
+.quota > * {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
 }
 
 .fieldset {
@@ -30,24 +37,54 @@
   font-size: var(--text-sm);
 }
 
-.radios,
+.radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+
 .quick {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
 }
 
+.quick button {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* Each choice is a tile; the chosen one takes the storefront's flash-sale orange. */
 .radio {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.radio:has(input:checked) {
+  border-color: var(--status-warn);
+  background: var(--flash-save-bg);
+  color: var(--flash-save-text);
+  font-weight: 600;
+}
+
+.radio:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .radio input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--primary);
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--status-warn);
 }
 
 .pair {
@@ -58,6 +95,11 @@
 
 .preview {
   margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--flash-save-bg);
+  color: var(--flash-save-text);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -78,20 +120,23 @@
 
 .row {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left-width: 4px;
   border-radius: var(--radius-card);
+  box-shadow: inset 4px 0 0 var(--border-strong);
 }
 
+/* A live sale wears the storefront's flash-sale colours; a scheduled one is blue; an ended one stays quiet. */
 .row[data-phase="live"] {
-  border-left-color: var(--primary);
+  border-color: var(--status-warn);
+  background: var(--flash-section-bg);
+  box-shadow: inset 4px 0 0 var(--flash-tile-edge);
 }
 
 .row[data-phase="scheduled"] {
-  border-left-color: var(--info-border);
+  box-shadow: inset 4px 0 0 var(--primary);
 }
 
 .row h2 {
@@ -104,11 +149,13 @@
 }
 
 .row p {
-  margin: var(--space-1) 0 0;
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
 .timer {
+  color: var(--flash-price-sale);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }

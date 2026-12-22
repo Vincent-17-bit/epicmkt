@@ -81,7 +81,6 @@ export default function ImageSearch() {
     staleTime: Infinity,
     gcTime: 0,
     queryFn: async () => {
-      setProgress(0);
       try {
         const { embedding, colors, refine } = await embedImageStaged(file, { crop, batch: embedBatch, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);
@@ -163,7 +162,7 @@ export default function ImageSearch() {
                     <span style={{ width: `${progress}%` }} />
                   </div>
                 )}
-                <p className={styles.statusNote}>This takes a moment the first time on this device.</p>
+                {progress !== null && progress < 100 && <p className={styles.statusNote}>This takes a moment the first time on this device.</p>}
               </div>
             ) : query.isError ? (
               <div className={styles.status} role="alert">

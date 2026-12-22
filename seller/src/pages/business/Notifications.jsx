@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDateTime } from "@epicmkt/shared/billing";
@@ -25,6 +27,7 @@ export const FILTERS = [
   { id: "message", label: "Messages", kinds: ["general"] },
 ];
 
+const KIND_TONE = { approval: "ok", reminder: "warning", grace: "warning", expiry: "danger", payment: "ok", removal: "danger", strike: "danger", report: "warning", change: "info", question: "info", general: "info" };
 const KIND_LABEL = { approval: "Approval", reminder: "Reminder", grace: "Grace", expiry: "Expired", change: "Change request", removal: "Removal", strike: "Strike", report: "Customer report", payment: "Payment", question: "Question", general: "Message" };
 
 export default function Notifications() {
@@ -51,9 +54,9 @@ export default function Notifications() {
         <button type="button" className={`${ui.btn} ${ui.btnGhost}`} disabled={(unread.data ?? 0) === 0 || mark.isPending} onClick={() => mark.mutate(null)}>Mark all read</button>
       </div>
 
-      <div className={ui.chips} role="group" aria-label="Filter by type">
+      <div className={styles.filters} role="group" aria-label="Filter by type">
         {FILTERS.map((x) => (
-          <button key={x.id} type="button" className={ui.chip} aria-pressed={filter === x.id} onClick={() => setFilter(x.id)}>{x.label}</button>
+          <button key={x.id} type="button" className={styles.filter} aria-pressed={filter === x.id} onClick={() => setFilter(x.id)}>{x.label}</button>
         ))}
       </div>
 
@@ -69,9 +72,10 @@ export default function Notifications() {
           {items.map((m) => (
             <li key={m.id} className={styles.item} data-unread={!m.readAt} data-testid="notification" data-kind={m.kind} onClick={() => { if (!m.readAt) mark.mutate([m.id]); }}>
               <div className={styles.meta}>
-                <span className={`${ui.pill} ${ui.tone_info}`}>{KIND_LABEL[m.kind] ?? m.kind}</span>
+                <span className={`${ui.pill} ${ui[`tone_${KIND_TONE[m.kind] ?? "info"}`]}`}>{KIND_LABEL[m.kind] ?? m.kind}</span>
                 <time dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
                 {!m.readAt && <span className="sr-only">Unread</span>}
+                {!m.readAt && <button type="button" className={styles.markRead} disabled={mark.isPending} onClick={(e) => { e.stopPropagation(); mark.mutate([m.id]); }} aria-label={`Mark "${m.subject}" as read`} title="Mark read"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /></button>}
               </div>
               <h2>{m.subject}</h2>
               <p>{m.body}</p>
@@ -81,7 +85,6 @@ export default function Notifications() {
                 {m.sender === "admin" && m.needsReply && <Link className={ui.link} to={`/business/questions#thread-${m.threadId}`}>Reply to EpicMKT</Link>}
                 {m.kind === "question" && <Link className={ui.link} to="/business/questions">Answer this question</Link>}
                 {["payment", "reminder", "grace", "expiry"].includes(m.kind) && <Link className={ui.link} to="/business/subscription">Open subscription</Link>}
-                {!m.readAt && <button type="button" className={`${ui.btn} ${ui.btnGhost}`} disabled={mark.isPending} onClick={(e) => { e.stopPropagation(); mark.mutate([m.id]); }} aria-label={`Mark "${m.subject}" as read`}>Mark read</button>}
               </div>
             </li>
           ))}

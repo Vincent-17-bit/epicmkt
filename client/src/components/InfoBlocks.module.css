@@ -196,3 +196,29 @@
 .panel > button {
   justify-self: start;
 }
+
+/* Wide screens: the heading sits in a left column and stays in view while the content fills the right, so a laptop or TV
+   shows a full-width page instead of a narrow column with empty space beside it. */
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+    column-gap: var(--space-7);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-4));
+    grid-column: 1;
+    grid-row: 1 / span 20;
+  }
+
+  .section > :not(.head) {
+    grid-column: 2;
+  }
+
+  .section > :not(.head) ~ :not(.head) {
+    margin-top: var(--space-4);
+  }
+}

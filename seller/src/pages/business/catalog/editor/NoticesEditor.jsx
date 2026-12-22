@@ -19,15 +19,8 @@ export default function NoticesEditor({ notices, onChange, errors, focusOn }) {
   return (
     <div className={editorStyles.subBlock} data-area="notices">
       <h3 className={editorStyles.subTitle}>Notes buyers must see (optional)</h3>
-      <p className={editorStyles.hint}>
-        Something a buyer should know before paying, shown in a box right under About this item. Use it for power and plugs, age limits,
-        storage, installation or anything that could make the item wrong for them.
-      </p>
-      <div className={editorStyles.example}>
-        <span className={editorStyles.exampleTag}>Example</span>
-        <span>Title: <em>Product voltage: 240 V</em> · Text: <em>Works with 240 V sockets. On 110 V supply, use a step-up converter.</em></span>
-        <span>Others: <em>Keep refrigerated</em>, <em>Not for children under 3</em>, <em>Needs a qualified electrician to install</em>.</span>
-      </div>
+      <p className={editorStyles.hint}>Something a buyer should know before paying, shown in a box under About this item.</p>
+      <p className={editorStyles.eg}>For example: <strong>Product voltage: 240 V</strong> Works with 240 V sockets. Others: Keep refrigerated; Not for children under 3.</p>
       <RowList
         noun={{ key: "nt", label: "Note", name: "note" }} rows={rows} max={L.rows} onChange={onChange} focusOn={focusOn}
         blank={{ tone: "info", title: "", text: "" }} focusFirst={(n) => `nt-${n}-title`} addLabel="Add a note" addKey="add-notice" icon={faCircleInfo}

@@ -65,6 +65,27 @@ describe("image search results", () => {
     expect(searchByImage.mock.calls[1][1]).toEqual({ crops, colors: ["red"] });
   });
 
+  it("does not say it is the first time while nothing is being downloaded", async () => {
+    embedImage.mockImplementationOnce(() => new Promise(() => {}));
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByText("Finding similar items")).toBeInTheDocument();
+    expect(screen.queryByText(/first time on this device/)).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it("says it is getting ready, with progress, only while the model downloads", async () => {
+    embedImage.mockImplementationOnce((file, { onProgress }) => {
+      onProgress(40);
+      return new Promise(() => {});
+    });
+    act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));
+    mount();
+    expect(await screen.findByText("Getting image search ready")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByText(/first time on this device/)).toBeInTheDocument();
+  });
+
   it("shows only the best match when it is the one result", async () => {
     searchByImage.mockResolvedValue({ products: [product("a", 0.9)], demo: false });
     act(() => useImageQuery.getState().setFile(new File(["x"], "a.jpg", { type: "image/jpeg" })));

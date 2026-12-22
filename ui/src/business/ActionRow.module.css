@@ -24,7 +24,28 @@
   display: none;
 }
 
-@container biz (max-width: 23.99rem) {
+/* Phones: the buttons share one row, equal width, and are small. */
+@container biz (max-width: 44.99rem) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .actions > a {
+    justify-content: center;
+    min-height: 2rem;
+    padding: 0 var(--space-2);
+    font-size: 0.75rem;
+  }
+
+  .actions > a svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+}
+
+@container biz (max-width: 21rem) {
   .actions > a svg {
     display: none;
   }

@@ -195,8 +195,8 @@ describe("Services on the store page", () => {
     expect(screen.getAllByText("10% off").length).toBeGreaterThan(0);
   });
 
-  it("hides a featured row with fewer than 3 items", () => {
-    render(<Services services={[svc("a", "A", { views: 9 }), svc("b", "B", { views: 8 }), svc("c", "C")]} />);
+  it("hides Popular until two products have views, and New arrivals when nothing is new", () => {
+    render(<Services services={[svc("a", "A", { views: 9 }), svc("b", "B"), svc("c", "C")]} />);
     expect(screen.queryByRole("heading", { name: "Popular" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "New arrivals" })).toBeNull();
   });
@@ -298,15 +298,14 @@ describe("Services cards", () => {
     expect(within(screen.getByRole("button", { name: /Old/ })).queryByText("New arrival")).toBeNull();
   });
 
-  it("shows a New arrivals strip with a scroller, a tile and compact cards", () => {
+  it("shows a New arrivals panel with a See all button, a scroller and cards", () => {
     const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
     render(<Services services={[1, 2, 3, 4].map((n) => svc(`n${n}`, `Fresh ${n}`, { createdAt: day(n) }))} />);
     const strip = document.querySelector("[data-row='new']");
-    expect(within(strip).getByRole("button", { name: /New arrivals/ })).toBeInTheDocument();
+    expect(within(strip).getByRole("heading", { name: "New arrivals" })).toBeInTheDocument();
     expect(strip.querySelector("button[aria-label='Scroll new arrivals forward']")).not.toBeNull();
     expect(strip.querySelector("button[aria-label='Scroll new arrivals back']")).not.toBeNull();
-    expect(strip.querySelectorAll("[data-compact]")).toHaveLength(4);
-    fireEvent.click(within(strip).getByRole("button", { name: /New arrivals/ }));
+    fireEvent.click(within(strip).getByRole("button", { name: /See all/ }));
     expect(screen.getByRole("button", { name: "Remove filter: New arrivals" })).toBeInTheDocument();
   });
 });

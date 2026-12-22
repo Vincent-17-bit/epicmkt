@@ -1,5 +1,6 @@
 import { configured, rpc } from "./_lib/supabase.js";
 import { mergeCrops } from "./_lib/mergeCrops.js";
+import { MODEL_KEY } from "./_lib/model.js";
 import { parseColors, parseHints, rerank } from "./_lib/rerank.js";
 
 export const config = { runtime: "edge" };
@@ -8,12 +9,12 @@ const DIM = 512;
 const MAX_CROPS = 5;
 const floor = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_MIN : undefined);
-  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.7;
+  return Number.isFinite(n) && n > 0 && n < 1 ? n : 0.725;
 };
 
 const textWeight = () => {
   const n = Number(typeof process !== "undefined" ? process.env?.IMAGE_SEARCH_TEXT_WEIGHT : undefined);
-  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0;
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0.5;
 };
 
 const typeBoost = () => {
@@ -73,7 +74,7 @@ export default async function handler(req) {
   if (crops.some((c) => !c)) return reply({ error: "bad_embedding" }, 400);
   const limit = Math.min(Math.max(Number.parseInt(body?.limit, 10) || 48, 1), 100);
   const ask = async (vector) => {
-    const rows = await rpc("search_items_by_image", { p_embedding: `[${vector.join(",")}]`, p_limit: limit, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), p_variant_margin: variantMargin(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
+    const rows = await rpc("search_items_by_image", { p_embedding: `[${vector.join(",")}]`, p_limit: limit, p_model: MODEL_KEY, p_min: floor(), p_margin: margin(), p_text_weight: textWeight(), p_variant_margin: variantMargin(), ...(typeBoost() > 0 ? { p_type_boost: typeBoost() } : {}) });
     return (Array.isArray(rows) ? rows : []).map((r) => ({ id: r.item_id, similarity: Number(r.similarity), typeId: r.type_id ?? null, typeName: r.type_name ?? null, restricted: r.restricted === true, variantParam: r.restricted === true ? null : variantParam(r.variant_param) }));
   };
   try {
@@ -84,7 +85,7 @@ export default async function handler(req) {
     const tagBoost = boost("IMAGE_SEARCH_TAG_BOOST");
     if (!merged.length || (colorBoost === 0 && tagBoost === 0)) return reply({ results: merged });
     try {
-      const hints = parseHints(await rpc("image_search_hints", { p_embedding: `[${embedding.join(",")}]`, p_ids: merged.map((r) => r.id) }));
+      const hints = parseHints(await rpc("image_search_hints", { p_embedding: `[${embedding.join(",")}]`, p_ids: merged.map((r) => r.id), p_model: MODEL_KEY }));
       return reply({ results: rerank(merged, hints, { colors, colorBoost, tagBoost }) });
     } catch {
       return reply({ results: merged });

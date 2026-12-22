@@ -444,7 +444,7 @@
   border-radius: 999px;
   background: var(--saved);
   color: var(--on-saved);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;

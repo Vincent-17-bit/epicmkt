@@ -47,7 +47,7 @@
 
 .trail {
   min-width: 0;
-  font-size: clamp(13px, 1.6vw, 14px);
+  font-size: clamp(0.8125rem, 1.6vw, 0.875rem);
 }
 
 .list {

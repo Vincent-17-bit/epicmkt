@@ -82,7 +82,7 @@ export default function ProductInfoEditor({ specs, onChange, plainCount, categor
       </Field>
       {template && (
         <>
-          <p className={styles.hint}>{infoCount} filled. {room < infoCount ? "Too many rows: remove some." : `Room for ${Math.max(0, room - infoCount)} more.`}</p>
+          <p className={styles.hint}>{room < infoCount ? "Too many rows: remove some." : `${infoCount} filled.`}</p>
           {template.groups.map((group) => (
             <details key={group.name} className={styles.infoGroup}>
               <summary className={styles.infoSummary}>{group.name}</summary>

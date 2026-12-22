@@ -74,25 +74,29 @@
 .reply textarea {
   min-height: 4.5rem;
 }
+/* Compose bar: attach on the left, send fills the rest. Same on questions and conversations. */
+.bar { display: flex; gap: var(--space-2); align-items: stretch; }
+.attach, .send { min-height: 2.5rem; padding: 0 var(--space-4); border-radius: var(--radius-pill); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.attach { flex: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+.attach:hover:not(:disabled) { background: var(--surface-2); }
+.send { flex: 1; border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); }
+.send:disabled, .attach:disabled { opacity: 0.6; cursor: default; }
+.hint { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
 
-.reply button {
-  min-height: 2.25rem;
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
-}
+
 
 @media (max-width: 40rem) {
   .bubble {
     max-width: 92%;
   }
 
-  .reply button {
-    width: 100%;
-    white-space: normal;
-  }
 }
 
 /* touch targets */
 @media (pointer: coarse) {
-  .reply button, .file button { min-height: var(--tap); }
+  .file button { min-height: var(--tap); }
+}
+
+@media (min-width: 40rem) {
+  .send { flex: none; padding: 0 var(--space-6, 2rem); }
 }

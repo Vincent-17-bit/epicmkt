@@ -4,6 +4,7 @@ vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async 
 
 import handler, { parseEmbedding, variantParam } from "./image-search.js";
 import { rpc } from "./_lib/supabase.js";
+import { MODEL_KEY } from "./_lib/model.js";
 
 const searches = () => rpc.mock.calls.filter(([name]) => name === "search_items_by_image");
 const vec = (n = 512, v = 1) => new Array(n).fill(v);
@@ -79,28 +80,36 @@ describe("handler", () => {
     expect(variantParam(5)).toBeNull();
     expect(variantParam("")).toBeNull();
   });
-  it("drops weak matches with a floor of 0.7 unless IMAGE_SEARCH_MIN overrides it", async () => {
+  it("drops weak matches with a floor of 0.725 unless IMAGE_SEARCH_MIN overrides it", async () => {
     await handler(post({ embedding: vec() }));
-    expect(searches().at(-1)[1].p_min).toBe(0.7);
+    expect(searches().at(-1)[1].p_min).toBe(0.725);
     process.env.IMAGE_SEARCH_MIN = "0.8";
     try {
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_min).toBe(0.8);
       process.env.IMAGE_SEARCH_MIN = "nonsense";
       await handler(post({ embedding: vec() }));
-      expect(searches().at(-1)[1].p_min).toBe(0.7);
+      expect(searches().at(-1)[1].p_min).toBe(0.725);
     } finally {
       delete process.env.IMAGE_SEARCH_MIN;
     }
   });
-  it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0", async () => {
+  it("asks only for vectors of the configured model", async () => {
     await handler(post({ embedding: vec() }));
-    expect(searches().at(-1)[1].p_text_weight).toBe(0);
+    expect(searches().at(-1)[1].p_model).toBe(MODEL_KEY);
+  });
+
+  it("passes the text weight from IMAGE_SEARCH_TEXT_WEIGHT and defaults to 0.5", async () => {
+    await handler(post({ embedding: vec() }));
+    expect(searches().at(-1)[1].p_text_weight).toBe(0.5);
     process.env.IMAGE_SEARCH_TEXT_WEIGHT = "0.3";
     try {
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_text_weight).toBe(0.3);
       process.env.IMAGE_SEARCH_TEXT_WEIGHT = "5";
+      await handler(post({ embedding: vec() }));
+      expect(searches().at(-1)[1].p_text_weight).toBe(0.5);
+      process.env.IMAGE_SEARCH_TEXT_WEIGHT = "0";
       await handler(post({ embedding: vec() }));
       expect(searches().at(-1)[1].p_text_weight).toBe(0);
     } finally {
@@ -143,6 +152,7 @@ describe("hints re-rank", () => {
     expect(results.map((r) => r.id)).toEqual(["b", "a"]);
     expect(named("image_search_hints")).toHaveLength(1);
     expect(named("image_search_hints")[0][1].p_ids).toEqual(["a", "b"]);
+    expect(named("image_search_hints")[0][1].p_model).toBe(MODEL_KEY);
   });
   it("keeps the plain order when the hints call fails", async () => {
     rpc.mockReset();

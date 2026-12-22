@@ -1,5 +1,5 @@
 .frame {
-  --cell: clamp(220px, 64vw, 280px);
+  --cell: clamp(13.75rem, 64vw, 17.5rem);
   position: relative;
   min-width: 0;
 }
@@ -45,6 +45,7 @@
 }
 
 .cell {
+  display: grid;
   flex: 0 0 var(--cell);
   min-width: 0;
   scroll-snap-align: start;
