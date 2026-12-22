@@ -28,7 +28,9 @@ test("custom_size_valid: the shapes the editor sends are accepted, the rest are 
   assert.equal(await ok(dress({ fields: [field("Bust"), field("bust", { key: "bust2" })] })), false, "labels are unique");
   assert.equal(await ok(dress({ fields: [field("Bust", { unit: "mm" })] })), false);
   assert.equal(await ok(dress({ fields: [field("Bust", { min: 200, max: 60 })] })), false);
-  assert.equal(await ok(dress({ price: { mode: "fixed", base: 45.5 } })), false, "whole KES");
+  assert.equal(await ok(dress({ price: { mode: "fixed", base: 45.5 } })), true, "cents are kept (0212)");
+  assert.equal(await ok(dress({ price: { mode: "fixed", base: 45.555 } })), false, "at most two decimals");
+  assert.equal(await ok(dress({ price: { mode: "fixed", base: -1 } })), false, "never negative");
   assert.equal(await ok(dress({ price: { mode: "per-extra", base: 1, perUnit: 1, field: "nope", over: 1 } })), false);
   assert.equal(await ok(dress({ enabled: false })), false, "an off setting is stored as null");
   assert.equal(await ok({ ...dress(), extra: 1 }), false);
