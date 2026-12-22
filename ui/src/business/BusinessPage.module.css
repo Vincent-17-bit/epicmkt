@@ -8,7 +8,7 @@
   gap: var(--space-2);
   max-width: var(--content-width);
   padding-block: var(--space-3) clamp(var(--space-4), 4vw, var(--space-6));
-  padding-inline: max(var(--space-3), var(--safe-left)) max(var(--space-3), var(--safe-right));
+  padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
   margin-inline: auto;
 }
 
@@ -21,7 +21,7 @@
 
 @container biz (min-width: 45rem) {
   .root .page {
-    padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-5), var(--safe-right));
+    padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
   }
 }
 
@@ -69,7 +69,7 @@
 
 @container biz (min-width: 80rem) {
   .root .page {
-    padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right));
+    padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
   }
 }
 
@@ -164,7 +164,7 @@
   max-width: var(--content-width);
   margin-top: -2rem;
   margin-inline: auto;
-  padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+  padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
 }
 
 .heroCard {
@@ -250,7 +250,7 @@
 
   .cardWrap {
     margin-top: -3rem;
-    padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right));
+    padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
   }
 
   .heroCard {
@@ -295,7 +295,7 @@
 
   .cardWrap {
     margin-top: -4rem;
-    padding-inline: max(var(--space-6), var(--safe-left)) max(var(--space-6), var(--safe-right));
+    padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
   }
 
   .heroCard {

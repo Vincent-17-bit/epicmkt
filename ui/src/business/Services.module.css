@@ -10,10 +10,8 @@
   gap: var(--space-2);
   min-width: 0;
   align-content: start;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
+  /* No card around the list: the cards then get the same width as on the home page (same columns, same gap). */
+  padding: 0;
 }
 
 @container biz (min-width: 80rem) {
@@ -90,7 +88,7 @@
 .services {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: clamp(0.5rem, 1.4vw, 0.875rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -107,7 +105,6 @@
 @container biz (min-width: 34rem) {
   .services {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
   }
 }
 

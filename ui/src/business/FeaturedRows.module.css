@@ -1,6 +1,6 @@
 /* On a phone the panels run edge to edge: the page's side gutter is cancelled, so there is no space left or right of them. */
 .rows {
-  margin-inline: calc(-1 * max(var(--space-3), var(--safe-left)));
+  margin-inline: calc(-1 * max(var(--gutter), var(--safe-left)));
   display: grid;
   gap: var(--space-2);
   min-width: 0;
