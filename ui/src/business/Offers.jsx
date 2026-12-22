@@ -104,21 +104,22 @@ export function OfferDeal({ deal, labels: given, mode = "live", onOpenItem, coll
             {store.distanceText && <span className={styles.storeMeta}>{store.distanceText}</span>}
           </p>
         )}
-        <Heading className={styles.title}>
-          {collapsible ? (
-            <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={open ? panel : undefined} {...act.button(() => setToggled((v) => !v))}>
-              <span className={styles.toggleText}>{deal.title}</span>
-              <FontAwesomeIcon icon={open ? faChevronUp : faChevronDown} aria-hidden="true" />
+        <div className={styles.head} data-collapsible={collapsible || undefined}>
+          <div className={styles.headText}>
+            <Heading className={styles.title}>{deal.title}</Heading>
+            <p className={styles.headline}>
+              <span className="sr-only">{deal.label}. </span>
+              {deal.headline}
+            </p>
+            {collapsible && ends && !open && <span className={`${styles.ends} ${urgent ? styles.urgent : ""}`}>{ends}</span>}
+          </div>
+          {collapsible && (
+            <button type="button" className={styles.claimBtn} aria-expanded={open} aria-controls={open ? panel : undefined} aria-label={`${labels.claimNow}: ${deal.title}`} {...act.button(() => setToggled((v) => !v))}>
+              <span>{labels.claimNow}</span>
+              <FontAwesomeIcon icon={faChevronDown} className={open ? styles.up : styles.chevron} aria-hidden="true" />
             </button>
-          ) : (
-            deal.title
           )}
-        </Heading>
-        <p className={styles.headline}>
-          <span className="sr-only">{deal.label}. </span>
-          {deal.headline}
-        </p>
-        {collapsible && ends && !open && <span className={`${styles.ends} ${urgent ? styles.urgent : ""}`}>{ends}</span>}
+        </div>
         {open && (
         <div id={panel} className={styles.panel}>
         {deal.description && <p className={styles.description}>{deal.description}</p>}
@@ -199,7 +200,7 @@ export function OfferTickets({ offers, mode = "live", onOpenItem, labels, collap
   return (
     <ul className={styles.deals}>
       {offers.map((deal, index) => (
-        <OfferDeal key={deal.id} deal={deal} labels={labels} mode={mode} onOpenItem={onOpenItem} collapsible={collapsible} startOpen={collapsible && index === 0} />
+        <OfferDeal key={deal.id} deal={deal} labels={labels} mode={mode} onOpenItem={onOpenItem} collapsible={collapsible} startOpen={false} />
       ))}
     </ul>
   );

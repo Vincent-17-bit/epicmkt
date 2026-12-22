@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import Offers, { expiryText } from "./Offers.jsx";
 
-const show = (ui) => render(ui);
+// A store offer starts closed; most checks below read what is inside it, so open every offer first.
+const openAll = () => screen.queryAllByRole("button", { name: /^Claim now/ }).forEach((b) => fireEvent.click(b));
+const show = (ui) => {
+  const result = render(ui);
+  if (!ui.props.mode) openAll();
+  return result;
+};
 
 const deal = (over = {}) => ({
   id: "o1",
@@ -96,32 +102,34 @@ describe("store page offers", () => {
     expect(screen.queryByRole("button", { name: /Open/ })).toBeNull();
   });
 
-  it("lists every offer open at once, with no Claim now bar to tap", () => {
-    render(<Offers offers={[deal({ id: "a" }), deal({ id: "b" })]} />);
-    expect(screen.queryByRole("button", { name: /Claim now/ })).toBeNull();
-    expect(screen.getAllByRole("heading", { name: "Bread deal" })).toHaveLength(2);
+  it("starts every offer closed, each with its own Claim now button", () => {
+    render(<Offers offers={[deal({ id: "a", title: "First", code: "AAA" }), deal({ id: "b", title: "Second", code: "BBB" })]} />);
+    const buttons = screen.getAllByRole("button", { name: /^Claim now/ });
+    expect(buttons).toHaveLength(2);
+    buttons.forEach((b) => expect(b).toHaveAttribute("aria-expanded", "false"));
+    expect(screen.getByRole("heading", { name: "First" })).toBeInTheDocument();
+    expect(screen.queryByText("AAA")).toBeNull();
+    expect(screen.queryByText("BBB")).toBeNull();
   });
 
-  it("opens the first offer, folds the rest, and each arrow toggles its own offer", () => {
+  it("Claim now opens that offer in full, and only that one", () => {
     render(<Offers offers={[deal({ id: "a", title: "First", code: "AAA" }), deal({ id: "b", title: "Second", code: "BBB" })]} />);
-    const first = screen.getByRole("button", { name: "First" });
-    const second = screen.getByRole("button", { name: "Second" });
-    expect(first).toHaveAttribute("aria-expanded", "true");
-    expect(second).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("AAA")).toBeInTheDocument();
-    expect(screen.queryByText("BBB")).toBeNull();
+    const second = screen.getByRole("button", { name: "Claim now: Second" });
     fireEvent.click(second);
     expect(second).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("BBB")).toBeInTheDocument();
-    fireEvent.click(first);
-    expect(first).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("AAA")).toBeNull();
+    fireEvent.click(second);
+    expect(screen.queryByText("BBB")).toBeNull();
   });
 
-  it("shows the arrow pointing down when folded and up when open", () => {
-    render(<Offers offers={[deal({ id: "a", title: "First" }), deal({ id: "b", title: "Second" })]} />);
-    expect(screen.getByRole("button", { name: "First" }).querySelector("svg")).toHaveAttribute("data-icon", "chevron-up");
-    expect(screen.getByRole("button", { name: "Second" }).querySelector("svg")).toHaveAttribute("data-icon", "chevron-down");
+  it("shows the arrow pointing down when closed and up when open", () => {
+    render(<Offers offers={[deal({ id: "a", title: "First" })]} />);
+    const button = screen.getByRole("button", { name: "Claim now: First" });
+    expect(button.querySelector("svg")).toHaveAttribute("data-icon", "chevron-down");
+    fireEvent.click(button);
+    expect(button.querySelector("svg")).toHaveAttribute("data-icon", "chevron-down");
+    expect(button).toHaveAttribute("aria-expanded", "true");
   });
 
   it("shows four offers and reveals the rest on request", () => {

@@ -634,3 +634,57 @@
     gap: var(--space-2);
   }
 }
+
+/* A store offer starts closed: the name and the deal on the left, a "Claim now" button on the right. The button opens the whole offer. */
+.head {
+  display: grid;
+  gap: 2px;
+}
+
+.head[data-collapsible] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.headText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.claimBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.claimBtn[aria-expanded="true"] {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+
+.claimBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 26rem) {
+  .claimBtn {
+    min-height: 2rem;
+    padding: 0 var(--space-2);
+    font-size: var(--text-xs);
+  }
+}
