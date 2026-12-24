@@ -1,5 +1,6 @@
 import * as flashApi from "../flash/index.js";
 import { isLive } from "../flash/mode.js";
+import { foundFor } from "../../lib/imageEmbed.js";
 import { shapeProduct } from "./shape.js";
 
 const TIMEOUT_MS = 12000;
@@ -16,11 +17,14 @@ function fullList() {
   return promise;
 }
 
+export const warmCatalog = () => {
+  if (isLive()) fullList().catch(() => {});
+};
+
 export const STRONG = 0.78;
 export const BEST_MARGIN = 0.05;
 
-export async function searchByImage(embedding, { limit = 48, crops = [], colors = [] } = {}) {
-  if (!isLive()) return { products: [], demo: true };
+async function fetchResults(embedding, { limit, crops, colors }) {
   const res = await fetch("/api/image-search", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -29,6 +33,12 @@ export async function searchByImage(embedding, { limit = 48, crops = [], colors 
   });
   if (!res.ok) throw new Error(`image_search_${res.status}`);
   const { results = [] } = await res.json();
+  return results;
+}
+
+export async function searchByImage(embedding, { limit = 48, crops = [], colors = [] } = {}) {
+  if (!isLive()) return { products: [], demo: true };
+  const results = foundFor(embedding) ?? (await fetchResults(embedding, { limit, crops, colors }));
   if (!results.length) return { products: [], demo: false };
   const all = await fullList();
   const byId = new Map(all.map((p) => [p.id ?? p.item?.id, p]));

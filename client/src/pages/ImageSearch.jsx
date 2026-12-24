@@ -6,7 +6,7 @@ import { faCamera, faCropSimple } from "@fortawesome/free-solid-svg-icons";
 import { Container } from "@epicmkt/ui";
 import { embedBatch, embedImageStaged } from "../lib/imageEmbed.js";
 import { useImageQuery } from "../lib/imageQuery.js";
-import { BEST_MARGIN, STRONG, searchByImage } from "../api/products/imageSearch.js";
+import { BEST_MARGIN, STRONG, searchByImage, warmCatalog } from "../api/products/imageSearch.js";
 import { arrange, filterByType, pickBest, typeGroups } from "../lib/imageResults.js";
 import { layoutOf, newSearchId, sendFeedback } from "../lib/imageFeedback.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
@@ -81,6 +81,7 @@ export default function ImageSearch() {
     staleTime: Infinity,
     gcTime: 0,
     queryFn: async () => {
+      warmCatalog();
       try {
         const { embedding, colors, refine } = await embedImageStaged(file, { crop, batch: embedBatch, onProgress: (p) => setProgress(Math.round(p)) });
         setProgress(null);

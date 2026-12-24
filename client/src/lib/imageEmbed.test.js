@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, embedBatch, embedOnServer, packViews, toRgb, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
+import { DIM, GRID, CENTRE, MAX_SIDE, fitSize, preloadModel, ImageError, averageVectors, checkFile, cropBox, embedImage, embedImageMulti, embedImageStaged, embedBatch, embedOnServer, foundFor, packViews, toRgb, flipCanvas, normalize, squareLayout } from "./imageEmbed.js";
 
 const file = (name, type, size = 1000) => ({ name, type, size });
 
@@ -257,6 +257,25 @@ describe("server embedding", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][1].body).toHaveLength(2 * 224 * 224 * 3);
   });
+  it("asks the server to search in the same request and keeps the results for the vector", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0)], results: [{ id: "a", similarity: 0.9 }] }) }));
+    const out = await embedOnServer([canvas(1)], { fetcher, find: "first", colors: ["black", "red"] });
+    expect(fetcher.mock.calls[0][0]).toBe("/api/image-embed?find=first&colors=black,red");
+    expect(foundFor(out[0])).toEqual([{ id: "a", similarity: 0.9 }]);
+    expect(foundFor(unit(0))).toBeNull();
+  });
+  it("sends the full view ahead of the refine views and hands back only the views asked for", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0), unit(1), unit(2)], results: [] }) }));
+    const out = await embedOnServer([canvas(1), canvas(2)], { fetcher, find: "refine", extra: canvas(3) });
+    expect(fetcher.mock.calls[0][1].body).toHaveLength(3 * 224 * 224 * 3);
+    expect(out).toEqual([unit(1), unit(2)]);
+    expect(foundFor(out)).toEqual([]);
+  });
+  it("leaves no stored results when the server sent none", async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ embeddings: [unit(0)] }) }));
+    const out = await embedOnServer([canvas(1)], { fetcher, find: "first" });
+    expect(foundFor(out[0])).toBeNull();
+  });
   it("rejects a failed or malformed answer", async () => {
     await expect(embedOnServer([canvas(1)], { fetcher: async () => ({ ok: false, status: 503 }) })).rejects.toThrow("image_embed_503");
     await expect(embedOnServer([canvas(1)], { fetcher: async () => ({ ok: true, json: async () => ({ embeddings: [] }) }) })).rejects.toThrow("image_embed_shape");
@@ -281,6 +300,22 @@ describe("server embedding", () => {
     const more = await out.refine();
     expect(sizes).toEqual([1, 7]);
     expect(more.crops).toHaveLength(5);
+  });
+  it("passes the search mode to the batch and keeps the refined results", async () => {
+    const metas = [];
+    const fetcher = async (url, init) => {
+      const views = init.body.length / (224 * 224 * 3);
+      return { ok: true, json: async () => ({ embeddings: Array.from({ length: views }, (_, i) => unit(i)), results: [{ id: "r", similarity: 0.8 }] }) };
+    };
+    const canvasOf = (fill) => ({ getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(224 * 224 * 4).fill(fill) }) }) });
+    const batch = (views, progress, meta) => (metas.push(meta), embedBatch(views, progress, { ...meta, server: (list, options) => embedOnServer(list, { ...options, fetcher }) }));
+    const out = await embedImageStaged(file("a.jpg", "image/jpeg"), { batch, prepare: async () => [canvasOf(1), canvasOf(2), canvasOf(3), canvasOf(4), canvasOf(5), canvasOf(6)], flip: (v) => v });
+    expect(metas[0].find).toBe("first");
+    expect(foundFor(out.embedding)).toEqual([{ id: "r", similarity: 0.8 }]);
+    const more = await out.refine();
+    expect(metas[1].find).toBe("refine");
+    expect(metas[1].extra).toBeTruthy();
+    expect(foundFor(more.embedding)).toEqual([{ id: "r", similarity: 0.8 }]);
   });
   const encoded = (bytes) => ({ toBlob: (done) => done({ size: bytes.length, arrayBuffer: async () => Uint8Array.from(bytes).buffer }) });
   it("packs encoded views with a count and lengths", async () => {

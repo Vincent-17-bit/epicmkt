@@ -240,25 +240,36 @@ export async function packViews(canvases, quality = 0.95) {
   return out;
 }
 
-export async function embedOnServer(canvases, { fetcher = fetch } = {}) {
-  const packed = await packViews(canvases).catch(() => null);
+const found = new WeakMap();
+
+export const foundFor = (vector) => found.get(vector) ?? null;
+
+export async function embedOnServer(canvases, { fetcher = fetch, find = null, colors = [], extra = null } = {}) {
+  const sent = find === "refine" && extra ? [extra, ...canvases] : canvases;
+  const packed = await packViews(sent).catch(() => null);
   let body = packed;
   if (!body) {
     const view = SIDE * SIDE * 3;
-    body = new Uint8Array(canvases.length * view);
-    canvases.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
+    body = new Uint8Array(sent.length * view);
+    sent.forEach((canvas, i) => body.set(toRgb(canvas), i * view));
   }
   const type = packed ? "application/x-epic-views" : "application/octet-stream";
-  const res = await fetcher("/api/image-embed", { method: "POST", headers: { "Content-Type": type }, body, signal: AbortSignal.timeout(15000) });
+  const query = find ? `?find=${find}${colors.length ? `&colors=${colors.join(",")}` : ""}` : "";
+  const res = await fetcher(`/api/image-embed${query}`, { method: "POST", headers: { "Content-Type": type }, body, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`image_embed_${res.status}`);
-  const { embeddings } = await res.json();
-  if (!Array.isArray(embeddings) || embeddings.length !== canvases.length) throw new Error("image_embed_shape");
-  return embeddings;
+  const { embeddings, results } = await res.json();
+  if (!Array.isArray(embeddings) || embeddings.length !== sent.length) throw new Error("image_embed_shape");
+  const out = sent === canvases ? embeddings : embeddings.slice(1);
+  if (Array.isArray(results)) {
+    found.set(out, results);
+    if (find === "first") found.set(out[0], results);
+  }
+  return out;
 }
 
-export async function embedBatch(canvases, onProgress, { server = embedOnServer, local = embedWithModel } = {}) {
+export async function embedBatch(canvases, onProgress, { server = embedOnServer, local = embedWithModel, find = null, colors = [], extra = null } = {}) {
   try {
-    return await server(canvases);
+    return await server(canvases, { find, colors, extra });
   } catch {
     const out = [];
     for (const canvas of canvases) out.push(await local(canvas, onProgress));
@@ -268,27 +279,31 @@ export async function embedBatch(canvases, onProgress, { server = embedOnServer,
 
 export async function embedImageStaged(file, { crop = null, onProgress, embedder = embedWithModel, batch = null, prepare = prepareViews, flip = flipCanvas } = {}) {
   checkFile(file);
-  const run = async (views) => {
-    if (batch) return batch(views, onProgress);
+  const run = async (views, meta = {}) => {
+    if (batch) return batch(views, onProgress, meta);
     const out = [];
     for (const view of views) out.push(await embedder(view, onProgress));
     return out;
   };
   const [full, centre, ...grid] = await prepare(file, crop);
-  const [embedding] = checked(await run([full]));
   let colors = [];
   try {
     colors = dominantColors(toRgb(full), { step: 2 });
   } catch {
     colors = [];
   }
+  const [embedding] = checked(await run([full], { find: "first", colors }));
   const refine = async () => {
     const views = [flip(full), ...(centre ? [centre, flip(centre)] : []), ...grid];
-    const [mirror, ...rest] = checked(await run(views));
+    const vectors = checked(await run(views, centre ? { find: "refine", colors, extra: full } : {}));
+    const [mirror, ...rest] = vectors;
     const crops = [];
     if (centre) crops.push(averageVectors([rest.shift(), rest.shift()]));
     crops.push(...rest);
-    return { embedding: averageVectors([embedding, mirror]), crops };
+    const refined = averageVectors([embedding, mirror]);
+    const prefetched = foundFor(vectors);
+    if (prefetched) found.set(refined, prefetched);
+    return { embedding: refined, crops };
   };
   return { embedding, colors, refine };
 }

@@ -6,6 +6,8 @@ const site = String(arg("site", "")).replace(/\/+$/, "");
 const photo = arg("photo", "");
 const runs = Math.min(Math.max(Number(arg("runs", 6)) || 6, 1), 8);
 const views = Math.min(Math.max(Number(arg("views", 1)) || 1, 1), 8);
+const legacy = process.argv.includes("--legacy");
+const find = views === 8 ? "refine" : views === 1 ? "first" : "";
 if (!site || !photo) {
   console.error("Usage: node scripts/bench-live-search.mjs --site=https://your-site --photo=<file or image address> [--runs=6] [--views=1]");
   process.exit(1);
@@ -46,6 +48,16 @@ const ms = (n) => `${n.toFixed(0)} ms`;
 const rows = [];
 
 for (let i = 0; i < runs; i += 1) {
+  if (!legacy && find) {
+    const one = await post(`/api/image-embed?find=${find}`, body, "application/x-epic-views");
+    if (!one.ok) {
+      console.log(`run ${i + 1}: failed with ${one.status}`);
+      continue;
+    }
+    rows.push({ embed: one.ms, search: 0, total: one.ms, found: Array.isArray(one.json.results) ? one.json.results.length : -1, embedServer: one.timing, searchServer: "" });
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    continue;
+  }
   const embed = await post("/api/image-embed", body, "application/x-epic-views");
   if (!embed.ok) {
     console.log(`run ${i + 1}: embed failed with ${embed.status}`);
@@ -62,7 +74,7 @@ for (let i = 0; i < runs; i += 1) {
 
 const idle = await ping("/api/image-search");
 if (!rows.length) process.exit(1);
-console.log(`live timing, ${site}, ${views} view${views > 1 ? "s" : ""} per embed (the first run may include a cold start)`);
+console.log(`live timing, ${site}, ${legacy || !find ? "two calls (embed, then search)" : "one call (embed and search together)"}, ${views} view${views > 1 ? "s" : ""} (the first run may include a cold start)`);
 console.log("run  embed       search      total       results");
 rows.forEach((r, i) => console.log(`${String(i + 1).padEnd(4)} ${ms(r.embed).padEnd(11)} ${ms(r.search).padEnd(11)} ${ms(r.total).padEnd(11)} ${r.found}`));
 const warm = rows.slice(1);

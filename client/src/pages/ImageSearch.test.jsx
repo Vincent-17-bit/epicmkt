@@ -6,7 +6,7 @@ import { setLatency } from "@epicmkt/backend";
 
 vi.mock("../lib/imageEmbed.js", async (load) => ({ ...(await load()), embedImageStaged: vi.fn(async () => ({ embedding: new Array(512).fill(0.1), colors: ["red"], refine: vi.fn(async () => ({ embedding: new Array(512).fill(0.3), crops: [new Array(512).fill(0.2)] })) })) }));
 vi.mock("../lib/imageFeedback.js", async (load) => ({ ...(await load()), sendFeedback: vi.fn() }));
-vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn() }));
+vi.mock("../api/products/imageSearch.js", () => ({ STRONG: 0.78, BEST_MARGIN: 0.05, searchByImage: vi.fn(), warmCatalog: vi.fn() }));
 
 const { default: ImageSearch } = await import("./ImageSearch.jsx");
 const { embedImageStaged: embedImage } = await import("../lib/imageEmbed.js");

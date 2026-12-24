@@ -9,7 +9,8 @@ vi.mock("../flash/index.js", () => ({
 }));
 
 import { isLive } from "../flash/mode.js";
-import { searchByImage } from "./imageSearch.js";
+import { embedOnServer } from "../../lib/imageEmbed.js";
+import { searchByImage, warmCatalog } from "./imageSearch.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -21,6 +22,20 @@ describe("searchByImage", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it("uses results the server already found and does not call the search again", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    const vector = (await embedOnServer([{ getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(224 * 224 * 4) }) }) }], { find: "first", fetcher: async () => ({ ok: true, json: async () => ({ embeddings: [new Array(512).fill(0.1)], results: [{ id: "a", similarity: 0.9 }] }) }) }))[0];
+    const out = await searchByImage(vector);
+    expect(out.products.map((p) => p.id)).toEqual(["a"]);
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it("does not load the catalogue ahead of time in demo mode", async () => {
+    const { getAllProducts } = await import("../flash/index.js");
+    getAllProducts.mockClear();
+    isLive.mockReturnValueOnce(false);
+    warmCatalog();
+    expect(getAllProducts).not.toHaveBeenCalled();
+  });
   it("offers the whole shaped catalogue for name matching", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ results: [{ id: "a", similarity: 0.9 }] })));
     const out = await searchByImage(new Array(512).fill(0.1));
