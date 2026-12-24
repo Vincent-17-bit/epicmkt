@@ -7,12 +7,13 @@ const photo = arg("photo", "");
 const runs = Math.min(Math.max(Number(arg("runs", 6)) || 6, 1), 8);
 const views = Math.min(Math.max(Number(arg("views", 1)) || 1, 1), 8);
 if (!site || !photo) {
-  console.error("Usage: node scripts/bench-live-search.mjs --site=https://your-site --photo=<file> [--runs=6] [--views=1]");
+  console.error("Usage: node scripts/bench-live-search.mjs --site=https://your-site --photo=<file or image address> [--runs=6] [--views=1]");
   process.exit(1);
 }
 
 const SIDE = 224;
-const one = await sharp(await readFile(photo)).rotate().flatten({ background: "#ffffff" }).resize(SIDE, SIDE, { fit: "fill" }).webp({ quality: 95 }).toBuffer();
+const source = /^https?:\/\//i.test(photo) ? Buffer.from(await (await fetch(photo)).arrayBuffer()) : await readFile(photo);
+const one = await sharp(source).rotate().flatten({ background: "#ffffff" }).resize(SIDE, SIDE, { fit: "fill" }).webp({ quality: 95 }).toBuffer();
 const parts = Array.from({ length: views }, () => one);
 const body = Buffer.alloc(1 + 4 * parts.length + parts.reduce((s, p) => s + p.length, 0));
 body[0] = parts.length;
