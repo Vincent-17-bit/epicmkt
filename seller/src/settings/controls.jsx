@@ -1,12 +1,34 @@
 import { useEffect, useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { faBell, faChevronDown, faClock, faComment, faDatabase, faGlobe, faHeadset, faLocationDot, faPalette, faShieldHalved, faTags, faTruck } from "@fortawesome/free-solid-svg-icons";
 import styles from "./settings.module.css";
 
+// Each section gets a round icon and one line saying what it is for, so every tab opens the same way.
+const META = {
+  location: [faLocationDot, "Where shoppers find your shop."],
+  delivery: [faTruck, "Whether you deliver, and where."],
+  overseas: [faGlobe, "Countries you ship to abroad."],
+  hours: [faClock, "When your shop is open."],
+  account: [faShieldHalved, "Sign-in, phone and devices."],
+  notifications: [faBell, "What we alert you about, and how."],
+  appearance: [faPalette, "Theme, text size and display."],
+  catalog: [faTags, "Starting values for new items."],
+  messaging: [faComment, "How replies and chats behave."],
+  data: [faDatabase, "Your data, export and closing."],
+  contact: [faHeadset, "Reach the EpicMKT team."]
+};
+
 export function Section({ id, title, children }) {
+  const [icon, blurb] = META[id] ?? [];
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className={styles.sectionTitle}>{title}</h2>
+      <header className={styles.sectionHead}>
+        {icon && <span className={styles.sectionIcon} aria-hidden="true"><FontAwesomeIcon icon={icon} /></span>}
+        <div className={styles.sectionHeadText}>
+          <h2 id={`${id}-h`} className={styles.sectionTitle}>{title}</h2>
+          {blurb && <p className={styles.sectionBlurb}>{blurb}</p>}
+        </div>
+      </header>
       <div className={styles.rows}>{children}</div>
     </section>
   );

@@ -821,3 +821,83 @@ button.dangerBtn {
 .contactLink { display: inline-flex; align-items: center; min-block-size: var(--tap); color: inherit; text-decoration: none; }
 .contactLink:hover { text-decoration: underline; }
 .contactLink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ---- Settings redesign: one-line tab strip on small screens, side menu on wide ones, tidy field rows ---- */
+.title { font-size: var(--text-xl); margin: 0; }
+
+.nav {
+  position: sticky;
+  inset-block-start: 0;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--border);
+  background: var(--bg);
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a { min-height: 2.5rem; padding: 0 var(--space-3); border-width: 1px; scroll-snap-align: center; }
+
+.section { gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); box-shadow: none; }
+
+.sectionHead { display: flex; align-items: center; gap: var(--space-3); padding-block-end: var(--space-3); border-block-end: 1px solid var(--border); }
+.sectionIcon { flex: none; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--radius-sm); background: var(--primary-tint); color: var(--link); }
+.sectionHeadText { min-width: 0; }
+.sectionTitle { font-size: var(--text-md); margin: 0; }
+.sectionBlurb { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+
+.rows { gap: 0; }
+.rows > .row, .rows > .field, .rows > .disclosure, .rows > .note { padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+.rows > :last-child { border-block-end: 0; padding-block-end: 0; }
+.rows > :first-child { padding-block-start: 0; }
+.rowLabel { margin: 0; font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; }
+.row .value { color: var(--text); font-size: var(--text-md); }
+
+@media (max-width: 39.99rem) {
+  .section { padding: var(--space-3); border-radius: var(--radius-card); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .rowText { flex: none; }
+  .rowControl { justify-content: flex-start; margin-left: 0; gap: var(--space-1) var(--space-3); }
+  .row:has([role="switch"]), .row:has(.segmented) { display: flex; align-items: center; justify-content: space-between; }
+  .row:has([role="switch"]) .rowControl { justify-content: flex-end; }
+  .row:has([role="switch"]) .rowText, .row:has(.segmented) .rowText { flex: 1 1 0; }
+  .row:has([role="switch"]) .rowLabel { color: var(--text); font-size: var(--text-md); }
+  .rowControl > button:not(.linkBtn):not([role="switch"]), .rowControl > a:not(.linkBtn) { flex: 1 1 auto; }
+}
+
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: var(--space-5, var(--space-4)); }
+  .nav {
+    inset-block-start: var(--space-4);
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: var(--space-2);
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .nav a { border: 0; border-radius: var(--radius-sm); background: transparent; min-height: 2.75rem; }
+  .nav a:hover { background: var(--link-hover-bg); }
+  .nav a[aria-current] { background: var(--primary); }
+  .section { padding: var(--space-5, var(--space-4)); max-inline-size: 48rem; }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.actions > button { min-height: 2.5rem; font-size: var(--text-sm); }
+.saveBar { display: grid; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
+.hoursRow { padding: var(--space-2) 0; border-block-end: 1px solid var(--border); }
+@media (max-width: 39.99rem) {
+  .actions > button { flex: 1 1 auto; }
+  .saveBar .actions > button:first-child { flex: 1 1 100%; }
+  .hoursRow { background: transparent; }
+}
+
+.rowText, .rowHint, .rowLabel, .note { min-width: 0; overflow-wrap: anywhere; }
+.row > * { min-width: 0; }
+.section button:not(.linkBtn) { text-decoration: none; }
