@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0220). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0221). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -2307,7 +2307,30 @@ end $$;
 revoke all on function public.refresh_trending() from public, anon, authenticated;
 grant execute on function public.refresh_trending() to service_role;
 
-$m_0220_search_limits_and_utc_day$)
+$m_0220_search_limits_and_utc_day$),
+    ('0221_trending_cleanup_links', $m_0221_trending_cleanup_links$
+-- 0221_trending_cleanup_links.sql
+-- Clean-up of what the old filter let through. Before 0220, a search like "evil.com" was stored as "evil com" (the dot became a space first), and
+-- "www.shop" as "www shop". Those spaced-out forms sit in the raw log (search_events), in the daily totals the trending job adds up
+-- (search_term_daily) and in the lists already built (search_trending). This removes them from all three. Only link-, domain- and phone-like
+-- search TERMS are deleted: no store, product, offer, customer or account row is touched, and the hourly job rebuilds the lists on its own.
+-- From 0220 on, log_search blocks all of these before they are recorded, so this is a one-off.
+--
+-- The domain endings used here are the unambiguous ones. "net", "club", "shop", "store", "me", "in" ... are left out because they are
+-- ordinary words ("fishing net", "night club", "buy me") and a spaced-out form cannot be told from a normal search.
+
+create or replace function pg_temp.junk(t text) returns boolean language sql immutable as $$
+  select t ~ '(^| )(www|https?)( |$)'
+      or t ~ '(^| )[[:alnum:]-]+ (com|org|xyz|biz|tk|gq|cf|ml|io|cc|ru|cn)( |$)'
+      or t ~ '(^| )(wa me|t me|bit ly|tinyurl|goo gl|api whatsapp|telegram|discord gg)( |$)'
+      or t ~ '([+]?[0-9][ .()-]?){7,}'
+$$;
+
+delete from public.search_events where pg_temp.junk(term);
+delete from public.search_term_daily where pg_temp.junk(term) or pg_temp.junk(label);
+delete from public.search_trending where pg_temp.junk(term) or pg_temp.junk(label);
+
+$m_0221_trending_cleanup_links$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then
