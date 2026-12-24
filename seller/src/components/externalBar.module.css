@@ -43,3 +43,5 @@
   .long { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .short { display: inline; }
 }
+
+.bar > :first-child { min-block-size: var(--tap, 44px); align-items: center; }
