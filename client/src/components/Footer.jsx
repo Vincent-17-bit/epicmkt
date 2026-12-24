@@ -86,7 +86,7 @@ export default function Footer() {
   const contactRows = buildContactRows(useSiteContact());
 
   return (
-    <footer className={styles.footer} data-theme="light">
+    <footer className={styles.footer}>
       <button type="button" className={styles.topBar} onClick={scrollToTop}>
         <FontAwesomeIcon icon={faArrowUp} aria-hidden="true" />
         {t("footer.backToTop")}

@@ -114,9 +114,18 @@ export default function Breadcrumbs({ trail = [], loading = false, back = null, 
       ]
     : trail.map((crumb, index) => ({ crumb, index }));
 
+  // Phones show one line: an arrow and the level above. The full trail stays in the page for screen readers.
+  const parent = !loading && trail.length >= 2 ? trail[last - 1] : null;
+
   return (
     <div className={styles.bar} aria-busy={loading || undefined}>
-      <nav className={styles.trail} aria-label={t("breadcrumb.label")}>
+      {parent && (
+        <Link to={parent.to} className={styles.upLink} aria-hidden="true" tabIndex={-1} onClick={() => onCrumbClick?.(parent, last - 1)}>
+          <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+          <span>{parent.label}</span>
+        </Link>
+      )}
+      <nav className={styles.trail} data-has-up={parent ? "" : undefined} aria-label={t("breadcrumb.label")}>
         <ol className={styles.list}>
           {loading ? (
             <>

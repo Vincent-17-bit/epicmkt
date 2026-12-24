@@ -104,3 +104,13 @@
     background: var(--surface);
   }
 }
+
+/* Phones, once the cover has scrolled away: one bar. The back arrow sits on the same line as the tabs;
+   Call lives in the bottom bar and the profile card, so it is not repeated here. */
+@container biz (max-width: 44.99rem) {
+  .bar { display: flex; align-items: stretch; }
+  .compact { flex: none; padding-inline: max(var(--space-1), var(--safe-left)) 0; border-bottom: 0; }
+  .compactName { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .inner { flex: 1 1 0; min-width: 0; padding-inline: 0 max(var(--space-2), var(--safe-right)); margin-inline: 0; max-width: none; }
+  .tab { padding-inline: var(--space-3); }
+}

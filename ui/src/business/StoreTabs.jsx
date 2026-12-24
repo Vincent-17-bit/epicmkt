@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faPhone } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { actionProps, isPreview } from "../preview.js";
 import { activeTab, scrollToTarget, tabsFor } from "./storeShell.js";
 import styles from "./StoreTabs.module.css";
 
-export default function StoreTabs({ hasOffers, mode = "live", name, past, onBack, callHref, onCall }) {
+export default function StoreTabs({ hasOffers, mode = "live", name, past, onBack }) {
   const act = actionProps(isPreview(mode));
   const tabs = tabsFor({ hasOffers });
   const [active, setActive] = useState(tabs.find((t) => t.key === "products")?.key ?? tabs[0].key);
@@ -43,10 +43,6 @@ export default function StoreTabs({ hasOffers, mode = "live", name, past, onBack
             <FontAwesomeIcon icon={faArrowLeft} />
           </button>
           <span className={styles.compactName}>{name}</span>
-          <a className={styles.compactCall} {...act.link(callHref, onCall)}>
-            <FontAwesomeIcon icon={faPhone} />
-            <span>Call</span>
-          </a>
         </div>
       )}
       <div className={styles.inner}>

@@ -88,7 +88,7 @@ export default function BusinessHero({ business, icon, chips, actions, mode = "l
             <p className={styles.where}>
               {business.category?.singular} · {business.area}, {business.county}
             </p>
-            <p className={styles.followers}>{follow.label}</p>
+            {follow.count != null && <p className={styles.followers}>{follow.label}</p>}
           </div>
           <div className={styles.chipRow}>{chips}</div>
           <div className={styles.side}>

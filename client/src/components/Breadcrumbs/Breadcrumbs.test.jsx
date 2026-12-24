@@ -194,3 +194,18 @@ describe("Item sheet trail", () => {
     expect(screen.getByTestId("where")).toHaveTextContent(/^\/b\/fade-kings$/);
   });
 });
+
+describe("phone one-line back link", () => {
+  it("offers an arrow to the level above and keeps the full trail for screen readers", () => {
+    const trail = [
+      { key: "home", label: "Home", to: "/", icon: "house" },
+      { key: "c", label: "Barbershops", to: "/c/barbershops" },
+      { key: "b", label: "Fade Kings", to: "/b/fade-kings" }
+    ];
+    const { container } = render(<MemoryRouter><Breadcrumbs trail={trail} /></MemoryRouter>);
+    const up = container.querySelector('a[aria-hidden="true"]');
+    expect(up).toHaveAttribute("href", "/c/barbershops");
+    expect(up).toHaveTextContent("Barbershops");
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+  });
+});

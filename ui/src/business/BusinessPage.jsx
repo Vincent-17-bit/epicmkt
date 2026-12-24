@@ -122,7 +122,7 @@ export default function BusinessPage({
           />
         }
       />
-      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} name={business.name} past={past} onBack={onBack} callHref={callHref} onCall={track("call")} />
+      <StoreTabs hasOffers={business.offers.length > 0} mode={mode} name={business.name} past={past} onBack={onBack} />
       <HeaderActions show={past} callHref={callHref} whatsappHref={whatsappHref} directionsHref={directionsHref} mode={mode} onCall={track("call")} onWhatsApp={track("whatsapp")} onDirections={track("directions")} />
 
       <Container className={styles.page}>
