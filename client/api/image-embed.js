@@ -17,8 +17,9 @@ export const visitorKey = (req, now = Date.now()) => {
   return `embed:rl:${createHash("sha256").update(ip).digest("hex").slice(0, 24)}:${Math.floor(now / (WINDOW_SEC * 1000))}`;
 };
 
-const send = (res, status, body) => {
+const send = (res, status, body, timing) => {
   res.statusCode = status;
+  if (timing) res.setHeader("Server-Timing", timing);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -28,7 +29,9 @@ const send = (res, status, body) => {
 export function createHandler({ ready = () => loadServerModel({ root }), permit = allow, decode = decodeViews } = {}) {
   return async function handler(req, res) {
     if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
+    const t0 = performance.now();
     if (!(await permit(visitorKey(req), LIMIT, WINDOW_SEC))) return send(res, 429, { error: "rate_limited" });
+    const t1 = performance.now();
     const packed = String(req.headers?.["content-type"] ?? "").startsWith(PACKED_TYPE);
     const body = await readBody(req, packed ? MAX_PACKED : undefined).catch(() => null);
     let views;
@@ -38,8 +41,11 @@ export function createHandler({ ready = () => loadServerModel({ root }), permit 
       views = null;
     }
     if (!views?.length) return send(res, 400, { error: "bad_request" });
+    const t2 = performance.now();
     try {
-      return send(res, 200, { embeddings: await embedViews(views, ready()) });
+      const embeddings = await embedViews(views, ready());
+      const t3 = performance.now();
+      return send(res, 200, { embeddings }, `limit;dur=${(t1 - t0).toFixed(0)}, decode;dur=${(t2 - t1).toFixed(0)}, model;dur=${(t3 - t2).toFixed(0)}`);
     } catch {
       return send(res, 503, { error: "model_unavailable" });
     }

@@ -28,7 +28,7 @@ const post = async (path, payload, type) => {
   const t = performance.now();
   const res = await fetch(`${site}${path}`, { method: "POST", headers: { "Content-Type": type }, body: payload });
   const json = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, ms: performance.now() - t, json };
+  return { ok: res.ok, status: res.status, ms: performance.now() - t, json, timing: res.headers.get("server-timing") ?? "" };
 };
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
@@ -46,7 +46,7 @@ for (let i = 0; i < runs; i += 1) {
     console.log(`run ${i + 1}: search failed with ${search.status}`);
     continue;
   }
-  rows.push({ embed: embed.ms, search: search.ms, total: embed.ms + search.ms, found: (search.json.results ?? []).length });
+  rows.push({ embed: embed.ms, search: search.ms, total: embed.ms + search.ms, found: (search.json.results ?? []).length, embedServer: embed.timing, searchServer: search.timing });
   await new Promise((resolve) => setTimeout(resolve, 1500));
 }
 
@@ -59,3 +59,4 @@ const base = warm.length ? warm : rows;
 console.log(`first run   ${ms(rows[0].total)}`);
 console.log(`warm median ${ms(median(base.map((r) => r.total)))}  (embed ${ms(median(base.map((r) => r.embed)))}, search ${ms(median(base.map((r) => r.search)))})`);
 console.log(`warm worst  ${ms(Math.max(...base.map((r) => r.total)))}`);
+console.log(`server time, last run: embed [${rows.at(-1).embedServer || "none"}]  search [${rows.at(-1).searchServer || "none"}]`);
