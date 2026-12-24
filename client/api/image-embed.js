@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allow } from "./_lib/redis.js";
-import { MAX_PACKED, PACKED_TYPE, decodeViews, embedViews, loadServerModel, readBody, splitViews, unpackViews } from "./_lib/embedServer.js";
+import { MAX_PACKED, PACKED_TYPE, decodeViews, embedViews, loadServerModel, queryFrom, readBody, splitViews, unpackViews } from "./_lib/embedServer.js";
+import { runSearch, timingHeader } from "./_lib/imageSearchCore.js";
+import { configured } from "./_lib/supabase.js";
 
 export const config = { maxDuration: 30 };
 
@@ -26,7 +28,7 @@ const send = (res, status, body, timing) => {
   res.end(JSON.stringify(body));
 };
 
-export function createHandler({ ready = () => loadServerModel({ root }), permit = allow, decode = decodeViews } = {}) {
+export function createHandler({ ready = () => loadServerModel({ root }), permit = allow, decode = decodeViews, search = runSearch } = {}) {
   return async function handler(req, res) {
     if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
     const t0 = performance.now();
@@ -45,7 +47,18 @@ export function createHandler({ ready = () => loadServerModel({ root }), permit 
     try {
       const embeddings = await embedViews(views, ready());
       const t3 = performance.now();
-      return send(res, 200, { embeddings }, `limit;dur=${(t1 - t0).toFixed(0)}, decode;dur=${(t2 - t1).toFixed(0)}, model;dur=${(t3 - t2).toFixed(0)}`);
+      const base = `limit;dur=${(t1 - t0).toFixed(0)}, decode;dur=${(t2 - t1).toFixed(0)}, model;dur=${(t3 - t2).toFixed(0)}`;
+      const params = new URL(req.url ?? "/", "http://local").searchParams;
+      const query = configured() ? queryFrom(embeddings, params.get("find")) : null;
+      if (!query) return send(res, 200, { embeddings }, base);
+      try {
+        const limit = Math.min(Math.max(Number.parseInt(params.get("limit"), 10) || 48, 1), 100);
+        const colors = String(params.get("colors") ?? "").split(",").filter(Boolean);
+        const found = await search({ ...query, limit, colors });
+        return send(res, 200, { embeddings, results: found.results }, `${base}, ${timingHeader(found.timing)}`);
+      } catch {
+        return send(res, 200, { embeddings }, base);
+      }
     } catch {
       return send(res, 503, { error: "model_unavailable" });
     }

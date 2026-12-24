@@ -20,6 +20,18 @@ export function l2(values) {
   return list.map((v) => v / norm);
 }
 
+export function average(vectors) {
+  const sum = new Array(EMBEDDING_DIM).fill(0);
+  for (const vector of vectors) for (let i = 0; i < EMBEDDING_DIM; i += 1) sum[i] += vector[i];
+  return l2(sum);
+}
+
+export function queryFrom(embeddings, mode) {
+  if (mode === "first" && embeddings.length === 1) return { embedding: embeddings[0], crops: [] };
+  if (mode === "refine" && embeddings.length === 8) return { embedding: average(embeddings.slice(0, 2)), crops: [average(embeddings.slice(2, 4)), ...embeddings.slice(4)] };
+  return null;
+}
+
 let loading = null;
 
 export function loadServerModel({ importer = () => import("@huggingface/transformers"), root } = {}) {

@@ -4,8 +4,8 @@ import { LIMIT, createHandler, visitorKey } from "./image-embed.js";
 import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
 import { PACKED_TYPE, decodeViews, unpackViews, EMBEDDING_DIM, MODEL_DTYPE, MODEL_ID, VIEW_BYTES, l2, splitViews } from "./_lib/embedServer.js";
 
-const call = async (handler, { method = "POST", bytes = Buffer.alloc(VIEW_BYTES, 7), headers = {} } = {}) => {
-  const req = Object.assign(Readable.from(bytes.length ? [bytes] : []), { method, headers });
+const call = async (handler, { method = "POST", bytes = Buffer.alloc(VIEW_BYTES, 7), headers = {}, url } = {}) => {
+  const req = Object.assign(Readable.from(bytes.length ? [bytes] : []), { method, headers, url });
   const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = JSON.parse(body); } };
   await handler(req, res);
   return res;
@@ -17,6 +17,88 @@ const model = (count = 1) => {
   };
   return Promise.resolve({ lib, processor: async (image) => image, model: vi.fn(async () => ({ image_embeds: { data: Float32Array.from({ length: 512 }, (_, i) => (i === count ? 3 : 0)) } } )) });
 };
+
+const spread = () => {
+  const calls = [];
+  const lib = { RawImage: class {} };
+  let n = 0;
+  const run = vi.fn(async () => {
+    const data = new Float32Array(512);
+    data[n % 8] = 1;
+    n += 1;
+    return { image_embeds: { data } };
+  });
+  return { calls, ready: () => Promise.resolve({ lib, processor: async (image) => image, model: run }) };
+};
+
+describe("image-embed with search", () => {
+  const withEnv = async (run) => {
+    process.env.SUPABASE_URL = "https://x.supabase.co";
+    process.env.SUPABASE_ANON_KEY = "k";
+    try {
+      return await run();
+    } finally {
+      delete process.env.SUPABASE_URL;
+      delete process.env.SUPABASE_ANON_KEY;
+    }
+  };
+  it("searches in the same request for find=first", () =>
+    withEnv(async () => {
+      const search = vi.fn(async () => ({ results: [{ id: "a", similarity: 0.9 }], timing: { search: 5, hints: 3 } }));
+      const { ready } = spread();
+      const res = await call(createHandler({ permit: async () => true, ready, search }), { url: "/api/image-embed?find=first&colors=black,red&limit=20" });
+      expect(res.statusCode).toBe(200);
+      expect(res.body.results).toEqual([{ id: "a", similarity: 0.9 }]);
+      expect(res.body.embeddings).toHaveLength(1);
+      const arg = search.mock.calls[0][0];
+      expect(arg.crops).toEqual([]);
+      expect(arg.embedding).toEqual(res.body.embeddings[0]);
+      expect(arg.limit).toBe(20);
+      expect(arg.colors).toEqual(["black", "red"]);
+      expect(res.headers["Server-Timing"]).toMatch(/model;dur=\d+, search;dur=5, hints;dur=3/);
+    }));
+  it("builds the refined query from eight views for find=refine", () =>
+    withEnv(async () => {
+      const search = vi.fn(async () => ({ results: [], timing: { search: 1, hints: 0 } }));
+      const { ready } = spread();
+      const res = await call(createHandler({ permit: async () => true, ready, search }), { bytes: Buffer.alloc(VIEW_BYTES * 8, 1), url: "/api/image-embed?find=refine" });
+      expect(res.body.embeddings).toHaveLength(8);
+      const { embedding, crops } = search.mock.calls[0][0];
+      expect(crops).toHaveLength(5);
+      expect(embedding[0]).toBeCloseTo(Math.SQRT1_2);
+      expect(embedding[1]).toBeCloseTo(Math.SQRT1_2);
+      expect(crops[0][2]).toBeCloseTo(Math.SQRT1_2);
+      expect(crops[0][3]).toBeCloseTo(Math.SQRT1_2);
+      expect(crops[1]).toEqual(res.body.embeddings[4]);
+    }));
+  it("answers only the vectors when the view count does not fit the mode", () =>
+    withEnv(async () => {
+      const search = vi.fn();
+      const { ready } = spread();
+      const res = await call(createHandler({ permit: async () => true, ready, search }), { bytes: Buffer.alloc(VIEW_BYTES * 3, 1), url: "/api/image-embed?find=first" });
+      expect(res.body.results).toBeUndefined();
+      expect(search).not.toHaveBeenCalled();
+    }));
+  it("still answers the vectors when the search fails", () =>
+    withEnv(async () => {
+      const { ready } = spread();
+      const res = await call(createHandler({ permit: async () => true, ready, search: async () => { throw new Error("down"); } }), { url: "/api/image-embed?find=first" });
+      expect(res.statusCode).toBe(200);
+      expect(res.body.embeddings).toHaveLength(1);
+      expect(res.body.results).toBeUndefined();
+    }));
+  it("does not search when the database is not configured or find is missing", async () => {
+    const search = vi.fn();
+    const { ready } = spread();
+    const res = await call(createHandler({ permit: async () => true, ready, search }), { url: "/api/image-embed?find=first" });
+    expect(res.body.results).toBeUndefined();
+    await withEnv(async () => {
+      const plain = await call(createHandler({ permit: async () => true, ready, search }));
+      expect(plain.body.results).toBeUndefined();
+    });
+    expect(search).not.toHaveBeenCalled();
+  });
+});
 
 describe("image-embed", () => {
   it("answers one unit vector for one view", async () => {
