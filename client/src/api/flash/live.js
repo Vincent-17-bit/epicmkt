@@ -1,5 +1,5 @@
 import { withTiers } from "./tiers.js";
-import { tierFromFor as lowTiers, tierFromOf } from "../tierFrom.js";
+import { tierFromFor as lowTiers, tierFromForStore, tierFromOf } from "../tierFrom.js";
 import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
@@ -759,7 +759,8 @@ export async function getBusiness(ref, origin = null) {
   const [row] = await Promise.all([findBusiness(ref), usdReady()]);
   if (!row) throw new NotFoundError("Business not found");
   const itemsRead = supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
-  const lowsRead = itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id)));
+  // Tier prices by shop id run beside the products. A database without migration 0219 answers null: then they are read by item ids, as before.
+  const lowsRead = tierFromForStore(supabase, row.id).then((found) => found ?? itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id))));
   const [categories, items, lows, chips, deals, photos, staff, slots, views] = await Promise.all([
     categoriesCache,
     itemsRead,
