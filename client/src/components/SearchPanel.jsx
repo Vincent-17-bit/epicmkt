@@ -161,10 +161,12 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
       return k.startsWith(key) || ` ${k}`.includes(` ${key}`) || Boolean(data.corrected);
     };
     const terms = (data.terms ?? []).filter((t) => fits(t.label)).slice(0, 8);
-    const products = (data.products ?? []).filter((p) => p?.id && p?.slug).slice(0, 4);
-    const stores = (data.stores ?? []).slice(0, 4);
-    const cats = [...(data.categories ?? [])];
-    for (const c of matchCategories(categories.data, key)) if (!cats.some((x) => x.id === c.id)) cats.push(c);
+    // The switch decides what is suggested: "Stores" lists stores only (more of them), "Products" keeps products, stores and categories.
+    const storesOnly = scope === "businesses";
+    const products = storesOnly ? [] : (data.products ?? []).filter((p) => p?.id && p?.slug).slice(0, 4);
+    const stores = (data.stores ?? []).slice(0, storesOnly ? 8 : 4);
+    const cats = storesOnly ? [] : [...(data.categories ?? [])];
+    if (!storesOnly) for (const c of matchCategories(categories.data, key)) if (!cats.some((x) => x.id === c.id)) cats.push(c);
     return [
       { key: "terms", title: null, rows: terms.map((t) => ({ kind: "term", id: `t-${t.label}`, label: t.label, go: () => commit(t.label) })) },
       {
