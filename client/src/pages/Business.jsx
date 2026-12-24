@@ -56,7 +56,7 @@ export default function Business() {
     queryFn: () => getBusiness(slug),
     retry: false,
     staleTime: 30_000,
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     refetchOnWindowFocus: true
   });
   const data = useLiveStatus(loaded);

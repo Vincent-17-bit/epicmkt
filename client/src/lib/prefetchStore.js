@@ -51,10 +51,10 @@ function start(root) {
   };
 }
 
-const VIEW_CAP = 12;
+const VIEW_CAP = 3;
 
 function watchVisible(root) {
-  if (typeof IntersectionObserver === "undefined" || typeof MutationObserver === "undefined") return () => {};
+  if (typeof IntersectionObserver === "undefined" || false) return () => {};
   const slow = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType ?? "");
   if (slow) return () => {};
   let started = 0;
@@ -79,15 +79,10 @@ function watchVisible(root) {
     });
   };
   scan();
-  let timer = 0;
-  const mo = new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(scan, 250);
-  });
-  mo.observe(root.body ?? root, { childList: true, subtree: true });
+  // New cards arrive as the page loads or scrolls; a slow look every two seconds is enough and costs nothing while the page is still.
+  const timer = setInterval(() => document.visibilityState === "visible" && started < VIEW_CAP && scan(), 2000);
   return () => {
-    clearTimeout(timer);
+    clearInterval(timer);
     io.disconnect();
-    mo.disconnect();
   };
 }
