@@ -154,6 +154,7 @@
 .shell {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   min-width: 0;
   height: 100%;
@@ -283,4 +284,40 @@
 
 .media[data-ribbon] {
   background: #ffffff;
+}
+
+/* Tight: for dense grids (the seller's catalogue). Name and price sit close together, with no empty line reserved under a short name,
+   and the sale tag is solid so it reads the same over any picture. */
+.card[data-tight] .text {
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+
+.card[data-tight] .name {
+  min-height: 0;
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+
+.card[data-tight] .price {
+  font-size: var(--text-md);
+}
+
+.card[data-tight] .blurb {
+  display: none;
+}
+
+.card[data-tight] .chip {
+  z-index: 2;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+/* Seller tiles: the card is exactly as wide as its grid column, and long chips wrap instead of stretching it. */
+.card[data-tight] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
 }

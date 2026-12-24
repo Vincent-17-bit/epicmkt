@@ -17,6 +17,15 @@ async function seed() {
 afterEach(() => vi.restoreAllMocks());
 
 describe("combine similar items", () => {
+  it("shows the shop header and a working Back button", async () => {
+    vi.spyOn(mock, "getSimilarGroups").mockResolvedValue([]);
+    vi.spyOn(mock, "listRecentMerges").mockResolvedValue([]);
+    await signedInApp("/business/catalog/merge");
+    const bar = await screen.findByTestId("external-bar");
+    expect(within(bar).getByText("EpicMKT Seller")).toBeInTheDocument();
+    expect(within(bar).getByRole("link", { name: "Back to your listings" })).toHaveAttribute("href", "/business/catalog");
+  });
+
   it("shows groups, previews the grid, combines, and undoes (bread)", async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(mock, "getSimilarGroups").mockResolvedValue([{ key: "bread", productTypeId: "bread", items: [

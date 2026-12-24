@@ -1,5 +1,5 @@
-import { shopCurrency as cur } from "../../../lib/priceEntry.js";
-import { AVAILABILITY_OPTIONS, BADGE_OPTIONS, ISSUE_OPTIONS, PRICE_TYPE_OPTIONS, VISIBILITY_OPTIONS } from "@epicmkt/shared";
+import { useShopCurrency, useViewCurrency } from "../../../lib/priceEntry.js";
+import { AVAILABILITY_OPTIONS, convertAmount, BADGE_OPTIONS, ISSUE_OPTIONS, PRICE_TYPE_OPTIONS, VISIBILITY_OPTIONS } from "@epicmkt/shared";
 import styles from "./catalog.module.css";
 
 const toggle = (list, key) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
@@ -22,15 +22,24 @@ function Checks({ options, value, onChange, name }) {
   ));
 }
 
-const numberOrNull = (v) => {
-  if (v === "") return null;
-  const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
-};
+// The price range is kept (and sent in the address) in the shop's own currency, because that is what the items are stored in. While the seller reads prices in
+// the other currency (the header switch), the boxes and sliders show and take that currency and convert at the same rate as everything else on the page.
+const places = (code) => (code === "USD" ? 2 : 0);
+const round = (n, code) => { const k = 10 ** places(code); return Math.round(n * k) / k; };
 
 export default function FilterPanel({ query, onChange, sections, bounds }) {
-  const lo = query.min ?? bounds.min;
-  const hi = query.max ?? bounds.max;
+  const shop = useShopCurrency();
+  const view = useViewCurrency();
+  const toView = (n) => (n === null || n === undefined ? null : round(convertAmount(n, shop, view), view));
+  const fromView = (n) => (n === null ? null : round(convertAmount(n, view, shop), shop));
+  const numberOrNull = (v) => {
+    if (v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? fromView(round(n, view)) : null;
+  };
+  const vb = { min: Math.floor(toView(bounds.min) ?? 0), max: Math.ceil(toView(bounds.max) ?? 0) };
+  const lo = toView(query.min ?? bounds.min);
+  const hi = toView(query.max ?? bounds.max);
   return (
     <div className={styles.panel}>
       <Group legend="Section">
@@ -43,22 +52,22 @@ export default function FilterPanel({ query, onChange, sections, bounds }) {
       <Group legend="Availability"><Checks name="avail" options={AVAILABILITY_OPTIONS} value={query.avail} onChange={(v) => onChange({ avail: v })} /></Group>
       <Group legend="Visibility"><Checks name="vis" options={VISIBILITY_OPTIONS} value={query.vis} onChange={(v) => onChange({ vis: v })} /></Group>
       <Group legend="Has issues"><Checks name="issues" options={ISSUE_OPTIONS} value={query.issues} onChange={(v) => onChange({ issues: v })} /></Group>
-      <Group legend={`Price range (${cur()})`}>
+      <Group legend={`Price range (${view})`}>
         <div className={styles.rangeFields}>
           <label>
             <span className={styles.sr}>Minimum price</span>
-            <input className={styles.num} type="number" min="0" inputMode="numeric" placeholder="Min" aria-label="Minimum price" value={query.min ?? ""} onChange={(e) => onChange({ min: numberOrNull(e.target.value) })} />
+            <input className={styles.num} type="number" min="0" inputMode="decimal" step={places(view) ? "0.01" : "1"} placeholder="Min" aria-label="Minimum price" value={query.min === null ? "" : toView(query.min)} onChange={(e) => onChange({ min: numberOrNull(e.target.value) })} />
           </label>
           <span aria-hidden="true">to</span>
           <label>
             <span className={styles.sr}>Maximum price</span>
-            <input className={styles.num} type="number" min="0" inputMode="numeric" placeholder="Max" aria-label="Maximum price" value={query.max ?? ""} onChange={(e) => onChange({ max: numberOrNull(e.target.value) })} />
+            <input className={styles.num} type="number" min="0" inputMode="decimal" step={places(view) ? "0.01" : "1"} placeholder="Max" aria-label="Maximum price" value={query.max === null ? "" : toView(query.max)} onChange={(e) => onChange({ max: numberOrNull(e.target.value) })} />
           </label>
         </div>
-        {bounds.max > bounds.min && (
+        {vb.max > vb.min && (
           <div className={styles.sliders}>
-            <input type="range" min={bounds.min} max={bounds.max} value={Math.min(lo, hi)} aria-label="Minimum price slider" onChange={(e) => onChange({ min: Math.min(Number(e.target.value), hi) })} />
-            <input type="range" min={bounds.min} max={bounds.max} value={Math.max(lo, hi)} aria-label="Maximum price slider" onChange={(e) => onChange({ max: Math.max(Number(e.target.value), lo) })} />
+            <input type="range" min={vb.min} max={vb.max} step="1" value={Math.min(lo, hi)} aria-label="Minimum price slider" onChange={(e) => onChange({ min: fromView(Math.min(Number(e.target.value), hi)) })} />
+            <input type="range" min={vb.min} max={vb.max} step="1" value={Math.max(lo, hi)} aria-label="Maximum price slider" onChange={(e) => onChange({ max: fromView(Math.max(Number(e.target.value), lo)) })} />
           </div>
         )}
       </Group>

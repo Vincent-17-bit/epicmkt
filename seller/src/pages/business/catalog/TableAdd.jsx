@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import ExternalBar from "../../../components/ExternalBar.jsx";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { rowChoices } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
 import { errorText } from "../../../lib/errors.js";
@@ -23,7 +24,7 @@ export default function TableAdd() {
   if (!pickerAvailable()) return <Navigate to={`${CATALOG}/add`} replace />;
   return (
     <main className={styles.page}>
-      <Link className={styles.back} to={`${CATALOG}/add`} state={{ from }}>Back to Add items</Link>
+      <ExternalBar to={`${CATALOG}/add`} state={{ from }} label="Back to Add items" short="Back" />
       <h1 className={styles.title}>Add many of the same kind</h1>
       {type ? (
         <Grid type={type} onChange={() => setType(null)} onDone={(notice) => navigate(`${CATALOG}${from}`, { state: { notice } })} />

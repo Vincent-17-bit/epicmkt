@@ -27,6 +27,7 @@ export default function ItemCard({
   ribbon = null,
   compact = false,
   steady = false,
+  tight = false,
   disabled = false,
 }) {
   const pricing = item.pricing;
@@ -43,6 +44,7 @@ export default function ItemCard({
       aria-haspopup="dialog"
       data-compact={compact ? "" : undefined}
       data-steady={steady ? "" : undefined}
+      data-tight={tight ? "" : undefined}
       disabled={disabled || undefined}
     >
       <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>

@@ -1,6 +1,6 @@
 import { formatKes } from "@epicmkt/shared";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import ExternalBar from "../../../components/ExternalBar.jsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mergePreview, suggestAxes, similarKey } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
@@ -119,8 +119,8 @@ export default function MergeItems() {
 
   return (
     <div className={ui.page}>
+      <ExternalBar to="/business/catalog" label="Back to your listings" short="Listings" />
       <header className={ui.pageHead}>
-        <p><Link to="/business/catalog">← Items</Link></p>
         <h1>Combine similar items</h1>
         <p className={ui.muted}>Items like “Bread 400g” and “Bread 800g” work better as one item with a choice of size. Shoppers see one product, and every old link or QR code you shared still works.</p>
       </header>

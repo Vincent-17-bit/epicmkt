@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import ExternalBar from "../../../components/ExternalBar.jsx";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faCopy, faFileImport, faTableList, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
+import { faCopy, faFileImport, faTableList, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 import { OTHER_TYPE_ID } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
-import { EditorBrand } from "./editor/ItemEditor.jsx";
 import TypePicker from "./editor/steps/TypePicker.jsx";
 import { useProductTypes } from "./editor/steps/useProductTypes.js";
 import { pickerAvailable, recentTypeIds, requestType } from "./AddItem.data.js";
@@ -77,10 +77,7 @@ export default function AddItem() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <EditorBrand business={business} />
-        <Link className={styles.back} to={`${CATALOG}${from}`}><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> <span className={styles.backLong}>Back to your listings</span><span className={styles.backShort} aria-hidden="true">Listings</span></Link>
-      </header>
+      <ExternalBar to={`${CATALOG}${from}`} label="Back to your listings" short="Listings" />
       <div className={styles.intro}>
         <p className={styles.stepNote}>Add item · Step 1 of 2</p>
         <h1 className={styles.title}>What are you adding?</h1>

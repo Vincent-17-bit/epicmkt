@@ -83,7 +83,7 @@ describe("listing cards and summary", () => {
     expect(screen.getAllByTestId("listing")).toHaveLength(6);
     const first = card("it-fade");
     const seller = first.querySelector("[data-card]");
-    const bare = render(<ItemCard item={cardItemOf(M.state.items[0])} labels={LABELS} />).container.querySelector("[data-card]");
+    const bare = render(<ItemCard tight item={cardItemOf(M.state.items[0])} labels={LABELS} />).container.querySelector("[data-card]");
     expect(seller.outerHTML).toBe(bare.outerHTML);
     // Available is the normal state, so the card says it once (the seller's own chip) and the customer card says nothing.
     expect(within(first).getAllByText("Available")).toHaveLength(1);
@@ -165,6 +165,18 @@ describe("tracker, search, filters and sort", () => {
     expect(tileCount("draft")).toBe(1);
     expect(tileCount("no_photo")).toBe(1);
     expect(tileCount("stale_price")).toBe(1);
+  });
+
+  it("the phone dropdown offers one word per counter and shows the same items as the tiles", async () => {
+    const user = userEvent.setup();
+    await open();
+    await ready();
+    const select = screen.getByTestId("tracker-select");
+    expect(within(select).getByRole("option", { hidden: true, name: /^Sold-out \(\d+\)$/ })).toBeInTheDocument();
+    expect(within(select).getAllByRole("option", { hidden: true }).length).toBeGreaterThanOrEqual(15);
+    const expected = tileCount("out_of_stock");
+    await user.selectOptions(select, "out_of_stock");
+    await waitFor(() => expect(count()).toBe(`${expected} of 6 items`));
   });
 
   it("search matches partial words in name, tags, section and description, debounced, and / focuses it", async () => {
@@ -323,12 +335,10 @@ describe("view modes and layout", () => {
     expect((await ready()).getAttribute("data-mode")).toBe("list");
   });
 
-  it("uses two, three, four and five column grids at the required widths, with theme tokens only", () => {
+  it("packs small cards into auto-fill grids and keeps theme tokens only", () => {
     const css = readFileSync(resolve(__dirname, "catalog.module.css"), "utf8");
-    expect(css).toMatch(/\.grid \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(css).toMatch(/@media \(min-width: (?:600px|37\.5rem)\) \{\s*\.grid \{\s*grid-template-columns: repeat\(3/);
-    expect(css).toMatch(/@media \(min-width: (?:1024px|64rem)\) \{\s*\.grid \{\s*grid-template-columns: repeat\(4/);
-    expect(css).toMatch(/\.grid\.compact \{\s*grid-template-columns: repeat\(5/);
+    expect(css).toMatch(/\.grid \{[^}]*repeat\(auto-fill, minmax\(6\.75rem, 1fr\)\)/);
+    expect(css).toMatch(/\.grid\.compact \{[^}]*minmax\(8\.5rem/);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/rgba?\(/);
   });

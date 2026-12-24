@@ -35,7 +35,7 @@ describe("themes", () => {
     // Local lengths declared in one stylesheet (not colours, so no light and dark values): --ed-brand is the height of the shop logo row on the item page.
     // The subscription card sets --tone-* itself from the status colours, one set per state.
     // The season editor card sets data-season, which the shared tokens answer with that season's palette (--season-*); --pad is its own padding.
-    const OPTIONAL_HOOKS = new Set(["--view-as-height", "--ed-brand", "--pad", "--season-a", "--season-b", "--season-d", "--season-end", "--season-hero", "--season-hero-ink", "--season-white", "--season-ink", "--tone-solid", "--tone-bg", "--tone-fg", "--tone-edge"]);
+    const OPTIONAL_HOOKS = new Set(["--view-as-height", "--ed-brand", "--pad", "--season-a", "--season-b", "--season-d", "--season-end", "--season-hero", "--season-hero-ink", "--season-white", "--season-ink", "--chip-tint", "--tone-solid", "--tone-bg", "--tone-fg", "--tone-edge"]);
     const missing = [];
     for (const v of used) {
       if (OPTIONAL_HOOKS.has(v)) continue;

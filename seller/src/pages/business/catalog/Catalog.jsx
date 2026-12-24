@@ -353,6 +353,11 @@ export default function Catalog() {
 
   const limitText = `${enriched.length} ${enriched.length === 1 ? "item" : "items"} listed. No limit.`;
   const cards = mode !== "list" && mode !== "prices";
+  const modesNode = (
+    <div className={styles.modes} role="group" aria-label="View mode">
+      {MODES.map(([key, label]) => <button key={key} type="button" className={styles.modeBtn} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>)}
+    </div>
+  );
 
   if (catalog.isLoading) return <div className={styles.page}><p className={ui.muted} role="status">Loading your listings.</p></div>;
   if (catalog.isError) return <div className={styles.page}><div className={`${ui.banner} ${ui.tone_danger}`} role="alert"><h2>We could not load your listings</h2><p>{errorText(catalog.error)}</p></div></div>;
@@ -360,15 +365,15 @@ export default function Catalog() {
   return (
     <div className={styles.page} data-panel={openId ? "open" : undefined}>
       <header className={styles.head}>
-        <div>
+        <div className={styles.headTitle}>
           <h1>My listings</h1>
           <p className={ui.muted}>{limitText}</p>
         </div>
         <div className={styles.headActions}>
-          <button type="button" className={styles.primary} onClick={() => openEditor(null)}>Add item</button>
-          <Link className={styles.ghost} to="/business/catalog/merge">Combine similar</Link>
-          <button type="button" className={styles.ghost} onClick={() => setDialog("share")} disabled={enriched.length === 0}>Share catalogue</button>
-          <button type="button" className={styles.ghost} onClick={() => setDialog("import")}>Import items{shop.planKey !== "premium" ? " (Premium)" : ""}</button>
+          <button type="button" className={`${styles.primary} ${styles.addBtn}`} onClick={() => openEditor(null)}>Add item</button>
+          <Link className={`${styles.ghost} ${styles.rect}`} to="/business/catalog/merge">Combine similar</Link>
+          <button type="button" className={`${styles.ghost} ${styles.rect}`} onClick={() => setDialog("share")} disabled={enriched.length === 0}>Share catalogue</button>
+          <button type="button" className={`${styles.ghost} ${styles.rect}`} onClick={() => setDialog("import")}>Import items{shop.planKey !== "premium" ? <>{" "}<span className={styles.planTag}>(Premium)</span></> : ""}</button>
         </div>
       </header>
 
@@ -428,11 +433,7 @@ export default function Catalog() {
                   {SORT_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
                 </select>
               </label>
-              {(desktop || extras) && (
-                <div className={styles.modes} role="group" aria-label="View mode">
-                  {MODES.map(([key, label]) => <button key={key} type="button" className={styles.modeBtn} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>)}
-                </div>
-              )}
+              {desktop && modesNode}
               {!desktop && <button type="button" className={styles.ghost} onClick={openSheet}>Filters{filterCount(query) ? ` (${filterCount(query)})` : ""}</button>}
               {/* Phones: the layout buttons and saved views are one tap away, so search, sort and the items come first. */}
               {!desktop && (
@@ -443,7 +444,13 @@ export default function Catalog() {
             </div>
 
             {(desktop || extras) && (
-              <div id="catalog-more-options">
+              <div id="catalog-more-options" className={styles.extras}>
+                {!desktop && (
+                  <div className={styles.moreRow}>
+                    <span className={styles.moreLabel}>View</span>
+                    {modesNode}
+                  </div>
+                )}
                 <SavedViews
                   views={views.data ?? EMPTY}
                   currentQuery={buildCatalogQuery(query)}

@@ -112,7 +112,8 @@
 }
 
 .payCard {
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-3);
 }
 
 .payHead {
@@ -122,7 +123,7 @@
 
 .payHead h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .payLoading {
@@ -147,7 +148,7 @@
 
 .payGrid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .choose,
@@ -183,9 +184,9 @@
 .planPick {
   position: relative;
   display: grid;
-  gap: 2px;
-  padding: var(--space-3);
-  padding-right: calc(var(--space-3) + 1.5rem);
+  gap: 0;
+  padding: var(--space-2) var(--space-3);
+  padding-right: calc(var(--space-3) + 1.25rem);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -234,10 +235,10 @@
 
 .monthDot {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  width: 1.125rem;
-  height: 1.125rem;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 1rem;
+  height: 1rem;
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: var(--surface);
@@ -283,14 +284,14 @@
 
 
 .monthPrice {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .monthUntil {
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .note,
@@ -303,8 +304,8 @@
 .total {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -327,7 +328,7 @@
 }
 
 .total strong {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;

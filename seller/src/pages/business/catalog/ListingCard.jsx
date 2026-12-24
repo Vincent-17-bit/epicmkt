@@ -48,6 +48,7 @@ export default function ListingCard({ item, selected, current, handlers, canMove
         onSelect={() => handlers.open(item.id)}
         overlay={overlay}
         quickActions={quickActions}
+        tight
         dimmed={item.visibility !== "showing" || item.soldOut}
         selected={selected}
         labels={{ was: "Was", lowStock: "Low stock", onlyLeft: "Only {n} left" }}
