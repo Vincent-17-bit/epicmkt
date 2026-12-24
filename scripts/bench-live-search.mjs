@@ -31,6 +31,16 @@ const post = async (path, payload, type) => {
   return { ok: res.ok, status: res.status, ms: performance.now() - t, json, timing: res.headers.get("server-timing") ?? "" };
 };
 
+const ping = async (path) => {
+  const times = [];
+  for (let i = 0; i < 5; i += 1) {
+    const t = performance.now();
+    await fetch(`${site}${path}`, { method: "GET" }).then((r) => r.arrayBuffer()).catch(() => null);
+    times.push(performance.now() - t);
+  }
+  return times;
+};
+
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const ms = (n) => `${n.toFixed(0)} ms`;
 const rows = [];
@@ -50,6 +60,7 @@ for (let i = 0; i < runs; i += 1) {
   await new Promise((resolve) => setTimeout(resolve, 1500));
 }
 
+const idle = await ping("/api/image-search");
 if (!rows.length) process.exit(1);
 console.log(`live timing, ${site}, ${views} view${views > 1 ? "s" : ""} per embed (the first run may include a cold start)`);
 console.log("run  embed       search      total       results");
@@ -59,4 +70,5 @@ const base = warm.length ? warm : rows;
 console.log(`first run   ${ms(rows[0].total)}`);
 console.log(`warm median ${ms(median(base.map((r) => r.total)))}  (embed ${ms(median(base.map((r) => r.embed)))}, search ${ms(median(base.map((r) => r.search)))})`);
 console.log(`warm worst  ${ms(Math.max(...base.map((r) => r.total)))}`);
+console.log(`network only (empty request, no work): median ${ms(median(idle))}, best ${ms(Math.min(...idle))}`);
 console.log(`server time, last run: embed [${rows.at(-1).embedServer || "none"}]  search [${rows.at(-1).searchServer || "none"}]`);
