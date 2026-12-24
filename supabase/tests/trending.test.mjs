@@ -30,7 +30,7 @@ const history = (term, perDay, fromDay, toDay) =>
   sql(
     c,
     `insert into search_term_daily (day, term, scope, label, people)
-     select (now() at time zone 'Africa/Nairobi')::date - g, public.search_group_key($1), '*', $1, $2 from generate_series($3::int, $4::int) g`,
+     select (now() at time zone 'UTC')::date - g, public.search_group_key($1), '*', $1, $2 from generate_series($3::int, $4::int) g`,
     [term, perDay, fromDay, toDay]
   );
 

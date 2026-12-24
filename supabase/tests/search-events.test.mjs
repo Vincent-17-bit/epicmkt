@@ -72,8 +72,8 @@ test("a term needs three different clients before it is listed", async () => {
 });
 
 test("a client is capped per minute", async () => {
-  for (let i = 0; i < 30; i += 1) await from("9.9.9.9", `term ${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}x`);
-  assert.equal(await total(), 12);
+  for (let i = 0; i < 60; i += 1) await from("9.9.9.9", `term ${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}x`);
+  assert.equal(await total(), 40);
 });
 
 test("junk and links are dropped without error", async () => {
@@ -85,6 +85,15 @@ test("junk and links are dropped without error", async () => {
   await from("1.1.1.1", "one two three four five six seven");
   await from("1.1.1.1", null);
   assert.equal(await total(), 0);
+});
+
+test("addresses, domain names, short links and phone numbers are never recorded, ordinary searches with dots or numbers are", async () => {
+  for (const bad of ["evil.com", "buy at EVIL.COM now", "user@mail.com", "www.shop", "https buy now", "wa.me/254700000000", "t.me/scam", "bit.ly abc", "0712 345 678", "+254 712 345 678", "4111 1111 1111 1111"]) {
+    await from("2.2.2.2", bad);
+  }
+  assert.equal(await total(), 0);
+  for (const good of ["iphone 15 pro", "128gb 8gb 5000mah", "node.js", "3.5mm cable", "kids shoes size 38"]) await from("2.2.2.2", good);
+  assert.equal(await total(), 5);
 });
 
 test("a search is recorded whichever address header the request carries, and with none", async () => {
