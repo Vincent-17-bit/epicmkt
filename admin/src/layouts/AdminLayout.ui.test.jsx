@@ -54,7 +54,7 @@ describe("header", () => {
     mount("/admin/payments");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Payments");
     const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(trail).getByText("Moderation and payments")).toBeInTheDocument();
+    expect(within(trail).getByText("Money")).toBeInTheDocument();
     expect(within(trail).getByText("Payments")).toHaveAttribute("aria-current", "page");
   });
 
@@ -84,8 +84,10 @@ describe("sidebar", () => {
     mount("/admin/businesses");
     expect(within(sidebar()).getByText("Sellers")).toBeInTheDocument();
     expect(within(sidebar()).getByText("Messaging")).toBeInTheDocument();
-    expect(within(sidebar()).getByRole("link", { name: /Businesses/ })).toHaveAttribute("aria-current", "page");
-    expect(within(sidebar()).getByRole("link", { name: /Payments/ })).not.toHaveAttribute("aria-current");
+    expect(within(sidebar()).getByRole("link", { name: /Sellers/ })).toHaveAttribute("aria-current", "true");
+    expect(within(sidebar()).getByRole("link", { name: /Money/ })).not.toHaveAttribute("aria-current");
+    const pages = screen.getByRole("navigation", { name: "Sellers pages" });
+    expect(within(pages).getByRole("link", { name: /Businesses/ })).toHaveAttribute("aria-current", "page");
   });
 
   it("starts open on a wide screen and collapsed on a tablet", () => {
@@ -107,7 +109,7 @@ describe("sidebar", () => {
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
     expect(localStorage.getItem(SIDEBAR_KEY)).toBe("collapsed");
     // The text is hidden with CSS, not removed, so the links keep their names.
-    expect(within(sidebar()).getByRole("link", { name: /Payments/ })).toBeInTheDocument();
+    expect(within(sidebar()).getByRole("link", { name: /Money/ })).toBeInTheDocument();
 
     cleanup();
     mount();

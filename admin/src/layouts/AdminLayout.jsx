@@ -21,7 +21,7 @@ import NotificationBell from "../components/NotificationBell.jsx";
 import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
 import { refreshRate, useAdminView } from "../lib/displayCurrency.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
-import { navGroups, tabPaths } from "./navConfig.js";
+import { navGroups, navSections, tabSections } from "./navConfig.js";
 
 export default function AdminLayout() {
   const { can } = usePermissions();
@@ -75,14 +75,20 @@ export default function AdminLayout() {
     return () => window.removeEventListener("keydown", onKey);
   }, [tip]);
 
-  const visibleGroups = navGroups
-    .map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || can(item.permission)) }))
-    .filter((group) => group.items.length > 0);
-  const visibleItems = visibleGroups.flatMap((group) => group.items);
-  const tabItems = visibleItems.filter((item) => tabPaths.includes(item.to));
-  const moreItems = visibleItems.filter((item) => !tabPaths.includes(item.to));
-  const moreActive = moreItems.some((item) => isItemActive(item, pathname));
-  const moreBadge = moreItems.reduce((sum, item) => sum + (badges[item.to] || 0), 0);
+  // A section is shown if the role can open at least one of its pages, and links to the first one it can open.
+  const sections = navSections
+    .map((section) => {
+      const pages = section.pages.filter((page) => !page.permission || can(page.permission));
+      const count = pages.reduce((sum, page) => sum + (badges[page.to] || 0), 0);
+      const hint = pages.filter((page) => badges[page.to]).map((page) => page.hint).filter(Boolean).join(", ");
+      return { ...section, pages, count, hint, to: pages[0]?.to, active: pages.some((page) => isItemActive(page, pathname)) };
+    })
+    .filter((section) => section.pages.length > 0);
+  const current = sections.find((section) => section.active);
+  const tabItems = sections.filter((section) => tabSections.includes(section.label));
+  const moreSections = sections.filter((section) => !tabSections.includes(section.label));
+  const moreActive = moreSections.some((section) => section.active);
+  const moreBadge = moreSections.reduce((sum, section) => sum + section.count, 0);
 
   // The collapsed rail shows a name tooltip on mouse hover and on keyboard focus only. A tap just navigates, so
   // nothing here depends on hover. Labels stay in the page for screen readers either way.
@@ -125,32 +131,29 @@ export default function AdminLayout() {
           </div>
 
           <nav className="admin-sidebar__nav" aria-label="Admin navigation">
-            {visibleGroups.map((group) => (
-              <div key={group.items[0].to} className="admin-nav-group" role="group" aria-label={group.label}>
-                {group.label ? <p className="admin-nav-group__label" aria-hidden="true">{group.label}</p> : null}
-                {group.items.map((item) => {
-                  const text = badgeText(badges[item.to]);
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) => `admin-nav-item ${isActive ? "is-active" : ""}`}
-                      {...tipHandlers(item.label)}
-                    >
-                      <span className="admin-nav-item__icon"><FontAwesomeIcon icon={item.icon} fixedWidth /></span>
-                      <span className="admin-nav-item__label">{item.label}</span>
-                      {text ? (
-                        <span className="admin-nav-item__badge">
-                          {text}
-                          <span className="sr-only"> {item.hint}</span>
-                        </span>
-                      ) : null}
-                    </NavLink>
-                  );
-                })}
-              </div>
-            ))}
+            <div className="admin-nav-group">
+              {sections.map((section) => {
+                const text = badgeText(section.count);
+                return (
+                  <Link
+                    key={section.label}
+                    to={section.to}
+                    className={`admin-nav-item ${section.active ? "is-active" : ""}`}
+                    aria-current={section.active ? (section.pages.length > 1 ? "true" : "page") : undefined}
+                    {...tipHandlers(section.label)}
+                  >
+                    <span className="admin-nav-item__icon"><FontAwesomeIcon icon={section.icon} fixedWidth /></span>
+                    <span className="admin-nav-item__label">{section.label}</span>
+                    {text ? (
+                      <span className="admin-nav-item__badge">
+                        {text}
+                        <span className="sr-only"> {section.hint}</span>
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
 
           <div className="admin-sidebar__footer">
@@ -215,6 +218,20 @@ export default function AdminLayout() {
           </div>
         </header>
 
+        {current && current.pages.length > 1 ? (
+          <nav className="admin-subnav" aria-label={`${current.label} pages`}>
+            {current.pages.map((page) => {
+              const text = badgeText(badges[page.to]);
+              return (
+                <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-subnav__link ${isActive ? "is-active" : ""}`}>
+                  {page.label}
+                  {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
+                </NavLink>
+              );
+            })}
+          </nav>
+        ) : null}
+
         <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
           <ConvertedNote />
           <MessagingModeBanner />
@@ -226,18 +243,22 @@ export default function AdminLayout() {
 
       {moreOpen ? (
         <div className="admin-more" id="admin-more-menu" ref={moreRef} role="dialog" aria-modal="true" aria-label="More">
-          <div className="admin-more__grid">
-            {moreItems.map((item) => {
-              const text = badgeText(badges[item.to]);
-              return (
-                <NavLink key={item.to} to={item.to} className={({ isActive }) => `admin-more__item ${isActive ? "is-active" : ""}`}>
-                  <FontAwesomeIcon icon={item.icon} fixedWidth />
-                  <span>{item.label}</span>
-                  {text ? <b className="admin-more__badge">{text}</b> : null}
-                </NavLink>
-              );
-            })}
-          </div>
+          {moreSections.map((section) => (
+            <div key={section.label} className="admin-more__section">
+              <p className="admin-more__title">{section.label}</p>
+              <div className="admin-more__grid">
+                {section.pages.map((page) => {
+                  const text = badgeText(badges[page.to]);
+                  return (
+                    <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-more__item ${isActive ? "is-active" : ""}`}>
+                      <span>{page.label}</span>
+                      {text ? <b className="admin-more__badge">{text}</b> : null}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
           <div className="admin-more__foot">
             <ThemeToggle variant="menu" />
             <Link to="/admin/account" className="admin-more__item">
@@ -255,19 +276,19 @@ export default function AdminLayout() {
       ) : null}
 
       <nav className="admin-tabbar" aria-label="Main">
-        {tabItems.map((item) => {
-          const text = badgeText(badges[item.to]);
+        {tabItems.map((section) => {
+          const text = badgeText(section.count);
           return (
-            <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `admin-tab ${isActive ? "is-active" : ""}`}>
+            <Link key={section.label} to={section.to} className={`admin-tab ${section.active ? "is-active" : ""}`} aria-current={section.active ? "true" : undefined}>
               <span className="admin-tab__icon">
-                <FontAwesomeIcon icon={item.icon} fixedWidth />
+                <FontAwesomeIcon icon={section.icon} fixedWidth />
                 {text ? <b className="admin-tab__badge">{text}</b> : null}
               </span>
-              <span className="admin-tab__label">{item.to === "/admin" ? "Home" : item.label}</span>
-            </NavLink>
+              <span className="admin-tab__label">{section.label}</span>
+            </Link>
           );
         })}
-        {moreItems.length ? (
+        {moreSections.length ? (
           <button type="button" className={`admin-tab ${moreActive || moreOpen ? "is-active" : ""}`} ref={moreButtonRef} aria-expanded={moreOpen} aria-haspopup="dialog" aria-controls={moreOpen ? "admin-more-menu" : undefined} onClick={() => setMoreOpen((value) => !value)}>
             <span className="admin-tab__icon">
               <FontAwesomeIcon icon={faEllipsis} fixedWidth />

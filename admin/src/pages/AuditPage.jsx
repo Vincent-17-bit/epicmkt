@@ -30,7 +30,7 @@ export default function AuditPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Audit log</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Audit log</h2></div>
         <p className="muted">Every change an admin makes, and what it was before. Entries cannot be edited or deleted.</p>
         <div className="toolbar">
           <label className="field">Search<input type="search" value={filters.search} placeholder="Action, id, reason, business" onChange={(e) => set({ search: e.target.value })} /></label>

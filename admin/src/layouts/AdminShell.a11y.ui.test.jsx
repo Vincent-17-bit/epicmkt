@@ -5,7 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { navGroups } from "./navConfig.js";
+import { navGroups, navSections } from "./navConfig.js";
 import { ROLES, roleCan } from "../auth/permissions.js";
 import { stubBrowserApis } from "../test/mountApp.jsx";
 import { ThemeProvider } from "../theme/ThemeProvider.jsx";
@@ -61,35 +61,45 @@ afterEach(cleanup);
 const sidebarLabels = () => within(screen.getByRole("navigation", { name: "Admin navigation" })).getAllByRole("link").map((a) => a.textContent.replace(/\d+$/, "").trim());
 const allItems = navGroups.flatMap((g) => g.items);
 
+const text = (a) => a.textContent.replace(/\d+.*$/, "").trim();
+const allowed = (role) => (page) => !page.permission || roleCan(role, page.permission);
+const sectionsFor = (role) => navSections.map((s) => ({ ...s, pages: s.pages.filter(allowed(role)) })).filter((s) => s.pages.length);
+const subnav = (label) => screen.queryByRole("navigation", { name: `${label} pages` });
+
 describe("sidebar visibility follows the role", () => {
-  it.each(ROLES)("%s sees exactly the pages its permissions allow", (role) => {
+  it.each(ROLES)("%s sees exactly the sections and pages its permissions allow", (role) => {
     state.role = role;
-    mountShell();
-    const expected = allItems.filter((i) => !i.permission || roleCan(role, i.permission)).map((i) => i.label);
-    expect(sidebarLabels()).toEqual(expected);
+    const sections = sectionsFor(role);
+    for (const section of sections) {
+      mountShell(section.pages[0].to);
+      expect(sidebarLabels()).toEqual(sections.map((s) => s.label));
+      if (section.pages.length > 1) {
+        expect(within(subnav(section.label)).getAllByRole("link").map(text)).toEqual(section.pages.map((p) => p.label));
+      } else {
+        expect(subnav(section.label)).not.toBeInTheDocument();
+      }
+      cleanup();
+    }
+    // Nothing went missing when the pages were grouped.
+    expect(sections.flatMap((s) => s.pages).length).toBe(allItems.filter(allowed(role)).length);
   });
 
   it("spot checks: settings is owner-only, finance has no moderation, support has no applications", () => {
-    state.role = "owner";
-    mountShell();
-    expect(sidebarLabels()).toContain("Settings");
-    cleanup();
-    state.role = "finance";
-    mountShell();
-    expect(sidebarLabels()).toContain("Payments");
-    expect(sidebarLabels()).not.toContain("Moderation");
-    expect(sidebarLabels()).not.toContain("Settings");
-    cleanup();
-    state.role = "support";
-    mountShell();
-    expect(sidebarLabels()).not.toContain("Applications");
-    expect(sidebarLabels()).toContain("Messages");
+    const pagesOf = (role) => sectionsFor(role).flatMap((s) => s.pages.map((p) => p.to));
+    expect(pagesOf("owner")).toContain("/admin/settings");
+    expect(pagesOf("finance")).toContain("/admin/payments");
+    expect(pagesOf("finance")).not.toContain("/admin/moderation");
+    expect(pagesOf("finance")).not.toContain("/admin/settings");
+    expect(pagesOf("support")).not.toContain("/admin/applications");
+    expect(pagesOf("support")).toContain("/admin/messages");
   });
 
-  it("marks only the current page with aria-current", () => {
-    mountShell("/admin/payments");
-    const current = within(screen.getByRole("navigation", { name: "Admin navigation" })).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
-    expect(current.map((a) => a.textContent.replace(/\d+$/, "").trim())).toEqual(["Payments"]);
+  it("marks the current section in the sidebar and the current page under the header", () => {
+    mountShell("/admin/plans");
+    const side = within(screen.getByRole("navigation", { name: "Admin navigation" })).getAllByRole("link");
+    expect(side.filter((a) => a.hasAttribute("aria-current")).map(text)).toEqual(["Money"]);
+    const pages = within(subnav("Money")).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
+    expect(pages.map(text)).toEqual(["Plans"]);
   });
 });
 

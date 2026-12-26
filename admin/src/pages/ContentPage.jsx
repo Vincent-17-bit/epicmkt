@@ -18,7 +18,7 @@ export default function ContentPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Content</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Content</h2></div>
         <p className="muted">Pages fall back from the language and region you pick, to {config.data.defaultLocale}, then to the text built into the apps, so nothing is ever blank.</p>
         <Tabs tabs={TABS} value={tab} onChange={setTab} label="Content" idPrefix="content" />
         <div id="content-panel" role="tabpanel" aria-labelledby={`content-tab-${tab}`}>

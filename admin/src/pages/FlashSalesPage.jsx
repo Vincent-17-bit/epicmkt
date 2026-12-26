@@ -41,7 +41,7 @@ export default function FlashSalesPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Flash sales</h2>
+          <h2 className="heading-sm sr-only">Flash sales</h2>
           <label className="field">
             Status
             <select value={status} onChange={(event) => setStatus(event.target.value)}>

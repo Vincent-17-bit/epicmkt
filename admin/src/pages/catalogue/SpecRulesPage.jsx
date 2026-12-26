@@ -121,7 +121,7 @@ export default function SpecRulesPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Spec rules</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Spec rules</h2></div>
         <p className="muted">Each product type lists the rows a seller fills in. Required rows block publishing, recommended rows lower the quality score. Changes apply the next time a seller saves an item.{!canEdit && ` ${why("specrules.edit") ?? ""}`}</p>
         {types.isError && <LoadError what="the product types" error={types.error} onRetry={() => types.refetch()} />}
         {types.isPending && <p className="muted">Loading</p>}

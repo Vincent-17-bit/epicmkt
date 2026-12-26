@@ -272,7 +272,7 @@ export default function ProductTypesPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Product types</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Product types</h2></div>
         <p className="muted">A type decides where an item is listed, which options sellers can price (such as Colour and Storage), how buyers pick a quantity and which size chart they see. Edits are saved as a draft; live items change only when you publish a version. Spec rows are edited under Spec rules.{!canEdit && ` ${why("producttypes.edit") ?? ""}`}</p>
         {data.isError && <LoadError what="the product types" error={data.error} onRetry={() => data.refetch()} />}
         {data.isPending && <p className="muted">Loading</p>}

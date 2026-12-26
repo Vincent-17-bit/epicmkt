@@ -67,7 +67,7 @@ export default function ApprovalsPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Approvals</h2>
+          <h2 className="heading-sm sr-only">Approvals</h2>
           <label className="field">Status
             <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
               {STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}

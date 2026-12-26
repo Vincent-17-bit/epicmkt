@@ -114,7 +114,7 @@ export default function SizeChartsPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Size charts</h2>
+          <h2 className="heading-sm sr-only">Size charts</h2>
           {tab === "charts" && <Button variant="primary" onClick={create} disabled={!canEdit} title={why("sizecharts.edit")}>New chart</Button>}
         </div>
         <p className="muted">A size chart is the table buyers open from the &ldquo;Size chart&rdquo; link on an item. Give a chart to the product types it fits. The shoe table converts EU, UK, US and foot length everywhere.</p>

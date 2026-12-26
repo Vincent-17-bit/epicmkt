@@ -13,16 +13,16 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f3f4f6;
+  --bg: #f5f7fa;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-sunken: #f3f4f6;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
+  --surface-sunken: #eef1f5;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
   /* Boundary of a form field: 3:1 on every surface (WCAG 1.4.11). Cards and dividers keep the quiet --border. */
   --border-control: #85888d;
-  --text: #111111;
-  --text-muted: #4b5563;
+  --text: #0f172a;
+  --text-muted: #475569;
   --text-inverse: #ffffff;
 
   --primary: #38b6ff;
@@ -64,13 +64,13 @@
   --tick-blue: #0369a1;
   --chart-fill: #1b95dd;
 
-  --sidebar-bg: #ffffff;
-  --sidebar-text: #374151;
-  --sidebar-text-muted: #4b5563;
-  --sidebar-text-active: #111111;
-  --sidebar-hover: rgb(17 17 17 / 0.06);
-  --sidebar-active: rgb(56 182 255 / 0.18);
-  --sidebar-border: #e5e7eb;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #cbd5e1;
+  --sidebar-text-muted: #94a3b8;
+  --sidebar-text-active: #ffffff;
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  --sidebar-active: rgb(56 182 255 / 0.2);
+  --sidebar-border: rgb(255 255 255 / 0.1);
 
   /* Spacing: 4px base (root font size is 16px). Use these for padding, margin and gap. */
   --space-1: 0.25rem;

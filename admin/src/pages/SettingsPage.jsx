@@ -12,6 +12,12 @@ import SeasonsSettings from "./settings/SeasonsSettings.jsx";
 
 const FIELDS = ["graceDays", "strikeThreshold", "smsSender", "quietStart", "quietEnd"];
 
+// Scrolls to the panel with this heading.
+const jumpTo = (title) => {
+  const heading = [...document.querySelectorAll(".admin-content h2")].find((node) => node.textContent === title);
+  heading?.closest(".panel")?.scrollIntoView({ block: "start" });
+};
+
 export default function SettingsPage() {
   const client = useQueryClient();
   const toast = useToast();
@@ -59,6 +65,11 @@ export default function SettingsPage() {
 
   return (
     <div className="page-shell">
+      <nav className="settings-jump" aria-label="Settings sections">
+        {["System settings", "Seasons", "Photo zoom", "Business health"].map((title) => (
+          <button key={title} type="button" onClick={() => jumpTo(title)}>{title}</button>
+        ))}
+      </nav>
       <form className="panel" onSubmit={submit}>
         <div className="panel__header">
           <h2 className="heading-sm">System settings</h2>

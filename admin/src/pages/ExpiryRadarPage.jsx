@@ -24,7 +24,7 @@ export default function ExpiryRadarPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Expiry Radar</h2>
+          <h2 className="heading-sm sr-only">Expiry Radar</h2>
           <label className="field">Look ahead
             <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
               {WINDOWS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}

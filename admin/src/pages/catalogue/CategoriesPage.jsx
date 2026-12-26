@@ -90,7 +90,7 @@ export default function CategoriesPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Categories</h2>
+          <h2 className="heading-sm sr-only">Categories</h2>
           <Button variant="primary" disabled={!canEdit} title={why("catalogue.edit")} onClick={() => setEditing(blank)}>New category</Button>
         </div>
         <p className="muted">The client and seller sites list exactly the categories that are On here, in this order and these groups. Categories are switched off, never deleted: sellers already in one keep it and can still renew. A new category stays off until both its plans have a price.</p>
