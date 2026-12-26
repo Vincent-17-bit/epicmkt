@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("./_lib/supabase.js", () => ({ configured: () => true, rpc: vi.fn(async () => [{ item_id: "x", similarity: 0.7, type_id: "bottle", type_name: "Bottles" }]) }));
 
@@ -9,6 +9,14 @@ import { MODEL_KEY } from "./_lib/model.js";
 const searches = () => rpc.mock.calls.filter(([name]) => name === "search_items_by_image");
 const vec = (n = 512, v = 1) => new Array(n).fill(v);
 const post = (body) => new Request("https://x.test/api/image-search", { method: "POST", body: JSON.stringify(body) });
+
+beforeAll(async () => {
+  rpc.mockImplementationOnce(async () => {
+    throw new Error("supabase_404");
+  });
+  await handler(post({ embedding: vec() }));
+  rpc.mockClear();
+});
 
 describe("parseEmbedding", () => {
   it("normalises a valid vector", () => {
