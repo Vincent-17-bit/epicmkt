@@ -30,6 +30,7 @@ const started = Date.now();
 await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
 const domReady = Date.now() - started;
 const loaded = await page.waitForLoadState("load", { timeout: 60000 }).then(() => Date.now() - started, () => null);
+await page.waitForLoadState("networkidle", { timeout: 40000 }).catch(() => {}); // on a slow connection images are still arriving, which is loading work, not idle work
 await page.waitForTimeout(6000);
 const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 const a = await read();
