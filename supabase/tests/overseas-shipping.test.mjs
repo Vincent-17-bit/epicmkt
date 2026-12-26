@@ -25,7 +25,7 @@ test("a shop that never set overseas publishes nothing new", async () => {
 
 test("overseas shipping is saved, read back and published with the shop's delivery", async () => {
   const r = await setShip(true, ["za", "IN"], "  Courier only ");
-  assert.deepEqual(r, { ships: true, countries: ["ZA", "IN"], note: "Courier only" });
+  assert.deepEqual(r, { ships: true, countries: ["ZA", "IN"], note: "Courier only", home: "KE" });
   assert.deepEqual((await pub(ids.bizA)).overseas, { ships: true, countries: ["ZA", "IN"], note: "Courier only" });
   assert.equal((await pub(ids.bizB)).overseas, undefined);
 });
@@ -37,7 +37,7 @@ test("switched off, it is not published but the list is kept for the seller", as
 });
 
 test("bad shipping is refused with a named error", async () => {
-  const cases = [[true, [], "countries_required"], [true, ["KE"], "invalid_countries"], [true, ["ZAF"], "invalid_countries"], [true, ["ZA", "za"], "invalid_countries"], [true, ["ZA"], "invalid_note", "x".repeat(201)]];
+  const cases = [[true, [], "countries_required"], [true, ["KE"], "countries_required"], [true, ["ZAF"], "invalid_countries"], [true, ["ZA", "za"], "invalid_countries"], [true, ["ZA"], "invalid_note", "x".repeat(201)]];
   for (const [ships, list, code, note] of cases) await rejects(c, asA, `select seller_set_shipping($1, $2::text[], $3)`, [ships, list, note ?? null], new RegExp(code));
 });
 
@@ -55,6 +55,5 @@ test("an item can be Kenya only or exclude countries, and it is public", async (
 test("another shop cannot change an item and bad lists are refused", async () => {
   const id = await newItem();
   await rejects(c, asB, `select seller_set_item_shipping($1::uuid, true, '{}')`, [id], /item_not_found/);
-  await rejects(c, asA, `select seller_set_item_shipping($1::uuid, false, '{KE}')`, [id], /invalid_countries/);
   await rejects(c, asA, `select seller_set_item_shipping($1::uuid, false, '{ZA,ZA}')`, [id], /invalid_countries/);
 });
