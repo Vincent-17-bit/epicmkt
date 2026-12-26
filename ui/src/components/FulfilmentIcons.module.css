@@ -27,7 +27,7 @@
   padding: 0 calc(var(--h) * 0.27);
   border-radius: var(--radius-pill, 999px);
   background: color-mix(in srgb, var(--tone) 12%, transparent);
-  color: var(--tone);
+  color: color-mix(in srgb, var(--tone) 55%, var(--text));
   font-size: clamp(0.6875rem, 5.2cqw, 0.78rem);
   font-weight: 700;
   line-height: 1;
@@ -40,6 +40,7 @@
 
 .glyph {
   flex: none;
+  color: var(--tone);
   font-size: calc(var(--h) * 0.5);
 }
 
