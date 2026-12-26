@@ -38,6 +38,7 @@ export default function RecentlyAdded() {
 
   return (
     <HomeSection labelledBy="recent-title">
+    <div className={styles.recent}>
     <Carousel
       id="recent"
       variant="tile"
@@ -50,7 +51,7 @@ export default function RecentlyAdded() {
       busy={isPending}
     >
       {isPending
-        ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height="21rem" radius="var(--radius-card)" />)
+        ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height="17rem" radius="var(--radius-card)" />)
         : [
             ...items.map((business) => <StoreTileCard key={business.id} business={business} />),
             <Link key="more" to={SEE_ALL_PATH} className={styles.more}>
@@ -64,6 +65,7 @@ export default function RecentlyAdded() {
             </Link>
           ]}
     </Carousel>
+    </div>
     </HomeSection>
   );
 }

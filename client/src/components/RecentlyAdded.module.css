@@ -1,3 +1,14 @@
+/* Shorter store cards here: the picture and the details keep their 2 : 1 split, the whole card is about a fifth lower on phones and a third lower on tablets and up. */
+.recent {
+  --store-tile-ratio: 1 / 1.2;
+}
+
+@media (min-width: 46rem) {
+  .recent {
+    --store-tile-ratio: 1 / 1.02;
+  }
+}
+
 .more {
   display: flex;
   flex-direction: column;

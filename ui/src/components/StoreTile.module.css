@@ -34,7 +34,8 @@
   flex: none;
   grid-template-rows: 2fr 1fr;
   width: 100%;
-  aspect-ratio: 1 / 1.5;
+  /* A list can make the card shorter by setting --store-tile-ratio (Recently added on the home page does). */
+  aspect-ratio: var(--store-tile-ratio, 1 / 1.5);
   min-height: 0;
 }
 
