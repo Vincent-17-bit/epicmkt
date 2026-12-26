@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { LIMIT, createHandler, visitorKey } from "./image-embed.js";
 import { IMAGE_EMBEDDING_DIM, IMAGE_MODEL_DTYPE, IMAGE_MODEL_ID } from "@epicmkt/shared/imageSearchModel";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { PACKED_TYPE, decodeViews, unpackViews, EMBEDDING_DIM, MODEL_DTYPE, MODEL_ID, VIEW_BYTES, l2, splitViews } from "./_lib/embedServer.js";
 
 const call = async (handler, { method = "POST", bytes = Buffer.alloc(VIEW_BYTES, 7), headers = {}, url } = {}) => {
@@ -97,6 +99,17 @@ describe("image-embed with search", () => {
       expect(plain.body.results).toBeUndefined();
     });
     expect(search).not.toHaveBeenCalled();
+  });
+});
+
+describe("warm-up request", () => {
+  it("is a packed single view the server can decode", async () => {
+    const bytes = readFileSync(resolve(process.cwd(), "../scripts/warm-view.bin"));
+    const parts = unpackViews(bytes);
+    expect(parts).toHaveLength(1);
+    const views = await decodeViews(parts);
+    expect(views).toHaveLength(1);
+    expect(views[0]).toHaveLength(VIEW_BYTES);
   });
 });
 

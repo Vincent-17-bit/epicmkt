@@ -1,0 +1,28 @@
+name: Keep photo search warm
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: warm-image-search
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/warm-view.bin
+          sparse-checkout-cone-mode: false
+      - continue-on-error: true
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://epicmkt-client.vercel.app' }}
+        run: |
+          curl -sS -m 25 -o /dev/null -w "%{http_code} %{time_total}s\n" -X POST -H "Content-Type: application/x-epic-views" --data-binary @scripts/warm-view.bin "$SITE/api/image-embed?find=first" || true
