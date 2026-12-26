@@ -20,4 +20,7 @@ subscribeCurrency(() => {
   const { code, rate } = useCurrencyStore.getState();
   if (code !== getDisplayCurrency() || rate !== getKesPerUsd()) useCurrencyStore.setState({ code: getDisplayCurrency(), rate: getKesPerUsd() });
 });
-if (typeof window !== "undefined" && import.meta.env?.MODE !== "test") refreshRate();
+if (typeof window !== "undefined" && import.meta.env?.MODE !== "test") {
+  const later = window.requestIdleCallback ?? ((run) => setTimeout(run, 2500));
+  later(() => refreshRate(), { timeout: 5000 });
+}

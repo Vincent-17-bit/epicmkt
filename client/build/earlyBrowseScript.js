@@ -1,0 +1,3 @@
+export function earlyBrowseScript({ pool = 24 } = {}) {
+  return String.raw`<script>(function(){try{if(location.pathname!=="/")return;var k="epicmkt-rotation",r;try{r=Number(sessionStorage.getItem(k))}catch(e){}if(!r){r=Math.floor(Math.random()*2147483648);try{sessionStorage.setItem(k,String(r))}catch(e){}}var seed=((r^Math.floor(Date.now()/900000))>>>0);var out=window.__epicBrowse={};["op=categories","op=featured&limit=${pool}&seed="+seed].forEach(function(q){out[q]={sent:Date.now(),promise:fetch("/api/browse?"+q,{headers:{Accept:"application/json"}}).then(function(x){if(!x.ok||(x.headers.get("content-type")||"").indexOf("application/json")<0)throw 0;return x.json()}).catch(function(){return null})}})}catch(e){}})();</script>`;
+}

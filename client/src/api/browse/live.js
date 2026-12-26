@@ -7,6 +7,7 @@ import { NotFoundError } from "@epicmkt/backend";
 import { mediaUrl } from "../flash/shape.js";
 import { canonicalQuery } from "../../../api/_lib/browseParams.js";
 import * as legacy from "./liveLegacy.js";
+import { takeEarlyBrowse } from "./early.js";
 
 const ENDPOINT = "/api/browse";
 const TIMEOUT_MS = 8000;
@@ -45,7 +46,8 @@ function ask(op, params) {
   const hit = memo.get(query);
   if (hit && Date.now() - hit.at < MEMO_MS) return Promise.resolve(hit.value);
   if (inflight.has(query)) return inflight.get(query);
-  const promise = fetchJson(query)
+  const promise = takeEarlyBrowse(query)
+    .then((early) => early ?? fetchJson(query))
     .then((value) => {
       memo.set(query, { at: Date.now(), value });
       if (memo.size > 200) memo.delete(memo.keys().next().value);
