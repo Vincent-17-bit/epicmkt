@@ -18,9 +18,9 @@
 .root[data-card] { margin-block: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .where { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .whereTitle { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
-.map { aspect-ratio: 16 / 7; }
+.map { padding-bottom: 43.75%; }
 .place { margin: 0; font-size: var(--text-sm); color: var(--text); }
-@media (max-width: 47.99rem) { .root[data-card] { padding: var(--space-3); } .map { aspect-ratio: 16 / 8; } }
+@media (max-width: 47.99rem) { .root[data-card] { padding: var(--space-3); } .map { padding-bottom: 50%; } }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-sm); font-weight: 600; }

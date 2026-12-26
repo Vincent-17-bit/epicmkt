@@ -1,7 +1,9 @@
 .map {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  /* A 16:9 box made with padding, not aspect-ratio: aspect-ratio on this grid item made the browser re-lay-out the page every frame. */
+  height: 0;
+  padding-bottom: 56.25%;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   /* Streets drawn in CSS: what shows while the map loads, or if it cannot load. */
