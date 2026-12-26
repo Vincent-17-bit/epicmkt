@@ -375,3 +375,9 @@
     transition: none;
   }
 }
+
+/* The footer is far below the fold: skip drawing and styling it until the visitor gets near it. */
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 30rem;
+}

@@ -475,3 +475,10 @@
   justify-content: center;
   gap: var(--space-2);
 }
+
+/* Sections far below the products are not drawn or styled until they are near the screen, so the browser has about
+   a third fewer elements to lay out and restyle on a store page. "auto" remembers the real height once seen. */
+.root :is(#about, #nearby) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 38rem;
+}
