@@ -20,7 +20,16 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 const page = await context.newPage();
 const cdp = await context.newCDPSession(page);
 await cdp.send("Performance.enable");
-await page.goto(url, { waitUntil: "load" });
+let requests = 0;
+let bytes = 0;
+page.on("response", async (res) => {
+  requests += 1;
+  bytes += Number((await res.allHeaders().catch(() => ({})))["content-length"] ?? 0);
+});
+const started = Date.now();
+await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
+const domReady = Date.now() - started;
+const loaded = await page.waitForLoadState("load", { timeout: 60000 }).then(() => Date.now() - started, () => null);
 await page.waitForTimeout(6000);
 const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 const a = await read();
@@ -29,13 +38,13 @@ const b = await read();
 const ms = (name) => Math.round((b[name] - a[name]) * 1000);
 const layout = ms("LayoutDuration");
 const style = ms("RecalcStyleDuration");
-rows.push({ layout, style, layouts: b.LayoutCount - a.LayoutCount, recalcs: b.RecalcStyleCount - a.RecalcStyleCount, nodes: b.Nodes });
+rows.push({ domReady, loaded, requests, mb: Math.round(bytes / 1e5) / 10, layout, style, layouts: b.LayoutCount - a.LayoutCount, recalcs: b.RecalcStyleCount - a.RecalcStyleCount, nodes: b.Nodes });
 await context.close();
 }
 const mid = (key) => rows.map((r) => r[key]).sort((x, y) => x - y)[Math.floor(rows.length / 2)];
 const layout = mid("layout");
 const style = mid("style");
-rows.forEach((r, i) => console.log(`run ${i + 1}: layout ${r.layout} ms, style ${r.style} ms, layouts ${r.layouts}, recalcs ${r.recalcs}, nodes ${r.nodes}`));
+rows.forEach((r, i) => console.log(`run ${i + 1}: page ready ${r.domReady} ms, fully loaded ${r.loaded ?? "over 60000"} ms, ${r.requests} requests, about ${r.mb} MB; layout ${r.layout} ms, style ${r.style} ms, layouts ${r.layouts}, recalcs ${r.recalcs}, nodes ${r.nodes}`));
 console.log(`Layout time while idle:        ${layout} ms  (target < ${LAYOUT_MS})  ${layout < LAYOUT_MS ? "PASS" : "FAIL"}`);
 console.log(`Style recalculation while idle: ${style} ms  (target < ${STYLE_MS})  ${style < STYLE_MS ? "PASS" : "FAIL"}`);
 console.log(`Middle result of ${RUNS} runs. DOM nodes: ${mid("nodes")}`);
