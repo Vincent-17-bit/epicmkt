@@ -14,7 +14,7 @@
 .cell { display: flex; min-width: 0; }
 @media (min-width: 34rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 46rem) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 62rem) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (min-width: 78rem) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 110rem) { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .grid > li { min-width: 0; }
 .more { display: flex; justify-content: center; padding-block: var(--space-5); }

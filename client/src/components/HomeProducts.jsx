@@ -11,7 +11,7 @@ import { feedVisit } from "../lib/feedEpoch.js";
 import { useOpenSearch } from "../hooks/useOpenSearch.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { useStableList } from "../hooks/useStableList.js";
-import { Button, Container, Skeleton } from "@epicmkt/ui";
+import { Button, Container, FlowColumns, Skeleton } from "@epicmkt/ui";
 import ProductTile from "./ProductTile.jsx";
 import Pagination from "./Pagination.jsx";
 import FilterSheet from "./FilterSheet.jsx";
@@ -237,7 +237,7 @@ export default function HomeProducts() {
             <Button variant="secondary" onClick={clear}>Clear filters</Button>
           </div>
         ) : (
-          <ul className={styles.grid} aria-busy={isPending || isPlaceholderData || loadingMore} aria-label={isPending ? t("home.productsLoading") : undefined}>
+          <FlowColumns gridClassName={styles.grid} aria-busy={isPending || isPlaceholderData || loadingMore} aria-label={isPending ? t("home.productsLoading") : undefined}>
             {isPending
               ? Array.from({ length: 6 }, (_, i) => <TileSkeleton key={i} />)
               : visible.map((item) => (
@@ -246,7 +246,7 @@ export default function HomeProducts() {
                   </li>
                 ))}
             {loadingMore && Array.from({ length: 6 }, (_, i) => <TileSkeleton key={`more-${i}`} />)}
-          </ul>
+          </FlowColumns>
         )}
 
         <div ref={sentinel} className={styles.sentinel} aria-hidden="true" />

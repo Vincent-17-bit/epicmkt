@@ -6,7 +6,7 @@ import { getDepartmentBrowse, getDepartments } from "../api/departments.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import { t } from "../i18n/index.js";
-import { Button, Container, Skeleton, StateCard } from "@epicmkt/ui";
+import { Button, Container, FlowColumns, Skeleton, StateCard } from "@epicmkt/ui";
 import PageBanner from "../components/PageBanner.jsx";
 import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
 import ProductTile from "../components/ProductTile.jsx";
@@ -99,7 +99,7 @@ export default function Department() {
             </StateCard>
           ) : (
             <>
-              <ul className={styles.grid}>{entries.map((item) => <li key={item.id} className={styles.cell}><ItemTile item={item} /></li>)}</ul>
+              <FlowColumns gridClassName={styles.grid}>{entries.map((item) => <li key={item.id} className={styles.cell}><ItemTile item={item} /></li>)}</FlowColumns>
               {query.hasNextPage && (
                 <div className={styles.more}>
                   <Button variant="secondary" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>{t("dept.more")}</Button>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { listedOnly, slugify } from "@epicmkt/shared";
 import { actionProps, isPreview } from "../preview.js";
 import ItemCard from "../ItemCard.jsx";
+import FlowColumns from "../components/FlowColumns.jsx";
 import StoreSearch from "./StoreSearch.jsx";
 import FeaturedRows from "./FeaturedRows.jsx";
 import FilterBar from "./FilterBar.jsx";
@@ -178,7 +179,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
           </div>
         )}
         {visible.length > 0 && (
-          <ul className={styles.services} data-preview={preview ? "" : undefined}>
+          <FlowColumns gridClassName={styles.services} data-preview={preview ? "" : undefined}>
             {visible.map((svc) => {
               const sectionId = firstOfSection.get(svc.id);
               return (
@@ -187,7 +188,7 @@ export default function Services({ services: all, count, hitSection, focusSectio
                 </li>
               );
             })}
-          </ul>
+          </FlowColumns>
         )}
         {Pager && !preview && <Pager pages={pages} page={current} onPage={goToPage} label="Product pages" />}
         {remaining > 0 && (

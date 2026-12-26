@@ -129,15 +129,22 @@
   }
 
   .cell {
-    contain-intrinsic-size: auto calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.35);
+    contain-intrinsic-size: auto calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.2);
   }
 }
 
 /* No 5-across band: a page is 24 cards, and 24 (and 72, after the automatic pages) leave a half-empty last row in 5 columns.
    2, 3, 4 and 6 all divide 24, so every row is full at every width. */
-@media (min-width: 78rem) {
+@media (min-width: 64rem) {
   .grid {
     --cols: 6;
+  }
+}
+
+/* Very large screens: 8 across keeps each card about the size it is on a laptop, instead of growing with the screen. 8 divides 24. */
+@media (min-width: 110rem) {
+  .grid {
+    --cols: 8;
   }
 }
 

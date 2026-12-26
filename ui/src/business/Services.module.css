@@ -98,6 +98,7 @@
   min-width: 0;
 }
 
+/* In the grid, a card fills its row; in the phone columns (FlowColumns) its parent is auto-height, so it is as tall as its content. */
 .slot > * {
   height: 100%;
 }
@@ -114,9 +115,15 @@
   }
 }
 
-@container biz (min-width: 78rem) {
+@container biz (min-width: 64rem) {
   .services {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container biz (min-width: 110rem) {
+  .services {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 
