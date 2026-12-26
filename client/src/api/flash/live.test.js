@@ -247,6 +247,28 @@ describe("live item and business pages", () => {
     await expect(live.resolveShortcode("nobody")).rejects.toMatchObject({ name: "NotFoundError" });
   });
 
+  it("reads a big store's first page with the store and the rest afterwards, and starts the id-only reads at once", async () => {
+    db().businesses = [bizRow()];
+    db().items = Array.from({ length: 130 }, (_, n) => itemRow({ id: `20000000-0000-0000-0000-${String(1000 + n).padStart(12, "0")}`, name: `Item ${n}`, sort: n }));
+    const seen = [];
+    const business = await live.getBusiness("shop-a", null, { onRow: (r) => seen.push(r.id) });
+    expect(seen).toHaveLength(1);
+    expect(business.services).toHaveLength(120);
+    expect(business.hasMoreItems).toBe(true);
+    const rest = await live.getBusinessMoreItems(business.id);
+    expect(rest).toHaveLength(10);
+    expect(new Set([...business.services, ...rest].map((s) => s.id)).size).toBe(130);
+    expect(await live.getBusinessMoreItems(business.id)).toEqual([]);
+  });
+
+  it("a small store comes whole with the store and has nothing more to read", async () => {
+    db().items = [itemRow()];
+    db().businesses = [bizRow()];
+    const business = await live.getBusiness("shop-a");
+    expect(business.hasMoreItems).toBe(false);
+    expect(await live.getBusinessMoreItems(business.id)).toEqual([]);
+  });
+
   it("builds a business page with its items", async () => {
     db().items = [itemRow(), itemRow({ id: "20000000-0000-0000-0000-000000000102", name: "Wash", price: "200.00", image_paths: [] })];
     db().businesses = [bizRow()];

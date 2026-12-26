@@ -1,4 +1,4 @@
-import { EMPTY_SEARCH, listedOnly, searchProducts } from "@epicmkt/shared";
+import { listedOnly } from "@epicmkt/shared";
 
 export const PAGE_SIZE = 24;
 
@@ -141,9 +141,21 @@ const productOf = (svc) => {
   return p;
 };
 
+// The shared search engine (about 190 kB with its word lists) is fetched after the page is up, not before it can draw. Until it
+// arrives, typing in the store search uses the plain word match below (searchServices); once it is here, results are ranked.
+// Call loadSearchEngine() early (the store page does, when the browser is idle) so it is ready by the time someone types.
+let engine = null;
+let engineLoading = null;
+export function loadSearchEngine() {
+  if (engine) return Promise.resolve(engine);
+  engineLoading ??= import("@epicmkt/shared/search").then((m) => (engine = m), () => { engineLoading = null; return null; });
+  return engineLoading;
+}
+
 const sharedRank = (services, query) => {
+  if (!engine) return searchServices(services, query);
   const byId = new Map(services.map((svc) => [svc.id, svc]));
-  const found = searchProducts(services.map(productOf), { ...EMPTY_SEARCH, q: query }, { pageSize: Math.max(1, services.length), itemsOnly: true });
+  const found = engine.searchProducts(services.map(productOf), { ...engine.EMPTY_SEARCH, q: query }, { pageSize: Math.max(1, services.length), itemsOnly: true });
   return found.items.map((p) => byId.get(p.id)).filter(Boolean);
 };
 

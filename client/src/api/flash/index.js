@@ -17,10 +17,17 @@ export const flash = {
   facets: async () => (await adapter()).facets()
 };
 
-export const getBusiness = (ref, origin) =>
+export const getBusiness = (ref, origin, hooks) =>
   withFallback(
-    async () => (await liveAdapter()).getBusiness(ref, origin),
+    async () => (await liveAdapter()).getBusiness(ref, origin, hooks),
     () => backend.getBusiness(ref, origin)
+  );
+
+// The products after the first page of a big store (live data only; the demo data returns every product with the store).
+export const getBusinessMoreItems = (businessId) =>
+  withFallback(
+    async () => (await liveAdapter()).getBusinessMoreItems(businessId),
+    async () => []
   );
 
 // The store alone, for a product page. Falls back to the full read where there is no lighter one (the demo data).

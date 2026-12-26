@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { rankServices } from "./serviceFilters.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { loadSearchEngine, rankServices } from "./serviceFilters.js";
 
 const item = (id, name, over = {}) => ({ id, name, priceKes: 1000, section: "General", availability: "available", ...over });
 const shop = [
@@ -11,7 +11,14 @@ const shop = [
 ];
 const ids = (list) => list.map((s) => s.id);
 
+beforeAll(() => loadSearchEngine());
+
 describe("rankServices", () => {
+  it("matches plain words before the search engine has arrived", async () => {
+    const { searchServices } = await import("./serviceFilters.js");
+    expect(ids(searchServices(shop, "samsung"))).toEqual(["tv"]);
+  });
+
   it("finds a sofa for couch", () => {
     expect(ids(rankServices(shop, "couch"))[0]).toBe("sofa");
   });

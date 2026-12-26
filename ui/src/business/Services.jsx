@@ -7,7 +7,7 @@ import FeaturedRows from "./FeaturedRows.jsx";
 import FilterBar from "./FilterBar.jsx";
 import { cardItemOf } from "./cardItem.js";
 import ActiveChips from "./ActiveChips.jsx";
-import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, deptKey, effectiveSort, featuredRows, inDepartment, isNew, productsLabel, rankServices, sortOptions, tidyLabel } from "./serviceFilters.js";
+import { EMPTY_FILTERS, PAGE_SIZE, applyServiceFilters, buildFacets, countActive, deptKey, effectiveSort, featuredRows, inDepartment, isNew, loadSearchEngine, productsLabel, rankServices, sortOptions, tidyLabel } from "./serviceFilters.js";
 import { EMPTY_STORE, activeChips, removeChip } from "./storeParams.js";
 import styles from "./Services.module.css";
 
@@ -58,7 +58,20 @@ export default function Services({ services: all, count, hitSection, focusSectio
 
   const scoped = useMemo(() => inDepartment(listed, filters.dept), [listed, filters.dept]);
   const facets = useMemo(() => buildFacets(scoped, now), [scoped, now]);
-  const ranked = useMemo(() => rankServices(listed, query), [listed, query]);
+  // The ranking engine is fetched once the browser is idle; when it lands, a search in progress is re-ranked.
+  const [engineReady, setEngineReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const ready = () => loadSearchEngine().then((m) => live && m && setEngineReady(true));
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(ready, { timeout: 4000 });
+      return () => { live = false; cancelIdleCallback?.(id); };
+    }
+    const id = setTimeout(ready, 1500);
+    return () => { live = false; clearTimeout(id); };
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ranked = useMemo(() => rankServices(listed, query), [listed, query, engineReady]);
   const filtered = useMemo(() => applyServiceFilters(ranked, filters, { now, searching }), [ranked, filters, now, searching]);
   const active = countActive(filters);
   const narrowed = active > 0;

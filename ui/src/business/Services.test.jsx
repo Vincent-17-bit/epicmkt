@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Services from "./Services.jsx";
+import { loadSearchEngine } from "./serviceFilters.js";
 
 const svc = (id, name, over = {}) => ({ id, name, priceKes: 100, section: "Cuts", availability: "available", imageUrl: null, ...over });
 
@@ -13,6 +14,8 @@ const view = (services) => {
   render(<Services services={services} />);
   return within(screen.getByRole("region", { name: /^All products/ }));
 };
+
+beforeAll(() => loadSearchEngine());
 
 describe("Services on the store page", () => {
   it("lists available items with no availability marker at all", () => {

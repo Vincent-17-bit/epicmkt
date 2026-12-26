@@ -1,6 +1,6 @@
 import { withTiers } from "./tiers.js";
 import { tierFromFor as lowTiers, tierFromForStore, tierFromOf } from "../tierFrom.js";
-import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, complementGroupOf, complementSearchWords, orderStoreItems, rankRelated, rankSimilar, resolveMedia3d, similarTerms, variantPricing } from "@epicmkt/shared";
+import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, resolveMedia3d, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
 import { takeEarlyFlashRows, takeEarlyShopFlashRows } from "./early.js";
@@ -340,6 +340,7 @@ export async function getItemDetail(itemId, { businessId, origin } = {}) {
 }
 
 export async function getStoreSelective(ref, { excludeItemId, limit = 12, seed = null } = {}) {
+  const { orderStoreItems } = await import("@epicmkt/shared/related"); // only the product page needs the related-items code, so the store page does not download it
   await usdReady();
   const business = await findBusiness(ref);
   if (!business) return [];
@@ -417,6 +418,7 @@ const similarViaQueries = async ({ seed, base, terms, section, read }) => {
 // qualifies and in what order, so the demo backend and live agree. Listed and public only (the views already hide the rest).
 // Throws on a failed read; the caller turns that into an empty row. `signal` cancels the reads.
 export async function getSimilarItems(itemId, { limit = 12, origin = null, seed: visit = null, signal = null } = {}) {
+  const { similarTerms, rankSimilar } = await import("@epicmkt/shared/similar");
   await usdReady();
   if (!isLiveId(itemId)) return [];
   // abortSignal belongs before maybeSingle() / await: it is not available on the builder maybeSingle() returns.
@@ -519,6 +521,7 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
 // An item nothing goes with (a haircut) is an empty first page, so the section is not shown.
 const RELATED_OWN = 200;
 export async function getRelatedPage(itemId, { page = 1, pageSize = 10, seed = null, signal = null } = {}) {
+  const { complementGroupOf, complementSearchWords, rankRelated } = await import("@epicmkt/shared/related");
   await usdReady();
   const empty = { items: [], page, pageSize, hasMore: false, total: 0 };
   if (!isLiveId(itemId)) return empty;
@@ -753,15 +756,31 @@ export async function getBusinessLite(ref, origin = null) {
   return businessOf(row, { category: categories.find((c) => c.id === row.category_id) ?? null, services: [], origin });
 }
 
-export async function getBusiness(ref, origin = null) {
+// A store's first screen needs only its first products. The first ITEMS_FIRST rows (the shop's own order) come with the store, so a
+// shop with hundreds of products does not hold the page back; getBusinessMoreItems reads the rest in pages once the page is up.
+// (Reading the rest in pages also keeps a very large shop below the database's 1,000-rows-per-request cap.)
+const ITEMS_FIRST = 120;
+const ITEMS_PAGE = 500;
+const moreItemsFor = new Map();
+
+const itemsPage = (businessId, from, to) =>
+  supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", businessId).order("sort").order("created_at", { ascending: false }).range(from, to).then(unwrap);
+
+const servicesOf = (items, { lows, chips, views }) =>
+  (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null, views: views.get(item.id) ?? 0 }));
+
+export async function getBusiness(ref, origin = null, { onRow } = {}) {
   // The shop row, the categories and the USD rate are all independent, so they are read together, not one after another.
   categoriesCache ??= getCategories();
   const [row] = await Promise.all([findBusiness(ref), usdReady()]);
   if (!row) throw new NotFoundError("Business not found");
-  const itemsRead = supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
+  // The caller can start reads that only need the shop's id (its departments, the shops nearby) now, beside the reads below.
+  try { onRow?.(row); } catch { /* a failing extra read must never stop the store page */ }
+  const itemsRead = itemsPage(row.id, 0, ITEMS_FIRST - 1);
   // Tier prices by shop id run beside the products. A database without migration 0219 answers null: then they are read by item ids, as before.
-  const lowsRead = tierFromForStore(supabase, row.id).then((found) => found ?? itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id))));
-  const [categories, items, lows, chips, deals, photos, staff, slots, views] = await Promise.all([
+  const storeLowsRead = tierFromForStore(supabase, row.id);
+  const lowsRead = storeLowsRead.then((found) => found ?? itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id))));
+  const [categories, items, lows, chips, deals, photos, staff, slots, views, storeLows] = await Promise.all([
     categoriesCache,
     itemsRead,
     lowsRead,
@@ -770,9 +789,13 @@ export async function getBusiness(ref, origin = null) {
     optionalRows("public_gallery_photos", row.id, "sort"),
     optionalRows("public_staff", row.id, "sort"),
     optionalRows("public_timetable", row.id, "start_time"),
-    viewsByItem(row.id)
+    viewsByItem(row.id),
+    storeLowsRead
   ]);
-  const services = (items ?? []).filter(isListed).map((item) => ({ ...serviceOf(item), ...tierFromOf(lows, item.id), offer: chips.get(item.id) ?? null, views: views.get(item.id) ?? 0 }));
+  const hasMore = (items ?? []).length >= ITEMS_FIRST;
+  if (hasMore) moreItemsFor.set(row.id, { lows: storeLows ?? lows, storeWide: storeLows != null, chips, views, from: ITEMS_FIRST });
+  else moreItemsFor.delete(row.id);
+  const services = servicesOf(items, { lows, chips, views });
   const team = teamOf(staff, services);
   const business = businessOf(row, {
     category: categories.find((c) => c.id === row.category_id) ?? null,
@@ -782,7 +805,23 @@ export async function getBusiness(ref, origin = null) {
     team,
     timetable: timetableOf(slots, team)
   });
-  return { ...business, offers: deals };
+  return { ...business, offers: deals, hasMoreItems: hasMore };
+}
+
+// The products after the first ITEMS_FIRST of a store that getBusiness just read, in pages. Answers [] when there is nothing more
+// (or this browser has not read that store).
+export async function getBusinessMoreItems(businessId) {
+  const state = moreItemsFor.get(businessId);
+  if (!state) return [];
+  const out = [];
+  for (let from = state.from; ; from += ITEMS_PAGE) {
+    const page = (await itemsPage(businessId, from, from + ITEMS_PAGE - 1)) ?? [];
+    const lows = state.storeWide ? state.lows : await tierFromFor(page.map((item) => item.id));
+    out.push(...servicesOf(page, { lows, chips: state.chips, views: state.views }));
+    if (page.length < ITEMS_PAGE) break;
+  }
+  moreItemsFor.delete(businessId);
+  return out;
 }
 
 export async function resolveShortcode(code) {

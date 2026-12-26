@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet, parseStore, writeStore } from "@epicmkt/ui";
 import { distanceKm, shopUrl } from "@epicmkt/shared";
 import { coarsenCoords } from "@epicmkt/backend";
-import { getBusiness, getNearbyBusinesses, logContactEvent } from "../api/index.js";
+import { getBusiness, getBusinessMoreItems, getNearbyBusinesses, logContactEvent } from "../api/index.js";
 import { getShopDepartments } from "../api/departments.js";
 import { categoryIcon } from "../lib/categoryIcons.js";
 import { hoursCaption, hoursRows, socialLinks, statusText } from "../lib/businessView.js";
@@ -55,23 +55,50 @@ export default function Business() {
     return () => navigator.geolocation.clearWatch(id);
   }, [geo.status, geo.source]);
 
-  const { data: loaded, isPending, isError, error, refetch } = useQuery({
+  const queryClient = useQueryClient();
+  // Where "shops nearby" is measured from: the visitor's position when they share it, else the shop itself. Kept in a ref so the
+  // read below (which starts before this render finishes) uses the latest value.
+  const originRef = useRef(null);
+  const nearbyKey = (id, c) => ["business-nearby", id, c?.lat, c?.lng];
+  const nearbyRead = (id, c) => async () => (await getNearbyBusinesses({ lat: c.lat, lng: c.lng, radiusKm: 10, limit: 9 })).filter((b) => b.id !== id).slice(0, 8);
+  const { data: first, isPending, isError, error, refetch } = useQuery({
     queryKey: ["business", slug],
-    queryFn: () => getBusiness(slug),
+    // The shop's departments and the shops nearby only need the shop's id, so they start the moment the shop row is known and run
+    // beside its products, photos and deals, instead of waiting for all of those to finish first.
+    queryFn: () =>
+      getBusiness(slug, undefined, {
+        onRow: (row) => {
+          queryClient.prefetchQuery({ queryKey: ["shop-departments", row.id], queryFn: () => getShopDepartments(row.id), staleTime: 60_000 });
+          const c = originRef.current ?? { lat: row.lat, lng: row.lng };
+          if (Number.isFinite(c.lat) && Number.isFinite(c.lng)) queryClient.prefetchQuery({ queryKey: nearbyKey(row.id, c), queryFn: nearbyRead(row.id, c), staleTime: 5 * 60_000 });
+        }
+      }),
     retry: false,
-    staleTime: 30_000,
-    refetchInterval: 300_000,
+    // Prices, stock and offers are refreshed when the visitor comes back to the tab after a couple of minutes, and every ten
+    // minutes while it is open and visible. (Flash sales have their own live channel.)
+    staleTime: 120_000,
+    refetchInterval: 600_000,
     refetchOnWindowFocus: true
   });
+  // A big shop's products after the first screenful arrive in a second read, once the page is up, and join the list.
+  const { data: moreItems } = useQuery({
+    queryKey: ["business-more-items", first?.id],
+    queryFn: () => getBusinessMoreItems(first.id),
+    enabled: Boolean(first?.hasMoreItems),
+    staleTime: Infinity,
+    retry: 1
+  });
+  const loaded = useMemo(() => (first && moreItems?.length ? { ...first, services: [...first.services, ...moreItems] } : first), [first, moreItems]);
   const data = useLiveStatus(loaded);
   // The shop's items by department ("Fashion 12", "Electronics 3"), so a shop that sells across departments can be browsed by them.
   const { data: departments } = useQuery({ queryKey: ["shop-departments", loaded?.id], queryFn: () => getShopDepartments(loaded.id), enabled: Boolean(loaded?.id), staleTime: 60_000 });
 
   const userOrigin = live ?? geo.coords;
+  originRef.current = userOrigin ?? null;
   const centre = userOrigin ?? (loaded ? { lat: loaded.lat, lng: loaded.lng } : null);
   const { data: nearby } = useQuery({
-    queryKey: ["business-nearby", loaded?.id, centre?.lat, centre?.lng],
-    queryFn: async () => (await getNearbyBusinesses({ lat: centre.lat, lng: centre.lng, radiusKm: 10, limit: 9 })).filter((b) => b.id !== loaded.id).slice(0, 8),
+    queryKey: nearbyKey(loaded?.id, centre),
+    queryFn: nearbyRead(loaded?.id, centre),
     enabled: Number.isFinite(centre?.lat) && Number.isFinite(centre?.lng),
     staleTime: 5 * 60_000
   });
