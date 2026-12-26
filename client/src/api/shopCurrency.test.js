@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCurrencyForTests, setKesPerUsd } from "@epicmkt/shared";
 import { anyUsdShop, customSizeInKes, deepInKes, flashRowInKes, isUsdShop, offerInKes, rowInKes, setUsdShopsForTests } from "./shopCurrency.js";
 
@@ -65,5 +65,39 @@ describe("USD shops are read in shillings", () => {
   it("converts the custom-size base and per-unit prices, not the size where the extra starts", () => {
     const cs = { enabled: true, price: { mode: "per-extra", base: 30, perUnit: 0.5, field: "bust", over: 100 } };
     expect(customSizeInKes(cs).price).toEqual({ mode: "per-extra", base: 3000, perUnit: 50, field: "bust", over: 100 });
+  });
+});
+
+describe("the set of USD shops is remembered on the device", () => {
+  it("answers at once from a saved set under an hour old and refreshes in the background", async () => {
+    localStorage.setItem("epic-usd-shops", JSON.stringify({ ids: ["a"], at: Date.now() - 20 * 60 * 1000 }));
+    vi.resetModules();
+    const select = vi.fn(() => ({ eq: () => ({ limit: () => Promise.resolve({ data: [{ id: "b" }], error: null }) }) }));
+    vi.doMock("./applications/lazySupabase.js", () => ({ supabase: { from: () => ({ select }) } }));
+    const mod = await import("./shopCurrency.js");
+    expect(mod.isUsdShop("a")).toBe(true);
+    await mod.usdReady();
+    expect(select).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mod.isUsdShop("b")).toBe(true);
+    expect(JSON.parse(localStorage.getItem("epic-usd-shops")).ids).toEqual(["b"]);
+    vi.doUnmock("./applications/lazySupabase.js");
+  });
+  it("ignores a saved set older than an hour and waits for the read", async () => {
+    localStorage.setItem("epic-usd-shops", JSON.stringify({ ids: ["a"], at: Date.now() - 2 * 60 * 60 * 1000 }));
+    vi.resetModules();
+    let release;
+    const gate = new Promise((r) => (release = r));
+    vi.doMock("./applications/lazySupabase.js", () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ limit: () => gate }) }) }) } }));
+    const mod = await import("./shopCurrency.js");
+    expect(mod.isUsdShop("a")).toBe(false);
+    let done = false;
+    const wait = mod.usdReady().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(done).toBe(false);
+    release({ data: [], error: null });
+    await wait;
+    expect(done).toBe(true);
+    vi.doUnmock("./applications/lazySupabase.js");
   });
 });
