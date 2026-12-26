@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "./inter.css";
 import "@epicmkt/ui/tokens.css";
 import "@epicmkt/ui/reset.css";
 import { StrictMode } from "react";
