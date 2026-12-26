@@ -19,8 +19,10 @@ exports[`customer ItemCard > is the shared card from @epicmkt/ui, so the seller 
         class="_img_3e5d1c _img_71452e"
         decoding="async"
         draggable="false"
+        height="480"
         loading="lazy"
         src="https://example.test/a.webp"
+        width="480"
       />
     </span>
     <span

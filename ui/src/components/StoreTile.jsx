@@ -4,6 +4,7 @@ import { formatKes } from "@epicmkt/shared";
 import { isPreview } from "../preview.js";
 import FulfilmentIcons from "./FulfilmentIcons.jsx";
 import LazyImage from "./LazyImage.jsx";
+import { LOGO_WIDTHS } from "../lib/imageSlots.js";
 import { FeaturedMark, OpenStatus, VerifiedMark } from "./Marks.jsx";
 import PromoChip from "./PromoChip.jsx";
 import StoreActions from "./StoreActions.jsx";
@@ -69,7 +70,7 @@ export default function StoreTile({
           )}
           {detailed && (
             <span className={styles.avatar} aria-hidden="true">
-              {business.logoUrl ? <LazyImage fill src={business.logoUrl} width={160} /> : <FontAwesomeIcon icon={faStore} />}
+              {business.logoUrl ? <LazyImage fill src={business.logoUrl} width={160} widths={LOGO_WIDTHS} sizes="56px" /> : <FontAwesomeIcon icon={faStore} />}
             </span>
           )}
         </div>

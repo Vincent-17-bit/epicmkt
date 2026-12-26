@@ -6,6 +6,7 @@ import OfferChip from "./components/OfferChip.jsx";
 import { FeaturedMark, VerifiedMark } from "./components/Marks.jsx";
 import { cardBlurb, coverUrl } from "./lib/media.js";
 import LazyImage from "./components/LazyImage.jsx";
+import { TILE_SIZES, TILE_WIDTHS } from "./lib/imageSlots.js";
 import StockTag from "./components/StockTag.jsx";
 import SaveButton from "./components/SaveButton.jsx";
 import FulfilmentIcons from "./components/FulfilmentIcons.jsx";
@@ -142,7 +143,7 @@ export default function ProductTile({
   const picture = (
       <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>
         {ribbon && <span className={styles.ribbon}>{ribbon}</span>}
-        <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} />
+        <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} widths={TILE_WIDTHS} sizes={TILE_SIZES} />
         {onSale && !showFrom && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flash)}
         {tag && <span className={styles.tag}>{tag}</span>}
