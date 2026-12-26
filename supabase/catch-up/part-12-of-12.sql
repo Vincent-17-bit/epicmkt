@@ -1,4 +1,4 @@
--- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0222). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
+-- EpicMKT catch-up, PART 12 OF 12 (migrations 0189 to 0223). Run the parts in order in the Supabase SQL editor: 1, 2, ... 12.
 -- Together they bring a database that stopped part-way up to the latest migration, applying only what is missing (the same as
 -- catch-up-items.sql, which is too large for the SQL editor). Paste the whole part and press Run; the table at the end says what
 -- happened and which part is next. A part run before the one before it stops without changing anything.
@@ -2420,7 +2420,37 @@ end $$;
 revoke all on function public.admin_official_stores_list(), public.admin_set_official_store(uuid, boolean, text[], text), public.admin_remove_official_store(uuid) from public, anon;
 grant execute on function public.admin_official_stores_list(), public.admin_set_official_store(uuid, boolean, text[], text), public.admin_remove_official_store(uuid) to authenticated, service_role;
 
-$m_0222_official_stores$)
+$m_0222_official_stores$),
+    ('0223_image_search_ranked', $m_0223_image_search_ranked$
+create or replace function public.search_items_by_image_ranked(
+  p_embedding extensions.vector(512),
+  p_limit int default 48,
+  p_min real default 0.5,
+  p_margin real default 0.06,
+  p_text_weight real default 0,
+  p_model text default null,
+  p_type_boost real default 0,
+  p_variant_margin real default 0.04
+)
+returns jsonb
+language sql
+stable
+set search_path = public, extensions
+as $$
+  with r as materialized (
+    select s.*, row_number() over () as n
+    from public.search_items_by_image(p_embedding, p_limit, p_min, p_margin, p_text_weight, p_model, p_type_boost, p_variant_margin) s
+  )
+  select jsonb_build_object(
+    'rows', coalesce((select jsonb_agg(to_jsonb(r) - 'n' order by r.n) from r), '[]'::jsonb),
+    'hints', public.image_search_hints(p_embedding, coalesce((select array_agg(r.item_id order by r.n) from r), '{}'::uuid[]), 3, p_model)
+  );
+$$;
+
+revoke all on function public.search_items_by_image_ranked(extensions.vector, int, real, real, real, text, real, real) from public;
+grant execute on function public.search_items_by_image_ranked(extensions.vector, int, real, real, real, text, real, real) to anon, authenticated, service_role;
+
+$m_0223_image_search_ranked$)
     ) as t(f, body) order by t.f loop
       -- A part run again skips what this catch-up already applied: running a migration twice can fail (a view cannot lose columns).
       if m.f >= v_first and not exists (select 1 from catch_up.log l where l.migration = m.f and l.result = 'applied') then
