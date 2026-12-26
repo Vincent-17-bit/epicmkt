@@ -62,6 +62,7 @@ export default function BusinessesPage() {
           columns={columns}
           queryKey={["business-table", "rows"]}
           storageKey="businesses"
+          layoutVersion={2}
           fetchPage={api.listBusinesses}
           fetchAll={api.listAllBusinesses}
           defaultSort={DEFAULT_SORT}

@@ -9,9 +9,8 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useAdminCounts } from "../hooks/useAdminCounts.js";
 import { usePermissions } from "../hooks/usePermissions.js";
 import { canReview } from "../lib/applications.js";
-import { attentionRows, firstName, greeting, lastDays, shareOfMax, shortcutItems, sum } from "../lib/commandCenter.js";
-import { attentionTotal, badgeText, navBadges } from "../lib/counts.js";
-import { navGroups } from "../layouts/navConfig.js";
+import { attentionRows, firstName, greeting, lastDays, shareOfMax, sum } from "../lib/commandCenter.js";
+import { attentionTotal } from "../lib/counts.js";
 import LiveActivityPanel, { ACTIVITY_KEY } from "../components/LiveActivityPanel.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorCard from "../components/ErrorCard.jsx";
@@ -72,8 +71,6 @@ export default function CommandCenterPage() {
     can("messages.view") ? { label: "Send broadcast", to: "/admin/broadcasts" } : null,
   ].filter(Boolean);
 
-  const badges = navBadges(data);
-  const shortcuts = shortcutItems(navGroups, can);
   const name = firstName(admin);
   const lede = loadingNumbers
     ? "Checking what needs you."
@@ -182,25 +179,6 @@ export default function CommandCenterPage() {
         <LiveActivityPanel />
       </div>
 
-      {shortcuts.length ? (
-        <section className="cc-shortcuts" aria-labelledby="cc-shortcuts-title">
-          <h2 id="cc-shortcuts-title" className="cc-shortcuts__title">Go to</h2>
-          <ul className="cc-tiles">
-            {shortcuts.map((item) => {
-              const count = badgeText(badges[item.to]);
-              return (
-                <li key={item.to}>
-                  <Link to={item.to} className="cc-tile">
-                    <span className="cc-tile__icon" aria-hidden="true"><FontAwesomeIcon icon={item.icon} /></span>
-                    <span className="cc-tile__label">{item.label}</span>
-                    {count ? <b className="cc-tile__count">{count}<span className="sr-only"> {item.hint}</span></b> : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
     </div>
   );
 }

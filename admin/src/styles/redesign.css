@@ -93,3 +93,18 @@
 
 .admin-more { max-height: 75dvh; overflow-y: auto; }
 .admin-more__title { margin: var(--space-3) 0 var(--space-1); color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+
+/* Long forms: each part opens and closes, and its heading says what is inside. */
+.fold { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.fold summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 2.75rem; padding: var(--space-2) var(--space-3); cursor: pointer; }
+.fold summary::before { content: "▸"; color: var(--text-muted); }
+.fold[open] > summary::before { content: "▾"; }
+.fold[open] > summary { border-bottom: 1px solid var(--border); }
+.fold__title { font-weight: var(--fw-semibold); }
+.fold__note { margin-left: auto; color: var(--text-muted); font-size: var(--fs-sm); }
+.fold__body { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: var(--space-3); border: 0; min-width: 0; }
+.fold__body > p { margin: 0; }
+.fold .sc-card .sc-card { border: 0; padding: 0; }
+
+/* Status filters wrap on wide screens instead of scrolling off the edge. */
+@media (min-width: 64rem) { .tabs { flex-wrap: wrap; } }

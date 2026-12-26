@@ -262,3 +262,16 @@ describe("Live activity: other states keep working", () => {
     expect(await screen.findByText(/You have cleared the feed/)).toBeInTheDocument();
   });
 });
+
+describe("Live activity: a long feed stays short", () => {
+  it("combines repeats into one counted line, and Show all lists each with its own delete button", async () => {
+    server = [...FEED, ...[1, 2, 3].map((n) => row(`n:r${n}`, "Daily renewal check ran"))];
+    mount();
+    expect(await screen.findByText("3 times")).toBeInTheDocument();
+    expect(screen.getAllByText("Daily renewal check ran")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Delete: Daily renewal check ran" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show all 6" }));
+    expect(screen.getAllByRole("button", { name: "Delete: Daily renewal check ran" })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+  });
+});

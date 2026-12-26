@@ -17,6 +17,19 @@ import { useToast } from "./Toast.jsx";
 export const ACTIVITY_KEY = ["admin-activity"];
 const ICONS = { payment: faCreditCard, application: faFileSignature, flag: faFlag, message: faComment, store: faStore, bell: faBell };
 const noRows = [];
+const SHORT_LIST = 6;
+
+// Repeats of the same sentence (daily jobs, a seller saving settings several times) become one line with a count.
+function grouped(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const { text, to } = describeActivity(row);
+    const key = `${text}|${to}`;
+    if (groups.has(key)) groups.get(key).count += 1;
+    else groups.set(key, { row, count: 1 });
+  }
+  return [...groups.values()];
+}
 
 // The "Live activity" panel of the Command Center: the feed, a delete button on every row and "Clear all".
 // Notifications are deleted for good; audit rows are only hidden from this admin's feed (migration 0059).
@@ -66,6 +79,11 @@ export default function LiveActivityPanel({ undoMs }) {
     }
   };
 
+  const [showAll, setShowAll] = useState(false);
+  const groups = grouped(rows);
+  const shown = showAll ? rows.map((row) => ({ row, count: 1 })) : groups.slice(0, SHORT_LIST);
+  const canExpand = groups.length > SHORT_LIST || groups.length < rows.length;
+
   const clearDisabled = !canManage || rows.length === 0;
   const clearHint = !canManage ? why("activity.manage") : rows.length === 0 ? "There is nothing to clear." : undefined;
 
@@ -92,17 +110,19 @@ export default function LiveActivityPanel({ undoMs }) {
           </button>
         </div>
       ) : rows.length ? (
-        <ul className="activity-list">
-          {rows.map((row) => {
+        <>
+        <ul className={`activity-list ${showAll ? "activity-list--all" : ""}`}>
+          {shown.map(({ row, count }) => {
             const { text, to } = describeActivity(row);
             return (
               <li key={row.id}>
                 <span className={`activity-list__icon activity-list__icon--${activityIconKey(row)}`} aria-hidden="true"><FontAwesomeIcon icon={ICONS[activityIconKey(row)]} /></span>
                 <div className="activity-list__main">
                   {to ? <Link to={to}>{text}</Link> : <span>{text}</span>}
+                  {count > 1 ? <span className="activity-list__times">{count} times</span> : null}
                   {row.at ? <time className="muted" dateTime={row.at}> · {timeAgo(row.at)}</time> : null}
                 </div>
-                {canManage ? (
+                {canManage && count === 1 ? (
                   <button
                     type="button"
                     className="activity-list__delete"
@@ -116,6 +136,12 @@ export default function LiveActivityPanel({ undoMs }) {
             );
           })}
         </ul>
+        {canExpand ? (
+          <button type="button" className="activity-more" aria-expanded={showAll} onClick={() => setShowAll((open) => !open)}>
+            {showAll ? "Show less" : `Show all ${rows.length}`}
+          </button>
+        ) : null}
+        </>
       ) : cleared ? (
         <p className="muted">You have cleared the feed. New applications, payments and seller requests show up here as they arrive.</p>
       ) : (
