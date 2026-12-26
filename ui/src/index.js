@@ -24,6 +24,7 @@ export { default as StoreActions } from "./components/StoreActions.jsx";
 export { default as StoreThumb } from "./components/StoreThumb.jsx";
 export { default as StoreTile } from "./components/StoreTile.jsx";
 export { default as StoreShowcase } from "./components/StoreShowcase.jsx";
+export { queueMeasure, cancelMeasure, watchSize } from "./lib/measureBatch.js";
 export { planShowcase, SHOWCASE_SLOTS } from "./components/showcasePlan.js";
 export { default as ProductCard, DiscountChip } from "./components/ProductCard.jsx";
 export { default as StockTag, STOCK_LABELS } from "./components/StockTag.jsx";

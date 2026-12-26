@@ -2,6 +2,7 @@ import { Children, useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { scrollBehavior } from "../lib/motion.js";
+import { cancelMeasure, queueMeasure, watchSize } from "@epicmkt/ui";
 import SeeMoreButton from "./SeeMoreButton.jsx";
 import styles from "./Carousel.module.css";
 
@@ -36,17 +37,25 @@ export default function Carousel({
   const measure = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    const max = track.scrollWidth - track.clientWidth;
-    setEdge({ start: track.scrollLeft <= EDGE_SLACK, end: track.scrollLeft >= max - EDGE_SLACK });
+    queueMeasure(
+      track,
+      () => ({ left: track.scrollLeft, max: track.scrollWidth - track.clientWidth }),
+      ({ left, max }) => setEdge((prev) => {
+        const next = { start: left <= EDGE_SLACK, end: left >= max - EDGE_SLACK };
+        return prev.start === next.start && prev.end === next.end ? prev : next;
+      })
+    );
   }, []);
 
   useEffect(() => {
     measure();
     const track = trackRef.current;
-    if (!track || typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    return () => observer.disconnect();
+    if (!track) return undefined;
+    const stop = watchSize(track, measure);
+    return () => {
+      cancelMeasure(track);
+      stop();
+    };
   }, [measure, count]);
 
   const page = (dir) => () => {
