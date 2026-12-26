@@ -156,4 +156,16 @@ describe("ProductTile in search results", () => {
     screen.getByRole("link").click();
     expect(opened).toBe(1);
   });
+
+  it("shows an Official store label for the official seller of a brand, but not on a store's own page or in the compact cards", () => {
+    const official = item({ business: { name: "Nike Kenya", official: true } });
+    const { rerender } = render(<ProductTile item={official} href="/x" />);
+    expect(screen.getByText("Official store")).toBeInTheDocument();
+    rerender(<ProductTile item={item({ business: { name: "Plain shop" } })} href="/x" />);
+    expect(screen.queryByText("Official store")).toBeNull();
+    rerender(<ProductTile item={official} href="/x" hideStore />);
+    expect(screen.queryByText("Official store")).toBeNull();
+    rerender(<ProductTile item={official} href="/x" minimal />);
+    expect(screen.queryByText("Official store")).toBeNull();
+  });
 });

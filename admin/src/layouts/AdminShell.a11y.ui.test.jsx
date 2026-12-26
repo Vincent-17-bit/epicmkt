@@ -120,7 +120,7 @@ describe("landmarks and the keyboard path through the header", () => {
     const user = userEvent.setup();
     mountShell();
     const order = [];
-    for (let i = 0; i < 40; i += 1) {
+    for (let i = 0; i < 60; i += 1) {
       await user.tab();
       const el = document.activeElement;
       if (!el || el === document.body) break;

@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ResultRow, { itemHref } from "./ResultRow.jsx";
 
 const item = { id: "i1", name: "Cotton Tee", price: 100, imageUrl: null, images: [], business: { slug: "shop", name: "Shop" }, pricing: { final: 100, regular: 100 }, hasOptions: true };
 
 const mount = (extra = {}) =>
   render(
-    <MemoryRouter>
-      <ul>
-        <ResultRow item={{ ...item, ...extra }} position={1} />
-      </ul>
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ul>
+          <ResultRow item={{ ...item, ...extra }} position={1} />
+        </ul>
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 
 describe("ResultRow", () => {

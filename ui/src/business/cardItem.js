@@ -7,6 +7,6 @@ export function cardItemOf(svc, business = {}) {
     flash: null,
     businessId: business.id,
     businessSlug: business.slug,
-    business: business.id ? { id: business.id, slug: business.slug, name: business.name, categoryId: business.categoryId } : undefined
+    business: business.id ? { id: business.id, slug: business.slug, name: business.name, categoryId: business.categoryId, official: business.official === true } : undefined
   };
 }

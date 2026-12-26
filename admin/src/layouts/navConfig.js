@@ -50,6 +50,7 @@ export const navGroups = [
       { label: "Demand", to: "/admin/demand", icon: faMagnifyingGlassChart, permission: "plans.view" },
       { label: "Trending", to: "/admin/trending", icon: faArrowTrendUp, permission: "trending.view", hint: "popular and rising searches" },
       { label: "Departments", to: "/admin/departments", icon: faSitemap, permission: "producttypes.view" },
+      { label: "Official stores", to: "/admin/official-stores", icon: faShieldHalved, permission: "producttypes.view", hint: "brand owners' official label" },
       { label: "Relations", to: "/admin/relations", icon: faSitemap, permission: "producttypes.view", hint: "related products" },
       { label: "Type requests", to: "/admin/type-requests", icon: faInbox, permission: "producttypes.view", hint: "type requests from sellers" },
       { label: "Needs a type", to: "/admin/needs-type", icon: faInbox, permission: "producttypes.view", hint: "live items with no product type" },

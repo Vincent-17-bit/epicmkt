@@ -274,6 +274,27 @@
   padding-top: clamp(2px, 1.6cqw, 4px);
 }
 
+.official {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px 1px 5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: color-mix(in srgb, var(--primary) 52%, #000);
+  font-size: clamp(0.625rem, 5cqw, 0.6875rem);
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.official svg {
+  flex: none;
+  font-size: 0.9em;
+}
+
 .prices {
   display: flex;
   flex-wrap: wrap;

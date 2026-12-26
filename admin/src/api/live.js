@@ -812,6 +812,16 @@ export const removeSynonym = (variant) => detailRpc("admin_synonym_remove", { p_
 // Departments (migration 0118) and what sellers asked for when no product type fit (migration 0091).
 // listDepartments -> [{ id, name, sort, active, types, items }]; saveDepartment(id, { name?, sort?, active? }) -> id
 export const listDepartments = () => detailRpc("admin_departments_list");
+
+// Official stores (migration 0222). listOfficialStores -> [{ businessId, name, town, all, brands, note, since }]
+// setOfficialStore(businessId, { all, brands, note }): all = official for every product, otherwise only for the brands listed.
+export const listOfficialStores = () => detailRpc("admin_official_stores_list");
+export const setOfficialStore = async (businessId, { all = false, brands = [], note = null } = {}) => {
+  await detailRpc("admin_set_official_store", { p_business: businessId, p_all: Boolean(all), p_brands: brands, p_note: note });
+};
+export const removeOfficialStore = async (businessId) => {
+  await detailRpc("admin_remove_official_store", { p_business: businessId });
+};
 export const saveDepartment = (id, fields) => detailRpc("admin_save_department", { p_id: id, p_fields: fields });
 // status: pending | resolved | declined | all -> [{ id, name, note, status, created_at, businessId, businessName, categoryId, alsoAskedBy, adminNote, resolvedTypeId }]
 export const listTypeRequests = (status = "pending") => detailRpc("admin_type_requests_list", { p_status: status });

@@ -165,7 +165,7 @@ const findBusiness = (ref) => {
   return promise;
 };
 
-const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id";
+const CARD_COLUMNS = "id,business_id,name,description,price,price_type,unit,section,availability,stock_left,image_paths,video_paths,media,sort,created_at,price_min,price_high,has_options,option_count,department_id,brand";
 
 const itemRow = (source, business) => {
   const row = rowInKes(source, business?.id ?? source.business_id);
@@ -365,7 +365,7 @@ const SIMILAR_FEATURED_POOL = 60;
 const SIMILAR_STORE_COLUMNS = "id,slug,name,category_id,tags,county,town,lat,lng,verification_level,plan_key,hours,exceptions,timezone";
 // The card columns plus the brand (which the ranking strips from names) and the product type (the strongest evidence of what an item is).
 // Never the heavy fields (specs, highlights, terms).
-const SIMILAR_ITEM_COLUMNS = `${CARD_COLUMNS},brand,product_type_id`;
+const SIMILAR_ITEM_COLUMNS = `${CARD_COLUMNS},product_type_id`;
 // The function is not deployed yet (migration 0069 not applied): Postgres 42883, or PostgREST PGRST202.
 const MISSING_FUNCTION = new Set(["PGRST202", "42883"]);
 const likeEscape = (value) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -758,7 +758,7 @@ export async function getBusiness(ref, origin = null) {
   categoriesCache ??= getCategories();
   const [row] = await Promise.all([findBusiness(ref), usdReady()]);
   if (!row) throw new NotFoundError("Business not found");
-  const itemsRead = supabase.from("public_items").select(`${CARD_COLUMNS},brand`).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
+  const itemsRead = supabase.from("public_items").select(CARD_COLUMNS).eq("business_id", row.id).order("sort").order("created_at", { ascending: false }).then(unwrap);
   // Tier prices by shop id run beside the products. A database without migration 0219 answers null: then they are read by item ids, as before.
   const lowsRead = tierFromForStore(supabase, row.id).then((found) => found ?? itemsRead.then((items) => tierFromFor((items ?? []).map((item) => item.id))));
   const [categories, items, lows, chips, deals, photos, staff, slots, views] = await Promise.all([

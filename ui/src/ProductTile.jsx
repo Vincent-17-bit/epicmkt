@@ -1,6 +1,6 @@
 import { formatKes, getDisplayCurrency, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationDot, faPlay, faTruck } from "@fortawesome/free-solid-svg-icons";
+import { faLocationDot, faPlay, faShieldHalved, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
 import OfferChip from "./components/OfferChip.jsx";
 import { FeaturedMark, VerifiedMark } from "./components/Marks.jsx";
@@ -15,6 +15,7 @@ const DEFAULT_LABELS = {
   was: "Was",
   verified: "Verified store",
   featured: "Featured store",
+  official: "Official store",
   offerChip: { offer: "Offer", more: "more" },
   from: "From",
   options: "Options",
@@ -180,6 +181,12 @@ export default function ProductTile({
         )}
 
         {!minimal && <span className={styles.foot}>
+          {store.official && !hideStore && (
+            <span className={styles.official}>
+              <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
+              {text.official}
+            </span>
+          )}
           {priceBlock}
           {delivery?.text && (
             <span className={styles.delivery} data-kind={delivery.kind}>

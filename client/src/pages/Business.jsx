@@ -44,7 +44,11 @@ export default function Business() {
       return undefined;
     }
     const id = navigator.geolocation.watchPosition(
-      (pos) => setLive(coarsenCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })),
+      (pos) => {
+        // A position fix arrives every few seconds on a phone that is moving; only a change of the (rounded) place repaints the page.
+        const next = coarsenCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLive((prev) => (prev && prev.lat === next.lat && prev.lng === next.lng ? prev : next));
+      },
       () => {},
       { enableHighAccuracy: false, maximumAge: 30000 }
     );

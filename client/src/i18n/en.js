@@ -278,6 +278,7 @@ export default {
   "home.productsFailed": "We could not load more products.",
   "home.productsRetry": "Try again",
   "home.verifiedStore": "Verified store",
+  "item.official": "Official store",
   "home.featuredStore": "Featured store",
   "home.featured": "Featured businesses",
   "home.featuredSub": "Stores worth a look",
