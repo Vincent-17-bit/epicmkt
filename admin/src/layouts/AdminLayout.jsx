@@ -1,7 +1,7 @@
 import { useFocusTrap } from "../hooks/useFocusTrap.js";
 import { LogoMark } from "@epicmkt/ui";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAnglesLeft, faAnglesRight, faEllipsis, faRightFromBracket, faUser } from "@fortawesome/free-solid-svg-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
 import { refreshRate, useAdminView } from "../lib/displayCurrency.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
 import { navGroups, navSections, tabSections } from "./navConfig.js";
+import "../styles/shell.css";   // everything the signed-in screens need; the sign-in page does not download it
 
 export default function AdminLayout() {
   const { can } = usePermissions();
@@ -235,7 +236,7 @@ export default function AdminLayout() {
         <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
           <ConvertedNote />
           <MessagingModeBanner />
-          <Fragment key={view}><Outlet /></Fragment>
+          <Fragment key={view}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></Fragment>
         </main>
       </div>
 

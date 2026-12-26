@@ -1,0 +1,3 @@
+# Admin site. Everything behind sign-in is protected by the database, not by this file.
+User-agent: *
+Allow: /

@@ -64,6 +64,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -w ${{ matrix.app }}
+      - name: Admin page-load and security checks
+        if: matrix.app == 'admin'
+        run: npm run check:site -w admin
 
   database:
     name: Database and edge function tests

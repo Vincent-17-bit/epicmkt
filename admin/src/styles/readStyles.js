@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 
-export function importedFiles() {
-  const index = readFileSync(resolve(DIR, "index.css"), "utf8");
-  return [...index.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
+export function importedFiles(file = "index.css") {
+  const text = readFileSync(resolve(DIR, file), "utf8");
+  return [...text.matchAll(/@import "\.\/([^"]+)";/g)].flatMap((m) => (/^(entry|shell)\.css$/.test(m[1]) ? importedFiles(m[1]) : [m[1]]));
 }
 
 // Everything except the token files: the files that must contain no hard-coded colours.
