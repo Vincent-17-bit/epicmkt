@@ -813,3 +813,33 @@ Deno.test("otp-request: a code whose text or email never left is taken back, so 
     assertEquals((w.tables.seller_otps ?? []).length, 1);
   }
 });
+
+const from = (ip: string, password: string) => post({ identifier: "ES100001", password }, { "x-forwarded-for": ip });
+
+Deno.test("login: a stranger's wrong guesses lock the stranger, not the seller", async () => {
+  const w = world();
+  const h = sellerLogin(deps(w));
+  for (let i = 0; i < 8; i++) await h(from("6.6.6.6", "wrong-pass-1A"));
+  assertEquals((await h(from("6.6.6.6", w.validPassword))).status, 429);
+  assertEquals((await h(from("1.2.3.4", w.validPassword))).status, 200);
+  // Signing in does not hand the stranger fresh guesses.
+  assertEquals((await h(from("6.6.6.6", w.validPassword))).status, 429);
+});
+
+Deno.test("login: guessing from many addresses still locks the whole account", async () => {
+  const w = world();
+  const h = sellerLogin(deps(w));
+  for (let i = 0; i < 50; i++) await h(from(`10.0.${Math.floor(i / 4)}.1`, "wrong-pass-1A"));
+  assertEquals((await h(from("1.2.3.4", w.validPassword))).status, 200);
+  for (let i = 0; i < 51; i++) await h(from(`10.1.${Math.floor(i / 4)}.1`, "wrong-pass-1A"));
+  assertEquals((await h(from("1.2.3.4", w.validPassword))).status, 429);
+});
+
+Deno.test("password check: failed sign-ins by strangers do not block a signed-in seller", async () => {
+  const w = world();
+  const login = sellerLogin(deps(w));
+  for (let i = 0; i < 60; i++) await login(from(`10.2.${i}.1`, "wrong-pass-1A"));
+  assertEquals((await login(from("1.2.3.4", w.validPassword))).status, 429);
+  await sellerOtpRequest(deps(w))(authed({ purpose: "verify_email", email: "new@example.com" }));
+  assertEquals((await sellerSetEmail(deps(w))(authed({ code: "123456", currentPassword: w.validPassword }))).status, 200);
+});

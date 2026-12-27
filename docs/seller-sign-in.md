@@ -86,7 +86,7 @@ business row. Changing it never touches Auth, and the Seller ID always keeps wor
 
 | Function | Does |
 | --- | --- |
-| `seller-login` | `identifier` = Seller ID or verified email. Both share one lockout counter. |
+| `seller-login` | `identifier` = Seller ID or verified email. Both share one lockout counter. Five misses lock that account for the guessing address only (15 minutes); more than 50 misses in an hour, from any addresses, lock it for everyone. |
 | `seller-otp-request` | `change_password` (`channel`: `sms` or `email`), `verify_email` (sent to the new address; the current password may come with it so a typo is caught before the code is spent) or `verify_phone` (texted to the **new** number; the current password is required and is checked before any SMS is sent). |
 | `seller-set-email` | **new.** Needs the emailed code **and** the current password. Saves the address the code was issued for. |
 | `seller-set-phone` | Needs the texted code **and** the current password. Saves the number the code was issued for, texts the **old** number and emails the verified address. |

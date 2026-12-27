@@ -127,10 +127,10 @@ export async function authenticate(req: Request, db: Db): Promise<SellerCtx | Re
   return { userId: data.user.id, sessionId: sessionIdOf(jwt), business };
 }
 
-// Checks the seller's current password. It counts against the same lockout as signing in, so a change screen can never be used to
-// guess it. Returns the Response to send back when the check fails (locked, or wrong), or null when the password is right.
+// Checks the seller's current password. Five misses lock this check for 15 minutes, so a change screen can never be used to
+// guess it. The count is its own: only a signed-in seller reaches this, and strangers failing to sign in must not block it. Returns the Response to send back when the check fails (locked, or wrong), or null when the password is right.
 export async function confirmCurrentPassword(d: Deps, b: { seller_id: string }, password: string): Promise<Response | null> {
-  const lockKey = `sid:${b.seller_id.toLowerCase()}`;
+  const lockKey = `pw:${b.seller_id.toLowerCase()}`;
   const locked = (await d.db.rpc("auth_lock_remaining", { p_key: lockKey })).data as number;
   if (locked > 0) return json({ error: "locked", message: GENERIC_AUTH, retryAfter: locked }, 429);
   const { data: signedIn, error: pwError } = await d.anon.auth.signInWithPassword({ email: sellerEmail(b.seller_id), password });
