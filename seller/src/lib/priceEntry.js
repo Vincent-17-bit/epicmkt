@@ -119,3 +119,13 @@ export async function refreshRate({ fetcher = fetch, now = Date.now() } = {}) {
     return null;
   }
 }
+
+/** Fetches the rate once the browser is idle, so it never competes with a page's first paint. Returns a cancel function. */
+export function refreshRateWhenIdle(target = globalThis) {
+  if (typeof target.requestIdleCallback === "function") {
+    const id = target.requestIdleCallback(() => refreshRate(), { timeout: 5000 });
+    return () => target.cancelIdleCallback?.(id);
+  }
+  const id = setTimeout(() => refreshRate(), 2000);
+  return () => clearTimeout(id);
+}

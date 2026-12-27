@@ -1,0 +1,3 @@
+# EpicMKT Seller
+
+The private portal where EpicMKT shop owners manage their listings. It needs a seller sign-in and is not meant to be indexed.

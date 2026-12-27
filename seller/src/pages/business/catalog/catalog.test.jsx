@@ -27,7 +27,7 @@ const editorPage = async (title) => {
   const first = await screen.findByRole("heading", { level: 1, name: title === "Add item" ? /^(Add item|What are you adding\?)$/ : title });
   if (first.textContent === "What are you adding?") {
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /Can.t find it/ }));
+    await user.click(await screen.findByRole("button", { name: /Can.t find it/ }));
     await user.click(await screen.findByRole("button", { name: "Add as Other goods without sending" }));
     await screen.findByRole("heading", { level: 1, name: title });
   }

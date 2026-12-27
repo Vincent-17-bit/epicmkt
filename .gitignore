@@ -7,3 +7,4 @@ dev-dist
 scripts/.eval-output
 
 client/api/_model/
+seller/sourcemaps/
