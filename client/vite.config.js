@@ -1,7 +1,9 @@
 import { earlyFlashScript } from "./build/earlyFlashScript.js";
 import { earlyBrowseScript } from "./build/earlyBrowseScript.js";
-import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { build as viteBuild, defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { buildSiteJsonLd, jsonLdTag, keywordsContent, resolveSiteUrl, verificationTags } from "./seo.js";
@@ -115,6 +117,56 @@ const preloadFont = () => ({
   }
 });
 
+const shellStubs = () => ({
+  name: "shell-stubs",
+  resolveId: (id) => (id === "virtual:pwa-register/react" ? "\0pwa-stub" : null),
+  load: (id) => (id === "\0pwa-stub" ? "export const useRegisterSW = () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} });" : null)
+});
+
+const prerenderShell = () => {
+  let config;
+  let rendered;
+  const render = async () => {
+    const cache = fileURLToPath(new URL("./node_modules/.cache", import.meta.url));
+    mkdirSync(cache, { recursive: true });
+    const out = mkdtempSync(join(cache, "epic-shell-"));
+    process.env.EPIC_SHELL_BUILD = "1";
+    try {
+      await viteBuild({
+        configFile: fileURLToPath(import.meta.url),
+        mode: config.mode,
+        logLevel: "error",
+        build: { ssr: "src/shell/render.jsx", outDir: out, emptyOutDir: true, sourcemap: false, minify: false, ssrEmitAssets: false },
+        ssr: { noExternal: [/^@epicmkt\//] }
+      });
+      const mod = await import(pathToFileURL(join(out, "render.js")).href);
+      return await mod.renderShell();
+    } finally {
+      delete process.env.EPIC_SHELL_BUILD;
+      rmSync(out, { recursive: true, force: true });
+    }
+  };
+  return {
+    name: "prerender-shell",
+    apply: "build",
+    configResolved(c) {
+      config = c;
+    },
+    transformIndexHtml: {
+      order: "post",
+      async handler(html) {
+        try {
+          rendered ??= render();
+          return html.replace('<div id="root"></div>', `<div id="root">${await rendered}</div>`);
+        } catch (error) {
+          console.warn("First-screen shell skipped:", error);
+          return html;
+        }
+      }
+    }
+  };
+};
+
 const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/FeaturedStores.jsx"];
 
 const preloadHomeChunks = () => ({
@@ -209,7 +261,7 @@ export default defineConfig(({ mode }) => {
         }
       }
     },
-    plugins: [
+    plugins: process.env.EPIC_SHELL_BUILD === "1" ? [shellStubs(), react()] : [
       requireSupabase(),
       siteUrlInHtml(site),
       seoHead(site, env),
@@ -218,6 +270,7 @@ export default defineConfig(({ mode }) => {
       earlyBrowseFetch(),
       preloadHomeChunks(),
       preloadFont(),
+      prerenderShell(),
       preloadFlashChunks(),
       inlineMainCss(),
       react(),

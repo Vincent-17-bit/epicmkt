@@ -13,6 +13,7 @@ const preloads = [...html.matchAll(/<link rel="modulepreload"[^>]*href="([^"]+)"
 const gz = (p) => gzipSync(readFileSync(join(dist, p))).length;
 
 const failures = [];
+if (!/<div id="root"><div[^>]*>[\s\S]*<h1[^>]*>Find trusted local businesses/.test(html)) failures.push("first-screen shell missing from index.html");
 if (!entry) failures.push("no module entry in index.html");
 if (!html.includes("__epicBrowse")) failures.push("early browse script missing from index.html");
 if (preloads.length > MAX_PRELOADS) failures.push(`${preloads.length} modulepreload links, cap ${MAX_PRELOADS}`);

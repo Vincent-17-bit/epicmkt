@@ -1,3 +1,5 @@
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./inter.css";
 import "@epicmkt/ui/tokens.css";
 import "@epicmkt/ui/reset.css";
@@ -16,6 +18,8 @@ import { watchSystem } from "./lib/theme.js";
 import { installIntentPrefetch } from "./lib/intentPrefetch.js";
 
 // Smaller copies of stored pictures. Off until the Supabase project has image transformations (a paid-plan feature).
+config.autoAddCss = false;
+
 setImageTransform(import.meta.env.VITE_IMAGE_TRANSFORMS === "true");
 
 watchSystem(() => useUiStore.getState().theme);
