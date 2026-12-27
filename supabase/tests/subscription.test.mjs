@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB, asAdmin, asService } from "./db.mjs";
-import { addCalendarMonth, categoryChangeQuote, listingState, daysLeft, buildPaymentInstructions } from "../../shared/src/billing.js";
+import { addCalendarMonth, categoryChangeQuote, listingState, daysLeft, buildPaymentInstructions } from "../../shared/src/money/billing.js";
 
 let c;
 const pad = (n) => String(n).padStart(2, "0");

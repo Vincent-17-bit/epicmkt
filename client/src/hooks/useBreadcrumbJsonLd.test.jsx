@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import { t } from "../i18n/index.js";
 
 vi.mock("../api/index.js", () => ({ logEvent: vi.fn(), getBusiness: vi.fn(), getCategories: vi.fn(), getTowns: vi.fn(), getSearchFacets: vi.fn() }));

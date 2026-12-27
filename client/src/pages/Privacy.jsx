@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import LegalPage from "../components/LegalPage.jsx";
-import MarkdownBlocks from "../components/MarkdownBlocks.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
+import MarkdownBlocks from "../components/info/MarkdownBlocks.jsx";
 import { useLegalDoc } from "../hooks/useContent.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { keyPointOf, splitSections } from "../lib/markdownLite.js";

@@ -1,5 +1,5 @@
 import { isInfoGroup, specLimitsFor } from "../productInfo/index.js";
-import { STATUS_CHOICES, statusForForm } from "../availability.js";
+import { STATUS_CHOICES, statusForForm } from "../time/availability.js";
 import { checkItemMeasure } from "../productType/measureSettings.js";
 
 export const ITEM_PRICE_TYPES = ["fixed", "from", "range", "free", "contact"];

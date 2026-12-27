@@ -9,9 +9,9 @@ import { PRODUCT_POOL, createShowcasePicker } from "../lib/showcase.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { t } from "../i18n/index.js";
 import { Button, Container, Skeleton, StateCard } from "@epicmkt/ui";
-import PageBanner from "../components/PageBanner.jsx";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
-import StoreShowcaseCard from "../components/StoreShowcaseCard.jsx";
+import PageBanner from "../components/layout/PageBanner.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
+import StoreShowcaseCard from "../components/cards/StoreShowcaseCard.jsx";
 import styles from "./Featured.module.css";
 
 export const FEATURED_PAGE_SIZE = 12;

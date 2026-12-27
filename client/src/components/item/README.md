@@ -1,6 +1,6 @@
 # Item detail slots
 
-`ItemDetail.jsx` (in `client/src/components`) owns the data, the timers, the focus handling and the handlers. Everything that is
+`ItemDetail.jsx` (in `client/src/components/item`) owns the data, the timers, the focus handling and the handlers. Everything that is
 drawn lives here, one component per slot. `ItemLayout.jsx` is the layout file: it says where each slot goes.
 
 ## How a slot works

@@ -178,7 +178,7 @@ test("what a buyer gets from the shared public payload matches the editor's prev
 });
 
 import { GUIDE_COLUMN_IDEAS, GUIDE_KINDS, hasLengthColumn, parseVolumeMl, parseWeightG } from "./sizeGuide.js";
-import { canToggleUnit, chartInUnit } from "../chartUnits.js";
+import { canToggleUnit, chartInUnit } from "../catalog/chartUnits.js";
 const tpl = (id) => GUIDE_TEMPLATES.find((t) => t.id === id);
 
 test("kinds are read from the type and item names: drinks, bakery, wood and furniture, bags, shoes, clothing; a pen has none", () => {

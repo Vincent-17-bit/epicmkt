@@ -14,7 +14,7 @@ import {
 import { Container, Button, IconButton, Skeleton, Img, FeaturedBadge, VerifiedBadge } from "@epicmkt/ui";
 import FlashBlocks from "./FlashBlocks.jsx";
 import Breadcrumbs from "../components/Breadcrumbs/Breadcrumbs.jsx";
-import BusinessCard from "../components/BusinessCard.jsx";
+import BusinessCard from "../components/cards/BusinessCard.jsx";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import styles from "./Styleguide.module.css";
 

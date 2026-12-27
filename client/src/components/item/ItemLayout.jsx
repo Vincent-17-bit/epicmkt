@@ -17,7 +17,7 @@ import Quantity from "./Quantity.jsx";
 import Recommend, { RecommendSection } from "./Recommend.jsx";
 import SoldFrom from "./SoldFrom.jsx";
 import SeasonDeal from "../season/SeasonDeal.jsx";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // Where each slot goes. ItemView (from @epicmkt/ui) owns the page frame and hands each part its props: the gallery, header, options,
 // details and specs slots are functions of those props, and every other slot is a node placed through the props ItemView already had.

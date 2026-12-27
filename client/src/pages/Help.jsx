@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import LegalPage, { SiblingLinks } from "../components/LegalPage.jsx";
-import FaqList from "../components/FaqList.jsx";
+import LegalPage, { SiblingLinks } from "../components/info/LegalPage.jsx";
+import FaqList from "../components/info/FaqList.jsx";
 import { HELP_CONTACT, HELP_RELATED_LABEL, helpDocs } from "../config/help.js";
 import { routes } from "../config/routes.js";
 import { popularFaqs } from "../data/faqs.js";

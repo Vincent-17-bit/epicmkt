@@ -28,10 +28,10 @@
 
 import { PLAN_FEATURES } from "../../shared/src/constants.js";
 import { normalizeText } from "../../shared/src/utils.js";
-import { scalePrices } from "../../shared/src/currency.js";
+import { scalePrices } from "../../shared/src/money/currency.js";
 import { currentRate } from "./_lib/rate.js";
-import { isOpenAllDay, statusOf } from "../../shared/src/openState.js";
-import { isListed } from "../../shared/src/availability.js";
+import { isOpenAllDay, statusOf } from "../../shared/src/time/openState.js";
+import { isListed } from "../../shared/src/time/availability.js";
 import { EMPTY_FILTERS, countActive } from "../src/lib/productFilters.js";
 import { countsSummary, facetsSummary, pageOf } from "../src/lib/productQuery.js";
 import { FEED_MAX_PAGES, blendFeed, clampEpoch, clampVariant, pagesOf } from "../src/lib/feed.js";

@@ -2,9 +2,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import BusinessCard from "../components/BusinessCard.jsx";
-import ItemCard from "../components/ItemCard.jsx";
-import ItemGallery from "../components/ItemGallery.jsx";
+import BusinessCard from "../components/cards/BusinessCard.jsx";
+import ItemCard from "../components/cards/ItemCard.jsx";
+import ItemGallery from "../components/item/ItemGallery.jsx";
 import Business from "../pages/Business.jsx";
 
 const biz = {
@@ -52,11 +52,11 @@ const biz = {
 };
 
 vi.mock("../api/index.js", () => ({ getBusiness: vi.fn(async () => biz), logContactEvent: vi.fn(), reportBusiness: vi.fn() }));
-vi.mock("../components/FlashStrip.jsx", () => ({ default: () => null }));
-vi.mock("../components/TemplateDetails.jsx", () => ({ default: () => null }));
-vi.mock("../components/QrCode.jsx", () => ({ default: () => null }));
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => <nav aria-label="page trail" /> }));
-vi.mock("../components/ItemDetail.jsx", () => ({ default: () => null }));
+vi.mock("../components/flash/FlashStrip.jsx", () => ({ default: () => null }));
+vi.mock("../components/item/TemplateDetails.jsx", () => ({ default: () => null }));
+vi.mock("../components/info/QrCode.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => <nav aria-label="page trail" /> }));
+vi.mock("../components/item/ItemDetail.jsx", () => ({ default: () => null }));
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-03-04T09:00:00+03:00") });

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { departmentOfType, kindOfType, isKnownType, typesCompatible } from "./registry.js";
-import { relevance } from "../similar.js";
+import { relevance } from "../catalog/similar.js";
 
 test("the registry knows seeded types and nothing about the rest", () => {
   assert.equal(isKnownType("laundry-by-item"), true);

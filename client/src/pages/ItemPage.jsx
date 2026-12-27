@@ -5,8 +5,8 @@ import { BusinessPageError, BusinessPageSkeleton } from "@epicmkt/ui";
 import { distanceKm } from "@epicmkt/shared";
 import { getBusinessLite, items } from "../api/index.js";
 import { useGeoStore } from "../stores/geo.js";
-import ItemDetail from "../components/ItemDetail.jsx";
-import ReportDialog from "../components/ReportDialog.jsx";
+import ItemDetail from "../components/item/ItemDetail.jsx";
+import ReportDialog from "../components/item/ReportDialog.jsx";
 import NotFound from "./NotFound.jsx";
 import { startEarlyItem } from "../lib/earlyItem.js";
 

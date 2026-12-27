@@ -4,10 +4,10 @@ import { items as itemsApi, logEvent } from "../../api/index.js";
 import { t } from "../../i18n/index.js";
 import { useNearViewport } from "../../hooks/useNearViewport.js";
 import { visitSeed } from "../../lib/visitSeed.js";
-import RecoCarousel, { RecoCard } from "../RecoCarousel.jsx";
-import SimilarItems from "../SimilarItems.jsx";
-import StoreSelective from "../StoreSelective.jsx";
-import styles from "../ItemDetail.module.css";
+import RecoCarousel, { RecoCard } from "../home/RecoCarousel.jsx";
+import SimilarItems from "./SimilarItems.jsx";
+import StoreSelective from "../cards/StoreSelective.jsx";
+import styles from "./ItemDetail.module.css";
 import rec from "./Recommend.module.css";
 
 // Enough for the carousel's pages in one request; the ranking caps a page at 50.

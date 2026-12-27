@@ -6,7 +6,7 @@ import { formatKes } from "@epicmkt/shared";
 import { t } from "../../i18n/index.js";
 import { external } from "./links.js";
 import { FooterSave } from "./SaveItem.jsx";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // The footer that stays at the bottom of the sheet: Save first, then chat and visit. With something to order (a chosen combination, a quantity) it is one row: chat and
 // visit-store as icon buttons, and "Order now" with the running total as the main button. Without one it is the two plain buttons.

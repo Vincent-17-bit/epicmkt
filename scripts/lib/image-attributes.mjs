@@ -1,4 +1,4 @@
-import { dominantColors } from "../../shared/src/imageColor.js";
+import { dominantColors } from "../../shared/src/images/imageColor.js";
 import { DIM } from "./image-index.mjs";
 
 export const TAGS = [

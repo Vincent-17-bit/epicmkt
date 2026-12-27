@@ -7,9 +7,9 @@ import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import { t } from "../i18n/index.js";
 import { Button, Container, FlowColumns, Skeleton, StateCard } from "@epicmkt/ui";
-import PageBanner from "../components/PageBanner.jsx";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
-import ProductTile from "../components/ProductTile.jsx";
+import PageBanner from "../components/layout/PageBanner.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
+import ProductTile from "../components/cards/ProductTile.jsx";
 import NotFound from "./NotFound.jsx";
 import styles from "./Department.module.css";
 

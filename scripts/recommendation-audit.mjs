@@ -12,7 +12,7 @@
 import { fileURLToPath } from "node:url";
 import { ALL_TYPES } from "./seeds/index.mjs";
 import { complementGroupOf, complementsOf } from "../shared/src/related/complements.js";
-import { analyseName, relevance, similarTerms } from "../shared/src/similar.js";
+import { analyseName, relevance, similarTerms } from "../shared/src/catalog/similar.js";
 import { hasNoTypeEvidence } from "../shared/src/productType/other.js";
 
 // Axes whose values name a different product or service, not a size or a colour of the same one.

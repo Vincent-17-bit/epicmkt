@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { faArrowRight, faFilePdf } from "@fortawesome/free-solid-svg-icons";
 import { Container, Button, Accordion } from "@epicmkt/ui";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
-import PlansSection from "../components/PlansSection.jsx";
-import { ContactCard } from "../components/LegalPage.jsx";
-import { APPLY_PATH, FinalCta, PLANS_PDF_PATH, SellHero } from "../components/SellBlocks.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
+import PlansSection from "../components/info/PlansSection.jsx";
+import { ContactCard } from "../components/info/LegalPage.jsx";
+import { APPLY_PATH, FinalCta, PLANS_PDF_PATH, SellHero } from "../components/info/SellBlocks.jsx";
 import { pricingFaqs } from "../data/faqs.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import styles from "./Sell.module.css";

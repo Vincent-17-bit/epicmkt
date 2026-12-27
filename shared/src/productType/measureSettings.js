@@ -1,5 +1,5 @@
 import { amountText } from "../pricing/measure.js";
-import { DEFAULT_MEASURE_STEP } from "../quantity.js";
+import { DEFAULT_MEASURE_STEP } from "../catalog/quantity.js";
 
 export const MEASURE_UNITS = Object.freeze(["kg", "L", "m", "km", "tonne", "night", "month", "session"]);
 export const PRICE_RULES = Object.freeze(["per-duration", "per-distance", "per-visit", "per-job", "quantity-packs", "tiers-by-pages", "per-model", "per-guest"]);

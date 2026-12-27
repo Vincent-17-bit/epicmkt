@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import Breadcrumbs from "./Breadcrumbs.jsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import ItemDetail from "../ItemDetail.jsx";
+import ItemDetail from "../item/ItemDetail.jsx";
 
 const detail = {
   id: "skin-fade",

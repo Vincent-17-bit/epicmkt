@@ -24,10 +24,10 @@ const biz = {
 };
 
 vi.mock("../api/index.js", () => ({ getBusiness: vi.fn(async () => biz), logContactEvent: vi.fn(), reportBusiness: vi.fn() }));
-vi.mock("../components/FlashStrip.jsx", () => ({ default: () => null }));
-vi.mock("../components/TemplateDetails.jsx", () => ({ default: () => null }));
-vi.mock("../components/QrCode.jsx", () => ({ default: () => null }));
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => <nav aria-label="page trail" /> }));
+vi.mock("../components/flash/FlashStrip.jsx", () => ({ default: () => null }));
+vi.mock("../components/item/TemplateDetails.jsx", () => ({ default: () => null }));
+vi.mock("../components/info/QrCode.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => <nav aria-label="page trail" /> }));
 
 function Probe() {
   const { pathname, search, state } = useLocation();

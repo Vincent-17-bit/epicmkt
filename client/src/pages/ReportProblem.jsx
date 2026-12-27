@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { REPORT_REASONS } from "@epicmkt/shared";
-import LegalPage from "../components/LegalPage.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
 import { helpRelated } from "../config/help.js";
 import { routes } from "../config/routes.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";

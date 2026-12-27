@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FlashSales from "./FlashSales.jsx";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 
 const logEvent = vi.hoisted(() => vi.fn());
 vi.mock("../api/index.js", () => ({

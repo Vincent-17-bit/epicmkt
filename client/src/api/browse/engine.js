@@ -9,8 +9,8 @@
 import { PLAN_FEATURES } from "../../../../shared/src/constants.js";
 import { BUSINESS_TIME_ZONE } from "../../../../shared/src/time.js";
 import { distanceKm, normalizeText, slugify } from "../../../../shared/src/utils.js";
-import { cardFacts } from "../../../../shared/src/template.js";
-import { businessStatus, isOpenAllDay, isOpenLate, opensOn, statusOf } from "../../../../shared/src/openState.js";
+import { cardFacts } from "../../../../shared/src/catalog/template.js";
+import { businessStatus, isOpenAllDay, isOpenLate, opensOn, statusOf } from "../../../../shared/src/time/openState.js";
 
 export const PRICED = new Set(["fixed", "from", "range"]);
 

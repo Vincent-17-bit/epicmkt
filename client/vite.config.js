@@ -167,7 +167,7 @@ const prerenderShell = () => {
   };
 };
 
-const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/FeaturedStores.jsx"];
+const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/home/FeaturedStores.jsx"];
 
 const preloadHomeChunks = () => ({
   name: "preload-home-chunks",

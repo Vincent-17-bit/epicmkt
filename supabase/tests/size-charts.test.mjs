@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, asA, asB, asAdmin, ids } from "./db.mjs";
-import { SEED_SIZE_CHARTS, cleanShoeConversion, shoeChartFrom, shoeChartRows, convertShoe } from "../../shared/src/sizeCharts.js";
+import { SEED_SIZE_CHARTS, cleanShoeConversion, shoeChartFrom, shoeChartRows, convertShoe } from "../../shared/src/catalog/sizeCharts.js";
 import { SHOE_CHART } from "../../shared/src/scales/shoeChart.js";
 
 let c;

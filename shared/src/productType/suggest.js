@@ -13,7 +13,7 @@
 // A type's "own names" are its name without the brackets and each example inside the brackets: "Clothing (dress, top, skirt)" is
 // clothing, dress, top and skirt. Types are plain objects as the seller api returns them: { id, name, kind?, categoryIds?, restrictedTo? }.
 
-import { analyseName, singular } from "../similar.js";
+import { analyseName, singular } from "../catalog/similar.js";
 import { complementGroupOf } from "../related/complements.js";
 import { TYPE_GROUPS } from "../related/data/complementMap.js";
 

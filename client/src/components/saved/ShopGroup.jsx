@@ -16,7 +16,7 @@ import { t } from "../../i18n/index.js";
 import { external } from "../item/links.js";
 import { fill, groupDelivery, sendable } from "./model.js";
 import SavedLine from "./SavedLine.jsx";
-import SendSheet from "../SendSheet.jsx";
+import SendSheet from "../share/SendSheet.jsx";
 import { pictureMode } from "../../lib/orderCard.js";
 import { useSaveActions } from "./useSave.js";
 import styles from "./ShopGroup.module.css";

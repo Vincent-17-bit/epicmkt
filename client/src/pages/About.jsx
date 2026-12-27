@@ -19,8 +19,8 @@ import {
   faTableCells
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@epicmkt/ui";
-import InfoPage from "../components/InfoPage.jsx";
-import { Cta, CardGrid, InfoSection, Panel, Prose, Split, Steps } from "../components/InfoBlocks.jsx";
+import InfoPage from "../components/info/InfoPage.jsx";
+import { Cta, CardGrid, InfoSection, Panel, Prose, Split, Steps } from "../components/info/InfoBlocks.jsx";
 import { routes } from "../config/routes.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 

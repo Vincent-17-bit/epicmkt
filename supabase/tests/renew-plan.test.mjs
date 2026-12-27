@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB, asService } from "./db.mjs";
-import { buildPaymentInstructions, planSwitchQuote } from "../../shared/src/billing.js";
+import { buildPaymentInstructions, planSwitchQuote } from "../../shared/src/money/billing.js";
 
 let c;
 const U = { owner: ids.admin, finance: "00000000-0000-0000-0000-0000000000c2", support: "00000000-0000-0000-0000-0000000000c3" };

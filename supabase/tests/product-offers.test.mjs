@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB } from "./db.mjs";
-import { OFFER_KINDS, offerLabel, validateOffer } from "../../shared/src/offers.js";
+import { OFFER_KINDS, offerLabel, validateOffer } from "../../shared/src/money/offers.js";
 
 let c;
 const anon = { role: "anon" };

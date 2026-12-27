@@ -1,7 +1,7 @@
 import { t } from "../../i18n/index.js";
 import Heart from "../saved/Heart.jsx";
 import { useItemSave } from "./useItemSave.js";
-import detail from "../ItemDetail.module.css";
+import detail from "./ItemDetail.module.css";
 import styles from "./SaveItem.module.css";
 
 // Save, in the sticky footer: a square icon button below 480 px, with the word from 480 px. Chat with seller stays the primary button.

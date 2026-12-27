@@ -10,23 +10,23 @@ import { usePageMeta } from "../hooks/usePageMeta.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import { useOpenSearch } from "../hooks/useOpenSearch.js";
 import { Container, Button, Skeleton, StateCard } from "@epicmkt/ui";
-import PageBreadcrumbs from "../components/PageBreadcrumbs.jsx";
-import FlashStrip from "../components/FlashStrip.jsx";
+import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
+import FlashStrip from "../components/flash/FlashStrip.jsx";
 import SeasonBand from "../components/season/SeasonBand.jsx";
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import { useSeason } from "../api/seasons.js";
 import SeasonHeroArt from "../components/season/Art.jsx";
-import PageBanner from "../components/PageBanner.jsx";
-import BrowseResults from "../components/BrowseResults.jsx";
-import Deferred from "../components/Deferred.jsx";
-import StatusPage from "../components/StatusPage.jsx";
+import PageBanner from "../components/layout/PageBanner.jsx";
+import BrowseResults from "../components/browse/BrowseResults.jsx";
+import Deferred from "../components/layout/Deferred.jsx";
+import StatusPage from "../components/layout/StatusPage.jsx";
 import NotFound from "./NotFound.jsx";
 import styles from "./Home.module.css";
 
-const FeaturedStores = lazy(() => import("../components/FeaturedStores.jsx"));
-const RecentlyAdded = lazy(() => import("../components/RecentlyAdded.jsx"));
-const HomeProducts = lazy(() => import("../components/HomeProducts.jsx"));
-const ListBusinessBanner = lazy(() => import("../components/ListBusinessBanner.jsx"));
+const FeaturedStores = lazy(() => import("../components/home/FeaturedStores.jsx"));
+const RecentlyAdded = lazy(() => import("../components/home/RecentlyAdded.jsx"));
+const HomeProducts = lazy(() => import("../components/home/HomeProducts.jsx"));
+const ListBusinessBanner = lazy(() => import("../components/home/ListBusinessBanner.jsx"));
 
 function CategorySkeleton() {
   return (

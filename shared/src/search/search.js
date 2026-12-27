@@ -7,7 +7,7 @@ import { normalizeText } from "../utils.js";
 import { measureTokens, splitMeasures } from "./measure.js";
 import { STRONG_MIN_WEIGHT, hasSynonyms, synonymApplies, synonymFactor, synonymsOf } from "./synonyms.js";
 import { normalizeValueKey } from "../openValues.js";
-import { deliveryInfo } from "../delivery.js";
+import { deliveryInfo } from "../delivery/delivery.js";
 import { COLOURS, COMMON_FACETS, FACETS, KINDS, KIND_BY_ID, KIND_BY_TYPE, SERVICE_CATEGORIES, readNumber, readers } from "./data/facetCatalog.js";
 
 const SERVICE_KINDS = KINDS.filter((k) => k.service);

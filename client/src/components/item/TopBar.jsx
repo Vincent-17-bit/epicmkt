@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { t } from "../../i18n/index.js";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // The breadcrumb trail and, in the sheet layout, the close button.
 export default function TopBar({ ctx }) {

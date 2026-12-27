@@ -1,4 +1,4 @@
-import { dayOf } from "../billing.js";
+import { dayOf } from "../money/billing.js";
 
 // A flash sale may run for 14 days from its start. The same number is in the database (migration 0154: the flash_sales_duration
 // constraint, flash_check_rules and extend_flash_sale), so change them together.

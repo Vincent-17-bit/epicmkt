@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asAdmin, asService } from "./db.mjs";
-import { addCalendarMonth as dbDate, listingState as billingState } from "../../shared/src/billing.js";
+import { addCalendarMonth as dbDate, listingState as billingState } from "../../shared/src/money/billing.js";
 import { addCalendarMonth, addDays, listingState, nairobiDay, nairobiMidnight, renewalPeriod } from "../functions/_shared/dates.ts";
 
 let c;

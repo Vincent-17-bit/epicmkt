@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBoxOpen, faRotateRight, faStore } from "@fortawesome/free-solid-svg-icons";
 import { Skeleton, Button } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // What the body shows when there is no item to show: the request failed, the item is gone, or it is still loading.
 

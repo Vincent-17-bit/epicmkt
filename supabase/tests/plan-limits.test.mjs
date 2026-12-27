@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asAdmin } from "./db.mjs";
-import { PLAN_LIMIT_RULES, checkPlanLimits } from "../../shared/src/planLimits.js";
+import { PLAN_LIMIT_RULES, checkPlanLimits } from "../../shared/src/money/planLimits.js";
 
 // 0111_plan_limits_switches.sql
 let c;
@@ -86,7 +86,7 @@ test("bad input is refused and nothing is stored", async () => {
   assert.equal(JSON.stringify(await read()), stored);
 });
 
-test("the database and shared/src/planLimits.js agree on every limit: the lowest and highest are accepted, one outside is refused", async () => {
+test("the database and shared/src/money/planLimits.js agree on every limit: the lowest and highest are accepted, one outside is refused", async () => {
   for (const [group, fields] of Object.entries(PLAN_LIMIT_RULES)) {
     for (const [key, rule] of Object.entries(fields)) {
       for (const [value, ok] of [[rule.min, true], [rule.max, true], [rule.min - 1, false], [rule.max + 1, false]]) {

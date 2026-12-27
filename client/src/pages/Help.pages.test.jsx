@@ -11,7 +11,7 @@ import ReportProblem from "./ReportProblem.jsx";
 import SellerGuide from "./SellerGuide.jsx";
 import SuggestBusiness from "./SuggestBusiness.jsx";
 
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 const view = (ui, path = "/") =>
   render(

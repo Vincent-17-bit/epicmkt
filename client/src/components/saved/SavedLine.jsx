@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { LazyImage, Skeleton, resizedUrl } from "@epicmkt/ui";
 import { formatKes } from "@epicmkt/shared";
-import QuantityStepper from "../QuantityStepper.jsx";
+import QuantityStepper from "../form/QuantityStepper.jsx";
 import { savedList } from "../../lib/savedList.js";
 import { t } from "../../i18n/index.js";
 import { fill } from "./model.js";

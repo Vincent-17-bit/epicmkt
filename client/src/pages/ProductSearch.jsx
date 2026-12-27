@@ -12,10 +12,10 @@ import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
 import { useOpenSearch } from "../hooks/useOpenSearch.js";
 import FilterSidebar, { FacetBody } from "../components/search/FilterSidebar.jsx";
-import FilterSheet from "../components/FilterSheet.jsx";
+import FilterSheet from "../components/browse/FilterSheet.jsx";
 import UnderstoodBar from "../components/search/UnderstoodBar.jsx";
 import ResultRow from "../components/search/ResultRow.jsx";
-import Pagination from "../components/Pagination.jsx";
+import Pagination from "../components/browse/Pagination.jsx";
 import { rangeLabel, useShownCurrency } from "../lib/priceUnits.js";
 import styles from "../components/search/ProductSearch.module.css";
 

@@ -17,7 +17,7 @@ vi.mock("../api/index.js", () => ({
   getTowns: vi.fn()
 }));
 
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 const shop = (n) => ({
   id: `b${n}`,

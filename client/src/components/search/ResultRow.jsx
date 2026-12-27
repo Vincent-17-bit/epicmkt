@@ -1,4 +1,4 @@
-import ProductTile from "../ProductTile.jsx";
+import ProductTile from "../cards/ProductTile.jsx";
 import styles from "./ProductSearch.module.css";
 
 export const itemHref = (item, valueId = null) => `/b/${item.business?.slug ?? item.businessSlug}/i/${encodeURIComponent(item.id)}${valueId ? `?v=${encodeURIComponent(valueId)}` : ""}`;

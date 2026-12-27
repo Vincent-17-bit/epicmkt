@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import LegalPage from "../components/LegalPage.jsx";
-import ListBusinessBanner from "../components/ListBusinessBanner.jsx";
-import { APPLY_PATH, PLANS_PDF_PATH } from "../components/SellBlocks.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
+import ListBusinessBanner from "../components/home/ListBusinessBanner.jsx";
+import { APPLY_PATH, PLANS_PDF_PATH } from "../components/info/SellBlocks.jsx";
 import { businessRelated } from "../config/help.js";
 import { routes } from "../config/routes.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";

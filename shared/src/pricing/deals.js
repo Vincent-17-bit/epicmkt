@@ -4,7 +4,7 @@
 //   3. an offer works on that current price ("a flash sale price counts") and only changes the TOTAL for the quantity bought.
 import { flashPrice } from "../seller/flash.js";
 import { comboKey } from "../seller/options.js";
-import { liveOffers, offerAvailableNow } from "../offers.js";
+import { liveOffers, offerAvailableNow } from "../money/offers.js";
 import { cents, percentOf, wholeAmount } from "./money.js";
 
 const entryId = (e) => (typeof e === "string" ? e : (e?.variantId ?? e?.id ?? null));

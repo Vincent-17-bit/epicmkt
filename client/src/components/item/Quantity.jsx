@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { formatKes } from "@epicmkt/shared";
-import QuantityStepper from "../QuantityStepper.jsx";
+import QuantityStepper from "../form/QuantityStepper.jsx";
 import Tiers, { tiersFor } from "./Tiers.jsx";
 import { quantityInfo } from "../../lib/itemView.js";
 import { t } from "../../i18n/index.js";

@@ -2,7 +2,7 @@
 // browser uses (shared/src/time.js), so there is one implementation of zones and daylight saving.
 // Pure and dependency free so the edge functions, scripts/seed.ts and the tests share one implementation.
 // They mirror public.nairobi_day / add_calendar_month / listing_state (migration 0006) and
-// shared/src/billing.js; supabase/tests/parity.test.mjs proves the three agree.
+// shared/src/money/billing.js; supabase/tests/parity.test.mjs proves the three agree.
 
 import { BUSINESS_TIME_ZONE, startOfDayUtcIso, zonedDay } from "./synced/time.js";
 

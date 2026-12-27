@@ -18,10 +18,10 @@ import TopBar from "./TopBar.jsx";
 
 // The slots that fetch or tick on their own are stood in for; their own tests cover them. What is tested here is each slot's
 // contract: what it shows, and that it shows nothing when it has nothing to show.
-vi.mock("../FlashBanner.jsx", () => ({ default: ({ ended }) => <div data-testid="banner" data-ended={String(ended)} /> }));
-vi.mock("../FlashStickyBar.jsx", () => ({ default: ({ visible, price }) => <div data-testid="sticky-price" data-visible={String(visible)}>{price}</div> }));
-vi.mock("../SimilarItems.jsx", () => ({ useSimilar: () => ({ data: undefined }), default: ({ itemId, businessId }) => <div data-testid="similar" data-item={itemId} data-business={businessId} /> }));
-vi.mock("../StoreSelective.jsx", () => ({
+vi.mock("../flash/FlashBanner.jsx", () => ({ default: ({ ended }) => <div data-testid="banner" data-ended={String(ended)} /> }));
+vi.mock("../flash/FlashStickyBar.jsx", () => ({ default: ({ visible, price }) => <div data-testid="sticky-price" data-visible={String(visible)}>{price}</div> }));
+vi.mock("./SimilarItems.jsx", () => ({ useSimilar: () => ({ data: undefined }), default: ({ itemId, businessId }) => <div data-testid="similar" data-item={itemId} data-business={businessId} /> }));
+vi.mock("../cards/StoreSelective.jsx", () => ({
   default: ({ excludeItemId, onSelect, onSeeAll }) => (
     <div data-testid="selective" data-exclude={excludeItemId}>
       <button type="button" onClick={() => onSelect({ id: "n1" }, 0)}>pick</button>

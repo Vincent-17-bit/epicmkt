@@ -9,7 +9,7 @@ import { useGeoStore } from "../stores/geo.js";
 import { t } from "../i18n/index.js";
 import { OfferTickets, Skeleton } from "@epicmkt/ui";
 import { dealOf, offerLabels } from "../lib/offerDeal.js";
-import ListingPage from "../components/ListingPage.jsx";
+import ListingPage from "../components/browse/ListingPage.jsx";
 import styles from "./Offers.module.css";
 
 const PAGE = 12;

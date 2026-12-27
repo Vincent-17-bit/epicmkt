@@ -1,4 +1,4 @@
-// Extra size charts shipped with the catalogue coverage work. SEED_SIZE_CHARTS (shared/src/sizeCharts.js, migration 0093) is left alone;
+// Extra size charts shipped with the catalogue coverage work. SEED_SIZE_CHARTS (shared/src/catalog/sizeCharts.js, migration 0093) is left alone;
 // these are added beside it. `productTypeIds` are the types a chart becomes the default for, only where the type has none yet.
 // Numbers are common retail averages: brands differ, so the sizes say "typical" and a seller can override the rows per item.
 import { SHOE_CHART } from "../../shared/src/scales/shoeChart.js";

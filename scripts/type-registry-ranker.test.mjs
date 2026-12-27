@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCatalogue, runAudit } from "./recommendation-audit.mjs";
-import { analyseName, relevance, rankSimilar } from "../shared/src/similar.js";
+import { analyseName, relevance, rankSimilar } from "../shared/src/catalog/similar.js";
 import { departmentOfType, kindOfType } from "../shared/src/productType/registry.js";
 
 const items = buildCatalogue();

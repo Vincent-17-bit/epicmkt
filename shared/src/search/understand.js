@@ -11,7 +11,7 @@
 // undo a guess with one tap.
 
 import { formatKes, normalizeText } from "../utils.js";
-import { toKes } from "../currency.js";
+import { toKes } from "../money/currency.js";
 import { WORLD_CITIES } from "../constants.js";
 
 // World cities a shopper may name. Names that are also common product words are left out of the built-in list: the shop catalogue still adds them when a shop is really there.

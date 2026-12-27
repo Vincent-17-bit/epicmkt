@@ -17,7 +17,7 @@ import * as engine from "../src/api/browse/engine.js";
 import { parseRequest } from "./_lib/browseParams.js";
 import { cached } from "./_lib/redis.js";
 import { configured, rest, restAll, rpc } from "./_lib/supabase.js";
-import { inKes } from "../../shared/src/currency.js";
+import { inKes } from "../../shared/src/money/currency.js";
 import { currentRate } from "./_lib/rate.js";
 
 export const config = { runtime: "edge" };

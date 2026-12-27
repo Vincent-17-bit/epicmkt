@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { suggestProductType, scoreTypes, OTHER_TYPE_ID, hasNoTypeEvidence } from "./suggest.js";
-import { relevance, rankSimilar } from "../similar.js";
+import { relevance, rankSimilar } from "../catalog/similar.js";
 import { complementGroupOf } from "../related/complements.js";
 import { relatedScore } from "../related/rankRelated.js";
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import MarkdownBlocks from "../../components/MarkdownBlocks.jsx";
+import MarkdownBlocks from "../../components/info/MarkdownBlocks.jsx";
 import { parseBlocks } from "../../lib/markdownLite.js";
 import styles from "./legal.module.css";
 

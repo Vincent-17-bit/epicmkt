@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.stubEnv("VITE_CONTACT_EMAIL", "hello@epicmkt.test");
 vi.stubEnv("VITE_CONTACT_WHATSAPP", "0712345678");
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 const { default: Contact } = await import("./Contact.jsx");
 

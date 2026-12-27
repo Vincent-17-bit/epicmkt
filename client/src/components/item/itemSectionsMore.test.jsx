@@ -6,7 +6,7 @@ import { CompareTable, ItemIncluded, ItemVideos } from "./ItemSections.jsx";
 import ProductInformation from "./ProductInformation.jsx";
 
 const mocks = vi.hoisted(() => ({ similar: [], getDetail: vi.fn() }));
-vi.mock("../SimilarItems.jsx", () => ({ useSimilar: () => ({ data: mocks.similar, isPending: false }) }));
+vi.mock("./SimilarItems.jsx", () => ({ useSimilar: () => ({ data: mocks.similar, isPending: false }) }));
 vi.mock("../../api/index.js", () => ({ items: { getDetail: (...a) => mocks.getDetail(...a) } }));
 
 const phoneScreen = (on) => {

@@ -1,0 +1,82 @@
+import { useEffect, useRef } from "react";
+import { faLocationCrosshairs, faRotateLeft, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { useGeoStore } from "../../stores/geo.js";
+import { showToast } from "../../stores/toast.js";
+import { Button, IconButton } from "@epicmkt/ui";
+import PlaceSearch from "./PlaceSearch.jsx";
+import styles from "./LocationDialog.module.css";
+
+export default function LocationDialog() {
+  const ref = useRef(null);
+  const open = useGeoStore((s) => s.explaining);
+  const status = useGeoStore((s) => s.status);
+  const source = useGeoStore((s) => s.source);
+  const town = useGeoStore((s) => s.town);
+  const deviceBlocked = useGeoStore((s) => s.deviceBlocked);
+  const allow = useGeoStore((s) => s.allow);
+  const placeFull = useGeoStore((s) => s.placeFull);
+  const near = useGeoStore((s) => s.coords);
+  const choosePlace = useGeoStore((s) => s.choosePlace);
+  const close = useGeoStore((s) => s.close);
+  const reset = useGeoStore((s) => s.reset);
+  const isSet = status === "granted";
+  const canLocate = typeof navigator !== "undefined" && "geolocation" in navigator && !deviceBlocked;
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  const clear = () => {
+    reset();
+    showToast("Location reset");
+  };
+
+  const current = !isSet ? null : source === "town" && town ? town : placeFull ?? "Your approximate location";
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-labelledby="location-title"
+      onClose={close}
+      onClick={(event) => event.target === ref.current && close()}
+    >
+      <div className={styles.body}>
+        <div className={styles.head}>
+          <div className={styles.titles}>
+            <h2 id="location-title" className={styles.title}>
+              Your location
+            </h2>
+            <p className={styles.sub}>{current ?? "Used only to show distance."}</p>
+          </div>
+          <IconButton icon={faXmark} label="Close" onClick={close} />
+        </div>
+
+        {canLocate ? (
+          <Button icon={faLocationCrosshairs} disabled={status === "asking"} onClick={allow}>
+            Use my location
+          </Button>
+        ) : (
+          <p className={styles.note} role="status">
+            Location is blocked in this browser.
+          </p>
+        )}
+
+        <PlaceSearch
+          label={canLocate ? "Or search for your area" : "Search for your area"}
+          placeholder="Type an area or town, e.g. Kilimani"
+          near={near}
+          onPick={choosePlace}
+        />
+
+        {isSet && (
+          <Button variant="ghost" icon={faRotateLeft} onClick={clear}>
+            Reset location
+          </Button>
+        )}
+      </div>
+    </dialog>
+  );
+}

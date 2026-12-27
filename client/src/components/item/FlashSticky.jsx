@@ -1,4 +1,4 @@
-import FlashStickyBar from "../FlashStickyBar.jsx";
+import FlashStickyBar from "../flash/FlashStickyBar.jsx";
 import { shownForQty } from "../../lib/lineFor.js";
 
 // The sticky price bar that appears once the flash banner has scrolled out of view.

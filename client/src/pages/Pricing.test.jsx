@@ -9,7 +9,7 @@ import Sell from "./Sell.jsx";
 import SellerGuide from "./SellerGuide.jsx";
 
 vi.mock("../api/applications/index.js", () => ({ getCatalogPricing: vi.fn() }));
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 const plan = (price, features) => ({ price, topBenefits: [], features });
 const catalog = {

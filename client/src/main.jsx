@@ -12,7 +12,7 @@ import { queryClient } from "./lib/queryClient.js";
 import { router } from "./router.jsx";
 import { ErrorBoundary, recoverFromStaleBuild } from "@epicmkt/ui";
 import "./lib/installPrompt.js";
-import CountdownProvider from "./components/CountdownProvider.jsx";
+import CountdownProvider from "./components/flash/CountdownProvider.jsx";
 import { useUiStore } from "./stores/ui.js";
 import { watchSystem } from "./lib/theme.js";
 import { installIntentPrefetch } from "./lib/intentPrefetch.js";

@@ -1,5 +1,5 @@
 import { formatKes } from "../utils.js";
-import { shopUrl } from "../shopLink.js";
+import { shopUrl } from "../links/shopLink.js";
 
 export const MESSAGE_ITEMS = 8;
 export const MESSAGE_LIMIT = 1400;

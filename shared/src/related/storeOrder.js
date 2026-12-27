@@ -1,4 +1,4 @@
-import { relevance } from "../similar.js";
+import { relevance } from "../catalog/similar.js";
 import { seededKey } from "./complements.js";
 
 // "More from this store" (Store Selective) order, shared by the demo backend and the live adapter.

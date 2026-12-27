@@ -11,7 +11,7 @@
 //  - length and screen-inch are filtered by a range (strip light 5 to 10 m, TV 32 to 55 in); everything else is a list of choices,
 //    sorted with the scale's own compare (so 512 GB comes before 1 TB).
 import * as scales from "../../../shared/src/scales/index.js";
-import { convertShoe } from "../../../shared/src/sizeCharts.js";
+import { convertShoe } from "../../../shared/src/catalog/sizeCharts.js";
 
 /** Scales filtered by a range, with the unit the range is typed in and how to turn the scale's base number into it. */
 export const RANGE_SCALES = Object.freeze({

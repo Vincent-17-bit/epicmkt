@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { businessStatus, statusOf } from "./openState.js";
+import { businessStatus, statusOf } from "./time/openState.js";
 import { breaksOn, hoursRowsFor, isOpenOn } from "./utils.js";
 import { validateException } from "./seller/exceptions.js";
 import { zonedTimeToUtc } from "./time.js";

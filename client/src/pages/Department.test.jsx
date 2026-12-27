@@ -8,7 +8,7 @@ import { seriousViolations } from "../test/axe.js";
 import Department, { priceLabel } from "./Department.jsx";
 
 vi.mock("../api/departments.js", () => ({ getDepartments: vi.fn(), getDepartmentBrowse: vi.fn() }));
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 const DEPARTMENTS = [
   { id: "phones", name: "Phones", sort: 1, count: 2, types: [{ id: "phone", name: "Phone", count: 2 }, { id: "charger", name: "Charger", count: 0 }] },

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { formatAmount, priceTiered, validateTiers } from "@epicmkt/shared";
-import QuantityStepper from "../QuantityStepper.jsx";
+import QuantityStepper from "../form/QuantityStepper.jsx";
 import { kesText } from "../../lib/flash.js";
 import { t } from "../../i18n/index.js";
 import styles from "./Tiers.module.css";

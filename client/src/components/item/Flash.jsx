@@ -1,7 +1,7 @@
-import FlashBanner from "../FlashBanner.jsx";
+import FlashBanner from "../flash/FlashBanner.jsx";
 import { t } from "../../i18n/index.js";
 import { kesText } from "../../lib/flash.js";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // The flash-sale banner above the title, and the "sale ended" notice that holds for a few seconds after a sale stops.
 export default function Flash({ ctx }) {

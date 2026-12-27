@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import CountdownTiles from "../components/CountdownTiles.jsx";
-import FlashChip from "../components/FlashChip.jsx";
-import FlashSaleCard from "../components/FlashSaleCard.jsx";
-import FuseBar from "../components/FuseBar.jsx";
-import PromoChip from "../components/PromoChip.jsx";
-import Starburst from "../components/Starburst.jsx";
+import CountdownTiles from "../components/flash/CountdownTiles.jsx";
+import FlashChip from "../components/flash/FlashChip.jsx";
+import FlashSaleCard from "../components/flash/FlashSaleCard.jsx";
+import FuseBar from "../components/flash/FuseBar.jsx";
+import PromoChip from "../components/flash/PromoChip.jsx";
+import Starburst from "../components/flash/Starburst.jsx";
 import styles from "./FlashBlocks.module.css";
 
 const SECOND = 1000;

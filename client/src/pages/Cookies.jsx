@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import LegalPage from "../components/LegalPage.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 
 const highlights = [

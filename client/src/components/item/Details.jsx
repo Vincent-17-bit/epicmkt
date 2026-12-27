@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ItemDetails, ItemSpecs } from "@epicmkt/ui";
 import { t as clientT } from "../../i18n/index.js";
 import { specGroupsFor, topHighlights, variantOverrides } from "../../lib/itemView.js";
-import ClientItemSpecs from "../ItemSpecs.jsx";
+import ClientItemSpecs from "./ItemSpecs.jsx";
 import DetailsTabs from "./DetailsTabs.jsx";
 import { RecommendList } from "./Recommend.jsx";
 import styles from "./DetailsTabs.module.css";

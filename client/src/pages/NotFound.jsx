@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { faMagnifyingGlass, faHouse } from "@fortawesome/free-solid-svg-icons";
-import StatusPage from "../components/StatusPage.jsx";
+import StatusPage from "../components/layout/StatusPage.jsx";
 import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";

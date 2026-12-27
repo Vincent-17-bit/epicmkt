@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getBusiness } from "../api/index.js";
 import { previewDetail, releasePreviewUrls } from "../api/flash/preview.js";
-import ItemDetail from "../components/ItemDetail.jsx";
+import ItemDetail from "../components/item/ItemDetail.jsx";
 import styles from "./PreviewItem.module.css";
 
 // /preview/item?shop=<slug>: the item page exactly as buyers get it, filled by the seller's editor while they type.

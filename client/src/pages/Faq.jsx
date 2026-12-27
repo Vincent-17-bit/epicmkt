@@ -1,5 +1,5 @@
-import LegalPage from "../components/LegalPage.jsx";
-import FaqList from "../components/FaqList.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
+import FaqList from "../components/info/FaqList.jsx";
 import { HELP_CONTACT, helpRelated } from "../config/help.js";
 import { routes } from "../config/routes.js";
 import { allFaqs, faqGroups } from "../data/faqs.js";

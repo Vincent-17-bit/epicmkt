@@ -1,5 +1,5 @@
 import { PRODUCT_TYPES } from "./productTypes.js";
-import { DEFAULT_MEASURE_STEP } from "../quantity.js";
+import { DEFAULT_MEASURE_STEP } from "../catalog/quantity.js";
 
 export const TYPE_DEPARTMENTS = [
   { id: "phones", name: "Phones" },

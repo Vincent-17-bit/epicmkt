@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import LegalPage from "../components/LegalPage.jsx";
+import LegalPage from "../components/info/LegalPage.jsx";
 import { HELP_CONTACT, helpRelated } from "../config/help.js";
 import { routes } from "../config/routes.js";
 import { faqById } from "../data/faqs.js";

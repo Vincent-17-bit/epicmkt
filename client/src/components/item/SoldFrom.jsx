@@ -6,7 +6,7 @@ import { resizedUrl } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { external } from "./links.js";
 import { CardSave } from "./SaveItem.jsx";
-import styles from "../ItemDetail.module.css";
+import styles from "./ItemDetail.module.css";
 
 // The "Sold by" card: who sells it, whether they are open, and the visit / chat / call / share / report actions.
 export default function SoldFrom({ ctx }) {

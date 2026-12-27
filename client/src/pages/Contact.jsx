@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faEnvelope, faFilePdf, faLightbulb, faMagnifyingGlass, faPhone, faStore } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { formatPhoneIntl, telLink, whatsappLink } from "@epicmkt/shared";
-import InfoPage from "../components/InfoPage.jsx";
+import InfoPage from "../components/info/InfoPage.jsx";
 import { Button } from "@epicmkt/ui";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { routes } from "../config/routes.js";

@@ -5,8 +5,8 @@ import { buildInfoGroups, includeRows, plainSpecs } from "@epicmkt/shared";
 import { items as itemsApi } from "../../api/index.js";
 import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import { kesText } from "../../lib/flash.js";
-import { itemPagePath } from "../ProductTile.jsx";
-import { useSimilar } from "../SimilarItems.jsx";
+import { itemPagePath } from "../cards/ProductTile.jsx";
+import { useSimilar } from "./SimilarItems.jsx";
 import styles from "./ItemSections.module.css";
 import { useScroller } from "./useScroller.js";
 

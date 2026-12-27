@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { deliveryInfo } from "../../shared/src/delivery.js";
+import { deliveryInfo } from "../../shared/src/delivery/delivery.js";
 import { createDatabase, connect, seedFixtures, tx, sql, rejects, ids, asA, asB } from "./db.mjs";
 
 let c;

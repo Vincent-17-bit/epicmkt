@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Container } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { useSeason, useSeasonPicks } from "../../api/seasons.js";
-import ProductTile from "../ProductTile.jsx";
+import ProductTile from "../cards/ProductTile.jsx";
 import GiftStrip from "./GiftStrip.jsx";
 import styles from "./Season.module.css";
 

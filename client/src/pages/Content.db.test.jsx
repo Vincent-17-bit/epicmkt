@@ -5,7 +5,7 @@ import { clearContentCache } from "../hooks/useContent.js";
 
 const api = vi.hoisted(() => ({ getLegalDoc: vi.fn(), getSiteFaqs: vi.fn() }));
 vi.mock("../api/content/index.js", () => api);
-vi.mock("../components/PageBreadcrumbs.jsx", () => ({ default: () => null }));
+vi.mock("../components/layout/PageBreadcrumbs.jsx", () => ({ default: () => null }));
 
 import Faq from "./Faq.jsx";
 import Terms from "./Terms.jsx";

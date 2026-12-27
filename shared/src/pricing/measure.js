@@ -2,7 +2,7 @@
 // Total = price per unit x amount, rounded half up to a whole shilling, with the amount held in thousandths (see lineTotal).
 //   800 per kg x 1.5 kg = 1,200        750 per kg x 0.25 kg = 187.5 -> 188        450 per m x 2.75 m = 1,237.5 -> 1,238
 import { formatKes } from "../utils.js";
-import { checkQuantity, quantityModeOf } from "../quantity.js";
+import { checkQuantity, quantityModeOf } from "../catalog/quantity.js";
 import { lineTotal, wholeAmount } from "./money.js";
 
 /** The amount as text: up to three decimals, no trailing zeros: 1.5, 0.25, 2. */

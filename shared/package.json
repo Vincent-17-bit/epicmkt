@@ -8,22 +8,22 @@
   ],
   "exports": {
     ".": "./src/index.js",
-    "./billing": "./src/billing.js",
-    "./mpesa": "./src/mpesa.js",
+    "./billing": "./src/money/billing.js",
+    "./mpesa": "./src/money/mpesa.js",
     "./utils": "./src/utils.js",
-    "./openState": "./src/openState.js",
+    "./openState": "./src/time/openState.js",
     "./time": "./src/time.js",
     "./imageSearchModel": "./src/imageSearchModel.js",
-    "./imageColor": "./src/imageColor.js",
+    "./imageColor": "./src/images/imageColor.js",
     "./constants": "./src/constants.js",
-    "./template": "./src/template.js",
+    "./template": "./src/catalog/template.js",
     "./options": "./src/options/index.js",
     "./options/fixtures": "./src/options/fixtures.js",
     "./conformance": "./src/conformance/index.js",
     "./search": "./src/search/index.js",
     "./phone": "./src/phone/index.js",
     "./related": "./src/related/index.js",
-    "./similar": "./src/similar.js"
+    "./similar": "./src/catalog/similar.js"
   },
   "dependencies": {
     "libphonenumber-js": "^1.13.17"

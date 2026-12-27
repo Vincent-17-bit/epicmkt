@@ -7,9 +7,9 @@ import { EXTRA_GUIDE_KINDS, EXTRA_GUIDE_TEMPLATES, EXTRA_GUIDE_WORDS } from "./g
 //   setCell, setHeader, addColumn, ...        small edits, each returns a new guide
 //   checkGuide                                { errors, warnings }, same limits as the database function size_guide_valid
 //   guidePayload / guideFromServer            the stored shape <-> the editor's
-import { convertShoe } from "../sizeCharts.js";
+import { convertShoe } from "../catalog/sizeCharts.js";
 import { parse } from "../scales/index.js";
-import { convertCell, isLengthHeader, measurementColumns } from "../chartUnits.js";
+import { convertCell, isLengthHeader, measurementColumns } from "../catalog/chartUnits.js";
 
 export const GUIDE_LIMITS = Object.freeze({ columns: 12, rows: 60, header: 30, cell: 20 });
 export const GUIDE_BLANK = "–"; // what an empty cell shows to buyers (the database does not keep empty cells)

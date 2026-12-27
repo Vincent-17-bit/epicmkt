@@ -1,5 +1,5 @@
 import SeasonPicks from "../components/season/SeasonPicks.jsx";
-import MoneyBox from "../components/MoneyBox.jsx";
+import MoneyBox from "../components/flash/MoneyBox.jsx";
 import { useShownCurrency } from "../lib/priceUnits.js";
 import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -11,10 +11,10 @@ import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useGeoStore } from "../stores/geo.js";
 import { t } from "../i18n/index.js";
-import FlashSaleCard from "../components/FlashSaleCard.jsx";
-import FlashSkeleton from "../components/FlashSkeleton.jsx";
-import ListingPage from "../components/ListingPage.jsx";
-import CardGrid from "../components/CardGrid.jsx";
+import FlashSaleCard from "../components/flash/FlashSaleCard.jsx";
+import FlashSkeleton from "../components/flash/FlashSkeleton.jsx";
+import ListingPage from "../components/browse/ListingPage.jsx";
+import CardGrid from "../components/cards/CardGrid.jsx";
 import styles from "./FlashSales.module.css";
 
 const PAGE = 12;

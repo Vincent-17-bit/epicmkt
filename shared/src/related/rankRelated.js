@@ -1,4 +1,4 @@
-import { isListed } from "../availability.js";
+import { isListed } from "../time/availability.js";
 import { complementGroupOf, complementWeight, seededKey } from "./complements.js";
 import { hasNoTypeEvidence } from "../productType/other.js";
 
