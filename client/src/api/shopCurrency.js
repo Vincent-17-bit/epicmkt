@@ -8,29 +8,52 @@ import { inKes } from "@epicmkt/shared";
 import { supabase } from "./applications/lazySupabase.js";
 
 const TTL_MS = 5 * 60 * 1000;
+const STALE_MS = 60 * 60 * 1000;
+const STORE_KEY = "epic-usd-shops";
 const MONEY = new Set(["price", "salePrice", "regularPrice", "unitPrice", "sale_price", "regular_price", "price_min", "price_high", "price_max", "priceMin", "priceMax"]);
 
-let usd = new Set();
-let loadedAt = 0;
+const readSaved = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
+    return Array.isArray(raw?.ids) && Number.isFinite(raw.at) && Date.now() - raw.at < STALE_MS ? raw : null;
+  } catch {
+    return null;
+  }
+};
+
+const saved = readSaved();
+let usd = new Set(saved?.ids ?? []);
+let loadedAt = saved?.at ?? 0;
+let known = saved !== null;
 let inflight = null;
 
 const load = async () => {
   try {
     const { data, error } = await supabase.from("public_businesses").select("id").eq("currency", "USD").limit(2000);
-    usd = error || !Array.isArray(data) ? new Set() : new Set(data.map((r) => r.id));
+    if (error || !Array.isArray(data)) {
+      usd = new Set();
+    } else {
+      usd = new Set(data.map((r) => r.id));
+      known = true;
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ids: [...usd], at: Date.now() }));
+      } catch {
+        known = true;
+      }
+    }
   } catch {
     usd = new Set();
   }
   loadedAt = Date.now();
 };
 
-/** Wait until the set of USD shops is known (one small read at most every few minutes). Never throws. */
+/** Wait until the set of USD shops is known. A device that saw it within the hour answers at once and refreshes it in the background. Never throws. */
 export const usdReady = () => {
   if (Date.now() - loadedAt < TTL_MS) return Promise.resolve();
   inflight ??= load().finally(() => {
     inflight = null;
   });
-  return inflight;
+  return known ? Promise.resolve() : inflight;
 };
 
 export const isUsdShop = (businessId) => usd.size > 0 && usd.has(businessId);
@@ -38,6 +61,7 @@ export const anyUsdShop = () => usd.size > 0;
 export const setUsdShopsForTests = (ids) => {
   usd = new Set(ids);
   loadedAt = Date.now();
+  known = true;
 };
 
 /** A copy of a database row with its money fields in shillings, when the shop prices in USD. Other rows come back unchanged. */

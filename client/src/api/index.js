@@ -6,7 +6,6 @@ import * as offersApi from "./offers/index.js";
 import * as products from "./products/index.js";
 import * as savedApi from "./saved/index.js";
 import { isLive } from "./flash/mode.js";
-import { getShoeConversion as shoeConversion } from "./shoeConversion.js";
 
 export const getCategories = () => browse.getCategories();
 export const getCounties = () => browse.getCounties();
@@ -70,7 +69,7 @@ export const items = {
   getCounts: (filters) => products.getCounts(filters),
   getShowcase: (businessIds, opts) => flashApi.getShowcaseProducts(businessIds, opts),
   // The shoe conversion chart for the size chart modal; the built-in chart when the call fails.
-  getShoeConversion: () => shoeConversion()
+  getShoeConversion: () => import("./shoeConversion.js").then((m) => m.getShoeConversion())
 };
 export const flash = flashApi.flash;
 export const offers = {

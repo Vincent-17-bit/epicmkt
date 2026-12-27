@@ -543,3 +543,8 @@
 .fulfilment {
   margin-top: clamp(1px, 1cqw, 3px);
 }
+
+/* Order on WhatsApp: beside the heart, and like it never inside the card's link. */
+.tile .order { position: absolute; top: clamp(4px, 2.6cqw, 8px); right: calc(clamp(4px, 2.6cqw, 8px) + var(--heart) + 4px); z-index: 3; display: grid; place-items: center; width: var(--heart); height: var(--heart); padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--surface) 86%, transparent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); color: var(--status-ok-fg); font-size: 20px; cursor: pointer; }
+.tile .order:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tileSave:has([data-ribbon]) .order { top: calc(1.375rem + clamp(4px, 2.6cqw, 8px)); }

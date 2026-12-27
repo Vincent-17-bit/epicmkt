@@ -7,6 +7,7 @@ import slots from "../slots.module.css";
 import Button from "./Button.jsx";
 import { FeaturedBadge, VerifiedBadge } from "./Badges.jsx";
 import LazyImage from "./LazyImage.jsx";
+import { LOGO_WIDTHS } from "../lib/imageSlots.js";
 import PromoChip from "./PromoChip.jsx";
 import styles from "./ShopCard.module.css";
 
@@ -72,7 +73,7 @@ export default function ShopCard({
         <div className={styles.head}>
           <span className={styles.icon}>
             {business.logoUrl ? (
-              <LazyImage src={business.logoUrl} className={styles.logoImg} frameClassName={styles.logoFrame} width={240} />
+              <LazyImage src={business.logoUrl} className={styles.logoImg} frameClassName={styles.logoFrame} width={160} widths={LOGO_WIDTHS} sizes="64px" />
             ) : (
               <FontAwesomeIcon icon={icon} />
             )}

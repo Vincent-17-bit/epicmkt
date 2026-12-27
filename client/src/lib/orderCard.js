@@ -123,7 +123,7 @@ function drawRow(c, row, at, image, y) {
 }
 
 /** PNG files, six products to a picture (or all in one with perPage: Infinity). The total goes on the last. */
-export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAGE }) {
+export async function drawOrderCards({ shop, rows, total = "", subtitle = "", perPage = PER_PAGE }) {
   const images = await Promise.all(rows.map((r) => loadImage(r.image)));
   const size = Math.min(perPage, rows.length) || 1;
   const pages = Math.ceil(rows.length / size);
@@ -146,7 +146,7 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
     c.fillText(wrap(shop, W - PAD * 2, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 80);
     c.font = font(28);
     const count = rows.length === 1 ? "1 item" : `${rows.length} items`;
-    c.fillText(`Order from EpicMKT, ${count}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`, PAD, 126);
+    c.fillText(subtitle || `Order from EpicMKT, ${count}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`, PAD, 126);
     let y = 168;
     part.forEach((row, i) => {
       drawRow(c, row, places[i], images[page * size + i], y);

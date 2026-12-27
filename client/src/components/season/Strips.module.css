@@ -27,8 +27,9 @@
 .tick:nth-child(3n) .bolt { animation-delay: 0.9s; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @keyframes boltFlash { 0%, 100% { opacity: 1; } 12% { opacity: 0.1; } 18% { opacity: 1; } 24% { opacity: 0.2; } 30% { opacity: 1; } }
-.hazard { position: absolute; left: 0; right: 0; bottom: 0; height: 0.45rem; background: repeating-linear-gradient(-45deg, var(--season-b) 0 0.55rem, #111 0.55rem 1.1rem); background-size: 1.55rem 100%; animation: hazard 1.1s linear infinite; }
-@keyframes hazard { to { background-position-x: 1.55rem; } }
+.hazard { position: absolute; left: 0; right: 0; bottom: 0; height: 0.45rem; overflow: hidden; }
+.hazard::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1.55rem; width: calc(100% + 1.55rem); background: repeating-linear-gradient(-45deg, var(--season-b) 0 0.55rem, #111 0.55rem 1.1rem); background-size: 1.55rem 100%; animation: hazard 1.1s linear infinite; will-change: transform; }
+@keyframes hazard { to { transform: translateX(1.55rem); } }
 .strobe { position: absolute; inset: 0; background: radial-gradient(60% 140% at 50% 50%, var(--season-white), rgb(255 214 10 / 0.5) 55%, transparent 75%); opacity: 0; mix-blend-mode: screen; animation: strobe 4.2s steps(1, end) infinite; }
 @keyframes strobe { 0%, 100% { opacity: 0; } 8% { opacity: 0.55; } 10% { opacity: 0; } 12% { opacity: 0.4; } 14% { opacity: 0; } 55% { opacity: 0.3; } 56% { opacity: 0; } }
 
@@ -78,7 +79,7 @@
   .tick { font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glow, .glow2, .core, .core2, .bulb, .spark, .dust, .track, .bolt, .hazard, .strobe, .shimmer, .hang, .flame, .tiny, .sun, .cloud, .hangEgg, .flower, .butterfly, .butterfly::before, .butterfly::after, .hopper, .hopper svg { animation: none; }
+  .glow, .glow2, .core, .core2, .bulb, .spark, .dust, .track, .bolt, .hazard::before, .strobe, .shimmer, .hang, .flame, .tiny, .sun, .cloud, .hangEgg, .flower, .butterfly, .butterfly::before, .butterfly::after, .hopper, .hopper svg { animation: none; }
   .spark, .dust, .tiny { opacity: 0.7; }
   .strobe { display: none; }
 }

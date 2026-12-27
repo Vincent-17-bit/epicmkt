@@ -12,8 +12,7 @@ import { useSavedDrawer } from "./saved/useSavedDrawer.js";
 import styles from "./Header.module.css";
 
 const loadPanels = () => Promise.all([import("./MenuPanel.jsx"), import("./SearchPanel.jsx")]).then(([menu, search]) => ({ Menu: menu.default, Search: search.default }));
-const whenIdle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
-const cancelIdle = (id) => (typeof cancelIdleCallback === "function" ? cancelIdleCallback(id) : clearTimeout(id));
+const FIRST_INTENT = ["pointermove", "pointerdown", "touchstart", "keydown"];
 
 export default function Header() {
   const location = useLocation();
@@ -97,8 +96,12 @@ export default function Header() {
       load();
       return;
     }
-    const id = whenIdle(load);
-    return () => cancelIdle(id);
+    const once = () => {
+      FIRST_INTENT.forEach((name) => window.removeEventListener(name, once, true));
+      load();
+    };
+    FIRST_INTENT.forEach((name) => window.addEventListener(name, once, { capture: true, passive: true }));
+    return () => FIRST_INTENT.forEach((name) => window.removeEventListener(name, once, true));
   }, [panels, menuOpen, searchOpen]);
 
   useEffect(() => {

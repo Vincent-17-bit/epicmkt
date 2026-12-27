@@ -1,4 +1,5 @@
 import { earlyFlashScript } from "./build/earlyFlashScript.js";
+import { earlyBrowseScript } from "./build/earlyBrowseScript.js";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -76,6 +77,12 @@ const preconnectOrigins = () => {
 // to download, parse and run a few hundred KB of script, so the first picture (the largest paint on the page) waited behind all of it.
 // The pending answer is left on window.__epicFlash; client/src/api/flash/early.js uses it once, if fresh, and otherwise the app asks
 // itself exactly as before. It is the same public read the app makes (same URL, same public key), so it exposes nothing new.
+const earlyBrowseFetch = () => ({
+  name: "early-browse-fetch",
+  apply: "build",
+  transformIndexHtml: (html) => html.replace("</title>", `</title>\n    ${earlyBrowseScript()}`)
+});
+
 const earlyFlashFetch = () => {
   let url = "";
   let key = "";
@@ -181,6 +188,7 @@ export default defineConfig(({ mode }) => {
       seoHead(site, env),
       preconnectOrigins(),
       earlyFlashFetch(),
+      earlyBrowseFetch(),
       preloadFont(),
       preloadFlashChunks(),
       inlineMainCss(),

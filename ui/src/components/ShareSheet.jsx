@@ -29,7 +29,7 @@ async function writeClipboard(text) {
   }
 }
 
-export default function ShareSheet({ open, onClose, url, title = "", text = "", labels = {}, onShared }) {
+export default function ShareSheet({ open, onClose, url, title = "", text = "", labels = {}, onShared, onPicture }) {
   const l = { ...SHARE_LABELS, ...labels };
   const [note, setNote] = useState("");
   const timer = useRef(null);
@@ -118,6 +118,12 @@ export default function ShareSheet({ open, onClose, url, title = "", text = "", 
               </button>
             </li>
           </ul>
+        )}
+
+        {onPicture && (
+          <button type="button" className={styles.more} onClick={onPicture}>
+            Share with photos
+          </button>
         )}
 
         {canNativeShare() && (

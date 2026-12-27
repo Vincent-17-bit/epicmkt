@@ -67,6 +67,9 @@ jobs:
       - name: Admin page-load and security checks
         if: matrix.app == 'admin'
         run: npm run check:site -w admin
+      - name: Client bundle budget
+        if: matrix.app == 'client'
+        run: node scripts/check-bundle-budget.mjs client/dist
 
   database:
     name: Database and edge function tests

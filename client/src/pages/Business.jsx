@@ -1,7 +1,8 @@
+import { formatKes } from "@epicmkt/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet, parseStore, writeStore } from "@epicmkt/ui";
+import { BusinessPage, BusinessPageError, BusinessPageSkeleton, ShareSheet, cardItemOf, coverUrl, parseStore, resizedUrl, writeStore } from "@epicmkt/ui";
 import { distanceKm, shopUrl } from "@epicmkt/shared";
 import { coarsenCoords } from "@epicmkt/backend";
 import { getBusiness, getBusinessMoreItems, getNearbyBusinesses, logContactEvent } from "../api/index.js";
@@ -22,6 +23,8 @@ import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import FlashStrip from "../components/FlashStrip.jsx";
 import QrCode from "../components/QrCode.jsx";
 import StoreItemCard from "../components/StoreItemCard.jsx";
+import SendSheet from "../components/SendSheet.jsx";
+import { pictureMode } from "../lib/orderCard.js";
 import ReportDialog from "../components/ReportDialog.jsx";
 import NotFound from "./NotFound.jsx";
 import { shareLabels } from "../lib/shareLabels.js";
@@ -35,6 +38,7 @@ export default function Business() {
   const [reporting, setReporting] = useState(false);
   const [reportItem, setReportItem] = useState(null);
   const [sharing, setSharing] = useState(false);
+  const [picture, setPicture] = useState(false);
   const geo = useGeoStore();
   const [live, setLive] = useState(null);
 
@@ -207,7 +211,25 @@ export default function Business() {
       onReport={() => { setReportItem(null); setReporting(true); }}
     >
       <ReportDialog business={data} item={reportItem ? { id: reportItem } : null} open={reporting} onClose={() => setReporting(false)} />
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} onPicture={pictureMode() ? () => { setSharing(false); setPicture(true); } : undefined} />
+      {picture && (
+        <SendSheet
+          heading="Share this store"
+          shop={data.name}
+          subtitle="See it on EpicMKT"
+          choose="Then choose who to share it with."
+          textLabel="Share the link only"
+          textHref={`https://wa.me/?text=${encodeURIComponent(`${data.name} on EpicMKT\n${shortUrl}`)}`}
+          caption={`${data.name} on EpicMKT\n${shortUrl}`}
+          total=""
+          rows={(data.services ?? []).slice(0, 6).map((svc) => {
+            const card = cardItemOf(svc, data);
+            const photo = coverUrl(card);
+            return { name: card.name, image: photo ? resizedUrl(photo, 480) : null, specs: [], amount: "", price: card.pricing ? formatKes(card.pricing.salePrice) : "" };
+          })}
+          onClose={() => setPicture(false)}
+        />
+      )}
     </BusinessPage>
   );
 }

@@ -1,10 +1,11 @@
-import { memo } from "react";
+import { memo, useEffect } from "react";
 import { Button } from "@epicmkt/ui";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faBolt } from "@fortawesome/free-solid-svg-icons";
 import { useFlashStrip } from "../hooks/useFlashSales.js";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
+import { hadFlashSales, rememberFlashSales } from "../lib/flashSeen.js";
 import { t } from "../i18n/index.js";
 import FlashSaleCard from "./FlashSaleCard.jsx";
 import FlashSkeleton from "./FlashSkeleton.jsx";
@@ -28,7 +29,14 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
   const { entries, isPending, isError, refetch } = useFlashStrip({ businessId, businessSlug, categoryId });
   const online = useOnlineStatus();
   const seeAll = categoryId ? `/flash?category=${encodeURIComponent(categoryId)}` : "/flash";
+  const scope = businessId ?? categoryId ?? "home";
+  const expected = hadFlashSales(scope);
 
+  useEffect(() => {
+    if (!isPending && !isError) rememberFlashSales(scope, entries.length);
+  }, [isPending, isError, entries.length, scope]);
+
+  if (isPending && !expected) return null;
   if (!isPending && !isError && entries.length === 0) return null;
 
   const body = isError && entries.length === 0 ? (

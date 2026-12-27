@@ -46,6 +46,7 @@ export default function RecentlyAdded() {
       subtitle={t("home.recentSub")}
       seeMoreTo={SEE_ALL_PATH}
       seeMoreLabel={t("home.seeMoreRecent")}
+      seeMoreText={t("home.seeMoreRecentText")}
       prevLabel={t("home.recentPrev")}
       nextLabel={t("home.recentNext")}
       busy={isPending}
@@ -58,7 +59,7 @@ export default function RecentlyAdded() {
               <span className={styles.moreIcon}>
                 <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
               </span>
-              <span className={styles.moreTitle}>{t("home.seeMore")}</span>
+              <span className={styles.moreTitle}>{t("home.seeMoreRecentText")}</span>
               <span className={styles.moreMeta}>
                 {total} {total === 1 ? "business" : "businesses"}
               </span>

@@ -9,6 +9,7 @@ import StoreActions from "./StoreActions.jsx";
 import StoreThumb from "./StoreThumb.jsx";
 import { planShowcase } from "./showcasePlan.js";
 import styles from "./StoreShowcase.module.css";
+import { LOGO_WIDTHS, TILE_WIDTHS } from "../lib/imageSlots.js";
 
 const DEFAULT_LABELS = {
   visitStore: "Visit store",
@@ -34,7 +35,7 @@ const inertLink = ({ href, children, ...rest }) => (
 function Avatar({ business }) {
   return (
     <span className={styles.avatar}>
-      <LazyImage fill src={business.logoUrl} width={96} />
+      <LazyImage fill src={business.logoUrl} width={96} widths={LOGO_WIDTHS} sizes="44px" />
     </span>
   );
 }
@@ -117,7 +118,7 @@ export default function StoreShowcase({
               <li key={item.id} className={styles.cell} data-span={cell.span}>
                 <Link href={preview ? undefined : itemHref?.(item)} className={styles.tile} title={item.name}>
                   <span className={styles.media}>
-                    <LazyImage fill src={item.imageUrl} width={240} className={styles.picture} />
+                    <LazyImage fill src={item.imageUrl} width={240} widths={TILE_WIDTHS} sizes="(min-width: 1024px) 200px, 50vw" className={styles.picture} />
                     {discount > 0 && <span className={styles.sale}>-{discount}%</span>}
                   </span>
                   <span className={styles.label}>

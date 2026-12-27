@@ -1,11 +1,13 @@
 import { formatKes, getDisplayCurrency, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { faLocationDot, faPlay, faShieldHalved, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
 import OfferChip from "./components/OfferChip.jsx";
 import { FeaturedMark, VerifiedMark } from "./components/Marks.jsx";
 import { cardBlurb, coverUrl } from "./lib/media.js";
 import LazyImage from "./components/LazyImage.jsx";
+import { TILE_SIZES, TILE_WIDTHS } from "./lib/imageSlots.js";
 import StockTag from "./components/StockTag.jsx";
 import SaveButton from "./components/SaveButton.jsx";
 import FulfilmentIcons from "./components/FulfilmentIcons.jsx";
@@ -88,6 +90,7 @@ export default function ProductTile({
   hideStore = false,
   minimal = false,
   action = null,
+  order = null,
   className = ""
 }) {
   const preview = isPreview(mode);
@@ -142,7 +145,7 @@ export default function ProductTile({
   const picture = (
       <span className={styles.media} data-ribbon={ribbon ? "" : undefined}>
         {ribbon && <span className={styles.ribbon}>{ribbon}</span>}
-        <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} />
+        <LazyImage fill src={coverUrl(item)} className={styles.img} priority={priority} widths={TILE_WIDTHS} sizes={TILE_SIZES} />
         {onSale && !showFrom && <span className={styles.sale}>-{pricing.discountPercent}%</span>}
         {item.flash?.sale && renderFlash?.(styles.flash)}
         {tag && <span className={styles.tag}>{tag}</span>}
@@ -221,6 +224,11 @@ export default function ProductTile({
           {body}
         </Link>
         <SaveButton className={styles.save} saved={save.saved} onToggle={save.onToggle} label={save.label} size={20} />
+        {order && (
+          <button type="button" className={styles.order} onClick={order.onClick} aria-label={order.label} title={order.label}>
+            <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
+          </button>
+        )}
       </div>
     );
   }

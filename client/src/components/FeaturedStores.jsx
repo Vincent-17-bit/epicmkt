@@ -32,6 +32,7 @@ export default function FeaturedStores() {
       subtitle={t("home.featuredSub")}
       seeMoreTo={FEATURED_PATH}
       seeMoreLabel={t("home.seeMoreFeatured")}
+      seeMoreText={t("home.seeMoreFeaturedText")}
       prevLabel={t("home.featuredPrev")}
       nextLabel={t("home.featuredNext")}
       busy={isPending}
