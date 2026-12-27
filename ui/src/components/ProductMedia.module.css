@@ -509,3 +509,9 @@
   height: 100%;
   object-fit: cover;
 }
+
+.share { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 5; display: grid; place-items: center; width: var(--tap, 2.75rem); height: var(--tap, 2.75rem); padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.94); box-shadow: 0 1px 5px rgb(0 0 0 / 0.22); color: #333; font-size: 1.125rem; cursor: pointer; }
+.share:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* A playing video's own buttons move along, out from under the share button. */
+.stage[data-share] { --tools-right: calc(var(--tap, 2.75rem) + 1rem); }
+.viewerShare { margin-left: auto; font-size: 1.125rem; }

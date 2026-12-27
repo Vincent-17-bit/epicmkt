@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faChevronRight, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpFromBracket, faChevronLeft, faChevronRight, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { resizedUrl, srcSetFor } from "../lib/imageUrl.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import HoverZoom from "./HoverZoom.jsx";
@@ -23,6 +23,7 @@ export const PRODUCT_MEDIA_LABELS = {
   videos: "Videos",
   videosFor: "Videos for this product",
   close: "Close",
+  share: "Share",
   previous: "Previous image",
   next: "Next image",
   photo: "Photo {n} of {total}",
@@ -50,7 +51,7 @@ const fill = (text, values) => Object.entries(values).reduce((out, [k, v]) => ou
  *   zoom: hover zoom beside the photo on desktop. false turns it off; an object sets scale, width, height, lensColor, lensOpacity,
  *     borderColor, background (see HOVER_ZOOM_DEFAULTS).
  */
-export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, variantLabel = "", zoom = null, className = "" }) {
+export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, variantLabel = "", zoom = null, className = "", onShare = null }) {
   const text = { ...PRODUCT_MEDIA_LABELS, ...labels };
   const list = useMemo(() => normalizeMedia(media ? { media } : { images, videos }), [media, images, videos]);
   const photos = useMemo(() => list.filter((m) => m.kind === "image"), [list]);
@@ -90,6 +91,13 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
     const track = trackRef.current;
     if (track?.clientWidth) setActive(Math.round(track.scrollLeft / track.clientWidth));
   };
+
+  // Top right of the photo, as the big marketplaces put it. It stays there while a video plays.
+  const shareButton = onShare && (
+    <button type="button" className={styles.share} onClick={onShare} aria-label={text.share} title={text.share} data-no-zoom="">
+      <FontAwesomeIcon icon={faArrowUpFromBracket} aria-hidden="true" />
+    </button>
+  );
 
   // No photos and no videos: no gallery at all, as before (the page closes up around it).
   if (!list.length) return null;
@@ -136,7 +144,8 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
 
       <div className={styles.stageCol}>
         {photos.length > 0 ? (
-          <div className={styles.stage}>
+          <div className={styles.stage} data-share={onShare ? "" : undefined}>
+            {shareButton}
             {started && clips.length > 0 && (
               <InlineVideo
                 clip={clips[Math.min(clipAt, clips.length - 1)]}
@@ -170,7 +179,8 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
             )}
           </div>
         ) : (
-          <div className={styles.stage}>
+          <div className={styles.stage} data-share={onShare ? "" : undefined}>
+            {shareButton}
             {started && (
               <InlineVideo
                 clip={clips[Math.min(clipAt, clips.length - 1)]}
@@ -200,6 +210,12 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
           clips={clips}
           start={viewer}
           text={text}
+          // The full view closes first, so the share sheet is never under it and keeps the keyboard focus.
+          onShare={onShare && ((at) => {
+            setViewer(null);
+            if (Number.isInteger(at)) show(at);
+            onShare();
+          })}
           onClose={(at) => {
             setViewer(null);
             if (Number.isInteger(at)) show(at);
@@ -212,7 +228,7 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
 }
 
 /** The full view: VIDEOS and IMAGES tabs over a dimmed page. Esc, the close button or a click outside closes it. */
-export function MediaViewer({ name, variantLabel, photos, clips, start, text, onClose }) {
+export function MediaViewer({ name, variantLabel, photos, clips, start, text, onClose, onShare = null }) {
   const uid = useId();
   const panelRef = useRef(null);
   const [tab, setTab] = useState(start.tab === "videos" && clips.length ? "videos" : photos.length ? "images" : "videos");
@@ -338,6 +354,11 @@ export function MediaViewer({ name, variantLabel, photos, clips, start, text, on
               </button>
             ))}
           </div>
+          {onShare && (
+            <button type="button" className={`${styles.close} ${styles.viewerShare}`} onClick={() => onShare(tab === "images" ? photo : undefined)} aria-label={text.share}>
+              <FontAwesomeIcon icon={faArrowUpFromBracket} aria-hidden="true" />
+            </button>
+          )}
           <button type="button" className={styles.close} onClick={close} aria-label={text.close}>
             <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
           </button>

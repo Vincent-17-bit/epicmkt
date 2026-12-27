@@ -20,5 +20,5 @@ export default function Gallery({ ctx, slot }) {
     })
     .filter(Boolean)
     .join(" · ");
-  return <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} />;
+  return <ItemGallery {...slot} focus={focus} variantLabel={variantLabel} zoom={zoom} onShare={ctx?.onShare} />;
 }

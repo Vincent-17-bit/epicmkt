@@ -248,7 +248,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const onCall = () => { if (!preview) logContactEvent({ businessId: business.id, itemId, type: "call" }); };
 
   const shareUrl = `${typeof window === "undefined" ? "" : window.location.origin}${isPage ? `/b/${business.slug}/i/${encodeURIComponent(itemId)}` : `/b/${business.slug}?item=${encodeURIComponent(itemId)}`}`;
-  const onShare = () => setSharing(true);
+  const onShare = () => { if (!preview) setSharing(true); };
 
   // Everything a slot may read. Slots take this one object and pick what they need, so adding a field here does not touch the others.
   const ctx = {
@@ -314,7 +314,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
 
         <StickyNav ctx={ctx} />
       </section>
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} onPicture={current && pictureMode() ? () => { setSharing(false); setSharePicture(true); } : undefined} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={itemLink || shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} onPicture={current && pictureMode() ? () => { setSharing(false); setSharePicture(true); } : undefined} />
       {sharePicture && current && (
         <SendSheet
           heading="Share this item"

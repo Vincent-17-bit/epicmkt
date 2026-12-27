@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faEllipsis, faLink, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faEllipsis, faEnvelope, faLink, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { faFacebookF, faWhatsapp, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 import { shareTargets } from "@epicmkt/shared";
 import Modal from "./Modal.jsx";
@@ -12,6 +12,7 @@ export const SHARE_LABELS = {
   whatsapp: "WhatsApp",
   facebook: "Facebook",
   x: "X",
+  email: "Email",
   copy: "Copy link",
   copied: "Link copied",
   copyFailed: "Could not copy. Select the link and copy it.",
@@ -109,6 +110,12 @@ export default function ShareSheet({ open, onClose, url, title = "", text = "", 
               <a className={styles.tile} data-channel="x" href={targets.x} target="_blank" rel="noopener noreferrer" onClick={opened("x")}>
                 <span className={styles.badge}><FontAwesomeIcon icon={faXTwitter} aria-hidden="true" /></span>
                 <span className={styles.label}>{l.x}</span>
+              </a>
+            </li>
+            <li>
+              <a className={styles.tile} data-channel="email" href={`mailto:?subject=${encodeURIComponent(title || text)}&body=${encodeURIComponent(`${text || title}\n${url}`)}`} onClick={opened("email")}>
+                <span className={styles.badge}><FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /></span>
+                <span className={styles.label}>{l.email}</span>
               </a>
             </li>
             <li>
