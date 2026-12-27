@@ -84,8 +84,3 @@ export function firstName(admin) {
   const first = name.split(/\s+/)[0] ?? "";
   return first ? first.charAt(0).toUpperCase() + first.slice(1) : "";
 }
-
-/** Each attention row's share of the busiest one, 0-100, for the small bar beside it. */
-export function shareOfMax(value, max) {
-  return max > 0 ? Math.max(6, Math.min(100, Math.round((value / max) * 100))) : 0;
-}

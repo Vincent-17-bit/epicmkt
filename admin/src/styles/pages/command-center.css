@@ -8,28 +8,12 @@
 
 /* ---- Hero ---- */
 .cc-hero {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-6);
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(60rem 18rem at 100% -40%, var(--primary-tint), transparent 70%),
-    var(--surface);
-  box-shadow: var(--elevation-1);
-  overflow: hidden;
-}
-
-.cc-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--space-1);
-  background: linear-gradient(180deg, var(--primary), var(--primary-strong));
+  padding: var(--space-1) 0;
 }
 
 .cc-hero__text {
@@ -45,16 +29,15 @@
 
 .cc-hero__title {
   margin: 0;
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-2xl);
-  letter-spacing: var(--ls-2xl);
+  line-height: var(--lh-xl);
 }
 
 .cc-hero__lede {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   color: var(--text-muted);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
 }
 
 .cc-actions {
@@ -78,7 +61,7 @@
 .kpi-card--link {
   position: relative;
   min-width: 0;
-  padding: var(--space-4) var(--space-5) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-1);
   color: inherit;
@@ -103,12 +86,12 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: var(--radius-md);
   background: var(--primary-tint);
   color: var(--primary-text);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
 }
 
 .kpi-card--expiring .kpi-card__icon {
@@ -142,7 +125,7 @@
 }
 
 .kpi-card__value {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   font-size: var(--fs-2xl);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-2xl);
@@ -151,9 +134,9 @@
 }
 
 .kpi-card--link .sparkline {
-  height: 2.5rem;
-  margin: var(--space-2) calc(-1 * var(--space-5)) calc(-1 * var(--space-3));
-  width: calc(100% + 2 * var(--space-5));
+  width: 100%;
+  height: 1.5rem;
+  margin: var(--space-1) 0 0;
 }
 
 /* ---- Needs attention + activity ---- */
@@ -161,12 +144,12 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .cc-focus,
 .cc-activity {
-  padding: var(--space-5);
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
 }
 
@@ -222,9 +205,9 @@
 .cc-row {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  min-height: 4rem;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -243,8 +226,8 @@ a.cc-row:hover {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--radius-md);
   background: var(--primary-tint);
   color: var(--primary-text);
@@ -270,27 +253,6 @@ a.cc-row:hover {
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
-
-/* How this row compares with the busiest one. Decorative: the number says it. */
-.cc-row__meter {
-  display: block;
-  height: 4px;
-  margin-top: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--neutral-tint);
-  overflow: hidden;
-}
-
-.cc-row__meter i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--primary);
-}
-
-.cc-row__icon--payments ~ .cc-row__text .cc-row__meter i { background: var(--success-solid); }
-.cc-row__icon--flags ~ .cc-row__text .cc-row__meter i { background: var(--danger); }
-.cc-row__icon--failed ~ .cc-row__text .cc-row__meter i { background: var(--warning-solid); }
 
 .cc-row__value {
   font-size: var(--fs-xl);
@@ -381,6 +343,29 @@ a.admin-button {
   content: none;
 }
 
+/* ---- Short activity feed ---- */
+.cc-activity .activity-list li { padding: var(--space-2) 0; }
+.activity-list--all { max-height: 28rem; overflow-y: auto; }
+.activity-list__times {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--neutral-tint);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.activity-more {
+  width: 100%;
+  min-height: 2.5rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--primary-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
 /* ---- Sparkline ---- */
 .sparkline__area {
   fill: var(--primary-tint);
@@ -405,17 +390,6 @@ a.admin-button {
 @media (max-width: 47.99rem) {
   .cc-page {
     gap: var(--space-3);
-  }
-
-  .cc-hero {
-    padding: var(--space-4);
-    gap: var(--space-3);
-    border-radius: var(--radius-md);
-  }
-
-  .cc-hero__lede {
-    margin-top: var(--space-1);
-    font-size: var(--fs-sm);
   }
 
   .cc-actions {
@@ -447,12 +421,6 @@ a.admin-button {
     border-radius: var(--radius-md);
   }
 
-  .kpi-card--link .sparkline {
-    margin-inline: calc(-1 * var(--space-3));
-    margin-bottom: calc(-1 * var(--space-2));
-    width: calc(100% + 2 * var(--space-3));
-  }
-
   .kpi-card__go {
     display: none;
   }
@@ -463,59 +431,10 @@ a.admin-button {
     border-radius: var(--radius-md);
   }
 
-  .cc-row {
-    gap: var(--space-3);
-    padding: var(--space-3);
-  }
-
-  .cc-row__icon {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
 }
 
 @media (max-width: 17rem) {
   .cc-actions {
     flex-direction: column;
   }
-}
-
-/* ---- Compact layout: everything that matters fits on one laptop screen. ---- */
-.cc-hero { padding: var(--space-1) 0; border: 0; background: none; box-shadow: none; }
-.cc-hero::before { content: none; }
-.cc-hero__title { font-size: var(--fs-xl); line-height: var(--lh-xl); }
-.cc-hero__lede { margin: 0; font-size: var(--fs-sm); }
-.kpi-card--link { padding: var(--space-3) var(--space-4); }
-.kpi-card__icon { width: 1.75rem; height: 1.75rem; font-size: var(--fs-sm); }
-.kpi-card__value { margin-top: var(--space-2); }
-.kpi-card--link .sparkline { height: 1.5rem; margin: var(--space-1) 0 0; width: 100%; }
-.cc { align-items: stretch; }
-.cc-focus, .cc-activity { padding: var(--space-4); }
-.cc-row { min-height: 3.25rem; padding: var(--space-2) var(--space-3); gap: var(--space-3); }
-.cc-row__icon { width: 2rem; height: 2rem; }
-.cc-row__meter { display: none; }
-.cc-activity .activity-list li { padding: var(--space-2) 0; }
-.activity-list--all { max-height: 28rem; overflow-y: auto; }
-.activity-list__times {
-  margin-left: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--neutral-tint);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
-.activity-more {
-  width: 100%;
-  min-height: 2.5rem;
-  border: 0;
-  border-top: 1px solid var(--border);
-  background: none;
-  color: var(--primary-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  cursor: pointer;
-}
-@media (max-width: 47.99rem) {
-  .cc-hero { padding: 0; }
 }

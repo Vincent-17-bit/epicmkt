@@ -9,7 +9,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useAdminCounts } from "../hooks/useAdminCounts.js";
 import { usePermissions } from "../hooks/usePermissions.js";
 import { canReview } from "../lib/applications.js";
-import { attentionRows, firstName, greeting, lastDays, shareOfMax, sum } from "../lib/commandCenter.js";
+import { attentionRows, firstName, greeting, lastDays, sum } from "../lib/commandCenter.js";
 import { attentionTotal } from "../lib/counts.js";
 import LiveActivityPanel, { ACTIVITY_KEY } from "../components/LiveActivityPanel.jsx";
 import EmptyState from "../components/EmptyState.jsx";
@@ -45,7 +45,6 @@ export default function CommandCenterPage() {
   const total = attentionTotal(data);
   const waiting = rows.filter((row) => row.value > 0);
   const clear = rows.filter((row) => row.value === 0);
-  const busiest = Math.max(0, ...waiting.map((row) => row.value));
 
   const newBusinesses = lastDays(trend.data?.new_businesses_by_day, "n", TREND_DAYS);
   const revenue = trend.data?.can_see_money ? lastDays(trend.data.revenue_by_day, "kes", TREND_DAYS) : [];
@@ -162,7 +161,6 @@ export default function CommandCenterPage() {
                       <span className="cc-row__text">
                         <span className="cc-row__label">{row.label}</span>
                         {row.note ? <span className="cc-row__note">{row.note}</span> : null}
-                        <span className="cc-row__meter" aria-hidden="true"><i style={{ width: `${shareOfMax(row.value, busiest)}%` }} /></span>
                       </span>
                       <strong className="cc-row__value">{row.value}</strong>
                       {row.to ? <FontAwesomeIcon icon={faChevronRight} className="cc-row__go" aria-hidden="true" /> : null}

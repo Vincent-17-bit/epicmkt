@@ -1,4 +1,4 @@
-/* Layout and visual hierarchy. Loaded after the component styles, before the responsive rules. */
+/* Section tabs, page filters, form fields and foldable form sections. Loaded after the component styles, before the responsive rules. */
 
 .admin-sidebar .admin-nav-item:focus-visible,
 .admin-sidebar .admin-sidebar-toggle:focus-visible,

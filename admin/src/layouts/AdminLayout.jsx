@@ -11,6 +11,7 @@ import { useAdminCounts, useLiveRefresh } from "../hooks/useAdminCounts.js";
 import { badgeText, navBadges } from "../lib/counts.js";
 import { initialsOf } from "../lib/initials.js";
 import { buildCrumbs, isItemActive } from "../lib/breadcrumbs.js";
+import PageBoundary from "../components/PageBoundary.jsx";
 import MessagingModeBanner from "../components/MessagingModeBanner.jsx";
 import SystemStatusCard from "../components/SystemStatusCard.jsx";
 import GlobalSearch from "../components/GlobalSearch.jsx";
@@ -236,7 +237,7 @@ export default function AdminLayout() {
         <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
           <ConvertedNote />
           <MessagingModeBanner />
-          <Fragment key={view}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></Fragment>
+          <Fragment key={view}><PageBoundary key={pathname}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></PageBoundary></Fragment>
         </main>
       </div>
 

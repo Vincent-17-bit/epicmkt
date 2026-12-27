@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import LoginPage from "./pages/LoginPage.jsx";
 import RequireAdmin from "./auth/RequireAdmin.jsx";
 import RoleGuard from "./routes/RoleGuard.jsx";
+import PageBoundary from "./components/PageBoundary.jsx";
 
 // Every page is its own file, downloaded when it is first opened. Do not import a page directly here:
 // scripts/check-site.mjs fails the build if the first download grows past its budget.
@@ -54,7 +55,7 @@ export default function App() {
     <Routes>
       <Route path="/admin/login" element={<LoginPage />} />
       <Route element={<RequireAdmin />}>
-        <Route path="/admin" element={<Suspense fallback={<PageLoading />}><AdminLayout /></Suspense>}>
+        <Route path="/admin" element={<PageBoundary><Suspense fallback={<PageLoading />}><AdminLayout /></Suspense></PageBoundary>}>
           <Route index element={<CommandCenterPage />} />
           <Route path="applications" element={<RoleGuard permission="applications.view"><ApplicationsPage /></RoleGuard>} />
           <Route path="applications/:id" element={<RoleGuard permission="applications.view"><ApplicationDetailPage /></RoleGuard>} />

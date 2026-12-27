@@ -1,9 +1,6 @@
 import {
-  faBolt, faBullhorn, faChartLine, faClockRotateLeft, faComments, faCreditCard, faFileSignature, faGaugeHigh,
-  faGear, faGears, faHourglassHalf, faLayerGroup, faShieldHalved, faSitemap, faCartShopping, faStore, faUserCheck,
+  faBoxesStacked, faCartShopping, faChartLine, faComments, faCreditCard, faGaugeHigh, faGear, faInbox, faShieldHalved, faStore,
 } from "@fortawesome/free-solid-svg-icons";
-
-import { faArrowTrendUp, faInbox, faBoxArchive, faMagnifyingGlassChart, faBoxesStacked, faClipboardCheck, faListCheck, faRulerCombined, faTags, faFileLines } from "@fortawesome/free-solid-svg-icons";
 
 // The navigation, as data. The sidebar lists the sections; a section with more than one page shows them as a
 // row of links under the header. Every page keeps its own URL.
