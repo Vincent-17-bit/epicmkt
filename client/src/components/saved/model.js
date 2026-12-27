@@ -1,7 +1,7 @@
 // What the Saved drawer shows, worked out from three things: the lines on this device (savedList), today's data (items.getSaved) and the
 // clock. Pure: no React, no storage. Prices come from lineFor (via savedLine); nothing here multiplies a price by a quantity. Totals are
 // sums of whole-KES line totals, and a line with no total is shown but left out (Part E).
-import { deliveryInfo, formatKes, itemDeliveryInfo, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
+import { choiceFromParam, deliveryInfo, formatKes, itemDeliveryInfo, lineTotal, quantityRules, sumTotals } from "@epicmkt/shared";
 import { coverUrl } from "@epicmkt/ui";
 import { savedLine } from "../../lib/lineFor.js";
 import { optionImageUrl } from "../../lib/optionImage.js";
@@ -12,6 +12,13 @@ import { fill } from "./text.js";
 export { fill };
 
 const finite = Number.isFinite;
+
+// The chosen options as { label, value } rows ("Colour: Blue", "Capacity: 20000mAh").
+const specsOf = (item, param) => {
+  const axes = Array.isArray(item?.options) ? item.options : [];
+  const choice = param && axes.length ? choiceFromParam(axes, param) : {};
+  return axes.map((a) => ({ label: a.label, value: a.values?.find((v) => v.id === choice[a.key])?.label })).filter((s) => s.value);
+};
 
 // The item a line points at today, following a merge ("the seller combined it into another") without touching the stored line.
 function resolve(entry, data) {
@@ -100,7 +107,7 @@ export function lineView(entry, data, { shopGone = false } = {}) {
   const name = item.name || base.name;
   const image = optionImageUrl(item, optionParam) || coverUrl(item) || base.image;
   const href = `/b/${encodeURIComponent(item.businessSlug || entry.businessSlug)}/i/${encodeURIComponent(itemId)}${optionParam ? `?v=${encodeURIComponent(optionParam)}` : ""}`;
-  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
+  const out = { ...base, deliveryOverride: item.deliveryOverride ?? null, localOnly: item.localOnly === true, blockedCountries: item.blockedCountries ?? [], name, image, specs: specsOf(item, optionParam), href, service: sl.service, redirected, picker: !redirected && !sl.service && hasChoices(item) ? item : null, status: sl.status, qty: sl.qty, total: sl.status === "ok" ? sl.total : null, unit: sl.unit ?? null, mode: sl.info?.mode ?? "units", rules: sl.info?.rules ?? null, unitLabel: sl.info?.unit ?? null, priceUnit: typeof sl.shown?.unit === "string" ? sl.shown.unit : null, optionLabel: sl.option?.state === "ok" ? sl.option.label : entry.optionLabel || "", itemId };
 
   if (sl.status === "choose_options") {
     return { ...out, optionLabel: "", chip: null, note: finite(sl.from) ? fill("saved.fromChoose", { price: formatKes(sl.from) }) : t("saved.chooseOptions"), rules: null };
