@@ -222,69 +222,62 @@
     background: var(--scrim);
   }
 
+  /* The More sheet: a titled panel sitting on the tab bar, pages as app-style tiles. */
   .admin-more {
     position: fixed;
-    inset: auto 0 0 0;
+    inset: auto 0 calc(3.75rem + env(safe-area-inset-bottom)) 0;
     z-index: 35;
-    display: block;
-    max-height: 75dvh;
-    overflow: auto;
-    padding: var(--space-4) var(--space-3) calc(4.75rem + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-height: 72dvh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface);
     box-shadow: var(--elevation-2);
     animation: sheet-in 200ms ease;
   }
 
-  .admin-more__grid,
-  .admin-more__foot {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-    gap: var(--space-2);
-  }
-
-  .admin-more__foot {
-    margin-top: var(--space-3);
-  }
+  .admin-more__head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-bottom: 1px solid var(--border); }
+  .admin-more__heading { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+  .admin-more__close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
+  .admin-more__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-3) var(--space-3); }
+  .admin-more__section { padding-top: var(--space-3); }
+  .admin-more__title { margin: 0 0 var(--space-2); padding: 0 var(--space-1); color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+  .admin-more__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: var(--space-1); }
 
   .admin-more__item {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--space-1);
-    min-height: 4.25rem;
+    min-height: 4.5rem;
     padding: var(--space-2) var(--space-1);
-    border: 1px solid var(--border);
+    border: 0;
     border-radius: var(--radius-md);
-    background: var(--bg);
+    background: transparent;
     color: var(--text);
+    font: inherit;
     font-size: var(--fs-xs);
     font-weight: var(--fw-medium);
     line-height: var(--lh-xs);
-    letter-spacing: var(--ls-xs);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
   }
 
-  .admin-more__item svg {
-    font-size: var(--fs-lg);
-    line-height: var(--lh-lg);
-    letter-spacing: var(--ls-lg);
-  }
+  .admin-more__icon { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-lg); background: var(--primary-tint); color: var(--primary-text); font-size: var(--fs-md); }
+  .admin-more__item.is-active { background: var(--primary-tint); color: var(--primary-text); font-weight: var(--fw-semibold); }
+  .admin-more__item.is-active .admin-more__icon { background: var(--primary); color: var(--on-primary); }
 
-  .admin-more__item.is-active {
-    border-color: var(--primary);
-    background: var(--primary-tint);
-  }
+  .admin-more__foot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2) var(--space-3); border-top: 1px solid var(--border); }
+  .admin-more__foot .admin-more__item { flex-direction: row; justify-content: center; align-items: center; gap: var(--space-2); min-height: 2.75rem; border: 1px solid var(--border); }
 
   .admin-more__badge,
   .admin-tab__badge {
     position: absolute;
-    top: 0.3rem;
-    right: 0.4rem;
+    top: -0.35rem;
+    right: -0.5rem;
     min-width: 1.1rem;
     height: 1.1rem;
     padding: 0 var(--space-1);
@@ -379,11 +372,6 @@
     padding: var(--space-2);
   }
 
-  .admin-more__grid,
-  .admin-more__foot {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   table[data-cards] td {
     padding-left: 40%;
   }
@@ -415,7 +403,7 @@
   }
 
   .admin-more__foot .admin-more__item span {
-    display: none;
+    display: none; /* very narrow: icons only */
   }
 
   .admin-page-title {
@@ -456,8 +444,7 @@
     letter-spacing: var(--ls-xs);
   }
 
-  .admin-more__grid,
-  .admin-more__foot {
+  .admin-more__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -504,3 +491,6 @@
   from { transform: translateY(100%); }
   to { transform: none; }
 }
+
+/* Fields inside a table that is stacked into cards stay within their card. */
+table[data-cards] td :is(input, select, textarea) { max-width: 100%; min-width: 0; box-sizing: border-box; }

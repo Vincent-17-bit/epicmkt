@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faPaperclip, faPaperPlane, faPlus, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -14,6 +14,7 @@ import { useToast } from "../components/Toast.jsx";
 import { stamp, stampClock } from "../lib/time.js";
 import { CONVERSATION_FILTERS } from "../lib/conversations.js";
 import NewConversation from "./messages/NewConversation.jsx";
+import { setReadOnOpen, useReadOnOpen } from "../lib/readOnOpen.js";
 
 
 const clock = stampClock;
@@ -143,7 +144,7 @@ function Composer({ threads, busy, onSend }) {
   );
 }
 
-function Bubble({ m, onDelete, canDelete, focused }) {
+function Bubble({ m, onDelete, canDelete, focused, arrival, onRead }) {
   const mine = m.sender === "admin";
   const unread = m.sender === "seller" && !m.adminReadAt;
   const ref = useRef(null);
@@ -152,13 +153,14 @@ function Bubble({ m, onDelete, canDelete, focused }) {
     if (!focused) return;
     ref.current?.scrollIntoView({ block: "center" });
     ref.current?.focus({ preventScroll: true });
-  }, [focused]);
+  }, [focused, arrival]); // arrival changes when the same bell link is followed again
   return (
     <li ref={ref} tabIndex={focused ? -1 : undefined} className="msg-bubble" data-mine={mine} data-unread={unread} data-focused={focused || undefined} data-testid="thread-message" data-sender={m.sender} style={{ marginInlineStart: mine ? undefined : `${Math.min(m.depth, 4) * 0.75}rem` }}>
       <div className="msg-bubble__who">
         <strong>{mine ? "EpicMKT" : m.businessName}</strong>
         <time dateTime={m.createdAt} title={stamp(m.createdAt)}>{clock(m.createdAt)}</time>
         {mine ? <Ticks state={receiptOf(m)} /> : unread ? <span className="status-pill">New</span> : null}
+        {unread ? <button type="button" className="msg-read" onClick={() => onRead(m)}>Mark as read</button> : null}
         {mine && m.needsReply ? <span className="status-pill">Reply requested</span> : null}
         {canDelete ? (
           <button type="button" className="msg-icon msg-icon--danger" onClick={() => onDelete(m)} aria-label="Delete message" title="Delete message">
@@ -194,6 +196,8 @@ export default function MessagesPage() {
   const [params, setParams] = useSearchParams();
   const selected = params.get("business");
   const focusId = params.get("message");
+  const { key: arrival } = useLocation();
+  const readOnOpen = useReadOnOpen();
   const [pending, setPending] = useState(null);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -255,9 +259,15 @@ export default function MessagesPage() {
   useEffect(() => { api.ackMessagesDelivered().then(refresh).catch(() => {}); }, [shown.length, data.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const unreadHere = current?.unread ?? 0;
   useEffect(() => {
-    if (current && unreadHere) api.markMessagesRead({ businessId: current.id }).then(refresh).catch(() => {});
-  }, [current?.id, unreadHere]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (readOnOpen && current && unreadHere) api.markMessagesRead({ businessId: current.id }).then(refresh).catch(() => {});
+  }, [readOnOpen, current?.id, unreadHere]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!focusId) streamEnd.current?.scrollIntoView({ block: "end" }); }, [current?.id, data.length, focusId]);
+
+  const markRead = useMutation({
+    mutationFn: (what) => api.markMessagesRead(what),
+    onSuccess: refresh,
+    onError: (failure) => toast.push({ message: failure.message, tone: "error" }),
+  });
 
   const send = useMutation({
     mutationFn: (input) => api.sendMessage(input),
@@ -306,6 +316,10 @@ export default function MessagesPage() {
         </header>
         <div className="msg-list__tools">
           <input type="search" className="msg-list__search" value={search} placeholder="Search name, seller ID or text" aria-label="Search conversations" onChange={(event) => setSearch(event.target.value)} />
+          <label className="msg-list__auto">
+            <input type="checkbox" checked={readOnOpen} onChange={(event) => setReadOnOpen(event.target.checked)} />
+            Mark as read when I open a message
+          </label>
           <Tabs tabs={CONVERSATION_FILTERS} value={filter} onChange={setFilter} counts={counts} label="Filter conversations" idPrefix="msg" />
         </div>
         <div className="msg-list__scroll" id="msg-panel" role="tabpanel" aria-labelledby={`msg-tab-${filter}`}>
@@ -360,6 +374,9 @@ export default function MessagesPage() {
                 <h2 className="heading-sm">{current.name}</h2>
                 <span className="muted">{current.sellerId}</span>
               </div>
+              {current.unread ? (
+                <Button size="sm" className="msg-thread__read" disabled={markRead.isPending} onClick={() => markRead.mutate({ businessId: current.id })}>Mark all read</Button>
+              ) : null}
               {canSend && current.messages.length ? (
                 <Button size="sm" className="msg-thread__resolve" disabled={resolve.isPending} onClick={() => resolve.mutate({ businessId: current.id, resolved: !isResolved })}>
                   {isResolved ? "Reopen" : "Mark resolved"}
@@ -376,7 +393,7 @@ export default function MessagesPage() {
               {flow.map((t) => (
                 <article key={t.id} className="msg-topic" data-testid="thread">
                   <h3 className="msg-topic__title heading-flow">{t.subject}</h3>
-                  <ul className="msg-bubbles">{t.messages.map((m) => <Bubble key={m.id} m={m} canDelete={canDelete} onDelete={askMessage} focused={m.id === focusId} />)}</ul>
+                  <ul className="msg-bubbles">{t.messages.map((m) => <Bubble key={m.id} m={m} canDelete={canDelete} onDelete={askMessage} focused={m.id === focusId} arrival={arrival} onRead={(msg) => markRead.mutate({ ids: [msg.id] })} />)}</ul>
                 </article>
               ))}
               <div ref={streamEnd} />

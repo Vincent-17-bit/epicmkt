@@ -34,6 +34,7 @@ export default function SupportTab() {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} aria-label="Support contacts">
+      <p className="muted">A blank phone, WhatsApp or email does not hide it on the public site: the site then shows the one set in its deployment settings.</p>
       <div className="settings-grid">
         <div className="setting-group"><label htmlFor="sup-phone">Phone</label><input id="sup-phone" inputMode="tel" placeholder="+254700000000" value={form.phone} onChange={set("phone")} /><span className="muted">International format: + and the country code.</span></div>
         <div className="setting-group"><label htmlFor="sup-wa">WhatsApp</label><input id="sup-wa" inputMode="tel" placeholder="+254700000000" value={form.whatsapp} onChange={set("whatsapp")} /></div>

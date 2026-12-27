@@ -50,3 +50,10 @@ test("a note opens the exact business or application when the row names one, els
   assert.equal(describeActivity({ kind: "listing_paused", business_name: "Shop A", data: {} }).to, "/admin/businesses");
   assert.equal(describeActivity({ kind: "application_submitted", business_name: "X", data: { application_id: "a5" } }).to, "/admin/applications/a5");
 });
+
+test("a note about a seller opens that seller, and a failed message or unassigned payment has somewhere to go", () => {
+  assert.equal(describeActivity({ kind: "change_request", business_id: "b1", data: {} }).to, "/admin/businesses/b1");
+  assert.equal(describeActivity({ kind: "message_failed", business_id: "b2", data: {} }).to, "/admin/businesses/b2");
+  assert.equal(describeActivity({ kind: "message_failed", data: {} }).to, "/admin/broadcasts");
+  assert.equal(describeActivity({ kind: "payment_received", data: {} }).to, "/admin/payments");
+});

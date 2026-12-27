@@ -610,7 +610,7 @@ export async function globalSearch(query) {
 export async function getNotifications({ limit = 20, unreadOnly = false } = {}) {
   let query = client()
     .from("admin_notifications")
-    .select("id, kind, data, read_at, created_at, business:businesses(name)")
+    .select("id, kind, data, read_at, created_at, business_id, business:businesses(name)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (unreadOnly) query = query.is("read_at", null);
@@ -619,6 +619,7 @@ export async function getNotifications({ limit = 20, unreadOnly = false } = {}) 
     id: row.id,
     at: row.created_at,
     kind: row.kind,
+    business_id: row.business_id ?? null,
     business_name: row.business?.name ?? row.data?.business_name ?? null,
     data: row.data ?? {},
     read: Boolean(row.read_at),

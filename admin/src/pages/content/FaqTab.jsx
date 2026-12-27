@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowDown, faArrowUp, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/index.js";
 import Button from "../../components/Button.jsx";
@@ -56,14 +58,20 @@ export default function FaqTab({ config }) {
       {error ? <p role="alert" className="admin-login__error">{error}</p> : null}
       {list.isError ? <p role="alert">We could not load the questions.</p> : null}
       {rows.length === 0 && list.data ? <p className="muted">No questions in this language and region yet. The page shows the {config.defaultLocale} questions until you add some.</p> : null}
-      <ol aria-label="Questions">
+      <ol aria-label="Questions" className="content-list">
         {rows.map((r, i) => (
-          <li key={r.id}>
-            <strong>{r.question}</strong> <span className="muted">({r.group_title}){r.published ? "" : " · hidden"}</span>{" "}
-            <Button size="sm" onClick={() => move(i, -1)} disabled={i === 0 || run.isPending} aria-label={`Move up: ${r.question}`}>Up</Button>{" "}
-            <Button size="sm" onClick={() => move(i, 1)} disabled={i === rows.length - 1 || run.isPending} aria-label={`Move down: ${r.question}`}>Down</Button>{" "}
-            <Button size="sm" onClick={() => edit(r)} aria-label={`Edit: ${r.question}`}>Edit</Button>{" "}
-            <Button size="sm" onClick={() => guarded("Question deleted.", (why) => api.deleteSiteFaq({ id: r.id, reason: why }))} disabled={run.isPending} aria-label={`Delete: ${r.question}`}>Delete</Button>
+          <li key={r.id} className="content-list__row">
+            <div className="content-list__text">
+              <strong>{r.question}</strong>
+              <span className="content-list__answer">{r.answer}</span>
+              <span className="content-list__meta">{r.group_title}{r.published ? "" : " · hidden"}</span>
+            </div>
+            <div className="content-list__actions">
+              <Button size="sm" onClick={() => move(i, -1)} disabled={i === 0 || run.isPending} aria-label={`Move up: ${r.question}`} title="Move up"><FontAwesomeIcon icon={faArrowUp} /></Button>
+              <Button size="sm" onClick={() => move(i, 1)} disabled={i === rows.length - 1 || run.isPending} aria-label={`Move down: ${r.question}`} title="Move down"><FontAwesomeIcon icon={faArrowDown} /></Button>
+              <Button size="sm" onClick={() => edit(r)} aria-label={`Edit: ${r.question}`} title="Edit"><FontAwesomeIcon icon={faPen} /></Button>
+              <Button size="sm" onClick={() => guarded("Question deleted.", (why) => api.deleteSiteFaq({ id: r.id, reason: why }))} disabled={run.isPending} aria-label={`Delete: ${r.question}`} title="Delete"><FontAwesomeIcon icon={faTrash} /></Button>
+            </div>
           </li>
         ))}
       </ol>

@@ -23,8 +23,23 @@
   display: grid;
   grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
   gap: var(--space-4);
-  height: calc(100dvh - 4.8rem);
-  min-height: 24rem;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 16rem;
+}
+
+/* The chat takes exactly the space left under the bar, tabs and notices, so only the messages scroll. */
+.admin-content:has(.msg-layout) {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-content:has(.msg-layout) > .msg-layout {
+  flex: 1 1 0; /* outranks the general rule that stops page blocks from shrinking */
+}
+
+.admin-content:has(.msg-layout) > :not(.msg-layout) {
+  flex: none;
 }
 
 .msg-list,
@@ -411,6 +426,9 @@
 
 .msg-bubble[data-focused="true"] { outline: 2px solid var(--primary-text); outline-offset: 2px; }
 
+.msg-read { padding: 0 var(--space-2); min-height: 1.75rem; border: 1px solid var(--primary); border-radius: var(--radius-pill); background: none; color: var(--primary-text); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); cursor: pointer; }
+.msg-list__auto { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-xs); cursor: pointer; }
+
 .msg-bubble__who {
   display: flex;
   flex-wrap: wrap;
@@ -654,3 +672,17 @@
   }
 }
 
+
+/* The thread header wraps instead of laying its buttons over the name. */
+.msg-thread__head { flex-wrap: wrap; row-gap: var(--space-2); }
+.msg-thread__head .msg-thread__who { flex: 1 1 8rem; }
+.msg-bubble__who .msg-icon--danger { margin-inline-start: auto; }
+
+/* Phones: an open chat gets the whole page; the notices are still there on the conversation list. */
+@media (max-width: 47.99rem) {
+  .admin-content:has(.msg-layout[data-view="thread"]) > :not(.msg-layout) { display: none; }
+}
+
+/* A long subject shortens in the "Sending to" list instead of pushing the composer off the screen. */
+.msg-composer, .msg-composer__top, .msg-composer__target { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.msg-composer__target select { flex: 1 1 0; min-width: 0; max-width: 100%; }

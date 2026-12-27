@@ -91,8 +91,6 @@
   cursor: pointer;
 }
 
-.admin-more { max-height: 75dvh; overflow-y: auto; }
-.admin-more__title { margin: var(--space-3) 0 var(--space-1); color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
 
 /* Long forms: each part opens and closes, and its heading says what is inside. */
 .fold { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }

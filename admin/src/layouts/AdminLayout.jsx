@@ -3,7 +3,7 @@ import { LogoMark } from "@epicmkt/ui";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAnglesLeft, faAnglesRight, faEllipsis, faRightFromBracket, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faAnglesLeft, faAnglesRight, faEllipsis, faRightFromBracket, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -246,22 +246,34 @@ export default function AdminLayout() {
 
       {moreOpen ? (
         <div className="admin-more" id="admin-more-menu" ref={moreRef} role="dialog" aria-modal="true" aria-label="More">
-          {moreSections.map((section) => (
-            <div key={section.label} className="admin-more__section">
-              <p className="admin-more__title">{section.label}</p>
-              <div className="admin-more__grid">
-                {section.pages.map((page) => {
-                  const text = badgeText(badges[page.to]);
-                  return (
-                    <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-more__item ${isActive ? "is-active" : ""}`}>
-                      <span>{page.label}</span>
-                      {text ? <b className="admin-more__badge">{text}</b> : null}
-                    </NavLink>
-                  );
-                })}
+          <div className="admin-more__head">
+            <p className="admin-more__heading">All pages</p>
+            <button type="button" className="admin-more__close" aria-label="Close" onClick={() => setMoreOpen(false)}>
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
+          </div>
+          <div className="admin-more__body">
+            {moreSections.map((section) => (
+              <div key={section.label} className="admin-more__section">
+                <p className="admin-more__title">{section.label}</p>
+                <div className="admin-more__grid">
+                  {section.pages.map((page) => {
+                    const text = badgeText(badges[page.to]);
+                    return (
+                      <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-more__item ${isActive ? "is-active" : ""}`}>
+                        <span className="admin-more__icon" aria-hidden="true">
+                          <FontAwesomeIcon icon={page.tileIcon} />
+                          {text ? <b className="admin-more__badge">{text}</b> : null}
+                        </span>
+                        <span>{page.label}</span>
+                        {text ? <span className="sr-only">{text} {page.hint}</span> : null}
+                      </NavLink>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
           <div className="admin-more__foot">
             <ThemeToggle variant="menu" />
             <Link to="/admin/account" className="admin-more__item">

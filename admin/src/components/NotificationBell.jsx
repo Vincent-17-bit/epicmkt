@@ -9,6 +9,7 @@ import { describeActivity } from "../lib/activity.js";
 import { describeError } from "../lib/systemStatus.js";
 import { badgeText } from "../lib/counts.js";
 import { bellMessages } from "../lib/bellMessages.js";
+import { getReadOnOpen } from "../lib/readOnOpen.js";
 import { timeAgo } from "../lib/time.js";
 
 const COUNT_KEY = ["admin-notifications", "unread"];
@@ -107,7 +108,7 @@ export default function NotificationBell() {
   }, [pathname, list.data]);
 
   const openMessage = (item) => {
-    markMessages.mutate([item.id]);
+    if (getReadOnOpen()) markMessages.mutate([item.id]);
     setOpen(false);
     navigate(item.to);
     buttonRef.current?.focus({ preventScroll: true });

@@ -12,11 +12,16 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the admin currency chip", () => {
-  const pick = (value) => fireEvent.change(screen.getByRole("combobox", { name: "Show amounts in" }), { target: { value } });
+  const button = () => screen.getByRole("button", { name: /Show amounts in/ });
+  const LABEL = { own: "As each shop saved it", KES: "Kenya shillings (KES)", USD: "US dollars (USD)" };
+  const pick = (value) => {
+    fireEvent.click(button());
+    fireEvent.click(screen.getByRole("menuitemradio", { name: LABEL[value] }));
+  };
 
   it("starts in each shop's currency, reads everything in dollars on request, and remembers it", () => {
     render(<><CurrencyChip /><ConvertedNote /></>);
-    expect(screen.getByRole("combobox", { name: "Show amounts in" }).value).toBe("own");
+    expect(button().getAttribute("aria-label")).toBe("Show amounts in");
     expect(screen.queryByTestId("converted-note")).toBeNull();
     pick("USD");
     expect(getAdminView()).toBe("USD");
@@ -41,7 +46,7 @@ describe("the admin currency chip", () => {
     pick("USD");
     expect(answer).toHaveBeenCalled();
     expect(getAdminView()).toBe("own");
-    expect(screen.getByRole("combobox", { name: "Show amounts in" }).value).toBe("own");
+    expect(button().getAttribute("aria-label")).toBe("Show amounts in");
   });
 
   it("takes today's rate and keeps the old one when the lookup fails", async () => {

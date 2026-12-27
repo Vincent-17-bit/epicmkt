@@ -52,6 +52,10 @@ export function describeActivity(row) {
       return { text: `${biz} paused their listing`, to: toBusiness(row, data) };
     case "listing_resumed":
       return { text: `${biz} resumed their listing`, to: toBusiness(row, data) };
+    case "payment_received":
+      return { text: "A payment arrived and needs assigning", to: "/admin/payments" };
+    case "message_failed":
+      return { text: `A message to ${biz === "A business" ? "a seller" : biz} failed to send`, to: toBusiness(row, data, "/admin/broadcasts") };
     case "lifecycle_daily":
     case "lifecycle.daily":
       return { text: "Daily renewal check ran", to: null };

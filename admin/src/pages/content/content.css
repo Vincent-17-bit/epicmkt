@@ -1,0 +1,8 @@
+.content-list { display: flex; flex-direction: column; margin: var(--space-3) 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); list-style: none; }
+.content-list__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); }
+.content-list__row + .content-list__row { border-top: 1px solid var(--border); }
+.content-list__text { display: flex; flex: 1 1 14rem; flex-direction: column; min-width: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); overflow-wrap: anywhere; }
+.content-list__answer { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text-muted); }
+.content-list__meta { color: var(--text-muted); font-size: var(--fs-xs); }
+.content-list__actions { display: flex; gap: var(--space-1); }
+.content-list__actions button { min-width: 2.5rem; }
