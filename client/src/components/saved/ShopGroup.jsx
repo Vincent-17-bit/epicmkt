@@ -16,8 +16,6 @@ import { t } from "../../i18n/index.js";
 import { external } from "../item/links.js";
 import { fill, groupDelivery, sendable } from "./model.js";
 import SavedLine from "./SavedLine.jsx";
-import SendSheet from "../share/SendSheet.jsx";
-import { pictureMode } from "../../lib/orderCard.js";
 import { useSaveActions } from "./useSave.js";
 import styles from "./ShopGroup.module.css";
 
@@ -56,10 +54,9 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const km = exact && hasPin ? distanceKm(exact, { lat, lng }) : null;
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
-  const whatsapp = shop?.whatsapp;
+  const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
   const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
-  const [picture, setPicture] = useState(false);
 
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
@@ -120,24 +117,6 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         </button>
       )}
 
-      {picture && (
-        <SendSheet
-          shop={group.name}
-          whatsapp={whatsapp}
-          greeting={`Hi ${group.name}, I'd like to ${lines.every((l) => l.service) ? "book" : "order"}:`}
-          total={group.priced > 0 ? formatKes(group.subtotal) : ""}
-          rows={lines.map((l) => ({
-            name: l.name,
-            image: l.image ? resizedUrl(l.image, 480) : null,
-            specs: l.specs?.length ? l.specs : l.optionLabel ? [{ label: "Option", value: l.optionLabel }] : [],
-            amount: l.mode === "measure" ? `${l.qty} ${l.unitLabel ?? ""}` : `Qty ${l.qty}`,
-            price: l.total !== null ? formatKes(l.total) : "Ask price"
-          }))}
-          onSent={onSend}
-          onClose={() => setPicture(false)}
-        />
-      )}
-
       <footer className={styles.foot}>
         <DeliveryBox delivery={delivery} />
         <ShipBox shop={shop} items={group.lines.filter((l) => l.status !== "unavailable")} />
@@ -164,11 +143,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             </a>
           )}
           {href ? (
-            <a href={href} {...external} className={styles.send} onClick={(e) => {
-              if (!pictureMode()) return onSend();
-              e.preventDefault();
-              setPicture(true);
-            }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
+            <a href={href} {...external} className={styles.send} onClick={onSend} data-testid="saved-send" aria-label={t("saved.sendLong")}>
               <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
               <span>{t("saved.send")}</span>
             </a>

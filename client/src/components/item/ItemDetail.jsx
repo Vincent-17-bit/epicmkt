@@ -239,14 +239,10 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
 
   // When the visit came from a search result, searchId, q and position ride along (lib/searchContext.js); otherwise nothing is added.
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...contactContext(itemId), ...extra }); };
-  // "order", "ask" or "share": the send screen, with the chosen option's photo and specs. No link goes with it.
-  const [sending, setSending] = useState(null);
-  const onChat = (placement) => (event) => {
+  // Order and Chat are plain links: the tap opens WhatsApp on the shop's own number. Share opens the picture screen.
+  const [sending, setSending] = useState(false);
+  const onChat = (placement) => () => {
     if (preview) return;
-    if (current && pictureMode()) {
-      event?.preventDefault();
-      setSending(placement.startsWith("order") ? "order" : "ask");
-    }
     logContactEvent({ businessId: business.id, itemId, type: "whatsapp" });
     track("chat_seller_click", { placement, variantId: variant?.id ?? null, flash: Boolean(current?.flash), ...(order ? { quantity: order.qty } : {}) });
   };
@@ -254,28 +250,14 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const onCall = () => { if (!preview) logContactEvent({ businessId: business.id, itemId, type: "call" }); };
 
   const shareUrl = `${typeof window === "undefined" ? "" : window.location.origin}${isPage ? `/b/${business.slug}/i/${encodeURIComponent(itemId)}` : `/b/${business.slug}?item=${encodeURIComponent(itemId)}`}`;
-  const sendRow = () => {
+  const shareRow = () => {
     const photo = optionImageUrl(current, variantParam) || coverUrl(current);
-    const ordering = sending === "order" && orderReady && Number.isFinite(order.total);
     const unit = order && Number.isFinite(order.unit) ? order.unit : (variant ?? current.pricing)?.salePrice;
-    return {
-      name: current.name,
-      image: photo ? resizedUrl(photo, 480) : null,
-      specs: madeToMeasure && sending !== "share" ? [{ label: "Made to measure", value: madeToMeasure.message }] : choiceLines(option, variant),
-      amount: ordering ? (order.measure ? `${order.qty} ${order.unitLabel ?? ""}` : `Qty ${order.qty}`) : "",
-      price: ordering ? formatKes(order.total) : Number.isFinite(unit) ? formatKes(unit) : ""
-    };
-  };
-  const sendGreeting = () => {
-    const name = seller?.name ?? business.name;
-    if (sending === "share") return "";
-    if (sending === "order") return `Hi ${name}, I'd like to ${current.kind === "service" ? "book" : "order"}:`;
-    // A seller's own saved greeting is still what a question opens with.
-    return business.shopSettings?.whatsappGreeting ? message : `Hi ${name}, I'd like to ask about:`;
+    return { name: current.name, image: photo ? resizedUrl(photo, 480) : null, specs: choiceLines(option, variant), amount: "", price: Number.isFinite(unit) ? formatKes(unit) : "" };
   };
   const onShare = () => {
     if (preview) return;
-    if (current && pictureMode()) setSending("share");
+    if (current && pictureMode()) setSending(true);
     else setSharing(true);
   };
 
@@ -344,16 +326,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
         <StickyNav ctx={ctx} />
       </section>
       <ShareSheet open={sharing} onClose={() => setSharing(false)} url={itemLink || shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} />
-      {sending && current && (
-        <SendSheet
-          heading={sending === "share" ? "Share" : sending === "ask" ? "Ask the seller" : "Send your order"}
-          shop={seller?.name ?? business.name}
-          whatsapp={sending === "share" ? "" : reach}
-          greeting={sendGreeting()}
-          rows={[sendRow()]}
-          onClose={() => setSending(null)}
-        />
-      )}
+      {sending && current && <SendSheet heading="Share" shop={seller?.name ?? business.name} rows={[shareRow()]} onClose={() => setSending(false)} />}
     </div>
   );
 }
