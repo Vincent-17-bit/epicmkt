@@ -6,7 +6,7 @@ import styles from "./SendSheet.module.css";
 
 // Shows the order picture before it goes. A phone shares the picture itself (the buyer picks the shop's chat); a computer copies it and opens
 // the shop's chat to paste into. The text-only link is always there.
-export default function SendSheet({ shop, rows, total, caption, whatsapp, textHref, onSent, onClose }) {
+export default function SendSheet({ shop, rows, total, caption, whatsapp, textHref, onSent, onClose, heading = "Send your order", subtitle, choose, textLabel = "Send text only" }) {
   const ref = useRef(null);
   const [mode] = useState(pictureMode);
   const [files, setFiles] = useState(null);
@@ -18,7 +18,7 @@ export default function SendSheet({ shop, rows, total, caption, whatsapp, textHr
     let live = true;
     let made = [];
     // Drawn as soon as the sheet opens: share() must run straight from the tap.
-    drawOrderCards({ shop, rows, total, ...(mode === "copy" ? { perPage: Infinity } : {}) })
+    drawOrderCards({ shop, rows, total, subtitle, ...(mode === "copy" ? { perPage: Infinity } : {}) })
       .then((out) => {
         if (!live) return;
         made = out.map((f) => URL.createObjectURL(f));
@@ -50,9 +50,9 @@ export default function SendSheet({ shop, rows, total, caption, whatsapp, textHr
   };
 
   return createPortal(
-    <dialog ref={ref} className={styles.sheet} aria-label="Send your order" onClose={onClose} onKeyDown={(e) => e.stopPropagation()}>
+    <dialog ref={ref} className={styles.sheet} aria-label={heading} onClose={onClose} onKeyDown={(e) => e.stopPropagation()}>
       <div className={styles.head}>
-        <h2>Send your order</h2>
+        <h2>{heading}</h2>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Close">×</button>
       </div>
       <div className={styles.preview}>
@@ -62,14 +62,14 @@ export default function SendSheet({ shop, rows, total, caption, whatsapp, textHr
       {mode === "share" ? (
         <>
           <button type="button" className={styles.send} disabled={!files} onClick={share}>Send with photos</button>
-          <p className={styles.hint}>Then choose WhatsApp and {shop}.</p>
+          <p className={styles.hint}>{choose ?? `Then choose WhatsApp and ${shop}.`}</p>
         </>
-      ) : files && whatsapp ? (
-        <a className={styles.send} href={whatsappLink(whatsapp, caption)} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open chat</a>
+      ) : !mode ? null : files ? (
+        <a className={styles.send} href={whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open chat</a>
       ) : (
         <button type="button" className={styles.send} disabled>Copy picture and open chat</button>
       )}
-      <a className={styles.text} href={textHref} target="_blank" rel="noopener noreferrer" onClick={() => { onSent?.(); onClose(); }}>Send text only</a>
+      <a className={styles.text} href={textHref} target="_blank" rel="noopener noreferrer" onClick={() => { onSent?.(); onClose(); }}>{textLabel}</a>
     </dialog>,
     document.body
   );

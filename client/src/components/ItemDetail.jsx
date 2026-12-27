@@ -240,6 +240,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   // When the visit came from a search result, searchId, q and position ride along (lib/searchContext.js); otherwise nothing is added.
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...contactContext(itemId), ...extra }); };
   const [picture, setPicture] = useState(false);
+  const [sharePicture, setSharePicture] = useState(false);
   const onChat = (placement) => (event) => {
     if (preview) return;
     // An order opens the picture sheet where the device can send one; elsewhere the link works as before.
@@ -333,7 +334,21 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
 
         <StickyNav ctx={ctx} />
       </section>
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} onPicture={current && pictureMode() ? () => { setSharing(false); setSharePicture(true); } : undefined} />
+      {sharePicture && current && (
+        <SendSheet
+          heading="Share this item"
+          shop={seller?.name ?? business.name}
+          subtitle="See it on EpicMKT"
+          choose="Then choose who to share it with."
+          textLabel="Share the link only"
+          textHref={`https://wa.me/?text=${encodeURIComponent(`${current.name} on EpicMKT\n${itemLink || shareUrl}`)}`}
+          caption={`${current.name} on EpicMKT\n${itemLink || shareUrl}`}
+          total=""
+          rows={[{ name: current.name, image: optionImageUrl(current, variantParam) || coverUrl(current), specs: choiceLines(option, variant), amount: "", price: order && Number.isFinite(order.unit) ? formatKes(order.unit) : "" }]}
+          onClose={() => setSharePicture(false)}
+        />
+      )}
       {sheet}
     </div>
   );
