@@ -36,11 +36,15 @@ describe("ItemSeason", () => {
   });
 
   it("shows the shop's dates in words and drops them for the whole season", () => {
+    // Fixed day: the wording changes once the window below is in the past.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T09:00:00+03:00"));
     const onChange = vi.fn();
     render(<ItemSeason season={season} value={{ ...on, from: "2026-12-20", until: "2026-12-26" }} onChange={onChange} />);
     expect(screen.getByText(/Buyers see it from 20 Dec 2026 to 26 Dec 2026, then it drops by itself/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /The whole season/ }));
     expect(onChange).toHaveBeenCalledWith({ ...on, from: "", until: "" });
+    vi.useRealTimers();
   });
 
   it("flags a window that is out of order", () => {
