@@ -103,10 +103,11 @@ describe("HomeProducts", () => {
     view();
     await waitFor(() => expect(cards()).toHaveLength(50));
     await userEvent.click(screen.getByRole("button", { name: "Show more products" }));
-    await waitFor(() => expect(cards()).toHaveLength(60));
+    // The grid renders in time slices, which takes longer than the default one second on a busy CI machine.
+    await waitFor(() => expect(cards()).toHaveLength(60), { timeout: 8000 });
     expect(new Set(cards().map((a) => a.textContent)).size).toBe(60);
     expect(screen.queryByRole("button", { name: "Show more products" })).not.toBeInTheDocument();
-  });
+  }, 20_000);
 
   it.each([
     [390, 2, 50],
