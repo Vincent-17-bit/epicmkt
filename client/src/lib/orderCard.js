@@ -1,9 +1,9 @@
 // The order as a picture: each product's photo (the chosen option's own, else the item's first) small on the left, its specs on the right.
 // Sent as a real image, so the message needs no link. Drawn from the lines' own data, so any new kind of product works without changes here.
 const W = 1080;
-const PAD = 48;
-const THUMB = 232;
-const X = PAD + THUMB + 36;
+const PAD = 40;
+const THUMB = 164;
+const X = PAD + THUMB + 28;
 const PER_PAGE = 6;
 const INK = "#17211e";
 const SOFT = "#66736f";
@@ -64,16 +64,16 @@ const box = (c, x, y, w, h, r) => {
 
 // One row's text, measured before drawing so the row is as tall as its specs need.
 function layout(c, row) {
-  c.font = font(38, 700);
+  c.font = font(34, 700);
   const name = wrap(row.name, W - X - PAD, 2, (s) => c.measureText(s).width);
-  c.font = font(30);
+  c.font = font(28);
   const specs = (row.specs ?? []).slice(0, 6).map((s) => ({ label: `${s.label}  `, value: s.value }));
-  return { name, specs, height: Math.max(THUMB, name.length * 46 + specs.length * 42 + 68) + 56 };
+  return { name, specs, height: Math.max(THUMB, name.length * 40 + specs.length * 36 + 56) + 40 };
 }
 
 function drawRow(c, row, at, image, y) {
-  const top = y + 28;
-  box(c, PAD, top, THUMB, THUMB, 24);
+  const top = y + 20;
+  box(c, PAD, top, THUMB, THUMB, 18);
   c.fillStyle = "#f2f4f3";
   c.fill();
   if (image) {
@@ -89,33 +89,33 @@ function drawRow(c, row, at, image, y) {
     c.restore();
   } else {
     c.fillStyle = SOFT;
-    c.font = font(96, 700);
+    c.font = font(68, 700);
     c.textAlign = "center";
-    c.fillText(String(row.name).slice(0, 1).toUpperCase(), PAD + THUMB / 2, top + THUMB / 2 + 34);
+    c.fillText(String(row.name).slice(0, 1).toUpperCase(), PAD + THUMB / 2, top + THUMB / 2 + 24);
     c.textAlign = "left";
   }
-  let line = top + 36;
+  let line = top + 32;
   c.fillStyle = INK;
-  c.font = font(38, 700);
+  c.font = font(34, 700);
   for (const text of at.name) {
     c.fillText(text, X, line);
-    line += 46;
+    line += 40;
   }
   for (const spec of at.specs) {
-    c.font = font(30);
+    c.font = font(28);
     c.fillStyle = SOFT;
     c.fillText(spec.label, X, line + 2);
     const used = c.measureText(spec.label).width;
-    c.font = font(30, 600);
+    c.font = font(28, 600);
     c.fillStyle = INK;
     c.fillText(wrap(spec.value, W - X - PAD - used, 1, (s) => c.measureText(s).width)[0] ?? "", X + used, line + 2);
-    line += 42;
+    line += 36;
   }
   const foot = Math.max(top + THUMB - 4, line + 30);
-  c.font = font(30);
+  c.font = font(28);
   c.fillStyle = SOFT;
   c.fillText(row.amount ?? "", X, foot);
-  c.font = font(38, 700);
+  c.font = font(34, 700);
   c.fillStyle = BRAND;
   c.textAlign = "right";
   c.fillText(row.price ?? "", W - PAD, foot);

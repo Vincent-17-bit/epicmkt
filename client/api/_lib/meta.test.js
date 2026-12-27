@@ -139,7 +139,7 @@ describe("injectHead", () => {
     expect(out).not.toContain("old title");
     expect(out.match(/property="og:title"/g)).toHaveLength(1);
     expect(out.match(/name="twitter:card"/g)).toHaveLength(1);
-    expect(out).toContain('name="twitter:card" content="summary_large_image"');
+    expect(out).toContain('name="twitter:card" content="summary"');
   });
   it("adds a canonical link, the image and JSON-LD inside the head", () => {
     const head = out.slice(0, out.indexOf("</head>"));
@@ -225,10 +225,10 @@ describe("pictures stored in Cloudinary", () => {
   const photo = `${BID}/20000000-0000-0000-0000-0000000000c1/30000000-0000-0000-0000-0000000000d1`;
   const shop = { ...business, cover_path: `${BID}/profile/cover-30000000-0000-0000-0000-0000000000d2`, logo_path: `${BID}/profile/logo-30000000-0000-0000-0000-0000000000d3` };
 
-  it("uses a 1200 px Cloudinary url for the link preview image", () => {
+  it("uses a small preview thumbnail and keeps the 1200 px picture for search", () => {
     const meta = buildMeta({ origin, supabaseUrl, cloudName, business: shop, item: { ...item, image_paths: [photo] } });
-    expect(meta.image).toBe(`https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:good,c_limit,w_1200/${photo}`);
-    expect(meta.jsonLd.image).toEqual([meta.image]);
+    expect(meta.image).toBe(`https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:eco,c_limit,w_240/${photo}`);
+    expect(meta.jsonLd.image).toEqual([`https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:good,c_limit,w_1200/${photo}`]);
   });
 
   it("uses the shop cover, then the logo, for a store page", () => {

@@ -1,7 +1,7 @@
 // Pure helpers for link previews and the sitemap. No network, no framework: the edge handlers in ../preview.js and
 // ../sitemap.js do the fetching and call these. Kept apart so they can be unit tested.
 
-import { imageUrl } from "../../../shared/src/seller/images.js";
+import { imageUrl, resizeImageUrl } from "../../../shared/src/seller/images.js";
 import { focusMediaId } from "../../../shared/src/options/optionPhotos.js";
 import { choiceFromParam, choiceLabel } from "../../../shared/src/options/selection.js";
 import { variantForChoice } from "../../../shared/src/options/dependent.js";
@@ -35,6 +35,8 @@ export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-US")}`;
 
 // Link previews (WhatsApp, Facebook, Google) show a picture of roughly this width, so ask Cloudinary for exactly that instead of the 4K master.
 const PREVIEW_WIDTH = 1200;
+// An item's link asks for a small picture, which WhatsApp draws as a thumbnail beside the name instead of a large banner.
+const THUMB_WIDTH = 240;
 
 // A stored picture as an absolute url: Cloudinary for new pictures, the Supabase bucket for older ones (see shared/src/seller/images.js).
 export function mediaUrl(supabaseUrl, path, cloudName) {
@@ -122,7 +124,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
           }
         : {})
     };
-    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image, imageAlt: named, type: "product", jsonLd, noindex: false };
+    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image: resizeImageUrl(image, THUMB_WIDTH), compact: true, imageAlt: named, type: "product", jsonLd, noindex: false };
   }
 
   const canonical = `${origin}/b/${business.slug}`;
@@ -174,7 +176,7 @@ export function headTags(meta) {
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,
     `<meta property="og:locale" content="en_US" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:card" content="${meta.compact ? "summary" : "summary_large_image"}" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
     `<meta name="twitter:image" content="${esc(meta.image)}" />`
