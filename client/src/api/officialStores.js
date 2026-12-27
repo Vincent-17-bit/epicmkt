@@ -2,11 +2,27 @@
 // The list is small and changes rarely, so it is read once for the whole site and kept for a few minutes. If the read fails (for example
 // the database has not had migration 0222 yet) the list is empty: no card gets the label, and nothing else changes.
 import { supabase } from "./applications/lazySupabase.js";
+import { whenIdle } from "../lib/idle.js";
 
 const TTL_MS = 5 * 60 * 1000;
+const KEY = "epic-official-stores";
 
 export const brandKey = (brand) => String(brand ?? "").trim().toLowerCase();
 const empty = () => ({ all: new Set(), brands: new Map() });
+
+const stored = () => {
+  try {
+    const rows = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+};
+const remember = (rows) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(rows));
+  } catch {}
+};
 
 let official = empty();
 let loadedAt = 0;
@@ -32,10 +48,14 @@ export const isOfficialItem = (list, shopId, brand) => {
   return key !== "" && Boolean(list.brands.get(shopId)?.has(key));
 };
 
+export const peekOfficialStores = () => officialFrom(stored());
+
 const load = async () => {
   try {
+    await whenIdle();
     const { data, error } = await supabase.from("official_stores").select("business_id,brand").limit(5000);
     official = error ? empty() : officialFrom(data);
+    if (!error) remember(data);
   } catch {
     official = empty();
   }

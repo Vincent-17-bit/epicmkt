@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { site } from "../lib/site.js";
 import { isLive } from "./flash/mode.js";
+import { whenIdle } from "../lib/idle.js";
 
 const FIELDS = ["phone", "whatsapp", "email"];
 const fallback = () => ({ phone: site.phone, whatsapp: site.whatsapp, email: site.email });
@@ -9,7 +10,8 @@ const fallback = () => ({ phone: site.phone, whatsapp: site.whatsapp, email: sit
 export async function getSupportConfig() {
   if (!isLive()) return null;
   try {
-    const { supabase } = await import("./applications/supabaseClient");
+    await whenIdle();
+    const { supabase } = await import("./applications/readClient.js");
     const { data, error } = await supabase.from("site_config").select("value").eq("key", "support").maybeSingle();
     return error || !data?.value || typeof data.value !== "object" ? null : data.value;
   } catch {
