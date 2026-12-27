@@ -2,7 +2,7 @@
 // the list. Live: the read-only function public_saved_items (migration 0160); a database without it gets the same answer from public_items
 // in chunks of 100. The shape matches items.getDetail (the shape the item page prices from), so lineFor gives the same number everywhere.
 import { flashPrice, variantPricing } from "@epicmkt/shared";
-import { supabase } from "../applications/supabaseClient";
+import { supabase } from "../applications/lazySupabase.js";
 import { cardOfBusiness, flashParts, pricingOf } from "../flash/shape.js";
 import { withTiers } from "../flash/tiers.js";
 import { chipsForShops } from "../offers/live.js";

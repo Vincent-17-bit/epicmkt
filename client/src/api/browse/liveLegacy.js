@@ -5,7 +5,7 @@
 import { inKes } from "@epicmkt/shared";
 import { NotFoundError } from "@epicmkt/backend";
 import { store } from "@epicmkt/backend/store";
-import { supabase } from "../applications/supabaseClient";
+import { supabase } from "../applications/lazySupabase.js";
 import { mediaUrl } from "../flash/shape.js";
 import { anyUsdShop, usdReady } from "../shopCurrency.js";
 import * as engine from "./engine.js";

@@ -1,4 +1,4 @@
-import { supabase } from "./applications/supabaseClient";
+import { supabase } from "./applications/lazySupabase.js";
 import { EVENT_TYPES } from "@epicmkt/shared";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

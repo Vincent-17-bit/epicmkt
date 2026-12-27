@@ -1,4 +1,4 @@
-import { supabase } from "../applications/supabaseClient";
+import { supabase } from "../applications/lazySupabase.js";
 
 // Both functions are public reads that fall back: requested language and region -> default language -> nothing (null).
 export async function getLegalDoc({ key, locale = "", region = "" }) {
