@@ -513,6 +513,47 @@ export async function getSimilarItems(itemId, { limit = 12, origin = null, seed:
   }));
 }
 
+export async function getItemsByIds(ids, { signal = null } = {}) {
+  await usdReady();
+  const wanted = [...new Set(ids)].filter(isLiveId).slice(0, 24);
+  if (!wanted.length) return [];
+  const read = (query) => (signal ? query.abortSignal(signal) : query);
+  const rows = (unwrap(await read(supabase.from("public_items").select(CARD_COLUMNS).in("id", wanted))) ?? []).filter(isListed);
+  if (!rows.length) return [];
+  const stores = new Map();
+  for (const b of unwrap(await read(supabase.from("public_businesses").select(SIMILAR_STORE_COLUMNS).in("id", [...new Set(rows.map((row) => row.business_id))]))) ?? []) stores.set(b.id, b);
+  const usable = rows.filter((row) => stores.has(row.business_id));
+  let live = { now: Date.now(), entries: [] };
+  let chips = new Map();
+  try {
+    live = await flashForItems(usable.map((row) => row.id));
+  } catch {}
+  try {
+    chips = await chipsForShops(usable.map((row) => row.business_id));
+  } catch {}
+  const sales = new Map(live.entries.map((entry) => [entry.item.id, entry]));
+  const lows = await tierFromFor(usable.map((row) => row.id));
+  const byId = new Map(
+    usable.map((row) => {
+      const business = stores.get(row.business_id);
+      const item = itemRow(row, business);
+      const entry = sales.get(row.id);
+      return [
+        row.id,
+        {
+          ...item,
+          pricing: cardPricing(item, entry),
+          ...tierFromOf(lows, row.id),
+          flash: entry ? flashParts(entry, live.now) : null,
+          offer: chips.get(row.id) ?? null,
+          business: cardBusinessOf(business, { featured: PLAN_FEATURES[business.plan_key]?.featured === true })
+        }
+      ];
+    })
+  );
+  return wanted.map((id) => byId.get(id)).filter(Boolean);
+}
+
 // "Goes well with this" (C19, items.getRelated): products that complete this one, from any shop (a soda or a juice with a pilau,
 // a regulator with a gas cylinder), never more of the same kind (that is Similar items). Most live items carry no product type,
 // so the item's NAME decides what it goes with (the shared complement map), and the candidates are fetched by the partner

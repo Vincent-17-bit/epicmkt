@@ -26,6 +26,7 @@ import styles from "./Home.module.css";
 const FeaturedStores = lazy(() => import("../components/home/FeaturedStores.jsx"));
 const RecentlyAdded = lazy(() => import("../components/home/RecentlyAdded.jsx"));
 const HomeProducts = lazy(() => import("../components/home/HomeProducts.jsx"));
+const RecentlyViewed = lazy(() => import("../components/home/RecentlyViewed.jsx"));
 const ListBusinessBanner = lazy(() => import("../components/home/ListBusinessBanner.jsx"));
 
 function CategorySkeleton() {
@@ -160,6 +161,12 @@ export default function Home() {
       <Deferred height="60rem">
         <HomeProducts />
       </Deferred>
+
+      <Container>
+        <Deferred height="0">
+          <RecentlyViewed />
+        </Deferred>
+      </Container>
 
       <section id="categories" className={styles.section} aria-labelledby="categories-title">
         <Container>

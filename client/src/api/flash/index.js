@@ -66,6 +66,17 @@ export const getStoreSelective = async (businessId, opts) => {
   return (await liveAdapter()).getStoreSelective(businessId, opts);
 };
 
+export const getItemsByIds = async (ids, opts) => {
+  try {
+    if (!isLive()) return [];
+    const live = await liveAdapter();
+    const rows = await live.getItemsByIds(ids, opts);
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+};
+
 // Similar items are a nicety: any failure, or an item that is not known, is simply an empty row. A real (live) item is
 // only ever matched against live data.
 export const getSimilarItems = async (itemId, opts) => {

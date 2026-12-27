@@ -24,6 +24,7 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import ItemLayout from "./ItemLayout.jsx";
 import { StoreMore } from "./Recommend.jsx";
+import { addViewed } from "../../lib/recentlyViewed.js";
 import { Gone, LoadFailed, Loading } from "./States.jsx";
 import StickyNav from "./StickyNav.jsx";
 import SectionNav from "./SectionNav.jsx";
@@ -179,6 +180,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
     viewed.current = current.id;
     logEvent("item_view", { businessId: business.id, itemId: current.id, kind: current.kind, flash: Boolean(current.flash), ...contactContext(current.id) });
     logContactEvent({ businessId: business.id, itemId: current.id, type: "view" });
+    addViewed(current.id);
   }, [current?.id]);
 
   useEffect(() => {
