@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { fulfilmentOf } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot, faPlaneDeparture, faTruckFast } from "@fortawesome/free-solid-svg-icons";
-import { cancelMeasure, queueMeasure, watchSize } from "../lib/measureBatch.js";
+import { watchSize } from "../lib/measureBatch.js";
 import styles from "./FulfilmentIcons.module.css";
 
 const ICONS = { delivery: faTruckFast, overseas: faPlaneDeparture, pickup: faLocationDot };
@@ -69,19 +69,17 @@ export default function FulfilmentIcons({ business, item, labels = FULFILMENT_LA
     const row = rowRef.current;
     const probe = probeRef.current;
     if (!row || !probe) return undefined;
-    const read = () => {
+    const measure = () => {
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const widths = [...probe.children].map((r) => [...r.children].map((pill) => pill.getBoundingClientRect().width));
-      return chooseLevels(widths.map(([icon, short, full]) => [icon, short, full]), row.clientWidth, gap);
+      const next = chooseLevels(widths.map(([icon, short, full]) => [icon, short, full]), row.clientWidth, gap);
+      setLevels((prev) => (prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
     };
-    const write = (next) => setLevels((prev) => (prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
-    const measure = () => queueMeasure(row, read, write);
-    measure();
-    const stop = watchSize(row, measure);
-    return () => {
-      cancelMeasure(row);
-      stop();
-    };
+    if (typeof ResizeObserver === "undefined") {
+      measure();
+      return undefined;
+    }
+    return watchSize(row, measure);
   }, [key, labels]);
 
   if (ways.length === 0) return null;

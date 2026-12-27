@@ -48,7 +48,7 @@ export default function Carousel({
   }, []);
 
   useEffect(() => {
-    measure();
+    if (typeof ResizeObserver === "undefined") measure();
     const track = trackRef.current;
     if (!track) return undefined;
     const stop = watchSize(track, measure);
