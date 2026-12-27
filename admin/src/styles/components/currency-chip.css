@@ -1,8 +1,9 @@
-.admin-currency { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); }
-.admin-currency select { min-height: 2rem; padding: 0 var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+/* The bar shows an icon and a caret; the native menu lies invisibly on top of them. */
+.admin-currency { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-width: 2.5rem; height: 2.25rem; padding: 0 var(--space-2); border-radius: var(--radius-sm); }
+.admin-currency:hover { background: var(--topbar-hover); }
+.admin-currency:focus-within { outline: 2px solid var(--topbar-text); outline-offset: 2px; }
+.admin-currency__code { font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.admin-currency__caret { font-size: var(--fs-xs); opacity: 0.7; }
+.admin-currency select { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
 .admin-currency-note { margin: 0 0 1rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-muted); font-size: var(--fs-xs); }
 .admin-currency-note button { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-weight: var(--fw-semibold); text-decoration: underline; cursor: pointer; }
-@media (max-width: 47.99rem) {
-  .admin-currency > svg { display: none; }
-  .admin-currency select { min-height: 2.5rem; max-width: 8.5rem; }
-}

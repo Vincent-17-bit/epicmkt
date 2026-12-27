@@ -256,10 +256,21 @@
 }
 
 @media (hover: none) {
+  /* Touch: the delete button is always there, in its own column so it never covers the time or the unread count.
+     The time drops under a long name instead of cutting it short. */
+  .msg-list__top {
+    flex-wrap: wrap;
+  }
+
+  .msg-list__item {
+    padding-inline-end: var(--space-10);
+  }
+
   .msg-list__delete {
     opacity: 1;
-    inset-block-start: auto;
-    inset-block-end: 0.4rem;
+    inset-block-start: calc(50% - 1.125rem);
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
   .msg-list__row:hover .msg-list__time,

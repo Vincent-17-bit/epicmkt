@@ -47,8 +47,7 @@
   padding: var(--space-2) var(--space-2) var(--space-1);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: var(--fw-semibold);
   color: var(--text-muted);
 }
 
@@ -56,15 +55,17 @@
 
 .admin-search__result {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-2) var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -72,8 +73,18 @@
 .admin-search__result.is-active,
 .admin-search__result:hover { background: var(--primary-tint); }
 
-.admin-search__title { font-weight: var(--fw-semibold); }
-.admin-search__subtitle { font-size: var(--fs-xs); line-height: var(--lh-xs); letter-spacing: var(--ls-xs); color: var(--text-muted); }
+.admin-search__icon { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); background: var(--primary-tint); color: var(--primary-text); font-size: var(--fs-xs); }
+.admin-search__text { display: flex; flex-direction: column; min-width: 0; line-height: var(--lh-xs); }
+.admin-search__title { overflow: hidden; font-weight: var(--fw-medium); white-space: nowrap; text-overflow: ellipsis; }
+.admin-search__title mark { background: none; color: var(--primary-text); font-weight: var(--fw-semibold); }
+.admin-search__subtitle { overflow: hidden; font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
+.admin-search__keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: var(--space-1) 0 0; padding: var(--space-2) var(--space-2) 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-xs); }
+.admin-search__keys kbd { padding: 0 var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; }
+.admin-search__keys kbd + kbd + * { margin-left: var(--space-1); }
+
+@media (hover: none) {
+  .admin-search__keys { display: none; }
+}
 
 /* Notifications bell */
 .admin-bell { position: relative; }
@@ -90,6 +101,7 @@
   border-radius: var(--radius-pill);
   background: var(--danger);
   color: var(--on-danger);
+  box-shadow: 0 0 0 2px var(--topbar-bg);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-xs);
@@ -128,6 +140,7 @@
   align-items: center;
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
 }
 
 .admin-bell__markall {
@@ -145,7 +158,7 @@
 
 .admin-bell__empty { padding: var(--space-4) var(--space-4); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-muted); overflow-wrap: anywhere; }
 
-.admin-bell__list { list-style: none; margin: 0; padding: var(--space-1); }
+.admin-bell__list { display: flex; flex-direction: column; gap: var(--space-1); list-style: none; margin: 0; padding: var(--space-1); }
 
 .admin-bell__item {
   display: flex;
@@ -174,7 +187,7 @@
 .admin-bell__read { flex: 0 0 var(--space-10); width: var(--space-10); height: var(--space-10); margin-top: var(--space-1); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--primary-text); cursor: pointer; }
 .admin-bell__read:hover { background: var(--primary-tint); }
 .admin-bell__read:disabled { opacity: 0.45; cursor: default; }
-.admin-bell__item.is-unread { font-weight: var(--fw-semibold); }
+.admin-bell__item.is-unread { background: var(--primary-tint); font-weight: var(--fw-semibold); }
 
 .admin-bell__dot {
   flex: 0 0 var(--space-2);
@@ -195,7 +208,7 @@
 .admin-bell__read:focus-visible,
 .admin-global-search__clear:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
 
-@media (max-width: 48rem) {
+@media (max-width: 47.99rem) {
   .admin-search { flex: 1 1 100%; }
   .admin-search__panel { width: 100%; }
 }

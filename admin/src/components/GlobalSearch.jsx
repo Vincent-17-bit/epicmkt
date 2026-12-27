@@ -3,11 +3,20 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMagnifyingGlass, faSpinner, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBoxOpen, faCircleQuestion, faCreditCard, faFileSignature, faMagnifyingGlass, faSpinner, faStore, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { api } from "../api/index.js";
 import { useDismiss } from "../hooks/useDismiss.js";
 import { MIN_QUERY, flatResults, moveActive, toResultGroups } from "../lib/globalSearch.js";
 import { describeError } from "../lib/systemStatus.js";
+
+const GROUP_ICON = { applications: faFileSignature, businesses: faStore, payments: faCreditCard, items: faBoxOpen, faqs: faCircleQuestion };
+
+/** The title with the typed words marked. */
+function Marked({ text, term }) {
+  const at = String(text).toLowerCase().indexOf(term.toLowerCase());
+  if (!term || at < 0) return text;
+  return <>{text.slice(0, at)}<mark>{text.slice(at, at + term.length)}</mark>{text.slice(at + term.length)}</>;
+}
 
 // The header search. Type 2 or more characters to search businesses, items, applications, payments and FAQs
 // together; arrow keys move, Enter opens, Escape closes. Press "/" or Ctrl+K anywhere to jump to it.
@@ -49,6 +58,10 @@ export default function GlobalSearch() {
   // A new search starts at the top; moving to another page closes the list.
   useEffect(() => setActive(-1), [term]);
   useEffect(() => close(), [pathname, close]);
+  // Arrow keys can move past the edge of the list: keep the chosen row in view.
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [active, listId]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -65,6 +78,7 @@ export default function GlobalSearch() {
 
   const go = (result) => {
     close();
+    inputRef.current?.blur(); // puts the phone keyboard away
     setText("");
     setTerm("");
     navigate(result.to);
@@ -152,12 +166,18 @@ export default function GlobalSearch() {
                   onMouseEnter={() => setActive(result.position)}
                   onClick={() => go(result)}
                 >
-                  <span className="admin-search__title">{result.title}</span>
-                  {result.subtitle ? <span className="admin-search__subtitle">{result.subtitle}</span> : null}
+                  <span className="admin-search__icon" aria-hidden="true"><FontAwesomeIcon icon={GROUP_ICON[group.key]} fixedWidth /></span>
+                  <span className="admin-search__text">
+                    <span className="admin-search__title"><Marked text={result.title} term={term} /></span>
+                    {result.subtitle ? <span className="admin-search__subtitle">{result.subtitle}</span> : null}
+                  </span>
                 </button>
               ))}
             </div>
           ))}
+          {results.length ? (
+            <p className="admin-search__keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</p>
+          ) : null}
         </div>
       ) : null}
     </div>

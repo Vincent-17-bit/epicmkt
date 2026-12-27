@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faArrowRight, faChevronRight, faCircleCheck, faCoins, faCreditCard, faFileSignature, faFlag, faHourglassHalf, faStore, faTriangleExclamation,
+  faBullhorn, faChevronRight, faCircleCheck, faCoins, faCreditCard, faFileSignature, faFlag, faHourglassHalf, faStore, faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import { api } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -65,9 +65,9 @@ export default function CommandCenterPage() {
   ];
 
   const actions = [
-    can("applications.view") ? { label: "Review applications", to: "/admin/applications" } : null,
-    can("payments.view") ? { label: "Confirm payments", to: "/admin/payments" } : null,
-    can("messages.view") ? { label: "Send broadcast", to: "/admin/broadcasts" } : null,
+    can("applications.view") ? { label: "Review applications", icon: faFileSignature, to: "/admin/applications" } : null,
+    can("payments.view") ? { label: "Confirm payments", icon: faCreditCard, to: "/admin/payments" } : null,
+    can("messages.view") ? { label: "Send broadcast", icon: faBullhorn, to: "/admin/broadcasts" } : null,
   ].filter(Boolean);
 
   const name = firstName(admin);
@@ -90,15 +90,15 @@ export default function CommandCenterPage() {
 
       <header className="cc-hero">
         <div className="cc-hero__text">
-          <p className="cc-hero__date">{today()}</p>
           <p className="cc-hero__title">{greeting()}{name ? `, ${name}` : ""}</p>
-          <p className="cc-hero__lede">{lede}</p>
+          <p className="cc-hero__lede"><span className="cc-hero__date">{today()}</span> · {lede}</p>
         </div>
         {actions.length ? (
           <div className="cc-actions">
             {actions.map((action, index) => (
               <Link key={action.to} to={action.to} className={`admin-button ${index === 0 && total > 0 ? "primary-button" : "secondary-button"}`}>
-                {action.label}
+                <FontAwesomeIcon icon={action.icon} aria-hidden="true" />
+                <span>{action.label}</span>
               </Link>
             ))}
           </div>
@@ -113,7 +113,6 @@ export default function CommandCenterPage() {
                 <span className="kpi-card__top">
                   <span className="kpi-card__icon" aria-hidden="true"><FontAwesomeIcon icon={KPI_ICON[item.id]} /></span>
                   <span className="kpi-card__label">{item.label}</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="kpi-card__go" aria-hidden="true" />
                 </span>
                 <strong className="kpi-card__value">{typeof item.value === "string" ? item.value : (loadingNumbers ? "--" : item.value ?? "--")}</strong>
                 {item.context ? <span className="kpi-card__context">{item.context}</span> : null}
@@ -129,7 +128,7 @@ export default function CommandCenterPage() {
             {!loadingNumbers && total > 0 ? (
               <p className="cc-focus__summary">
                 <strong className="cc-focus__total">{total}</strong>
-                {total === 1 ? "item is waiting for you" : "items are waiting for you"}
+                waiting
               </p>
             ) : null}
           </div>

@@ -533,10 +533,10 @@
 
 .admin-page-title {
   margin: 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-xl);
-  letter-spacing: var(--ls-xl);
+  line-height: var(--lh-lg);
+  letter-spacing: var(--ls-lg);
 }
 
 .admin-global-search {
@@ -554,11 +554,19 @@
   line-height: var(--lh-sm);
 }
 
+.admin-global-search:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 .admin-global-search input {
+  border: 0 !important; /* the field around it is the box, and carries the focus ring */
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  min-height: 0;
   width: 100%;
-  border: none;
   background: transparent;
-  outline: none;
   color: var(--text);
 }
 

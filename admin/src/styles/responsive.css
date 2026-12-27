@@ -45,9 +45,8 @@
   .admin-page-title {
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: var(--fs-lg);
-    line-height: var(--lh-lg);
-    letter-spacing: var(--ls-lg);
+    font-size: var(--fs-md);
+    line-height: var(--lh-md);
   }
 
   .admin-search,
@@ -290,8 +289,8 @@
     height: 1.1rem;
     padding: 0 var(--space-1);
     border-radius: var(--radius-pill);
-    background: var(--danger);
-    color: var(--on-danger);
+    background: var(--primary);
+    color: var(--on-primary);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--ls-xs);
@@ -404,10 +403,6 @@
     overflow-wrap: anywhere;
   }
 
-  .cc-actions {
-    flex-direction: column;
-  }
-
   .admin-content :where(button, .admin-button) {
     min-width: auto;
     max-width: none;
@@ -419,7 +414,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .admin-search,
   .admin-more__foot .admin-more__item span {
     display: none;
   }

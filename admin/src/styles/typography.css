@@ -82,6 +82,17 @@ html {
   --fw-semibold: 600;
 }
 
+/* Phones: headings and big numbers step down, so type does not crowd out the content. Fields stay 16px. */
+@media (max-width: 47.99rem) {
+  :root {
+    --fs-lg: var(--fs-md);
+    --fs-xl: calc(var(--fs-md) * 1.125);
+    --fs-2xl: calc(var(--fs-md) * 1.25);
+  }
+
+  .admin-content { font-size: var(--fs-sm); }
+}
+
 /* ---------------------------------------------------------------------------------------------
  * Base semantics. Class rules elsewhere override these; they exist so that elements with no
  * explicit size or weight land on the scale instead of the browser default.
