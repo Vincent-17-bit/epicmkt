@@ -3,7 +3,7 @@ import { tierFromFor as lowTiers, tierFromForStore, tierFromOf } from "../tierFr
 import { CUSTOM_SIZE_STORED, resolveMeasure, PLAN_FEATURES, emptyOptions, validateCustomSize, flashPrice, isListed, resolveMedia3d, variantPricing } from "@epicmkt/shared";
 import { NotFoundError, getCategories } from "@epicmkt/backend";
 import { supabase, loadSupabase } from "../applications/lazySupabase.js";
-import { whenIdle } from "../../lib/idle.js";
+import { whenActive } from "../../lib/idle.js";
 import { takeEarlyFlashRows, takeEarlyShopFlashRows } from "./early.js";
 import { isSynced, serverNow } from "../../lib/clock.js";
 import { loadSnapshot } from "./snapshot.js";
@@ -837,7 +837,7 @@ export function subscribe(onEvent, onStatus) {
   let stopped = false;
   let real = null;
   let channel = null;
-  whenIdle(5000)
+  whenActive()
     .then(() => (stopped ? null : loadSupabase()))
     .then((client) => {
       if (stopped || !client) return;

@@ -115,7 +115,7 @@ const preloadFont = () => ({
   }
 });
 
-const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/FeaturedStores.jsx", "src/components/HomeProducts.jsx", "src/components/RecentlyAdded.jsx"];
+const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/FeaturedStores.jsx"];
 
 const preloadHomeChunks = () => ({
   name: "preload-home-chunks",

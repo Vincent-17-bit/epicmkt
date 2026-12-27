@@ -17,14 +17,17 @@ import UpdatePrompt from "./UpdatePrompt.jsx";
 import { loadSavedDrawer } from "./saved/lazy.js";
 import { useSavedDrawer } from "./saved/useSavedDrawer.js";
 import NeonStrip from "./season/NeonStrip.jsx";
-import SeasonAmbient from "./season/SeasonAmbient.jsx";
+import { useSeason } from "../api/seasons.js";
 import { SeasonRibbon } from "./season/SeasonBand.jsx";
 import { watchStoreLinks } from "../lib/prefetchStore.js";
 import styles from "./Layout.module.css";
 
+const SeasonAmbient = lazy(() => import("./season/SeasonAmbient.jsx"));
+
 const SavedDrawer = lazy(loadSavedDrawer);
 
 export default function Layout() {
+  const season = useSeason();
   const currency = useCurrencyStore((s) => `${s.code}:${s.rate}`);
   const { pathname, hash, key } = useLocation();
   const navType = useNavigationType();
@@ -78,7 +81,11 @@ export default function Layout() {
         Skip to content
       </a>
       <NeonStrip />
-      <SeasonAmbient />
+      {season && (
+        <Suspense fallback={null}>
+          <SeasonAmbient />
+        </Suspense>
+      )}
       <Header />
       <div key={currency} className={styles.content} {...behind}>
         <SeasonRibbon />
