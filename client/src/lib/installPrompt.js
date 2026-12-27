@@ -6,7 +6,6 @@ const tell = () => listeners.forEach((fn) => fn());
 
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
     deferred = event;
     tell();
   });

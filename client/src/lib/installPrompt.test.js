@@ -23,7 +23,7 @@ describe("install prompt", () => {
     const seen = vi.fn();
     const stop = subscribeInstall(seen);
     const event = fire();
-    expect(event.defaultPrevented).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
     expect(installStatus()).toBe("ready");
     expect(seen).toHaveBeenCalled();
     expect(await promptInstall()).toBe("accepted");
