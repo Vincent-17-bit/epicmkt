@@ -50,7 +50,7 @@ export default function TrendChart({ series, metric, label, grain = "day" }) {
     <figure className={styles.chart}>
       <div className={styles.chartHead}>
         <span className={styles.axisTitle} aria-hidden="true">{label} per {unit}</span>
-        <button type="button" className={styles.linkBtn} aria-pressed={table} aria-controls={tableId} onClick={() => setTable((t) => !t)}>{table ? "View as chart" : "View as table"}</button>
+        <button type="button" className={styles.linkBtn} aria-pressed={table} aria-controls={table ? tableId : undefined} onClick={() => setTable((t) => !t)}>{table ? "View as chart" : "View as table"}</button>
       </div>
       {table ? (
         <div id={tableId} className={styles.tableWrap} tabIndex={0} role="region" aria-label={`${label} by ${unit}`}>

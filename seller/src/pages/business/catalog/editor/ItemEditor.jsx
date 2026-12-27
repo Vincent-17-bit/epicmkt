@@ -656,7 +656,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       )}
       {bp === "tablet" && <nav className={styles.tabs} aria-label="Sections">{stepButtons("tabs")}</nav>}
 
-      <div className={styles.body}>
+      <main className={styles.body}>
         {split && <nav className={styles.sideNav} aria-label="Sections">{stepButtons("side")}</nav>}
 
         <div className={styles.formCol} onFocusCapture={onFocusIn} onBlurCapture={onFocusOut}>
@@ -680,7 +680,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
             <QualityPanel checks={checks} onJump={goTo} headingLevel="h2" issues={publishIssues(form, { type, grandfathered, sizeChart, colourPhotos })} mediaIssues={mediaIssues} />
           </aside>
         )}
-      </div>
+      </main>
 
       {phone && (
         <div className={styles.bottomBar}>

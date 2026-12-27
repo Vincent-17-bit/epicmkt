@@ -6,6 +6,7 @@ import RequireSeller from "./components/RequireSeller.jsx";
 import Login from "./pages/Login.jsx";
 import Loading from "./components/Loading.jsx";
 import { useHasSession } from "./lib/useHasSession.js";
+import { usePageTitle } from "./lib/pageTitle.js";
 
 // Every page except sign in is downloaded when it is first opened (see PERFORMANCE.md). Keep new routes lazy too.
 const Layout = lazy(() => import("./components/Layout.jsx"));
@@ -43,6 +44,7 @@ function Home() {
 }
 
 export default function App() {
+  usePageTitle();
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
