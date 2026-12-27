@@ -6,7 +6,10 @@ import PasswordField from "../components/PasswordField.jsx";
 import { useCooldown } from "../components/useCooldown.js";
 import { authMessage } from "../lib/authErrors.js";
 import { looksLikeCode, onlyDigits, passwordProblem } from "../lib/password.js";
-import { IDLE_NOTICE_KEY } from "../auth/IdleGuard.jsx";
+import { IDLE_NOTICE_KEY } from "../auth/idle.js";
+
+// One sentence for a wrong password and for an account that is not an admin, so the page confirms neither.
+const SIGN_IN_REFUSED = "That email and password do not match.";
 
 // Only send people back to another admin page, never to an outside address.
 function safeTarget(from) {
@@ -147,7 +150,7 @@ export default function LoginPage() {
     go("signin");
   }
 
-  const notice = configError || error || (view === "signin" && denied ? "This account is not an EpicMKT admin. Sign in with an admin account." : "");
+  const notice = configError || error || (view === "signin" && denied ? SIGN_IN_REFUSED : "");
 
   return (
     <main className="admin-login">

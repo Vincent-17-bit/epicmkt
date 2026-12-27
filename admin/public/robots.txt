@@ -1,3 +1,4 @@
-# Admin site. Everything behind sign-in is protected by the database, not by this file.
+# Admin site. It asks search engines not to list it (noindex, sent with every page). Crawling stays allowed on
+# purpose: a crawler that is blocked here never reads that noindex, and can still list the bare address.
 User-agent: *
 Allow: /

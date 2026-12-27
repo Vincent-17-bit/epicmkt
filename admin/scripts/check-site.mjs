@@ -14,6 +14,8 @@ const check = (ok, message) => ok || problems.push(message);
 const html = read("dist/index.html");
 check(/<meta name="description" content="[^"]{30,}"/.test(html), "index.html has no meta description");
 
+check(/<meta name="robots" content="noindex/.test(html), "index.html no longer asks search engines to stay out");
+
 const size = (path) => gzipSync(readFileSync(resolve(root, "dist", path.slice(1)))).length / 1024;
 const first = {
   js: [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]),
@@ -40,6 +42,8 @@ for (const path of ["/", "/admin", "/admin/businesses/123"]) {
   check(config.rewrites.some((r) => new RegExp(`^${r.source}$`).test(path)), `vercel.json no longer serves the app at ${path}`);
 }
 const headers = config.headers.flatMap((h) => h.headers.map((x) => x.key));
+const robots = config.headers.flatMap((h) => h.headers).find((h) => h.key === "X-Robots-Tag")?.value ?? "";
+check(/noindex/.test(robots), "vercel.json no longer sends X-Robots-Tag: noindex");
 for (const key of ["Content-Security-Policy", "Cross-Origin-Opener-Policy", "X-Frame-Options", "X-Content-Type-Options", "Cache-Control"]) {
   check(headers.includes(key), `vercel.json lost the ${key} header`);
 }
