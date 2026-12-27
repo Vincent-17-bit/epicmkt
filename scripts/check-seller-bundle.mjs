@@ -18,6 +18,17 @@ const maps = readdirSync(join(dist, "assets")).filter((f) => f.endsWith(".map"))
 
 console.log(`seller entry JavaScript: ${kib.toFixed(0)} KiB gzipped (limit ${LIMIT_KIB})`);
 if (!entry.length || kib > LIMIT_KIB) process.exitCode = 1;
+
+// The font the first screen needs is preloaded, only Latin subsets ship, and the demo backend stays out of the live build.
+const fail = (why) => {
+  console.error(why);
+  process.exitCode = 1;
+};
+if (!/<link rel="preload" as="font"[^>]*inter-latin-wght-normal[^>]*crossorigin/.test(html)) fail("the Latin Inter font is not preloaded");
+const fonts = readdirSync(join(dist, "assets")).filter((f) => f.endsWith(".woff2"));
+// Twemoji is the country-flag font: the browser fetches it only on a screen that shows a flag.
+if (fonts.some((f) => !/^(inter-latin(-ext)?-wght-normal|TwemojiCountryFlags)-/.test(f))) fail(`unexpected font files: ${fonts.join(", ")}`);
+if (entry.some((f) => readFileSync(join(dist, f), "utf8").includes("Demo-Passw0rd"))) fail("the demo backend is in the live entry JavaScript");
 if (maps.length) {
   console.error(`source maps would be served publicly: ${maps.join(", ")}`);
   process.exitCode = 1;
