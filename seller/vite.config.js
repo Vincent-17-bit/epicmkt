@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { inlineCss, preloadFont, privateSourceMaps } from "./vite.plugins.js";
+import { inlineCss, preloadFont, privateSourceMaps, supabaseAllowedByPolicy } from "./vite.plugins.js";
 
 export default defineConfig({
-  plugins: [react(), inlineCss(), preloadFont(), privateSourceMaps()],
+  plugins: [react(), supabaseAllowedByPolicy(), inlineCss(), preloadFont(), privateSourceMaps()],
   // Maps for reading error reports. "hidden" leaves no pointer in the bundle, and privateSourceMaps moves them out of dist.
   build: { sourcemap: "hidden" },
   server: { port: 5174 },

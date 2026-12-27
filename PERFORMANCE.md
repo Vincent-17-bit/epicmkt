@@ -18,3 +18,7 @@ These are for the seller portal (`seller/`). Each one exists because breaking it
     node scripts/perf-seller-login.mjs --check    # LCP, TBT, JS, unused CSS, network calls
 
 The second script needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set at build time (any placeholder works) and a Chromium from `npx playwright install chromium`.
+
+## Security headers
+
+`seller/vercel.json` sends a Content-Security-Policy. A new outside address (an upload host, a data API) must be added to `connect-src` there, or the browser blocks it. Editing the inline theme script in `index.html` changes its hash: `seller/src/securityHeaders.test.jsx` fails until the policy is updated.

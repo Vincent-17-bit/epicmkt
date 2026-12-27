@@ -27,6 +27,21 @@ export const inlineCss = () => ({
   },
 });
 
+/**
+ * vercel.json lets the page talk to *.supabase.co only. A project on any other address would deploy and then be
+ * blocked by the browser, so the build stops instead and the last good deploy stays up.
+ */
+export const supabaseAllowedByPolicy = () => ({
+  name: "supabase-allowed-by-policy",
+  apply: "build",
+  configResolved(config) {
+    const url = config.env.VITE_SUPABASE_URL;
+    if (url && !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) {
+      throw new Error("VITE_SUPABASE_URL is not a *.supabase.co address. Add it to connect-src in seller/vercel.json and to this check.");
+    }
+  },
+});
+
 /** Moves every .map from dist/assets to sourcemaps/, which is never deployed. */
 export const privateSourceMaps = () => {
   let out;

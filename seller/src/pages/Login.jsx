@@ -29,6 +29,13 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setNotice("");
+    // Nothing to check without both: say so here, and put the cursor on the missing one.
+    const missing = !identifier.trim() ? "sid" : !password ? "pw" : null;
+    if (missing) {
+      setError(missing === "sid" ? "Enter your Seller ID or email." : "Enter your password.");
+      document.getElementById(missing)?.focus();
+      return;
+    }
     setBusy(true);
     try {
       await api.login(identifier.trim(), password);
@@ -62,7 +69,7 @@ export default function Login() {
         {notice && <p role="status" style={{ margin: 0, color: "var(--ok-text)", fontWeight: 600 }}>{notice}</p>}
         <div className={ui.field}>
           <label className={ui.label} htmlFor="sid">Seller ID or email</label>
-          <input id="sid" className={ui.input} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" autoCapitalize="none" aria-describedby="sid-hint" />
+          <input id="sid" className={ui.input} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="sid-hint" />
           <p id="sid-hint" className={ui.muted} style={{ margin: 0, fontSize: "var(--text-sm)" }}>
             Your Seller ID (like ES123456) came by SMS and email when your shop went live. Lost it?{" "}
             <a href={statusPageUrl()}>Check your application</a> to see it again.

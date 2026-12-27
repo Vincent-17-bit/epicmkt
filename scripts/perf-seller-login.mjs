@@ -12,12 +12,13 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 
-export const BUDGETS = { lcpMs: 3500, tbtMs: 200, jsKiB: 170, unusedCssKiB: 45, offOriginRequests: 0 };
+export const BUDGETS = { lcpMs: 3500, tbtMs: 200, jsKiB: 170, unusedCssKiB: 45, offOriginRequests: 0, cspViolations: 0 };
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain" };
 const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const dist = resolve(args.includes("--dist") ? args[args.indexOf("--dist") + 1] : join(root, "seller/dist"));
-const rewrites = JSON.parse(readFileSync(join(root, "seller/vercel.json"), "utf8")).rewrites;
+const { rewrites, headers: headerRules } = JSON.parse(readFileSync(join(root, "seller/vercel.json"), "utf8"));
+const headersFor = (path) => Object.fromEntries(headerRules.filter((r) => new RegExp(`^${r.source}$`).test(path)).flatMap((r) => r.headers.map((h) => [h.key, h.value])));
 
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
@@ -29,7 +30,7 @@ const server = createServer((req, res) => {
     file = join(dist, hit.destination);
   }
   const ext = file.slice(file.lastIndexOf("."));
-  const headers = { "Content-Type": TYPES[ext] ?? "application/octet-stream" };
+  const headers = { ...headersFor(path), "Content-Type": TYPES[ext] ?? "application/octet-stream" };
   if ([".js", ".css", ".html", ".svg"].includes(ext)) return void res.writeHead(200, { ...headers, "Content-Encoding": "gzip" }).end(gzipSync(readFileSync(file)));
   res.writeHead(200, headers);
   createReadStream(file).pipe(res);
@@ -55,7 +56,8 @@ async function visit(browser, origin) {
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
-    window.__perf = { lcp: 0, tbt: 0 };
+    window.__perf = { lcp: 0, tbt: 0, csp: 0 };
+    document.addEventListener("securitypolicyviolation", () => { window.__perf.csp += 1; });
     new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__perf.lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__perf.tbt += Math.max(0, e.duration - 50); }).observe({ type: "longtask", buffered: true });
   });
@@ -67,7 +69,7 @@ async function visit(browser, origin) {
   const unusedCss = coverage.reduce((n, c) => n + (c.text?.length ?? 0) - c.ranges.reduce((m, r) => m + r.end - r.start, 0), 0);
   const out = await page.evaluate(() => {
     const js = performance.getEntriesByType("resource").filter((r) => r.name.endsWith(".js"));
-    return { lcpMs: window.__perf.lcp, tbtMs: window.__perf.tbt, jsKiB: js.reduce((n, r) => n + r.encodedBodySize, 0) / 1024 };
+    return { cspViolations: window.__perf.csp, lcpMs: window.__perf.lcp, tbtMs: window.__perf.tbt, jsKiB: js.reduce((n, r) => n + r.encodedBodySize, 0) / 1024 };
   });
   await context.close();
   return { ...out, unusedCssKiB: unusedCss / 1024, offOriginRequests: offOrigin.length, rateCalls, consoleErrors: consoleErrors.length };
