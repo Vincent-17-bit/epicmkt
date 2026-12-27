@@ -1,7 +1,7 @@
 import "./inter.css";
 import "@epicmkt/ui/tokens.css";
 import "@epicmkt/ui/reset.css";
-import { StrictMode } from "react";
+import { StrictMode, startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { setImageTransform } from "@epicmkt/ui";
@@ -23,14 +23,18 @@ watchSystem(() => useUiStore.getState().theme);
 recoverFromStaleBuild();
 installIntentPrefetch(queryClient);
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <CountdownProvider>
-          <RouterProvider router={router} />
-        </CountdownProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
-  </StrictMode>
-);
+const root = createRoot(document.getElementById("root"));
+
+startTransition(() => {
+  root.render(
+    <StrictMode>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <CountdownProvider>
+            <RouterProvider router={router} />
+          </CountdownProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </StrictMode>
+  );
+});

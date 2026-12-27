@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -134,6 +134,8 @@ export default function HomeProducts() {
   }
   // Whatever a refetch brings, what is on screen stays where it is.
   const visible = useStableList(listKey, fresh, keyOf);
+  const deferredList = useDeferredValue(visible);
+  const catchingUp = deferredList.length === 0 && visible.length > 0;
   const loadingMore = more.some((q) => q.isPending);
   const moreFailed = more.find((q) => q.isError);
   const total = data?.total ?? 0;
@@ -238,9 +240,9 @@ export default function HomeProducts() {
           </div>
         ) : (
           <FlowColumns gridClassName={styles.grid} aria-busy={isPending || isPlaceholderData || loadingMore} aria-label={isPending ? t("home.productsLoading") : undefined}>
-            {isPending
+            {isPending || catchingUp
               ? Array.from({ length: 6 }, (_, i) => <TileSkeleton key={i} />)
-              : visible.map((item) => (
+              : deferredList.map((item) => (
                   <li key={keyOf(item)} className={styles.cell}>
                     <ProductTile item={item} />
                   </li>
