@@ -4,7 +4,7 @@ import { mediaUrl } from "./flash/shape.js";
 import { tierFromFor } from "./tierFrom.js";
 import { isUsdShop, rowInKes, usdReady } from "./shopCurrency.js";
 
-const live = () => import("./applications/supabaseClient");
+const live = () => import("./applications/readClient.js");
 
 const EMPTY = { department: null, type: null, total: 0, items: [] };
 

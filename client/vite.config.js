@@ -115,6 +115,33 @@ const preloadFont = () => ({
   }
 });
 
+const HOME_CHUNKS = ["src/api/applications/readClient.js", "src/components/FeaturedStores.jsx", "src/components/HomeProducts.jsx", "src/components/RecentlyAdded.jsx"];
+
+const preloadHomeChunks = () => ({
+  name: "preload-home-chunks",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, ctx) {
+      const chunks = Object.values(ctx.bundle ?? {}).filter((c) => c.type === "chunk");
+      const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+      const wanted = new Set();
+      const add = (file) => {
+        if (wanted.has(file) || !byFile.has(file)) return;
+        wanted.add(file);
+        byFile.get(file).imports.forEach(add);
+      };
+      chunks.filter((c) => c.facadeModuleId && HOME_CHUNKS.some((m) => c.facadeModuleId.endsWith(m))).forEach((c) => add(c.fileName));
+      const entry = html.match(/<script type="module"[^>]*src="\/([^"]+)"/)?.[1];
+      const skip = new Set([entry, ...[...html.matchAll(/<link rel="modulepreload"[^>]*href="\/([^"]+)"/g)].map((m) => m[1])]);
+      const files = [...wanted].filter((f) => !skip.has(f));
+      if (!files.length) return html;
+      const script = `<script>(function(){if(location.pathname!=="/")return;${JSON.stringify(files)}.forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.href="/"+f;document.head.appendChild(l)})})();</script>`;
+      return html.replace("</title>", `</title>\n    ${script}`);
+    }
+  }
+});
+
 // The main stylesheet is small, and the page can paint nothing until script has run anyway, so a separate request for it only adds a round
 // trip in front of the first paint. Inlining it removes that request; the picture, spacing and fonts still arrive styled, so nothing flashes.
 const inlineMainCss = () => ({
@@ -169,7 +196,7 @@ export default defineConfig(({ mode }) => {
       css: false
     },
     resolve: {
-      alias: env.VITE_SUPABASE_URL && mode === "production" ? [{ find: /^@epicmkt\/backend(\/store)?$/, replacement: fileURLToPath(new URL("./src/api/liveBackend.js", import.meta.url)) }] : []
+      alias: mode === "test" ? [{ find: /^.*\/readClient\.js$/, replacement: fileURLToPath(new URL("./src/api/applications/supabaseClient.js", import.meta.url)) }] : env.VITE_SUPABASE_URL && mode === "production" ? [{ find: /^@epicmkt\/backend(\/store)?$/, replacement: fileURLToPath(new URL("./src/api/liveBackend.js", import.meta.url)) }] : []
     },
     build: {
       // Ships .map files next to the bundles so production errors and Lighthouse can see the original source. The service worker
@@ -189,6 +216,7 @@ export default defineConfig(({ mode }) => {
       preconnectOrigins(),
       earlyFlashFetch(),
       earlyBrowseFetch(),
+      preloadHomeChunks(),
       preloadFont(),
       preloadFlashChunks(),
       inlineMainCss(),

@@ -6,14 +6,16 @@
 // A query chain is recorded as it is written (.from().select().eq()...) and replayed on the real builder the moment it is awaited,
 // so every call site keeps working exactly as it did with the eager client.
 let client = null;
+let reads = null;
 
 export const loadSupabase = () => (client ??= import("./supabaseClient.js").then((m) => m.supabase));
+export const loadReads = () => (reads ??= import("./readClient.js").then((m) => m.supabase));
 
 const deferred = (root, args) => {
   const calls = [];
   let started = null;
   const run = () =>
-    (started ??= loadSupabase().then((real) => calls.reduce((builder, [method, params]) => builder[method](...params), real[root](...args))));
+    (started ??= loadReads().then((real) => calls.reduce((builder, [method, params]) => builder[method](...params), real[root](...args))));
   const chain = new Proxy(
     {},
     {

@@ -5,7 +5,7 @@ import { isLive } from "./flash/mode.js";
 export async function getZoomSettings() {
   if (!isLive()) return { ...DEFAULT_ZOOM_SETTINGS };
   try {
-    const { supabase } = await import("./applications/supabaseClient");
+    const { supabase } = await import("./applications/readClient.js");
     const { data, error } = await supabase.rpc("zoom_settings");
     return error ? { ...DEFAULT_ZOOM_SETTINGS } : normalizeZoomSettings(data);
   } catch {

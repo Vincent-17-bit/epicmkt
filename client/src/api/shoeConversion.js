@@ -7,7 +7,7 @@ import { isLive } from "./flash/mode.js";
 export async function getShoeConversion() {
   try {
     if (isLive()) {
-      const { supabase } = await import("./applications/supabaseClient");
+      const { supabase } = await import("./applications/readClient.js");
       const { data, error } = await supabase.from("public_shoe_conversion").select("chart,version").maybeSingle();
       if (error || !data?.chart) throw error ?? new Error("no chart");
       return { chart: shoeChartFrom(data), version: data.version ?? 1 };

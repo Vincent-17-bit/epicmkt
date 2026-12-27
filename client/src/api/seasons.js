@@ -32,7 +32,7 @@ function mockSeasonId() {
 }
 
 async function rpc(name, args) {
-  const { supabase } = await import("./applications/supabaseClient");
+  const { supabase } = await import("./applications/readClient.js");
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw error;
   return data;
