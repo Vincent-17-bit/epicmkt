@@ -1,3 +1,7 @@
 # EpicMKT Seller
 
 The private portal where EpicMKT shop owners manage their listings. It needs a seller sign-in and is not meant to be indexed.
+
+## Pages
+
+- [Seller sign in](https://epicmkt-seller.vercel.app/login): for shop owners who already have a Seller ID.

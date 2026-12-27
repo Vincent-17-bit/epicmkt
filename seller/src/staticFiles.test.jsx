@@ -11,6 +11,8 @@ describe("files agents and crawlers ask for", () => {
   it("are real files", () => {
     expect(read("public/robots.txt")).toBe("User-agent: *\nDisallow: /\n");
     expect(read("public/llms.txt")).toMatch(/^# \S/);
+    // Lighthouse also wants at least one link.
+    expect(read("public/llms.txt")).toMatch(/\[[^\]]+\]\(https:\/\/[^)\s]+\)/);
     const catalog = JSON.parse(read("public/.well-known/ai-catalog.json"));
     expect(catalog.specVersion).toBe("1.0");
     expect(Array.isArray(catalog.entries)).toBe(true);
