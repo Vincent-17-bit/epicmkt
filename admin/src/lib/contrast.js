@@ -45,6 +45,7 @@ export const PAIRS = [
   ["sidebar-text", "sidebar-bg", T], ["sidebar-text-muted", "sidebar-bg", T], ["sidebar-text-active", "sidebar-bg", T],
   ["sidebar-text-active", "sidebar-active", T, "sidebar-bg"], ["sidebar-text", "sidebar-hover", T, "sidebar-bg"], ["sidebar-text-muted", "sidebar-hover", T, "sidebar-bg"],
   ["primary-text", "sidebar-bg", T],
+  ["topbar-text", "topbar-bg", T], ["topbar-text", "topbar-hover", T, "topbar-bg"], ["topbar-text", "topbar-bg", U, null, "focus ring on top bar"],
   // Non-text: focus ring (the ring colour is --primary-text) against every surface it can appear on, form-field borders, icons and chart marks.
   ["primary-text", "surface", U, null, "focus ring on surface"], ["primary-text", "bg", U, null, "focus ring on page"],
   ["primary-text", "surface-raised", U, null, "focus ring on raised surface"], ["primary-text", "sidebar-bg", U, null, "focus ring on sidebar"],

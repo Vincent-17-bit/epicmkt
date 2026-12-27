@@ -12,11 +12,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the admin currency chip", () => {
-  it("starts as saved, reads everything in dollars or shillings on request, and remembers it", () => {
+  const pick = (value) => fireEvent.change(screen.getByRole("combobox", { name: "Show amounts in" }), { target: { value } });
+
+  it("starts in each shop's currency, reads everything in dollars on request, and remembers it", () => {
     render(<><CurrencyChip /><ConvertedNote /></>);
-    expect(screen.getByRole("button", { name: "As saved" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("combobox", { name: "Show amounts in" }).value).toBe("own");
     expect(screen.queryByTestId("converted-note")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /US dollars/ }));
+    pick("USD");
     expect(getAdminView()).toBe("USD");
     expect(formatKes(12900)).toBe("USD 100");
     expect(screen.getByTestId("converted-note").textContent).toMatch(/payments are made in KES/);
@@ -26,20 +28,9 @@ describe("the admin currency chip", () => {
     expect(formatKes(12900)).toBe("KES 12,900");
   });
 
-  it("the phone button cycles saved, KES, dollars", () => {
-    render(<CurrencyChip />);
-    const cycle = screen.getByTestId("currency-cycle");
-    fireEvent.click(cycle);
-    expect(getAdminView()).toBe("KES");
-    fireEvent.click(cycle);
-    expect(getAdminView()).toBe("USD");
-    fireEvent.click(cycle);
-    expect(getAdminView()).toBe("own");
-  });
-
   it("KES keeps shillings as they are", () => {
     render(<CurrencyChip />);
-    fireEvent.click(screen.getByRole("button", { name: "KES" }));
+    pick("KES");
     expect(getAdminView()).toBe("KES");
     expect(formatKes(12900)).toBe("KES 12,900");
   });
@@ -47,9 +38,10 @@ describe("the admin currency chip", () => {
   it("asks before switching when the page has unsaved typing, and stays put on no", () => {
     const answer = vi.fn(() => false);
     render(<CurrencyChip confirmLeave={answer} />);
-    fireEvent.click(screen.getByRole("button", { name: /US dollars/ }));
+    pick("USD");
     expect(answer).toHaveBeenCalled();
     expect(getAdminView()).toBe("own");
+    expect(screen.getByRole("combobox", { name: "Show amounts in" }).value).toBe("own");
   });
 
   it("takes today's rate and keeps the old one when the lookup fails", async () => {

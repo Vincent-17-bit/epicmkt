@@ -1,3 +1,5 @@
+import { faCaretDown, faCaretUp, faMinus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { BANDS, PARTS, describeHealth, toneOfScore, trendInfo } from "../lib/healthView.js";
 
 const TONE_WORD = { bad: "Problem", warn: "Needs attention", note: "Minor", info: "Note" };
@@ -26,7 +28,7 @@ export default function HealthCard({ health, trend = null, max = null, headingLe
         <span className={`health-chip health-chip--${band.tone}`}>{health.label}</span>
         {t.dir !== "none" ? (
           <span className={`health-trend health-trend--${t.dir}`} title={t.label}>
-            <span aria-hidden="true">{t.dir === "up" ? "▲" : t.dir === "down" ? "▼" : "●"} </span>
+            <><FontAwesomeIcon icon={t.dir === "up" ? faCaretUp : t.dir === "down" ? faCaretDown : faMinus} aria-hidden="true" /> </>
             {t.text}
             <span className="sr-only">. {t.label}</span>
           </span>

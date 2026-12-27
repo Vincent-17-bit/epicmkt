@@ -5,7 +5,7 @@
 export const THEME_STORAGE_KEY = "epicmkt-admin-theme";
 export const THEME_MODES = ["light", "dark", "system"];
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-const FALLBACK_COLOR = { light: "#ffffff", dark: "#1a1a1a" };
+const FALLBACK_COLOR = { light: "#232f3e", dark: "#0b0f15" };
 const SWITCH_MS = 150;
 
 export function isMode(value) {
@@ -69,7 +69,7 @@ export function updateMetaThemeColor(resolved) {
   const root = document.documentElement;
   let color = "";
   try {
-    color = getComputedStyle(root).getPropertyValue("--surface").trim();
+    color = getComputedStyle(root).getPropertyValue("--topbar-bg").trim();
   } catch {
     color = "";
   }

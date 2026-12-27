@@ -1,3 +1,5 @@
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 // Edit one size chart: details, an accessible grid, the product types it serves, and a live preview of what the buyer sees.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../../components/Button.jsx";
@@ -127,7 +129,7 @@ export default function ChartEditor({ initial, original, types, categories, canE
                         <span className="sc-mini">
                           <button type="button" aria-label={`Move column ${c + 1} left`} disabled={c === 0} onClick={() => moveColumn(c, -1)}>←</button>
                           <button type="button" aria-label={`Move column ${c + 1} right`} disabled={c === chart.columns.length - 1} onClick={() => moveColumn(c, 1)}>→</button>
-                          <button type="button" aria-label={`Remove column ${c + 1}`} disabled={chart.columns.length <= 1} onClick={() => removeColumn(c)}>✕</button>
+                          <button type="button" aria-label={`Remove column ${c + 1}`} disabled={chart.columns.length <= 1} onClick={() => removeColumn(c)}><FontAwesomeIcon icon={faXmark} aria-hidden="true" /></button>
                         </span>
                         {v.columnErrors[c] && <span id={`${uid}-h${c}`} className="sc-error">{v.columnErrors[c]}</span>}
                       </th>
@@ -142,7 +144,7 @@ export default function ChartEditor({ initial, original, types, categories, canE
                           <span className="sc-num" aria-hidden="true">{r + 1}</span>
                           <button type="button" aria-label={`Move row ${r + 1} up`} disabled={r === 0} onClick={() => moveRow(r, -1)}>↑</button>
                           <button type="button" aria-label={`Move row ${r + 1} down`} disabled={r === chart.rows.length - 1} onClick={() => moveRow(r, 1)}>↓</button>
-                          <button type="button" aria-label={`Remove row ${r + 1}`} disabled={chart.rows.length <= 1} onClick={() => removeRow(r)}>✕</button>
+                          <button type="button" aria-label={`Remove row ${r + 1}`} disabled={chart.rows.length <= 1} onClick={() => removeRow(r)}><FontAwesomeIcon icon={faXmark} aria-hidden="true" /></button>
                         </span>
                       </th>
                       {row.map((cell, c) => {

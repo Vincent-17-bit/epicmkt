@@ -12,14 +12,13 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   cursor: pointer;
-  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+  transition: background 180ms ease, border-color 180ms ease;
 }
 
 .admin-icon-button:hover,
 .admin-theme-toggle:hover,
 .primary-button:hover,
 .secondary-button:hover {
-  transform: translateY(-1px);
   border-color: var(--primary);
 }
 

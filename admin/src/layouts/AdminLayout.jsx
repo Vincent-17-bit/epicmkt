@@ -125,61 +125,82 @@ export default function AdminLayout() {
     <div className={`admin-app ${collapsed ? "admin-app--collapsed" : ""}`}>
       <a className="skip-link" href="#admin-content">Skip to content</a>
 
-      <div className="admin-rail">
-        <aside id="admin-sidebar" className="admin-sidebar">
-          <div className="admin-sidebar__brand">
-            <LogoMark size={32} />
-            <div className="admin-sidebar__brand-copy"><strong>EpicMKT</strong><span>Admin</span></div>
-          </div>
-
-          <nav className="admin-sidebar__nav" aria-label="Admin navigation">
-            <div className="admin-nav-group">
-              {sections.map((section) => {
-                const text = badgeText(section.count);
-                return (
-                  <Link
-                    key={section.label}
-                    to={section.to}
-                    className={`admin-nav-item ${section.active ? "is-active" : ""}`}
-                    aria-current={section.active ? (section.pages.length > 1 ? "true" : "page") : undefined}
-                    {...tipHandlers(section.label)}
-                  >
-                    <span className="admin-nav-item__icon"><FontAwesomeIcon icon={section.icon} fixedWidth /></span>
-                    <span className="admin-nav-item__label">{section.label}</span>
-                    {text ? (
-                      <span className="admin-nav-item__badge">
-                        {text}
-                        <span className="sr-only"> {section.hint}</span>
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </div>
-          </nav>
-
-          <div className="admin-sidebar__footer">
-            <button
-              type="button"
-              className="admin-sidebar-toggle"
-              aria-expanded={!collapsed}
-              aria-controls="admin-sidebar"
-              onClick={toggleSidebar}
-              {...tipHandlers(toggleLabel)}
-            >
-              <span className="admin-nav-item__icon"><FontAwesomeIcon icon={collapsed ? faAnglesRight : faAnglesLeft} fixedWidth /></span>
-              <span className="admin-sidebar-toggle__label">{toggleLabel}</span>
+      <header className="admin-header">
+        <Link to="/admin" className="admin-brand" aria-label="EpicMKT Admin, home">
+          <LogoMark size={28} />
+          <span className="admin-brand__name"><strong>EpicMKT</strong> Admin</span>
+        </Link>
+        <div className="admin-header__right">
+          <GlobalSearch />
+          <CurrencyChip confirmLeave={confirmLeave} />
+          <NotificationBell />
+          <ThemeToggle />
+          <Link
+            to="/admin/account"
+            className="admin-avatar"
+            aria-label={`${initialsOf(displayName)}, account of ${displayName}`}
+            title={admin?.role ? `${displayName} (${admin.role}): account and password` : displayName}
+          >
+            {initialsOf(displayName)}
+          </Link>
+          {demo ? null : (
+            <button type="button" className="admin-theme-toggle admin-wide-only" onClick={signOut}>
+              Sign out
             </button>
-            <SystemStatusCard />
-          </div>
-        </aside>
-      </div>
+          )}
+        </div>
+      </header>
+
+      <div className="admin-body">
+        <div className="admin-rail">
+          <aside id="admin-sidebar" className="admin-sidebar">
+            <nav className="admin-sidebar__nav" aria-label="Admin navigation">
+              <div className="admin-nav-group">
+                {sections.map((section) => {
+                  const text = badgeText(section.count);
+                  return (
+                    <Link
+                      key={section.label}
+                      to={section.to}
+                      className={`admin-nav-item ${section.active ? "is-active" : ""}`}
+                      aria-current={section.active ? (section.pages.length > 1 ? "true" : "page") : undefined}
+                      {...tipHandlers(section.label)}
+                    >
+                      <span className="admin-nav-item__icon"><FontAwesomeIcon icon={section.icon} fixedWidth /></span>
+                      <span className="admin-nav-item__label">{section.label}</span>
+                      {text ? (
+                        <span className="admin-nav-item__badge">
+                          {text}
+                          <span className="sr-only"> {section.hint}</span>
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
+
+            <div className="admin-sidebar__footer">
+              <button
+                type="button"
+                className="admin-sidebar-toggle"
+                aria-expanded={!collapsed}
+                aria-controls="admin-sidebar"
+                onClick={toggleSidebar}
+                {...tipHandlers(toggleLabel)}
+              >
+                <span className="admin-nav-item__icon"><FontAwesomeIcon icon={collapsed ? faAnglesRight : faAnglesLeft} fixedWidth /></span>
+                <span className="admin-sidebar-toggle__label">{toggleLabel}</span>
+              </button>
+              <SystemStatusCard />
+            </div>
+          </aside>
+        </div>
 
       {tip ? <div className="admin-tooltip" role="presentation" style={{ "--tip-top": `${tip.top}px`, "--tip-left": `${tip.left}px` }}>{tip.label}</div> : null}
 
-      <div className="admin-main">
-        <header className="admin-header">
-          <div className="admin-header__left">
+        <div className="admin-main">
+          <div className="admin-pagehead">
             <div className="admin-crumbs">
               {crumbs.length > 1 ? (
                 <nav className="admin-breadcrumbs" aria-label="Breadcrumb">
@@ -199,46 +220,26 @@ export default function AdminLayout() {
             </div>
           </div>
 
-          <div className="admin-header__right">
-            <GlobalSearch />
-            <CurrencyChip confirmLeave={confirmLeave} />
-            <NotificationBell />
-            <ThemeToggle />
-            <Link
-              to="/admin/account"
-              className="admin-avatar"
-              aria-label={`${initialsOf(displayName)}, account of ${displayName}`}
-              title={admin?.role ? `${displayName} (${admin.role}): account and password` : displayName}
-            >
-              {initialsOf(displayName)}
-            </Link>
-            {demo ? null : (
-              <button type="button" className="admin-theme-toggle admin-wide-only" onClick={signOut}>
-                Sign out
-              </button>
-            )}
-          </div>
-        </header>
+          {current && current.pages.length > 1 ? (
+            <nav className="admin-subnav" aria-label={`${current.label} pages`}>
+              {current.pages.map((page) => {
+                const text = badgeText(badges[page.to]);
+                return (
+                  <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-subnav__link ${isActive ? "is-active" : ""}`}>
+                    {page.label}
+                    {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          ) : null}
 
-        {current && current.pages.length > 1 ? (
-          <nav className="admin-subnav" aria-label={`${current.label} pages`}>
-            {current.pages.map((page) => {
-              const text = badgeText(badges[page.to]);
-              return (
-                <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-subnav__link ${isActive ? "is-active" : ""}`}>
-                  {page.label}
-                  {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
-                </NavLink>
-              );
-            })}
-          </nav>
-        ) : null}
-
-        <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
-          <ConvertedNote />
-          <MessagingModeBanner />
-          <Fragment key={view}><PageBoundary key={pathname}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></PageBoundary></Fragment>
-        </main>
+          <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
+            <ConvertedNote />
+            <MessagingModeBanner />
+            <Fragment key={view}><PageBoundary key={pathname}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></PageBoundary></Fragment>
+          </main>
+        </div>
       </div>
 
       {moreOpen ? <button type="button" className="admin-backdrop" aria-label="Close menu" tabIndex={-1} onClick={() => setMoreOpen(false)} /> : null}

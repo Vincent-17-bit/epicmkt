@@ -1,3 +1,5 @@
+import { faCaretDown, faCaretUp, faMinus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BANDS, NO_TREND, describeHealth, readHealth, trendInfo, weakHint } from "../lib/healthView.js";
@@ -110,7 +112,7 @@ export default function HealthRing({ health: given, score, trend = null, size = 
           </span>
           {value !== null ? (
             <span className={`health-trend health-trend--${t.dir}`} title={t.dir === "none" ? NO_TREND.title : undefined}>
-              {t.dir !== "none" ? <span aria-hidden="true">{t.dir === "up" ? "▲" : t.dir === "down" ? "▼" : "●"} </span> : null}
+              {t.dir !== "none" ? <><FontAwesomeIcon icon={t.dir === "up" ? faCaretUp : t.dir === "down" ? faCaretDown : faMinus} aria-hidden="true" /> </> : null}
               {t.dir === "none" ? NO_TREND.text : t.text}
             </span>
           ) : null}

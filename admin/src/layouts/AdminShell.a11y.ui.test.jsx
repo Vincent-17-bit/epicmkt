@@ -144,13 +144,13 @@ describe("landmarks and the keyboard path through the header", () => {
       const name = el.getAttribute("aria-label") || el.textContent.trim() || el.getAttribute("title") || el.getAttribute("placeholder");
       expect(name, `${el.tagName}.${el.className}`).toBeTruthy();
     }
-    // sidebar comes before the header, the header before the page
+    // the top bar comes before the side menu, the side menu before the page
     const nav = screen.getByRole("navigation", { name: "Admin navigation" });
     const firstNav = order.findIndex((el) => nav.contains(el));
     const firstHeader = order.findIndex((el) => header.contains(el));
     const page = order.findIndex((el) => el.textContent === "page action");
-    expect(firstNav).toBeLessThan(firstHeader);
-    expect(firstHeader).toBeLessThan(page);
+    expect(firstHeader).toBeLessThan(firstNav);
+    expect(firstNav).toBeLessThan(page);
   });
 
   it("the account link name contains its visible initials and names the person (WCAG 2.5.3)", () => {

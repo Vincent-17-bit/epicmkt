@@ -73,10 +73,6 @@
   gap: var(--space-2);
 }
 
-.dt--mobile .biz-name {
-  flex-direction: row-reverse;
-}
-
 .biz-title { display: flex; align-items: center; gap: var(--space-1); }
 .biz-title__mark { flex: none; color: var(--primary-text); font-size: var(--fs-xs); }
 .biz-title__mark--star { color: var(--warning); }

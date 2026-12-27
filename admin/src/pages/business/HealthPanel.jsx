@@ -1,3 +1,5 @@
+import { faCaretDown, faCaretUp } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/index.js";
 import HealthCard from "../../components/HealthCard.jsx";
@@ -33,7 +35,7 @@ export default function HealthPanel({ businessId }) {
         <div className="health-panel__ring">
           <HealthRing health={health} size={88} interactive={false} />
           <span className={`health-chip health-chip--${BANDS[health.band]?.tone ?? "neutral"}`}>{health.label}</span>
-          {t.dir !== "none" ? <span className={`health-trend health-trend--${t.dir}`}>{t.dir === "up" ? "▲ " : t.dir === "down" ? "▼ " : ""}{t.text} <span className="sr-only">{t.label}</span></span> : null}
+          {t.dir !== "none" ? <span className={`health-trend health-trend--${t.dir}`}>{t.dir === "up" || t.dir === "down" ? <><FontAwesomeIcon icon={t.dir === "up" ? faCaretUp : faCaretDown} aria-hidden="true" /> </> : null}{t.text} <span className="sr-only">{t.label}</span></span> : null}
         </div>
         <HealthCard health={health} trend={null} />
       </div>

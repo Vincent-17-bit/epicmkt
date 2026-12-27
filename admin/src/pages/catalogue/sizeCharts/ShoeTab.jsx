@@ -1,3 +1,5 @@
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 // The shoe conversion table: one editable table (Adult, Kids), a live preview of what buyers see, and a "try a size" converter.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../../components/Button.jsx";
@@ -73,7 +75,7 @@ export default function ShoeTab({ stored, canEdit, saving, error, onSave }) {
                           <span className="sc-mini">
                             <span className="sc-num" aria-hidden="true">{r + 1}</span>
                             <button type="button" aria-label={`Add a row after row ${r + 1}`} onClick={() => add(r)} disabled={state[group].length >= S.MAX_ROWS}>+</button>
-                            <button type="button" aria-label={`Remove row ${r + 1}`} onClick={() => remove(r)} disabled={group === "adult" && state.adult.length <= 2}>✕</button>
+                            <button type="button" aria-label={`Remove row ${r + 1}`} onClick={() => remove(r)} disabled={group === "adult" && state.adult.length <= 2}><FontAwesomeIcon icon={faXmark} aria-hidden="true" /></button>
                           </span>
                         </th>
                         {fields.map((f) => (

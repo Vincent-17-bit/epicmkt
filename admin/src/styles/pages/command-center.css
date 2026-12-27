@@ -89,19 +89,9 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-md);
-  background: var(--primary-tint);
-  color: var(--primary-text);
   font-size: var(--fs-sm);
-}
-
-.kpi-card--expiring .kpi-card__icon {
-  background: var(--warning-tint);
-  color: var(--warning);
-}
-
-.kpi-card--revenue .kpi-card__icon {
-  background: var(--success-tint);
-  color: var(--success);
+  background: var(--neutral-tint);
+  color: var(--text-muted);
 }
 
 .kpi-card__top .kpi-card__label {
@@ -229,13 +219,10 @@ a.cc-row:hover {
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-md);
-  background: var(--primary-tint);
-  color: var(--primary-text);
+  background: var(--neutral-tint);
+  color: var(--text-muted);
 }
 
-.cc-row__icon--payments { background: var(--success-tint); color: var(--success); }
-.cc-row__icon--flags { background: var(--danger-tint); color: var(--danger); }
-.cc-row__icon--failed { background: var(--warning-tint); color: var(--warning); }
 
 .cc-row__text {
   display: flex;
@@ -308,15 +295,11 @@ a.admin-button {
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-round);
-  background: var(--primary-tint);
-  color: var(--primary-text);
   font-size: var(--fs-sm);
+  background: var(--neutral-tint);
+  color: var(--text-muted);
 }
 
-.activity-list__icon--payment { background: var(--success-tint); color: var(--success); }
-.activity-list__icon--flag { background: var(--danger-tint); color: var(--danger); }
-.activity-list__icon--message,
-.activity-list__icon--bell { background: var(--neutral-tint); color: var(--text); }
 
 .cc-activity .activity-list__main {
   align-self: center;
@@ -376,9 +359,6 @@ a.admin-button {
   fill: var(--primary-text);
 }
 
-.kpi-card--expiring .sparkline polyline { stroke: var(--warning); }
-.kpi-card--revenue .sparkline polyline { stroke: var(--success); }
-.kpi-card--revenue .sparkline__area { fill: var(--success-tint); }
 
 /* ---- Narrower screens ---- */
 @media (max-width: 63.99rem) {

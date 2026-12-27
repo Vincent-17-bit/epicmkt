@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHeartPulse } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faEllipsis, faExclamation, faHeartPulse, faMinus, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { api } from "../api/index.js";
 import { useAdminCounts, useRealtimeStatus } from "../hooks/useAdminCounts.js";
 import { useDismiss } from "../hooks/useDismiss.js";
 import { buildChecks, systemStatus } from "../lib/systemStatus.js";
 import { timeAgo } from "../lib/time.js";
 
-const ICON = { ok: "✓", warn: "!", fail: "✕", pending: "…", skipped: "–" };
+const ICON = { ok: faCheck, warn: faExclamation, fail: faXmark, pending: faEllipsis, skipped: faMinus };
 const LEVEL_TEXT = { ok: "Passed", warn: "Warning", fail: "Failed", pending: "Checking", skipped: "Not used" };
 
 export default function SystemStatusCard() {
@@ -114,7 +114,7 @@ export default function SystemStatusCard() {
           <ul className="admin-system-checks__list">
             {checks.map((check) => (
               <li key={check.id} className={`admin-system-check admin-system-check--${check.level}`}>
-                <span className="admin-system-check__icon" aria-hidden="true">{ICON[check.level]}</span>
+                <span className="admin-system-check__icon" aria-hidden="true"><FontAwesomeIcon icon={ICON[check.level]} /></span>
                 <div className="admin-system-check__body">
                   <div className="admin-system-check__label">
                     {check.label}

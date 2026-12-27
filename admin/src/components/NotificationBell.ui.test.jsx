@@ -85,3 +85,15 @@ describe("Notification bell with messages", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Notifications" })).toBeInTheDocument());
   });
 });
+
+describe("Notification bell when messages cannot be read", () => {
+  it("says so, instead of claiming everything has been read", async () => {
+    notes = [];
+    api.getUnreadMessages.mockRejectedValueOnce(new Error("offline"));
+    mount();
+    await waitFor(() => expect(api.getUnreadMessages).toHaveBeenCalled());
+    const panel = await openBell();
+    expect(await within(panel).findByRole("alert")).toHaveTextContent("Messages could not be read");
+    expect(within(panel).queryByText(/all caught up/)).not.toBeInTheDocument();
+  });
+});

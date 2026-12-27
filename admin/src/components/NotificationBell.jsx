@@ -90,6 +90,7 @@ export default function NotificationBell() {
   const nothing = rows.length === 0 && messageRows.length === 0;
   const loading = list.isLoading || (open && messageList.isLoading && unreadMessages > 0);
   const busy = mark.isPending || markMessages.isPending;
+  const messagesFailed = messageCount.isError || messageList.isError;
 
   const markAll = () => {
     if (unreadNotes > 0) mark.mutate(undefined);
@@ -143,6 +144,13 @@ export default function NotificationBell() {
             </button>
           </div>
 
+          {messagesFailed ? (
+            <div className="admin-bell__empty" role="alert">
+              <strong>Messages could not be read.</strong>
+              <div><button type="button" className="admin-bell__markall" onClick={() => { messageCount.refetch(); messageList.refetch(); }}>Try again</button></div>
+            </div>
+          ) : null}
+
           {list.isError ? (
             <div className="admin-bell__empty" role="alert">
               <strong>{describeError(list.error).title}.</strong> {describeError(list.error).cause}
@@ -150,7 +158,7 @@ export default function NotificationBell() {
             </div>
           ) : loading ? (
             <div className="admin-bell__empty">Loading…</div>
-          ) : nothing ? (
+          ) : nothing && messagesFailed ? null : nothing ? (
             <div className="admin-bell__empty">You are all caught up. Notes you open are cleared from here. New messages and activity from sellers and applicants show up as they happen.</div>
           ) : (
             <>

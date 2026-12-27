@@ -113,10 +113,10 @@ describe("system mode", () => {
     expect(theme()).toBe("light");
     setOsDark(true);
     expect(theme()).toBe("dark");
-    expect(document.querySelector('meta[name="theme-color"]').getAttribute("content")).toBe("#1a1a1a");
+    expect(document.querySelector('meta[name="theme-color"]').getAttribute("content")).toBe("#0b0f15");
     setOsDark(false);
     expect(theme()).toBe("light");
-    expect(document.querySelector('meta[name="theme-color"]').getAttribute("content")).toBe("#ffffff");
+    expect(document.querySelector('meta[name="theme-color"]').getAttribute("content")).toBe("#232f3e");
   });
 
   it("ignores OS changes when a mode is pinned", () => {
@@ -140,7 +140,7 @@ describe("css", () => {
     expect(rule(css, ".admin-sidebar")).toMatch(/color:\s*var\(--sidebar-text\)/);
     expect(rule(css, ".admin-nav-item:hover")).toMatch(/var\(--sidebar-hover\)/);
     expect(rule(css, ".admin-nav-item.is-active")).toMatch(/var\(--sidebar-active\)/);
-    expect(rule(css, ".admin-sidebar__brand-copy strong")).toMatch(/var\(--sidebar-text-active\)/);
+    expect(rule(css, ".admin-brand")).toMatch(/var\(--topbar-text\)/);
   });
 
   it("defines every sidebar token for both themes", () => {

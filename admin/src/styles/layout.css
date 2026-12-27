@@ -1,6 +1,7 @@
 /* styles/layout.css */
 .admin-app {
   display: flex;
+  flex-direction: column;
   height: 100dvh;
   width: 100%;
   background: var(--bg);
@@ -50,34 +51,6 @@
   background: var(--sidebar-bg);
   color: var(--sidebar-text);
   border-right: 1px solid var(--sidebar-border);
-}
-
-.admin-sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-3) var(--space-3);
-  overflow: hidden;
-}
-
-.admin-sidebar__brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.admin-sidebar__brand-copy strong {
-  color: var(--sidebar-text-active);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-sm);
-}
-
-.admin-sidebar__brand-copy span {
-  font-size: var(--fs-xs);
-  line-height: var(--lh-xs);
-  letter-spacing: var(--ls-xs);
-  color: var(--sidebar-text-muted);
 }
 
 .admin-sidebar__nav {
@@ -183,8 +156,8 @@
   height: var(--space-5);
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--neutral-tint);
+  color: var(--sidebar-text-active);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   line-height: var(--space-5);
@@ -202,11 +175,6 @@
 }
 
 /* Collapsed: icons only. Names stay in the page for screen readers, and show as a tooltip on hover or focus. */
-.admin-app--collapsed .admin-sidebar__brand {
-  justify-content: center;
-  padding-inline: 0;
-}
-
 .admin-app--collapsed .admin-nav-item,
 .admin-app--collapsed .admin-sidebar-toggle,
 .admin-app--collapsed .admin-health {
@@ -215,7 +183,6 @@
 }
 
 .admin-app--collapsed .admin-nav-item__label,
-.admin-app--collapsed .admin-sidebar__brand-copy,
 .admin-app--collapsed .admin-sidebar-toggle__label,
 .admin-app--collapsed .admin-health__text {
   position: absolute;
@@ -235,6 +202,7 @@
   min-width: var(--space-2);
   height: var(--space-2);
   padding: 0;
+  background: var(--primary);
   box-shadow: 0 0 0 2px var(--sidebar-bg);
   font-size: 0;
   overflow: hidden;
@@ -443,35 +411,39 @@
   overflow: hidden;
 }
 
-.admin-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+.admin-body {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  min-height: 3.75rem;
 }
 
-.admin-header__left,
+/* The top bar spans the whole width. Its own controls are drawn on the bar; anything they open is a normal panel. */
+.admin-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 3.25rem;
+  padding: var(--space-1) var(--space-4);
+  background: var(--topbar-bg);
+  color: var(--topbar-text);
+}
+
+.admin-brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--topbar-text);
+  font-size: var(--fs-md);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .admin-header__right {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.admin-header__left {
-  min-width: 0;
-}
-
-/* Larger text makes the 768-1000px header tight. Only the search field gives way; the bell, theme
-   toggle and avatar keep their size and the toggle label never wraps out of its button. */
-.admin-header__left {
-  flex: none;
-}
-
-.admin-header__right {
   min-width: 0;
 }
 
@@ -481,17 +453,44 @@
   flex: none;
 }
 
+.admin-header .admin-icon-button,
+.admin-header .admin-theme-toggle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--topbar-text);
+}
+
+.admin-header .admin-icon-button:hover,
+.admin-header .admin-theme-toggle:hover {
+  border-color: transparent;
+  background: var(--topbar-hover);
+}
+
+.admin-header :is(.admin-brand, .admin-icon-button, .admin-theme-toggle, .admin-avatar):focus-visible {
+  outline-color: var(--topbar-text);
+}
+
+.admin-header :is(.admin-bell__panel, .admin-search__panel, .admin-global-search) {
+  color: var(--text);
+}
+
 .admin-theme-toggle {
   white-space: nowrap;
 }
 
 .admin-header__right > .admin-search {
-  flex: 0 1 18rem;
+  flex: 0 1 34rem;
   min-width: 0;
+  margin-right: auto;
 }
 
 .admin-header__right > .admin-search .admin-global-search {
   min-width: 0;
+}
+
+.admin-pagehead {
+  flex: none;
+  padding: var(--space-3) var(--space-6) var(--space-1);
 }
 
 .admin-crumbs {
