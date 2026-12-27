@@ -1,21 +1,21 @@
 import { renderToString } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
-import { Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Layout from "../components/layout/Layout.jsx";
-import Home from "../pages/Home.jsx";
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom/server";
+import { ErrorBoundary } from "@epicmkt/ui";
+import CountdownProvider from "../components/flash/CountdownProvider.jsx";
+import { routeObjects } from "../routeObjects.jsx";
 
 export async function renderShell() {
-  const client = new QueryClient();
+  const handler = createStaticHandler(routeObjects);
+  const context = await handler.query(new Request("http://localhost/"));
+  const router = createStaticRouter(handler.dataRoutes, context);
   return renderToString(
-    <QueryClientProvider client={client}>
-      <StaticRouter location="/">
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </StaticRouter>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={new QueryClient()}>
+        <CountdownProvider>
+          <StaticRouterProvider router={router} context={context} hydrate={false} />
+        </CountdownProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

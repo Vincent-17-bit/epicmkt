@@ -2,9 +2,13 @@ import { Suspense, useEffect, useRef, useState } from "react";
 
 export default function Deferred({ children, height, margin = "250px", settle = 250 }) {
   const ref = useRef(null);
-  const [shown, setShown] = useState(typeof IntersectionObserver === "undefined");
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (shown) return;
+    if (shown) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return undefined;
+    }
     let timer = 0;
     const observer = new IntersectionObserver(([entry]) => {
       clearTimeout(timer);

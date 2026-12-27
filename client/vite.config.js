@@ -157,7 +157,7 @@ const prerenderShell = () => {
       async handler(html) {
         try {
           rendered ??= render();
-          return html.replace('<div id="root"></div>', `<div id="root">${await rendered}</div>`);
+          return html.replace('<div id="root"></div>', `<div id="root">${await rendered}</div><script>if(location.pathname!=="/")document.getElementById("root").textContent=""</script>`);
         } catch (error) {
           console.warn("First-screen shell skipped:", error);
           return html;

@@ -4,6 +4,7 @@ import { Button } from "@epicmkt/ui";
 import OfflinePage from "./OfflinePage.jsx";
 import { useRouteError } from "react-router-dom";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
+import { isHydrationError, retryWithoutShell } from "../lib/hydration.js";
 
 export default function RouteError() {
   const online = useOnlineStatus();
@@ -22,6 +23,7 @@ export default function RouteError() {
       // storage blocked: show the page below
     }
   }
+  if (isHydrationError(error) && retryWithoutShell()) return null;
   if (!online) return <OfflinePage />;
   return (
     <StatusPage
