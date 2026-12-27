@@ -22,6 +22,6 @@ describe("LazyImage always gives the browser a size", () => {
   });
   it("passes the slot's own sizes through", () => {
     const el = img({ src: "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:eco,c_limit,w_480/a/b.jpg", sizes: "44px", widths: [96, 160] });
-    expect(el.getAttribute("sizes")).toBe("44px");
+    expect(el.getAttribute("sizes")).toBe("auto, 44px");
   });
 });

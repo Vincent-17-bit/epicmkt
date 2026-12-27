@@ -12,6 +12,8 @@ import styles from "./LazyImage.module.css";
 //   - A smaller copy is requested when the host can resize (see lib/imageUrl.js), so a card never downloads a
 //     multi-megabyte original.
 //   - If the file fails, the placeholder stays, the wave stops, and the space does not collapse.
+const DEFAULT_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
+
 const ratioOf = (value) => {
   if (typeof value === "number") return value > 0 ? value : 1;
   const [w, h] = String(value).split("/").map((part) => parseFloat(part));
@@ -57,6 +59,7 @@ export default function LazyImage({
   const side = ratioOf(shape ?? "1 / 1");
   const attrs = { width, height: Math.max(1, Math.round(width / side)) };
   const set = src ? srcSetFor(src, widths) : undefined;
+  const slot = sizes ?? DEFAULT_SIZES;
 
   return (
     <span className={`${styles.frame} ${fill ? styles.fill : ""} ${frameClassName}`} style={frameStyle} data-state={src ? state : "error"}>
@@ -65,7 +68,7 @@ export default function LazyImage({
           ref={imgRef}
           src={resizedUrl(src, width)}
           srcSet={set}
-          sizes={set ? sizes ?? "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" : undefined}
+          sizes={set ? (priority ? slot : `auto, ${slot}`) : undefined}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchpriority={priority ? "high" : undefined}
