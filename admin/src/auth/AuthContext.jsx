@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from "@tanstack/react-query";
 import { configError, isLive, supabase } from "../lib/supabaseClient.js";
 
+import { IDLE_NOTICE, IDLE_NOTICE_KEY, sessionWentStale, writeLastActive } from "./idle.js";
+
 const AuthContext = createContext(null);
 
 const DEMO_ADMIN = { userId: "demo", role: "owner", email: null, displayName: "Demo admin" };
@@ -24,19 +26,37 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
+    // Decided before anything can record new activity. Until then, the library's own announcements are ignored,
+    // so a stale saved session is never shown, not even for a moment.
+    const stale = sessionWentStale(Date.now());
+    let checked = false;
 
     supabase.auth.getSession()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
+        let saved = data.session ?? null;
+        // A saved session that sat unused past the idle limit (closed tab, sleeping laptop) is ended, not resumed.
+        if (saved && stale) {
+          try {
+            sessionStorage.setItem(IDLE_NOTICE_KEY, IDLE_NOTICE);
+          } catch {
+            /* private mode: the notice is a courtesy */
+          }
+          await supabase.auth.signOut({ scope: "local" });
+          saved = null;
+        }
+        checked = true;
         if (!active) return;
-        setSession(data.session ?? null);
+        setSession(saved);
         setSessionReady(true);
       })
       .catch(() => {
+        checked = true;
         if (active) setSessionReady(true);
       });
 
     // Keep this callback synchronous: calling other Supabase methods inside it can deadlock supabase-js.
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (!checked) return; // the saved session is handled by getSession above, after the idle check
       setSession(next ?? null);
       setSessionReady(true);
       if (event === "SIGNED_OUT") queryClient.clear();
@@ -98,6 +118,7 @@ export function AuthProvider({ children }) {
   const signIn = useCallback(async (email, password) => {
     if (!supabase) return NOT_CONFIGURED;
     setDenied(false);
+    writeLastActive(Date.now());
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     return { error: error ?? null };
   }, []);
@@ -116,6 +137,7 @@ export function AuthProvider({ children }) {
   const verifyRecoveryCode = useCallback(async (email, code) => {
     if (!supabase) return NOT_CONFIGURED;
     setDenied(false);
+    writeLastActive(Date.now());
     setRecovering(true); // before the session appears, so the admin lookup never runs half-way
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "recovery" });
     if (error) {

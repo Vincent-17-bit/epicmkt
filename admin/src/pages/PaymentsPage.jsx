@@ -300,7 +300,7 @@ export default function PaymentsPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Payments</h2>
+          <h2 className="heading-sm sr-only">Payments</h2>
           {q ? (
             <p className="muted" role="status">
               Showing payments matching “{q}”.{" "}

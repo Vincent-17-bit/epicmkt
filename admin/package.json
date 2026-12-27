@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "check:site": "node scripts/check-site.mjs",
     "test": "node --test \"src/**/!(*.ui).test.js\"",
     "test:ui": "vitest run",
     "check:a11y": "node scripts/contrast-audit.mjs && vitest run src/theme/contrast.ui.test.js src/theme/reducedMotion.ui.test.js src/a11y.axe.ui.test.jsx src/layouts/AdminShell.a11y.ui.test.jsx src/components/DataTable/DataTable.a11y.ui.test.jsx"

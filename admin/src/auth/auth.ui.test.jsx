@@ -8,7 +8,8 @@ vi.mock("./AuthContext.jsx", () => ({ useAuth: () => mockAuth }));
 
 const { default: RoleGuard } = await import("../routes/RoleGuard.jsx");
 const { default: RequireAdmin } = await import("./RequireAdmin.jsx");
-const { default: IdleGuard, IDLE_NOTICE_KEY } = await import("./IdleGuard.jsx");
+const { default: IdleGuard } = await import("./IdleGuard.jsx");
+const { IDLE_NOTICE_KEY } = await import("./idle.js");
 
 const baseAuth = (over = {}) => ({
   status: "admin",
@@ -26,6 +27,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   sessionStorage.clear();
+  localStorage.clear();
 });
 
 describe("RoleGuard", () => {

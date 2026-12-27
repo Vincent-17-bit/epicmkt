@@ -35,7 +35,7 @@ export default function AutomationPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Automation</h2>
+          <h2 className="heading-sm sr-only">Automation</h2>
           {status ? <span className={`status-pill status-pill--${health.level === "healthy" ? "healthy" : health.level === "down" ? "down" : "degraded"}`}>{HEALTH_LABEL[health.level]}</span> : null}
         </div>
         <p className="muted">Scheduled jobs keep messages, renewals and clean-up moving. If the message or reminder jobs stop, nothing tells the sellers.</p>

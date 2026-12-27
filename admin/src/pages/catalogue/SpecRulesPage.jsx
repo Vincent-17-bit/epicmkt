@@ -11,12 +11,16 @@ import FormPreview from "./specRules/FormPreview.jsx";
 
 const KEY = "admin-spec-rules";
 
-function RowCard({ rows, index, canEdit, onSet, onMove, onRemove }) {
+function RowCard({ rows, index, startOpen, canEdit, onSet, onMove, onRemove }) {
   const row = rows[index];
   const labelOf = (key) => rows.find((r) => r.key === key)?.label || key;
   return (
-    <fieldset className="sc-card" disabled={!canEdit}>
-      <legend className="heading-sm">Row {index + 1}{row.label.trim() ? `: ${row.label.trim()}` : ""}</legend>
+    <details className="fold" open={startOpen || undefined}>
+      <summary>
+        <span className="fold__title">{index + 1}. {row.label.trim() || "New row"}</span>
+        <span className="fold__note">{[M.LEVELS.find(([id]) => id === row.level)?.[1], M.INPUTS.find(([id]) => id === row.input)?.[1]].filter(Boolean).join(" · ")}{row.requiredIf || row.showIf ? " · has rules" : ""}</span>
+      </summary>
+    <fieldset className="fold__body" disabled={!canEdit} aria-label={`Row ${index + 1}${row.label.trim() ? `: ${row.label.trim()}` : ""}`}>
       <div className="sc-row">
         <label className="field">Label
           <input value={row.label} maxLength={60} onChange={(e) => onSet(index, { label: e.target.value })} />
@@ -56,6 +60,7 @@ function RowCard({ rows, index, canEdit, onSet, onMove, onRemove }) {
         <Button type="button" onClick={() => onRemove(index)} aria-label={`Remove row ${index + 1}`}>Remove row</Button>
       </div>
     </fieldset>
+    </details>
   );
 }
 
@@ -64,6 +69,8 @@ function Editor({ type, canEdit, saving, error, onSave }) {
   const [note, setNote] = useState("");
   const v = useMemo(() => M.validate(rows), [rows]);
   const dirty = M.isDirty(rows, type.specRows);
+  // Rows added in this visit start open; saved rows start closed so the whole list fits on screen.
+  const [savedIds] = useState(() => new Set(rows.map((r) => r.id)));
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -88,7 +95,7 @@ function Editor({ type, canEdit, saving, error, onSave }) {
         </div>
         {rows.length === 0 && <p className="muted">This type has no rows yet. Sellers see the generic template.</p>}
         {rows.map((r, i) => (
-          <RowCard key={r.id} rows={rows} index={i} canEdit={canEdit} onSet={(idx, p) => setRows(M.setRow(rows, idx, p))} onMove={(idx, by) => setRows(M.moveRow(rows, idx, by))} onRemove={remove} />
+          <RowCard key={r.id} rows={rows} index={i} startOpen={!savedIds.has(r.id)} canEdit={canEdit} onSet={(idx, p) => setRows(M.setRow(rows, idx, p))} onMove={(idx, by) => setRows(M.moveRow(rows, idx, by))} onRemove={remove} />
         ))}
         <p className="sr-only" role="status">{note}</p>
         {v.errors.length > 0 && <ul className="sc-error" role="alert">{v.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
@@ -121,7 +128,7 @@ export default function SpecRulesPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Spec rules</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Spec rules</h2></div>
         <p className="muted">Each product type lists the rows a seller fills in. Required rows block publishing, recommended rows lower the quality score. Changes apply the next time a seller saves an item.{!canEdit && ` ${why("specrules.edit") ?? ""}`}</p>
         {types.isError && <LoadError what="the product types" error={types.error} onRetry={() => types.refetch()} />}
         {types.isPending && <p className="muted">Loading</p>}

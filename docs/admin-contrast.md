@@ -11,19 +11,19 @@ Translucent backgrounds (the `*-tint` tokens) are composited over the surface th
 
 | Pair | Kind | Needs | Light | Dark |
 | --- | --- | --- | --- | --- |
-| `text` on `bg` | Text | 4.5:1 | 17.16 | 17.16 |
-| `text` on `surface` | Text | 4.5:1 | 18.88 | 15.81 |
-| `text` on `surface-raised` | Text | 4.5:1 | 18.88 | 14.28 |
-| `text` on `surface-sunken` | Text | 4.5:1 | 17.16 | 17.66 |
-| `text-muted` on `bg` | Text | 4.5:1 | 6.87 | 7.44 |
-| `text-muted` on `surface` | Text | 4.5:1 | 7.56 | 6.86 |
-| `text-muted` on `surface-raised` | Text | 4.5:1 | 7.56 | 6.19 |
-| `text-muted` on `surface-sunken` | Text | 4.5:1 | 6.87 | 7.66 |
-| `text-muted` on `neutral-tint` | Text | 4.5:1 | 6.34 | 5.20 |
-| `text-muted` on `primary-tint` | Text | 4.5:1 | 6.79 | 5.16 |
-| `text-muted` on `table-head` | Text | 4.5:1 | 7.08 | 5.79 |
+| `text` on `bg` | Text | 4.5:1 | 16.63 | 17.16 |
+| `text` on `surface` | Text | 4.5:1 | 17.85 | 15.81 |
+| `text` on `surface-raised` | Text | 4.5:1 | 17.85 | 14.28 |
+| `text` on `surface-sunken` | Text | 4.5:1 | 15.76 | 17.66 |
+| `text-muted` on `bg` | Text | 4.5:1 | 7.06 | 7.44 |
+| `text-muted` on `surface` | Text | 4.5:1 | 7.58 | 6.86 |
+| `text-muted` on `surface-raised` | Text | 4.5:1 | 7.58 | 6.19 |
+| `text-muted` on `surface-sunken` | Text | 4.5:1 | 6.69 | 7.66 |
+| `text-muted` on `neutral-tint` | Text | 4.5:1 | 6.35 | 5.20 |
+| `text-muted` on `primary-tint` | Text | 4.5:1 | 6.81 | 5.16 |
+| `text-muted` on `table-head` | Text | 4.5:1 | 7.10 | 5.79 |
 | `primary-text` on `surface` | Text | 4.5:1 | 5.93 | 7.71 |
-| `primary-text` on `bg` | Text | 4.5:1 | 5.39 | 8.37 |
+| `primary-text` on `bg` | Text | 4.5:1 | 5.53 | 8.37 |
 | `primary-text` on `surface-raised` | Text | 4.5:1 | 5.93 | 6.96 |
 | `primary-text` on `primary-tint` | Text | 4.5:1 | 5.33 | 5.80 |
 | `on-primary` on `primary` | Text | 4.5:1 | 8.37 | 8.37 |
@@ -32,37 +32,37 @@ Translucent backgrounds (the `*-tint` tokens) are composited over the surface th
 | `on-success` on `success-solid` | Text | 4.5:1 | 5.02 | 8.29 |
 | `on-warning` on `warning-solid` | Text | 4.5:1 | 8.79 | 11.31 |
 | `danger` on `surface` | Text | 4.5:1 | 6.47 | 6.29 |
-| `danger` on `bg` | Text | 4.5:1 | 5.88 | 6.83 |
+| `danger` on `bg` | Text | 4.5:1 | 6.03 | 6.83 |
 | `danger` on `surface-raised` | Text | 4.5:1 | 6.47 | 5.68 |
 | `danger` on `danger-tint` | Text | 4.5:1 | 5.30 | 4.93 |
 | `success` on `surface` | Text | 4.5:1 | 5.02 | 9.99 |
-| `success` on `bg` | Text | 4.5:1 | 4.56 | 10.84 |
+| `success` on `bg` | Text | 4.5:1 | 4.67 | 10.84 |
 | `success` on `success-tint` | Text | 4.5:1 | 4.57 | 7.51 |
 | `warning` on `surface` | Text | 4.5:1 | 5.02 | 10.43 |
-| `warning` on `bg` | Text | 4.5:1 | 4.56 | 11.31 |
+| `warning` on `bg` | Text | 4.5:1 | 4.68 | 11.31 |
 | `warning` on `warning-tint` | Text | 4.5:1 | 4.51 | 7.69 |
-| `text` on `warning-tint` | Text | 4.5:1 | 16.96 | 11.67 |
-| `text` on `primary-tint` | Text | 4.5:1 | 16.97 | 11.90 |
-| `text` on `danger-tint` | Text | 4.5:1 | 15.46 | 12.40 |
-| `text` on `neutral-tint` | Text | 4.5:1 | 15.83 | 12.00 |
+| `text` on `warning-tint` | Text | 4.5:1 | 16.03 | 11.67 |
+| `text` on `primary-tint` | Text | 4.5:1 | 16.04 | 11.90 |
+| `text` on `danger-tint` | Text | 4.5:1 | 14.61 | 12.40 |
+| `text` on `neutral-tint` | Text | 4.5:1 | 14.97 | 12.00 |
 | `toast-text` on `toast-bg` | Text | 4.5:1 | 18.88 | 17.16 |
-| `sidebar-text` on `sidebar-bg` | Text | 4.5:1 | 10.31 | 13.19 |
-| `sidebar-text-muted` on `sidebar-bg` | Text | 4.5:1 | 7.56 | 7.66 |
-| `sidebar-text-active` on `sidebar-bg` | Text | 4.5:1 | 18.88 | 19.44 |
-| `sidebar-text-active` on `sidebar-active` | Text | 4.5:1 | 16.33 | 13.97 |
-| `sidebar-text` on `sidebar-hover` | Text | 4.5:1 | 9.13 | 11.31 |
-| `sidebar-text-muted` on `sidebar-hover` | Text | 4.5:1 | 6.69 | 6.57 |
-| `primary-text` on `sidebar-bg` | Text | 4.5:1 | 5.93 | 8.61 |
+| `sidebar-text` on `sidebar-bg` | Text | 4.5:1 | 12.02 | 13.19 |
+| `sidebar-text-muted` on `sidebar-bg` | Text | 4.5:1 | 6.96 | 7.66 |
+| `sidebar-text-active` on `sidebar-bg` | Text | 4.5:1 | 17.85 | 19.44 |
+| `sidebar-text-active` on `sidebar-active` | Text | 4.5:1 | 12.25 | 13.97 |
+| `sidebar-text` on `sidebar-hover` | Text | 4.5:1 | 10.03 | 11.31 |
+| `sidebar-text-muted` on `sidebar-hover` | Text | 4.5:1 | 5.81 | 6.57 |
+| `primary` on `sidebar-bg` | Text | 4.5:1 | 7.91 | 8.61 |
 | `primary-text` on `surface` (focus ring on surface) | UI / graphic | 3:1 | 5.93 | 7.71 |
-| `primary-text` on `bg` (focus ring on page) | UI / graphic | 3:1 | 5.39 | 8.37 |
+| `primary-text` on `bg` (focus ring on page) | UI / graphic | 3:1 | 5.53 | 8.37 |
 | `primary-text` on `surface-raised` (focus ring on raised surface) | UI / graphic | 3:1 | 5.93 | 6.96 |
-| `primary-text` on `sidebar-bg` (focus ring on sidebar) | UI / graphic | 3:1 | 5.93 | 8.61 |
+| `primary` on `sidebar-bg` (focus ring on sidebar) | UI / graphic | 3:1 | 7.91 | 8.61 |
 | `primary-text` on `primary-tint` (focus ring on tinted row) | UI / graphic | 3:1 | 5.33 | 5.80 |
-| `primary-text` on `sidebar-active` (focus ring on active nav item) | UI / graphic | 3:1 | 5.13 | 6.19 |
+| `primary` on `sidebar-active` (focus ring on active nav item) | UI / graphic | 3:1 | 5.43 | 6.19 |
 | `border-control` on `surface` (form field border) | UI / graphic | 3:1 | 3.56 | 3.72 |
 | `border-control` on `surface-raised` (form field border in a dialog) | UI / graphic | 3:1 | 3.56 | 3.36 |
-| `border-control` on `bg` (form field border on the page) | UI / graphic | 3:1 | 3.23 | 4.04 |
-| `border-control` on `surface-sunken` (form field border on a sunken surface) | UI / graphic | 3:1 | 3.23 | 4.16 |
+| `border-control` on `bg` (form field border on the page) | UI / graphic | 3:1 | 3.31 | 4.04 |
+| `border-control` on `surface-sunken` (form field border on a sunken surface) | UI / graphic | 3:1 | 3.14 | 4.16 |
 | `tick-green` on `surface` (delivered tick) | UI / graphic | 3:1 | 5.02 | 9.99 |
 | `tick-blue` on `surface` (read tick) | UI / graphic | 3:1 | 5.93 | 8.12 |
 | `chart-fill` on `surface` (chart bar / sparkline) | UI / graphic | 3:1 | 3.29 | 7.71 |

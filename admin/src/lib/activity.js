@@ -52,6 +52,9 @@ export function describeActivity(row) {
       return { text: `${biz} paused their listing`, to: toBusiness(row, data) };
     case "listing_resumed":
       return { text: `${biz} resumed their listing`, to: toBusiness(row, data) };
+    case "lifecycle_daily":
+    case "lifecycle.daily":
+      return { text: "Daily renewal check ran", to: null };
     case "application.open":
       return { text: `${who} started reviewing an application`, to: "/admin/applications" };
     case "application.return":

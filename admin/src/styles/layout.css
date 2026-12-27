@@ -102,15 +102,6 @@
   border-top: 1px solid var(--sidebar-border);
 }
 
-.admin-nav-group__label {
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  color: var(--sidebar-text-muted);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
-}
-
 .admin-nav-item,
 .admin-sidebar-toggle {
   position: relative;
@@ -214,10 +205,6 @@
 .admin-app--collapsed .admin-sidebar__brand {
   justify-content: center;
   padding-inline: 0;
-}
-
-.admin-app--collapsed .admin-nav-group__label {
-  display: none;
 }
 
 .admin-app--collapsed .admin-nav-item,

@@ -1,0 +1,184 @@
+// The order as a picture: each product's photo (the chosen option's own, else the item's first) small on the left, its specs on the right.
+// Sent as a real image, so the message needs no link. Drawn from the lines' own data, so any new kind of product works without changes here.
+const W = 1080;
+const PAD = 48;
+const THUMB = 232;
+const X = PAD + THUMB + 36;
+const PER_PAGE = 6;
+const INK = "#17211e";
+const SOFT = "#66736f";
+const BRAND = "#0f3d33";
+const RULE = "#e3e8e6";
+const font = (size, weight = 400) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+
+/** Words into at most `max` lines of `width`; the last one ends in … when something is left over. */
+export function wrap(text, width, max, measure) {
+  const words = String(text ?? "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (!line || measure(next) <= width) line = next;
+    else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  const over = lines.length > max;
+  return lines.slice(0, max).map((l, i) => {
+    let out = l;
+    const cut = over && i === max - 1;
+    if (!cut && measure(out) <= width) return out;
+    while (out && measure(`${out}…`) > width) out = out.slice(0, -1);
+    return `${out.trimEnd()}…`;
+  });
+}
+
+// An <img> reads every format the site shows (an SVG drawing too); crossOrigin keeps the canvas exportable.
+function loadImage(url) {
+  if (!url) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const image = new Image();
+    const done = (value) => {
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => done(null), 6000); // the row still draws, with the product's initial in place of the photo
+    image.crossOrigin = "anonymous";
+    image.onload = () => done(image);
+    image.onerror = () => done(null);
+    image.src = url;
+  });
+}
+
+const box = (c, x, y, w, h, r) => {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+};
+
+// One row's text, measured before drawing so the row is as tall as its specs need.
+function layout(c, row) {
+  c.font = font(38, 700);
+  const name = wrap(row.name, W - X - PAD, 2, (s) => c.measureText(s).width);
+  c.font = font(30);
+  const specs = (row.specs ?? []).slice(0, 6).map((s) => ({ label: `${s.label}  `, value: s.value }));
+  return { name, specs, height: Math.max(THUMB, name.length * 46 + specs.length * 42 + 68) + 56 };
+}
+
+function drawRow(c, row, at, image, y) {
+  const top = y + 28;
+  box(c, PAD, top, THUMB, THUMB, 24);
+  c.fillStyle = "#f2f4f3";
+  c.fill();
+  if (image) {
+    // The whole product is shown, never cropped.
+    const wide = image.naturalWidth || THUMB; // a drawing with no size of its own is square
+    const tall = image.naturalHeight || THUMB;
+    const scale = Math.min(THUMB / wide, THUMB / tall);
+    const w = wide * scale;
+    const h = tall * scale;
+    c.save();
+    c.clip();
+    c.drawImage(image, PAD + (THUMB - w) / 2, top + (THUMB - h) / 2, w, h);
+    c.restore();
+  } else {
+    c.fillStyle = SOFT;
+    c.font = font(96, 700);
+    c.textAlign = "center";
+    c.fillText(String(row.name).slice(0, 1).toUpperCase(), PAD + THUMB / 2, top + THUMB / 2 + 34);
+    c.textAlign = "left";
+  }
+  let line = top + 36;
+  c.fillStyle = INK;
+  c.font = font(38, 700);
+  for (const text of at.name) {
+    c.fillText(text, X, line);
+    line += 46;
+  }
+  for (const spec of at.specs) {
+    c.font = font(30);
+    c.fillStyle = SOFT;
+    c.fillText(spec.label, X, line + 2);
+    const used = c.measureText(spec.label).width;
+    c.font = font(30, 600);
+    c.fillStyle = INK;
+    c.fillText(wrap(spec.value, W - X - PAD - used, 1, (s) => c.measureText(s).width)[0] ?? "", X + used, line + 2);
+    line += 42;
+  }
+  const foot = Math.max(top + THUMB - 4, line + 30);
+  c.font = font(30);
+  c.fillStyle = SOFT;
+  c.fillText(row.amount ?? "", X, foot);
+  c.font = font(38, 700);
+  c.fillStyle = BRAND;
+  c.textAlign = "right";
+  c.fillText(row.price ?? "", W - PAD, foot);
+  c.textAlign = "left";
+}
+
+/** PNG files, six products to a picture (or all in one with perPage: Infinity). The total goes on the last. */
+export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAGE }) {
+  const images = await Promise.all(rows.map((r) => loadImage(r.image)));
+  const size = Math.min(perPage, rows.length) || 1;
+  const pages = Math.ceil(rows.length / size);
+  const files = [];
+  for (let page = 0; page < pages; page += 1) {
+    const part = rows.slice(page * size, (page + 1) * size);
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    let c = canvas.getContext("2d");
+    const places = part.map((r) => layout(c, r));
+    const last = page === pages - 1;
+    canvas.height = 168 + places.reduce((sum, p) => sum + p.height, 0) + (last && total ? 132 : 24);
+    c = canvas.getContext("2d");
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, W, canvas.height);
+    c.fillStyle = BRAND;
+    c.fillRect(0, 0, W, 168);
+    c.fillStyle = "#fff";
+    c.font = font(48, 700);
+    c.fillText(wrap(shop, W - PAD * 2, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 80);
+    c.font = font(28);
+    const count = rows.length === 1 ? "1 item" : `${rows.length} items`;
+    c.fillText(`Order from EpicMKT, ${count}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`, PAD, 126);
+    let y = 168;
+    part.forEach((row, i) => {
+      drawRow(c, row, places[i], images[page * size + i], y);
+      y += places[i].height;
+      if (i < part.length - 1) {
+        c.fillStyle = RULE;
+        c.fillRect(X, y, W - X - PAD, 2);
+      }
+    });
+    if (last && total) {
+      c.fillStyle = "#eef4f1";
+      c.fillRect(0, y + 12, W, 120);
+      c.fillStyle = INK;
+      c.font = font(34, 600);
+      c.fillText("Total", PAD, y + 86);
+      c.font = font(52, 700);
+      c.fillStyle = BRAND;
+      c.textAlign = "right";
+      c.fillText(total, W - PAD, y + 90);
+      c.textAlign = "left";
+    }
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no picture"))), "image/png"));
+    files.push(new File([blob], `order-${page + 1}.png`, { type: "image/png" }));
+  }
+  return files;
+}
+
+/** "share" on a phone that can share pictures, "copy" on a computer that can copy one, else null (the plain text link stays). */
+export function pictureMode() {
+  if (typeof window === "undefined") return null;
+  const touch = window.matchMedia?.("(pointer: coarse)")?.matches;
+  const probe = typeof File === "function" ? [new File([""], "a.png", { type: "image/png" })] : [];
+  if (touch && navigator.canShare?.({ files: probe })) return "share";
+  return !touch && navigator.clipboard?.write && typeof window.ClipboardItem === "function" ? "copy" : null;
+}

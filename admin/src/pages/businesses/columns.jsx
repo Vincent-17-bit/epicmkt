@@ -13,26 +13,30 @@ export const columns = [
     key: "name",
     header: "Business",
     locked: true,
-    min: 240,
+    min: 210,
     grow: 2,
     sortKey: true,
     render: (row) => (
       <div className="biz-name">
         <span className="biz-logo" aria-hidden="true">{row.name[0]}</span>
         <div className="dt__stack">
-          <Link className="dt__link" to={`/admin/businesses/${row.id}`}><strong>{row.name}</strong></Link>
-          <span>{row.slug}</span>
+          <span className="biz-title">
+            <Link className="dt__link" title={row.name} to={`/admin/businesses/${row.id}`}><strong>{row.name}</strong></Link>
+            {row.verified ? <FontAwesomeIcon icon={faCircleCheck} className="biz-title__mark" title="Verified" aria-label="Verified" /> : null}
+            {row.featured ? <FontAwesomeIcon icon={faStar} className="biz-title__mark biz-title__mark--star" title="Featured" aria-label="Featured" /> : null}
+          </span>
+          <span>{[row.category, row.town].filter(Boolean).join(" · ")}</span>
         </div>
       </div>
     ),
     accessor: (row) => row.name,
   },
-  { key: "category", header: "Category", accessor: (row) => row.category },
-  { key: "town", header: "Town", accessor: (row) => row.town },
+  { key: "category", header: "Category", hiddenByDefault: true, accessor: (row) => row.category },
+  { key: "town", header: "Town", hiddenByDefault: true, accessor: (row) => row.town },
   {
     key: "owner",
     header: "Owner",
-    min: 170,
+    min: 130,
     render: (row) => (
       <div className="dt__stack">
         <strong>{row.ownerName}</strong>
@@ -44,13 +48,13 @@ export const columns = [
   {
     key: "status",
     header: "Status",
-    min: 150,
+    min: 130,
     render: (row) => <StatusChip state={deriveState(row)} />,
     csv: (row) => STATE_META[deriveState(row)].label,
   },
-  { key: "plan", header: "Plan", min: 100, accessor: (row) => row.plan },
+  { key: "plan", header: "Plan", min: 80, accessor: (row) => row.plan },
   {
-    key: "verified",
+    key: "verified", hiddenByDefault: true,
     header: "Verified",
     min: 120,
     render: (row) => (
@@ -62,7 +66,7 @@ export const columns = [
     csv: (row) => yesNo(row.verified),
   },
   {
-    key: "featured",
+    key: "featured", hiddenByDefault: true,
     header: "Featured",
     min: 120,
     render: (row) => (
@@ -76,7 +80,7 @@ export const columns = [
   {
     key: "paidUntil",
     header: "Paid until",
-    min: 150,
+    min: 112,
     sortKey: true,
     render: (row) => (
       <div className="dt__stack">
@@ -86,25 +90,25 @@ export const columns = [
     ),
     csv: (row) => row.paidUntil,
   },
-  { key: "items", header: "Items", min: 90, align: "end", sortKey: true, accessor: (row) => row.items },
+  { key: "items", hiddenByDefault: true, header: "Items", min: 90, align: "end", sortKey: true, accessor: (row) => row.items },
   {
     key: "flags",
     header: "Flags",
-    min: 120,
+    min: 96,
     render: (row) => (row.openFlags ? <FlagChip count={row.openFlags} /> : "None"),
     csv: (row) => row.openFlags,
   },
   {
     key: "health",
     header: "Health",
-    min: 210,
+    min: 150,
     sortKey: "healthScore",
     render: (row) => <HealthRing health={row.health} score={row.healthScore} trend={row.healthTrend} showLabel />,
     accessor: (row) => row.healthScore,
     csv: (row) => (row.healthScore === null || row.healthScore === undefined ? "" : `${row.healthScore} ${row.health?.label ?? ""}`.trim()),
   },
   {
-    key: "lastLogin",
+    key: "lastLogin", hiddenByDefault: true,
     header: "Last login",
     min: 150,
     sortKey: true,

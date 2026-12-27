@@ -160,7 +160,7 @@ export default function OpenValuesPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Open values</h2>
+          <h2 className="heading-sm sr-only">Open values</h2>
         </div>
         <p className="muted">Sellers can type a material, colour or brand that is not listed. It works for them at once and appears here. Approve it, fix its spelling, or merge it into the right value. “Samsung”, “SAMSUNG” and “samsung” are always one value.</p>
 

@@ -13,10 +13,6 @@
     margin-top: var(--space-1);
     padding-top: var(--space-1);
   }
-
-  .admin-nav-group__label {
-    padding-block: 0;
-  }
 }
 
 .admin-header__right {

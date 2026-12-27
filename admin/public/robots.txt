@@ -1,0 +1,4 @@
+# Admin site. It asks search engines not to list it (noindex, sent with every page). Crawling stays allowed on
+# purpose: a crawler that is blocked here never reads that noindex, and can still list the bare address.
+User-agent: *
+Allow: /

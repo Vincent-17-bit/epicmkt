@@ -30,7 +30,7 @@ export default function AnalyticsPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
-          <h2 className="heading-sm">Analytics</h2>
+          <h2 className="heading-sm sr-only">Analytics</h2>
           <label className="field">Period
             <select value={days} onChange={(e) => setDays(Number(e.target.value))}>{WINDOWS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </label>

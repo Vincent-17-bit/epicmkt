@@ -1,0 +1,13 @@
+.sheet { width: min(30rem, 100% - 1.5rem); max-height: calc(100dvh - 2rem); padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
+.sheet[open] { display: flex; flex-direction: column; gap: 0.75rem; }
+.sheet::backdrop { background: rgb(0 0 0 / 0.55); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.head h2 { margin: 0; font-size: 1.125rem; }
+.close { min-width: var(--tap); min-height: var(--tap); border: 0; background: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.preview { min-height: 8rem; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.preview img { display: block; width: 100%; }
+.preview p { padding: 2.5rem 1rem; margin: 0; text-align: center; color: var(--text-muted); }
+.send { display: flex; align-items: center; justify-content: center; min-height: var(--tap); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.send:disabled { opacity: 0.5; cursor: default; }
+.text { text-align: center; color: var(--text-muted); text-decoration: underline; }
+.hint, .note { margin: 0; text-align: center; color: var(--text-muted); font-size: 0.875rem; }

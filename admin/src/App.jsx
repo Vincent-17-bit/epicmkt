@@ -1,55 +1,61 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import AdminLayout from "./layouts/AdminLayout.jsx";
-import CommandCenterPage from "./pages/CommandCenterPage.jsx";
-import ApplicationsPage from "./pages/ApplicationsPage.jsx";
-import ApplicationDetailPage from "./pages/applications/ApplicationDetailPage.jsx";
-import BusinessesPage from "./pages/BusinessesPage.jsx";
-import PaymentsPage from "./pages/PaymentsPage.jsx";
-import MessagesPage from "./pages/MessagesPage.jsx";
-import FlashSalesPage from "./pages/FlashSalesPage.jsx";
-import ContentPage from "./pages/ContentPage.jsx";
-import SettingsPage from "./pages/SettingsPage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
-import AccountPage from "./pages/AccountPage.jsx";
 import RequireAdmin from "./auth/RequireAdmin.jsx";
 import RoleGuard from "./routes/RoleGuard.jsx";
-import ModerationPage from "./pages/ModerationPage.jsx";
-import ApprovalsPage from "./pages/ApprovalsPage.jsx";
-import ExpiryRadarPage from "./pages/ExpiryRadarPage.jsx";
-import BroadcastsPage from "./pages/BroadcastsPage.jsx";
-import AutomationPage from "./pages/AutomationPage.jsx";
-import PlansPage from "./pages/catalogue/PlansPage.jsx";
-import CategoriesPage from "./pages/catalogue/CategoriesPage.jsx";
-import AuditPage from "./pages/AuditPage.jsx";
-import AnalyticsPage from "./pages/AnalyticsPage.jsx";
-import BusinessDetailPage from "./pages/business/BusinessDetailPage.jsx";
-import OpenValuesPage from "./pages/catalogue/OpenValuesPage.jsx";   // A18
-import SizeChartsPage from "./pages/catalogue/SizeChartsPage.jsx";   // Sizes 1.9
-import ProductTypesPage from "./pages/catalogue/ProductTypesPage.jsx";
-import SpecRulesPage from "./pages/catalogue/SpecRulesPage.jsx";   // Spec rules 5.11
-import ReadinessPage from "./pages/catalogue/ReadinessPage.jsx";   // 11.6
-import KitPage from "./pages/catalogue/KitPage.jsx";   // 11.7
-import RelationsPage from "./pages/catalogue/RelationsPage.jsx";   // C26
-import DepartmentsPage from "./pages/catalogue/DepartmentsPage.jsx";   // B28
-import OfficialStoresPage from "./pages/catalogue/OfficialStoresPage.jsx";   // 0222
-import TypeRequestsPage from "./pages/catalogue/TypeRequestsPage.jsx";   // B28
-import NeedsTypePage from "./pages/catalogue/NeedsTypePage.jsx";   // 0190
-import DemandPage from "./pages/catalogue/DemandPage.jsx";   // C30
-import TrendingPage from "./pages/catalogue/TrendingPage.jsx";   // 0146
+import PageBoundary from "./components/PageBoundary.jsx";
+
+// Every page is its own file, downloaded when it is first opened. Do not import a page directly here:
+// scripts/check-site.mjs fails the build if the first download grows past its budget.
+const AdminLayout = lazy(() => import("./layouts/AdminLayout.jsx"));
+const CommandCenterPage = lazy(() => import("./pages/CommandCenterPage.jsx"));
+const ApplicationsPage = lazy(() => import("./pages/ApplicationsPage.jsx"));
+const ApplicationDetailPage = lazy(() => import("./pages/applications/ApplicationDetailPage.jsx"));
+const BusinessesPage = lazy(() => import("./pages/BusinessesPage.jsx"));
+const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
+const MessagesPage = lazy(() => import("./pages/MessagesPage.jsx"));
+const FlashSalesPage = lazy(() => import("./pages/FlashSalesPage.jsx"));
+const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage.jsx"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
+const AccountPage = lazy(() => import("./pages/AccountPage.jsx"));
+const ModerationPage = lazy(() => import("./pages/ModerationPage.jsx"));
+const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage.jsx"));
+const ExpiryRadarPage = lazy(() => import("./pages/ExpiryRadarPage.jsx"));
+const BroadcastsPage = lazy(() => import("./pages/BroadcastsPage.jsx"));
+const AutomationPage = lazy(() => import("./pages/AutomationPage.jsx"));
+const PlansPage = lazy(() => import("./pages/catalogue/PlansPage.jsx"));
+const CategoriesPage = lazy(() => import("./pages/catalogue/CategoriesPage.jsx"));
+const AuditPage = lazy(() => import("./pages/AuditPage.jsx"));
+const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
+const BusinessDetailPage = lazy(() => import("./pages/business/BusinessDetailPage.jsx"));
+const OpenValuesPage = lazy(() => import("./pages/catalogue/OpenValuesPage.jsx"));   // A18
+const SizeChartsPage = lazy(() => import("./pages/catalogue/SizeChartsPage.jsx"));   // Sizes 1.9
+const ProductTypesPage = lazy(() => import("./pages/catalogue/ProductTypesPage.jsx"));
+const SpecRulesPage = lazy(() => import("./pages/catalogue/SpecRulesPage.jsx"));   // Spec rules 5.11
+const ReadinessPage = lazy(() => import("./pages/catalogue/ReadinessPage.jsx"));   // 11.6
+const KitPage = lazy(() => import("./pages/catalogue/KitPage.jsx"));   // 11.7
+const RelationsPage = lazy(() => import("./pages/catalogue/RelationsPage.jsx"));   // C26
+const DepartmentsPage = lazy(() => import("./pages/catalogue/DepartmentsPage.jsx"));   // B28
+const OfficialStoresPage = lazy(() => import("./pages/catalogue/OfficialStoresPage.jsx"));   // 0222
+const TypeRequestsPage = lazy(() => import("./pages/catalogue/TypeRequestsPage.jsx"));   // B28
+const NeedsTypePage = lazy(() => import("./pages/catalogue/NeedsTypePage.jsx"));   // 0190
+const DemandPage = lazy(() => import("./pages/catalogue/DemandPage.jsx"));   // C30
+const TrendingPage = lazy(() => import("./pages/catalogue/TrendingPage.jsx"));   // 0146
 
 // /admin/table-test is a developer page for the data table. It exists in `vite dev` only: in a production build
 // import.meta.env.DEV is false, so this is `null`, the route below is not registered, and the page and its chunk are
 // removed from the bundle (it is not just hidden behind a role). The URL then shows the normal "page not found".
 const DataTableTestPage = import.meta.env.DEV ? lazy(() => import("./pages/DataTableTestPage.jsx")) : null;
 
+const PageLoading = () => <p className="muted page-loading" role="status">Loading…</p>;
+
 export default function App() {
   return (
     <Routes>
       <Route path="/admin/login" element={<LoginPage />} />
       <Route element={<RequireAdmin />}>
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin" element={<PageBoundary><Suspense fallback={<PageLoading />}><AdminLayout /></Suspense></PageBoundary>}>
           <Route index element={<CommandCenterPage />} />
           <Route path="applications" element={<RoleGuard permission="applications.view"><ApplicationsPage /></RoleGuard>} />
           <Route path="applications/:id" element={<RoleGuard permission="applications.view"><ApplicationDetailPage /></RoleGuard>} />

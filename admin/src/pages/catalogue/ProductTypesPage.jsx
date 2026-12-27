@@ -13,6 +13,15 @@ const KEY = "admin-product-types";
 const NEW = "__new";
 // The scales an option can measure with (shared/src/scales): shoe sizes, storage, volume, screen size ...
 const SCALES = listScales().map((s) => [s.id, s.label ?? s.id]).sort((a, b) => a[1].localeCompare(b[1]));
+function Section({ title, note, open = false, children }) {
+  return (
+    <details className="fold" open={open}>
+      <summary><span className="fold__title">{title}</span>{note ? <span className="fold__note">{note}</span> : null}</summary>
+      <div className="fold__body">{children}</div>
+    </details>
+  );
+}
+
 const when = (iso) => (iso ? formatDateTime(iso) : "");
 
 function AxisCard({ axis, index, count, canEdit, onSet, onMove, onRemove }) {
@@ -121,6 +130,7 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
     <div className="sc-editor__main">
       {!isNew && <Status type={type} isNew={false} />}
       {isNew && <Status isNew />}
+      <Section title="Basics" note={[draft.name, draft.active ? "" : "hidden from sellers"].filter(Boolean).join(", ")} open>
       <div className="sc-row">
         <label className="field">Name
           <input value={draft.name} maxLength={60} disabled={!canEdit} onChange={(e) => set({ name: e.target.value })} />
@@ -167,6 +177,19 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
           <p className="muted" aria-live="polite">{M.measureMeaning({ unit: draft.measureUnit, min: Number(draft.measureMin), step: Number(draft.measureStep) })}</p>
         </div>
       ) : null}
+      <label className="field pt-check">
+        <span><input type="checkbox" checked={draft.active} disabled={!canEdit} onChange={(e) => set({ active: e.target.checked })} /> Sellers can pick this type</span>
+      </label>
+      <div className="sc-row">
+        <label className="field">Size chart
+          <select value={draft.sizeChartId} disabled={!canEdit} onChange={(e) => set({ sizeChartId: e.target.value })}>
+            <option value="">No size chart</option>
+            {sizeCharts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+      </div>
+      </Section>
+      <Section title="Works with and Compatible with" note={draft.worksWith ? "On" : "Off"}>
       <fieldset className="sc-card" disabled={!canEdit}>
         <legend className="heading-sm">Works with and Compatible with</legend>
         <p className="muted">For types where buyers must check the item fits something, like smart lights, phone cases, chargers, printer ink or car parts. Sellers then see these two sections on the item page editor.</p>
@@ -179,14 +202,8 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
           </label>
         )}
       </fieldset>
-      <div className="sc-row">
-        <label className="field">Size chart
-          <select value={draft.sizeChartId} disabled={!canEdit} onChange={(e) => set({ sizeChartId: e.target.value })}>
-            <option value="">No size chart</option>
-            {sizeCharts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-      </div>
+      </Section>
+      <Section title="Categories" note={`${draft.categoryIds.length} chosen${draft.restrictedTo.length ? `, restricted to ${draft.restrictedTo.length}` : ""}`}>
       <CategoryChecks legend="Categories that can sell it" hint="Shops in these categories see the type first when they add an item." categories={categories} chosen={draft.categoryIds} onToggle={toggle("categoryIds")} canEdit={canEdit} />
       <CategoryChecks
         legend="Only these shop categories may sell it"
@@ -196,9 +213,8 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
         onToggle={toggle("restrictedTo")}
         canEdit={canEdit}
       />
-      <label className="field pt-check">
-        <span><input type="checkbox" checked={draft.active} disabled={!canEdit} onChange={(e) => set({ active: e.target.checked })} /> Sellers can pick this type</span>
-      </label>
+      </Section>
+      <Section title="Options" note={draft.axes.length ? draft.axes.map((a) => a.label.trim() || "Unnamed").join(", ") : "None"} open>
       <div className="sr-head">
         <p className="muted">Options sellers price per combination, for example Colour and Storage.</p>
         <Button type="button" onClick={() => set({ axes: [...draft.axes, M.blankAxis()] })} disabled={!canEdit || draft.axes.length >= M.MAX_AXES}>Add option</Button>
@@ -207,6 +223,7 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
       {draft.axes.map((a, i) => (
         <AxisCard key={a.uid} axis={a} index={i} count={draft.axes.length} canEdit={canEdit} onSet={setAxis} onMove={moveAxis} onRemove={(idx) => set({ axes: draft.axes.filter((_, k) => k !== idx) })} />
       ))}
+      </Section>
       {v.errors.length > 0 && <ul className="sc-error" role="alert">{v.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
       {error && <p className="sc-error" role="alert">{error}</p>}
       <div className="sc-footer pt-footer">
@@ -272,7 +289,7 @@ export default function ProductTypesPage() {
   return (
     <div className="page-shell">
       <section className="panel">
-        <div className="panel__header"><h2 className="heading-sm">Product types</h2></div>
+        <div className="panel__header"><h2 className="heading-sm sr-only">Product types</h2></div>
         <p className="muted">A type decides where an item is listed, which options sellers can price (such as Colour and Storage), how buyers pick a quantity and which size chart they see. Edits are saved as a draft; live items change only when you publish a version. Spec rows are edited under Spec rules.{!canEdit && ` ${why("producttypes.edit") ?? ""}`}</p>
         {data.isError && <LoadError what="the product types" error={data.error} onRetry={() => data.refetch()} />}
         {data.isPending && <p className="muted">Loading</p>}

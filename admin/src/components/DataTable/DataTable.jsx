@@ -39,6 +39,7 @@ export default function DataTable({
   fetchAll,
   rowKey = "id",
   storageKey,
+  layoutVersion = 1,
   defaultSort,
   extra,
   onExtraChange,
@@ -74,7 +75,7 @@ export default function DataTable({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(stored.pageSize ?? 50);
   const defaultHidden = useMemo(() => columns.filter((column) => column.hiddenByDefault).map((column) => column.key), [columns]);
-  const [hidden, setHidden] = useState(stored.hidden ?? defaultHidden);
+  const [hidden, setHidden] = useState((stored.layout === layoutVersion ? stored.hidden : null) ?? defaultHidden);
   const [density, setDensity] = useState(stored.density ?? "comfortable");
   const [views, setViews] = useState(stored.views ?? []);
   const [selected, setSelected] = useState(() => new Map());
@@ -97,8 +98,8 @@ export default function DataTable({
   const rowId = (row) => row[rowKey];
 
   useEffect(() => {
-    writeStore(storageKey, { pageSize, hidden, density, views });
-  }, [storageKey, pageSize, hidden, density, views]);
+    writeStore(storageKey, { pageSize, hidden, density, views, layout: layoutVersion });
+  }, [storageKey, pageSize, hidden, density, views, layoutVersion]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
