@@ -54,7 +54,7 @@ export default function ForgotPassword({ initialIdentifier = "", onBack, onDone 
   };
 
   return (
-    <div className={ui.page} style={{ maxWidth: "26rem" }}>
+    <main className={ui.page} style={{ maxWidth: "26rem" }}>
       {step === "request" ? (
         <form className={ui.card} onSubmit={send} noValidate>
           <h1 style={{ margin: 0, fontSize: "var(--text-xl)" }}>Reset your password</h1>
@@ -90,6 +90,6 @@ export default function ForgotPassword({ initialIdentifier = "", onBack, onDone 
           <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => { setStep("request"); setError(""); setCode(""); }}>Start again</button>
         </form>
       )}
-    </div>
+    </main>
   );
 }

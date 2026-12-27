@@ -6,8 +6,9 @@ import { ApiError } from "../api/errors.js";
 import * as api from "../api/index.js";
 import RequireSeller from "./RequireSeller.jsx";
 
-const state = vi.hoisted(() => ({ error: null, calls: 0 }));
+const state = vi.hoisted(() => ({ error: null, calls: 0, session: true }));
 vi.mock("../api/index.js", () => ({
+  hasSession: async () => state.session,
   getSubscription: async () => {
     state.calls += 1;
     if (state.error) throw state.error;
@@ -38,6 +39,16 @@ describe("RequireSeller", () => {
     state.error = error;
     visit();
     expect(await screen.findByText("login page")).toBeInTheDocument();
+  });
+
+  it("asks the server nothing when there is no saved session", async () => {
+    state.error = null;
+    state.session = false;
+    state.calls = 0;
+    visit();
+    expect(await screen.findByText("login page")).toBeInTheDocument();
+    expect(state.calls).toBe(0);
+    state.session = true;
   });
 
   it("lets a signed-in seller through", async () => {

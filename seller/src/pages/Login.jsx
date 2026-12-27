@@ -52,7 +52,7 @@ export default function Login() {
   }
 
   return (
-    <div className={ui.page} style={{ maxWidth: "26rem" }}>
+    <main className={ui.page} style={{ maxWidth: "26rem" }}>
       <div style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-4)" }}>
         <Logo size={44} />
       </div>
@@ -76,6 +76,6 @@ export default function Login() {
         <button type="submit" className={ui.btn} disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
         <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={() => setForgot(true)}>Forgot password?</button>
       </form>
-    </div>
+    </main>
   );
 }

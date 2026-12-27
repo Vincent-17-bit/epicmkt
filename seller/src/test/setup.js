@@ -21,3 +21,8 @@ if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototy
   HTMLDialogElement.prototype.showModal = function showModal() { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function close() { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
 }
+
+// Pages are lazy (App.jsx): the first time a test opens one, vitest has to transform the whole page before it renders,
+// which can take longer than testing-library's 1 s default on a small machine.
+import { configure } from "@testing-library/react";
+configure({ asyncUtilTimeout: 5000 });

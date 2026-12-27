@@ -8,3 +8,4 @@ scripts/.eval-output
 
 client/api/_model/
 .perf/
+seller/sourcemaps/

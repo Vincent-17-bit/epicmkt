@@ -70,6 +70,14 @@ jobs:
       - name: Client bundle budget
         if: matrix.app == 'client'
         run: node scripts/check-bundle-budget.mjs client/dist
+      - name: Seller entry size budget
+        if: matrix.app == 'seller'
+        run: node scripts/check-seller-bundle.mjs
+      - name: Seller sign-in page on a simulated phone (budgets in the script)
+        if: matrix.app == 'seller'
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/perf-seller-login.mjs --check
 
   database:
     name: Database and edge function tests

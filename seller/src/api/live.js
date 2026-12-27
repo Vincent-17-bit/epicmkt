@@ -49,6 +49,8 @@ export const adminAccess = async (tokenHash) => {
   return { ok: true };
 };
 export const logout = async () => { await need().auth.signOut(); };
+// Is there a saved sign-in on this device? supabase-js reads it from storage: a signed-out visitor makes no network call.
+export const hasSession = async () => !!(await need().auth.getSession()).data.session;
 // `channel` is where the code goes: "sms" (Africa's Talking, to the phone on the listing) or "email" (the verified sign-in email).
 export const forgotRequest = ({ identifier, channel = "sms" }) => fn("seller-forgot-request", { identifier, sellerId: identifier, channel });
 export const forgotVerify = ({ identifier, code, newPassword }) => fn("seller-forgot-verify", { identifier, sellerId: identifier, code, newPassword });
