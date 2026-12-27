@@ -2,7 +2,7 @@
 
 .admin-sidebar .admin-nav-item:focus-visible,
 .admin-sidebar .admin-sidebar-toggle:focus-visible,
-.admin-sidebar .admin-health:focus-visible { outline-color: var(--primary); }
+.admin-sidebar .admin-health:focus-visible { outline-color: var(--primary-text); }
 .admin-nav-item { min-height: 2.5rem; }
 
 /* Level 2 navigation: the pages of the current section. */

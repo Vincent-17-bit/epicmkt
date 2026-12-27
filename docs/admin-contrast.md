@@ -46,19 +46,19 @@ Translucent backgrounds (the `*-tint` tokens) are composited over the surface th
 | `text` on `danger-tint` | Text | 4.5:1 | 14.61 | 12.40 |
 | `text` on `neutral-tint` | Text | 4.5:1 | 14.97 | 12.00 |
 | `toast-text` on `toast-bg` | Text | 4.5:1 | 18.88 | 17.16 |
-| `sidebar-text` on `sidebar-bg` | Text | 4.5:1 | 12.02 | 13.19 |
-| `sidebar-text-muted` on `sidebar-bg` | Text | 4.5:1 | 6.96 | 7.66 |
+| `sidebar-text` on `sidebar-bg` | Text | 4.5:1 | 10.35 | 13.19 |
+| `sidebar-text-muted` on `sidebar-bg` | Text | 4.5:1 | 7.58 | 7.66 |
 | `sidebar-text-active` on `sidebar-bg` | Text | 4.5:1 | 17.85 | 19.44 |
-| `sidebar-text-active` on `sidebar-active` | Text | 4.5:1 | 12.25 | 13.97 |
-| `sidebar-text` on `sidebar-hover` | Text | 4.5:1 | 10.03 | 11.31 |
-| `sidebar-text-muted` on `sidebar-hover` | Text | 4.5:1 | 5.81 | 6.57 |
-| `primary` on `sidebar-bg` | Text | 4.5:1 | 7.91 | 8.61 |
+| `sidebar-text-active` on `sidebar-active` | Text | 4.5:1 | 16.04 | 13.97 |
+| `sidebar-text` on `sidebar-hover` | Text | 4.5:1 | 9.45 | 11.31 |
+| `sidebar-text-muted` on `sidebar-hover` | Text | 4.5:1 | 6.92 | 6.57 |
+| `primary-text` on `sidebar-bg` | Text | 4.5:1 | 5.93 | 8.61 |
 | `primary-text` on `surface` (focus ring on surface) | UI / graphic | 3:1 | 5.93 | 7.71 |
 | `primary-text` on `bg` (focus ring on page) | UI / graphic | 3:1 | 5.53 | 8.37 |
 | `primary-text` on `surface-raised` (focus ring on raised surface) | UI / graphic | 3:1 | 5.93 | 6.96 |
-| `primary` on `sidebar-bg` (focus ring on sidebar) | UI / graphic | 3:1 | 7.91 | 8.61 |
+| `primary-text` on `sidebar-bg` (focus ring on sidebar) | UI / graphic | 3:1 | 5.93 | 8.61 |
 | `primary-text` on `primary-tint` (focus ring on tinted row) | UI / graphic | 3:1 | 5.33 | 5.80 |
-| `primary` on `sidebar-active` (focus ring on active nav item) | UI / graphic | 3:1 | 5.43 | 6.19 |
+| `primary-text` on `sidebar-active` (focus ring on active nav item) | UI / graphic | 3:1 | 5.33 | 6.19 |
 | `border-control` on `surface` (form field border) | UI / graphic | 3:1 | 3.56 | 3.72 |
 | `border-control` on `surface-raised` (form field border in a dialog) | UI / graphic | 3:1 | 3.56 | 3.36 |
 | `border-control` on `bg` (form field border on the page) | UI / graphic | 3:1 | 3.31 | 4.04 |
