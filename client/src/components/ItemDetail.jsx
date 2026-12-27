@@ -233,21 +233,14 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const reach = seller?.whatsapp || seller?.phone || "";
   const chatHref = seller && reach ? whatsappLink(reach, message) : undefined;
   const orderReady = Boolean(current && order && !option?.unmatched && (!made.on || madeToMeasure));
-  const plainOrder = !orderReady ? "" : (madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order }));
-  const orderText = !orderReady ? "" : withLink(plainOrder);
+  const orderText = !orderReady ? "" : withLink(madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order }));
   const orderHref = orderReady && reach ? whatsappLink(reach, orderText) : undefined;
 
   // When the visit came from a search result, searchId, q and position ride along (lib/searchContext.js); otherwise nothing is added.
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...contactContext(itemId), ...extra }); };
-  const [picture, setPicture] = useState(false);
   const [sharePicture, setSharePicture] = useState(false);
-  const onChat = (placement) => (event) => {
+  const onChat = (placement) => () => {
     if (preview) return;
-    // An order opens the picture sheet where the device can send one; elsewhere the link works as before.
-    if (placement.startsWith("order") && !madeToMeasure && pictureMode()) {
-      event.preventDefault();
-      setPicture(true);
-    }
     logContactEvent({ businessId: business.id, itemId, type: "whatsapp" });
     track("chat_seller_click", { placement, variantId: variant?.id ?? null, flash: Boolean(current?.flash), ...(order ? { quantity: order.qty } : {}) });
   };
@@ -256,19 +249,6 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
 
   const shareUrl = `${typeof window === "undefined" ? "" : window.location.origin}${isPage ? `/b/${business.slug}/i/${encodeURIComponent(itemId)}` : `/b/${business.slug}?item=${encodeURIComponent(itemId)}`}`;
   const onShare = () => setSharing(true);
-
-  const photo = picture && current ? optionImageUrl(current, variantParam) || coverUrl(current) : null;
-  const sheet = picture && orderReady && (
-    <SendSheet
-      shop={seller?.name ?? business.name}
-      whatsapp={reach}
-      textHref={orderHref}
-      caption={plainOrder}
-      total={Number.isFinite(order.total) ? formatKes(order.total) : ""}
-      rows={[{ name: current.name, image: photo ? resizedUrl(photo, 480) : null, specs: choiceLines(option, variant), amount: order.measure ? `${order.qty} ${order.unitLabel ?? ""}` : `Qty ${order.qty}`, price: Number.isFinite(order.total) ? formatKes(order.total) : "" }]}
-      onClose={() => setPicture(false)}
-    />
-  );
 
   // Everything a slot may read. Slots take this one object and pick what they need, so adding a field here does not touch the others.
   const ctx = {
@@ -349,7 +329,6 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
           onClose={() => setSharePicture(false)}
         />
       )}
-      {sheet}
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import { formatKes, getDisplayCurrency, isListed } from "@epicmkt/shared";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { faLocationDot, faPlay, faShieldHalved, faTruck } from "@fortawesome/free-solid-svg-icons";
 import { isPreview } from "./preview.js";
 import OfferChip from "./components/OfferChip.jsx";
@@ -90,7 +89,6 @@ export default function ProductTile({
   hideStore = false,
   minimal = false,
   action = null,
-  order = null,
   className = ""
 }) {
   const preview = isPreview(mode);
@@ -224,11 +222,6 @@ export default function ProductTile({
           {body}
         </Link>
         <SaveButton className={styles.save} saved={save.saved} onToggle={save.onToggle} label={save.label} size={20} />
-        {order && (
-          <button type="button" className={styles.order} onClick={order.onClick} aria-label={order.label} title={order.label}>
-            <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
-          </button>
-        )}
       </div>
     );
   }

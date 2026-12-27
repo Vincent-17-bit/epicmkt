@@ -166,7 +166,8 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
           )}
           {href ? (
             <a href={href} {...external} className={styles.send} onClick={(e) => {
-              if (!pictureMode()) return onSend();
+              // One item opens the chat directly (its link draws the photo); several need the picture to show every photo.
+              if (lines.length === 1 || !pictureMode()) return onSend();
               e.preventDefault();
               setPicture(true);
             }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
