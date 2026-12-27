@@ -57,7 +57,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
   const whatsapp = shop?.whatsapp;
-  const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, link: pageLink(l.href), measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
+  const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
   const [picture, setPicture] = useState(false);
 
@@ -124,9 +124,8 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         <SendSheet
           shop={group.name}
           whatsapp={whatsapp}
-          textHref={href}
+          greeting={`Hi ${group.name}, I'd like to ${lines.every((l) => l.service) ? "book" : "order"}:`}
           total={group.priced > 0 ? formatKes(group.subtotal) : ""}
-          caption={listMessage({ business: shop, lines: messageLines.map((l) => ({ ...l, link: null })) })}
           rows={lines.map((l) => ({
             name: l.name,
             image: l.image ? resizedUrl(l.image, 480) : null,
@@ -166,8 +165,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
           )}
           {href ? (
             <a href={href} {...external} className={styles.send} onClick={(e) => {
-              // One item opens the chat directly (its link draws the photo); several need the picture to show every photo.
-              if (lines.length === 1 || !pictureMode()) return onSend();
+              if (!pictureMode()) return onSend();
               e.preventDefault();
               setPicture(true);
             }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
