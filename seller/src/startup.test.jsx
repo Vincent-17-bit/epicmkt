@@ -2,11 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 
 // The real entry file and the real (live) backend: what a signed-out visitor's browser runs.
+const createClient = vi.fn();
+vi.mock("@supabase/supabase-js", async (actual) => {
+  const real = await actual();
+  return { ...real, createClient: (...a) => (createClient(...a), real.createClient(...a)) };
+});
+
 describe("a signed-out visit to the live build", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     localStorage.clear();
+    createClient.mockClear();
   });
 
   it.each(["/", "/business"])("opening %s shows the sign-in page without a single network call", async (path) => {
@@ -26,5 +33,7 @@ describe("a signed-out visit to the live build", () => {
     // Long enough for anything started at load or on idle to have gone out.
     await new Promise((r) => setTimeout(r, 2500));
     expect(fetched).not.toHaveBeenCalled();
+    // Supabase is about half the code: a visitor who has not started signing in never loads it.
+    expect(createClient).not.toHaveBeenCalled();
   }, 40_000);
 });

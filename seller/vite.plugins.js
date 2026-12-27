@@ -14,6 +14,19 @@ export const preloadFont = () => ({
   },
 });
 
+/** Puts the entry stylesheet inside index.html, so the first paint does not wait for a second request. */
+export const inlineCss = () => ({
+  name: "inline-css",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, { bundle }) {
+      if (!bundle) return html;
+      // The file stays in dist: a lazy page that lists it as a dependency can still fetch it.
+      return html.replace(/<link rel="stylesheet"[^>]*href="\/([^"]+\.css)"[^>]*>/g, (tag, file) => (bundle[file] ? `<style>${bundle[file].source}</style>` : tag));
+    },
+  },
+});
+
 /** Moves every .map from dist/assets to sourcemaps/, which is never deployed. */
 export const privateSourceMaps = () => {
   let out;

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const LIMIT_KIB = 240; // gzipped. Raise it only with a reason in the pull request.
+const LIMIT_KIB = 170; // gzipped. Raise it only with a reason in the pull request.
 const dist = fileURLToPath(new URL("../seller/dist", import.meta.url));
 if (!existsSync(join(dist, "index.html"))) {
   console.error("seller/dist is missing: build the seller app first");
@@ -29,6 +29,8 @@ const fonts = readdirSync(join(dist, "assets")).filter((f) => f.endsWith(".woff2
 // Twemoji is the country-flag font: the browser fetches it only on a screen that shows a flag.
 if (fonts.some((f) => !/^(inter-latin(-ext)?-wght-normal|TwemojiCountryFlags)-/.test(f))) fail(`unexpected font files: ${fonts.join(", ")}`);
 if (entry.some((f) => readFileSync(join(dist, f), "utf8").includes("Demo-Passw0rd"))) fail("the demo backend is in the live entry JavaScript");
+if (entry.some((f) => readFileSync(join(dist, f), "utf8").includes("GoTrueClient"))) fail("Supabase is back in the entry JavaScript: load it through api/lazyLive.js");
+if (/<link rel="stylesheet"/.test(html)) fail("the entry stylesheet is not inlined, so it blocks the first paint again");
 if (maps.length) {
   console.error(`source maps would be served publicly: ${maps.join(", ")}`);
   process.exitCode = 1;

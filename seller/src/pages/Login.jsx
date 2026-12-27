@@ -56,7 +56,8 @@ export default function Login() {
       <div style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-4)" }}>
         <Logo size={44} />
       </div>
-      <form className={ui.card} onSubmit={submit} noValidate>
+      {/* The sign-in code is downloaded as soon as someone starts on the form, so pressing Sign in does not wait for it. */}
+      <form className={ui.card} onSubmit={submit} onFocus={api.preload} onPointerDown={api.preload} noValidate>
         <h1 style={{ margin: 0, fontSize: "var(--text-xl)" }}>Seller sign in</h1>
         {notice && <p role="status" style={{ margin: 0, color: "var(--ok-text)", fontWeight: 600 }}>{notice}</p>}
         <div className={ui.field}>

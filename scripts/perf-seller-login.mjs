@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 
-export const BUDGETS = { lcpMs: 3500, tbtMs: 200, jsKiB: 240, unusedCssKiB: 45, offOriginRequests: 0 };
+export const BUDGETS = { lcpMs: 3500, tbtMs: 200, jsKiB: 170, unusedCssKiB: 45, offOriginRequests: 0 };
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain" };
 const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);

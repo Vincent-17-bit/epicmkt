@@ -1,11 +1,14 @@
-import * as live from "./live.js";
+import { lazyLive, preloadLive } from "./lazyLive.js";
 import * as mock from "./mock.js";
 
 // A production build always talks to the real Supabase project (data, auth, edge functions and realtime).
 // The in-browser demo only runs when it is asked for by name (VITE_API_MODE=mock), or in local dev and tests when nothing is set.
 // Written out in full, not through a variable: the build replaces these with constants and then drops the unused backend,
 // so the demo and its sample data never reach sellers.
-const impl = import.meta.env.VITE_API_MODE === "mock" || (import.meta.env.VITE_API_MODE !== "live" && !import.meta.env.PROD) ? mock : live;
+const impl = import.meta.env.VITE_API_MODE === "mock" || (import.meta.env.VITE_API_MODE !== "live" && !import.meta.env.PROD) ? mock : lazyLive;
+
+/** Starts downloading the live backend ahead of its first use. The demo has nothing to download. */
+export const preload = () => (impl === lazyLive ? preloadLive() : undefined);
 
 export const login = (...a) => impl.login(...a);
 export const getCurrency = (...a) => impl.getCurrency(...a);
