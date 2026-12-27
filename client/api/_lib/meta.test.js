@@ -227,7 +227,7 @@ describe("pictures stored in Cloudinary", () => {
 
   it("uses a small preview thumbnail and keeps the 1200 px picture for search", () => {
     const meta = buildMeta({ origin, supabaseUrl, cloudName, business: shop, item: { ...item, image_paths: [photo] } });
-    expect(meta.image).toBe(`https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:eco,c_limit,w_240/${photo}`);
+    expect(meta.image).toBe(`https://res.cloudinary.com/demo/image/upload/f_jpg,q_auto:good,c_pad,b_white,w_300,h_300/${photo}`);
     expect(meta.jsonLd.image).toEqual([`https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:good,c_limit,w_1200/${photo}`]);
   });
 
