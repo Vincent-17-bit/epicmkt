@@ -118,7 +118,15 @@ export default function StoreShowcase({
               <li key={item.id} className={styles.cell} data-span={cell.span}>
                 <Link href={preview ? undefined : itemHref?.(item)} className={styles.tile} title={item.name}>
                   <span className={styles.media}>
-                    <LazyImage fill src={item.imageUrl} width={240} widths={TILE_WIDTHS} sizes="(min-width: 1024px) 200px, 50vw" className={styles.picture} />
+                    <LazyImage
+                      fill
+                      src={item.imageUrl}
+                      width={240}
+                      widths={TILE_WIDTHS}
+                      sizes={cell.span === "tall" ? "(min-width: 640px) 240px, 60vw" : "(min-width: 1024px) 130px, 30vw"}
+                      autoSize={cell.span !== "tall"}
+                      className={styles.picture}
+                    />
                     {discount > 0 && <span className={styles.sale}>-{discount}%</span>}
                   </span>
                   <span className={styles.label}>
