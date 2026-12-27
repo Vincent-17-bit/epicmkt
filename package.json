@@ -29,7 +29,7 @@
     "eval:image-search": "node --env-file=scripts/.env scripts/eval-image-search.mjs",
     "seed:types": "node --env-file=scripts/.env scripts/seed-types.mjs",
     "seed:sellers": "node --env-file=scripts/.env scripts/seed-sellers.mjs",
-    "test:shared": "node --test \"shared/src/**/*.test.js\" \"scripts/*.test.mjs\" \"seller/src/{api,lib}/*.test.js\" \"backend/src/**/*.test.js\"",
+    "test:shared": "node --test \"shared/src/**/*.test.js\" \"scripts/*.test.mjs\" \"scripts/perf/*.test.mjs\" \"seller/src/{api,lib}/*.test.js\" \"backend/src/**/*.test.js\"",
     "test:db": "node --test --test-concurrency=1 \"supabase/tests/*.test.mjs\"",
     "test:fn": "deno test --no-check -A --node-modules-dir=none --ignore=\"supabase/tests/*-db.test.ts\" \"supabase/tests/*.test.ts\"",
     "test:fn:db": "deno test --no-check -A --node-modules-dir=none \"supabase/tests/*-db.test.ts\"",
