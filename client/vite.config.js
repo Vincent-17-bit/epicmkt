@@ -7,6 +7,7 @@ import { build as viteBuild, defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { buildSiteJsonLd, jsonLdTag, keywordsContent, resolveSiteUrl, verificationTags } from "./seo.js";
+import { cspMeta } from "./build/cspMeta.js";
 
 const requireSupabase = () => ({
   name: "require-supabase-env",
@@ -359,7 +360,8 @@ export default defineConfig(({ mode }) => {
             }
           ]
         }
-      })
+      }),
+      cspMeta()
     ]
   };
 });
