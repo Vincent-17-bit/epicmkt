@@ -1,7 +1,7 @@
 // Pure helpers for link previews and the sitemap. No network, no framework: the edge handlers in ../preview.js and
 // ../sitemap.js do the fetching and call these. Kept apart so they can be unit tested.
 
-import { imageUrl, resizeImageUrl } from "../../../shared/src/seller/images.js";
+import { imageUrl } from "../../../shared/src/seller/images.js";
 import { focusMediaId } from "../../../shared/src/options/optionPhotos.js";
 import { choiceFromParam, choiceLabel } from "../../../shared/src/options/selection.js";
 import { variantForChoice } from "../../../shared/src/options/dependent.js";
@@ -36,7 +36,10 @@ export const kes = (amount) => `KES ${Number(amount).toLocaleString("en-US")}`;
 // Link previews (WhatsApp, Facebook, Google) show a picture of roughly this width, so ask Cloudinary for exactly that instead of the 4K master.
 const PREVIEW_WIDTH = 1200;
 // An item's link asks for a small picture, which WhatsApp draws as a thumbnail beside the name instead of a large banner.
-const THUMB_WIDTH = 240;
+const THUMB_WIDTH = 300;
+// Always a small square JPEG: "automatic format" can hand a chat app a type it does not draw, and a big file is dropped. The whole product
+// is kept, on white. Pictures not on Cloudinary are left as they are.
+const chatThumb = (url) => String(url).replace(/(\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)[^/]+\//, `$1f_jpg,q_auto:good,c_pad,b_white,w_${THUMB_WIDTH},h_${THUMB_WIDTH}/`);
 
 // A stored picture as an absolute url: Cloudinary for new pictures, the Supabase bucket for older ones (see shared/src/seller/images.js).
 export function mediaUrl(supabaseUrl, path, cloudName) {
@@ -50,7 +53,7 @@ export function variantImagePath({ options, param, media }) {
   const axes = Array.isArray(options?.options) ? options.options : [];
   const variants = Array.isArray(options?.optionVariants) ? options.optionVariants : [];
   const choice = choiceFromParam(axes, param);
-  if (axes.length === 0 || Object.keys(choice).length !== axes.length) return null;
+  if (axes.length === 0 || Object.keys(choice).length === 0) return null;
   const id = focusMediaId({ axes, variant: variantForChoice(axes, variants, choice), choice });
   if (!id) return null;
   const hit = (Array.isArray(media) ? media : []).find((m) => m?.kind === "image" && m.id === id);
@@ -124,7 +127,7 @@ export function buildMeta({ origin, supabaseUrl, cloudName = "", business, item 
           }
         : {})
     };
-    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image: resizeImageUrl(image, THUMB_WIDTH), compact: true, imageAlt: named, type: "product", jsonLd, noindex: false };
+    return { title: `${named} | ${business.name} | ${BRAND}`, description, canonical, shareUrl, image: chatThumb(image), compact: true, cardTitle: named, cardText: [price, business.name].filter(Boolean).join(" · "), imageAlt: named, type: "product", jsonLd, noindex: false };
   }
 
   const canonical = `${origin}/b/${business.slug}`;
@@ -170,8 +173,8 @@ export function headTags(meta) {
     `<link rel="canonical" href="${esc(meta.canonical)}" />`,
     `<meta property="og:site_name" content="${BRAND}" />`,
     `<meta property="og:type" content="${esc(meta.type)}" />`,
-    `<meta property="og:title" content="${esc(meta.title)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
+    `<meta property="og:title" content="${esc(meta.cardTitle ?? meta.title)}" />`,
+    `<meta property="og:description" content="${esc(meta.cardText ?? meta.description)}" />`,
     `<meta property="og:url" content="${esc(meta.shareUrl ?? meta.canonical)}" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,

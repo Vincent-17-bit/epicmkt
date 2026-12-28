@@ -32,7 +32,7 @@ const mount = (detail) => {
 const order = () => screen.queryByTestId("order-whatsapp");
 const orderText = () => decodeURIComponent(order().getAttribute("href"));
 
-const tail = (v = "") => `\nPlease confirm it is available and how I can pay and receive it.\nSent from EpicMKT\nhttp://localhost:3000/b/shop/i/it${v ? `?v=${v}` : ""}`;
+const tail = (v = "") => `\nhttp://localhost:3000/b/shop/i/it${v ? `?v=${v}` : ""}`;
 const wa = "https://wa.me/254712555101?text=";
 
 describe("order now", () => {
@@ -45,7 +45,7 @@ describe("order now", () => {
   it("names the shop, every chosen option, quantity, price and total, even at quantity 1", async () => {
     mount(phoneDetail({ quantityMode: "units" }));
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n\n*Samsung Galaxy S26*\nColor: Grey\nStorage: 128 GB\nQuantity: 1\nPrice: KES 21,000 each\nTotal: KES 21,000\n${tail("grey.128")}`);
+    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n*Samsung Galaxy S26*\nColor: Grey · Storage: 128 GB · KES 21,000${tail("grey.128")}`);
     expect(order()).toHaveAttribute("target", "_blank");
   });
 
@@ -54,14 +54,14 @@ describe("order now", () => {
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     await userEvent.click(within(screen.getByRole("radiogroup", { name: /^Storage:/ })).getByRole("radio", { name: /256 GB/ }));
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n\n*Samsung Galaxy S26*\nColor: Grey\nStorage: 256 GB\nQuantity: 2\nPrice: KES 24,000 each\nTotal: KES 48,000\n${tail("grey.256")}`);
+    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n*Samsung Galaxy S26*\nColor: Grey · Storage: 256 GB · Qty 2 · KES 48,000${tail("grey.256")}`);
   });
 
   it("says an amount and a price per unit for a weighed item", async () => {
     mount(beef());
     await screen.findByRole("heading", { name: "Fresh beef" });
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(orderText()).toContain("*Fresh beef*\nAmount: 0.75 kg\nPrice: KES 800 per kg\nTotal: KES 600\n");
+    expect(orderText()).toContain("*Fresh beef*\n0.75 kg · KES 600\n");
     expect(orderText()).not.toContain("Quantity:");
   });
 
@@ -84,7 +84,7 @@ describe("order now", () => {
     const box = screen.getByRole("spinbutton");
     await userEvent.clear(box);
     await userEvent.type(box, "11");
-    expect(orderText()).toContain("*Photocopy*\nQuantity: 11\nTotal: KES 77\n");
+    expect(orderText()).toContain("*Photocopy*\nQty 11 · KES 77\n");
   });
 
   it("ignores the seller's own greeting: the button always sends the order", async () => {

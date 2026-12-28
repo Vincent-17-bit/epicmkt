@@ -5,7 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { navGroups, navSections } from "./navConfig.js";
+import { sectionsFor as visibleSections, navGroups } from "./navConfig.js";
 import { ROLES, roleCan } from "../auth/permissions.js";
 import { stubBrowserApis } from "../test/mountApp.jsx";
 import { ThemeProvider } from "../theme/ThemeProvider.jsx";
@@ -59,11 +59,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const sidebarLabels = () => within(screen.getByRole("navigation", { name: "Admin navigation" })).getAllByRole("link").map((a) => a.textContent.replace(/\d+$/, "").trim());
-const allItems = navGroups.flatMap((g) => g.items);
 
 const text = (a) => a.textContent.replace(/\d+.*$/, "").trim();
-const allowed = (role) => (page) => !page.permission || roleCan(role, page.permission);
-const sectionsFor = (role) => navSections.map((s) => ({ ...s, pages: s.pages.filter(allowed(role)) })).filter((s) => s.pages.length);
+const sectionsFor = (role) => visibleSections((permission) => roleCan(role, permission));
+const views = (label) => screen.queryByRole("navigation", { name: `${label} views` });
 const subnav = (label) => screen.queryByRole("navigation", { name: `${label} pages` });
 
 describe("sidebar visibility follows the role", () => {
@@ -79,13 +78,22 @@ describe("sidebar visibility follows the role", () => {
         expect(subnav(section.label)).not.toBeInTheDocument();
       }
       cleanup();
+      for (const page of section.pages) {
+        mountShell(page.to);
+        if (page.views.length > 1) expect(within(views(page.label)).getAllByRole("link").map(text)).toEqual(page.views.map((v) => v.label));
+        else expect(views(page.label)).not.toBeInTheDocument();
+        cleanup();
+      }
     }
-    // Nothing went missing when the pages were grouped.
-    expect(sections.flatMap((s) => s.pages).length).toBe(allItems.filter(allowed(role)).length);
+    // Nothing went missing when the pages were grouped: every screen the role may open is in the menu.
+    const reachable = sections.flatMap((s) => s.pages.flatMap((p) => p.views.map((v) => v.to)));
+    const permitted = navGroups.flatMap((g) => g.items.map((i) => i.to)).filter((to) => reachable.includes(to));
+    expect(reachable).toEqual(permitted);
+    if (role === "owner") expect(reachable.length).toBe(navGroups.flatMap((g) => g.items).length);
   });
 
   it("spot checks: settings is owner-only, finance has no moderation, support has no applications", () => {
-    const pagesOf = (role) => sectionsFor(role).flatMap((s) => s.pages.map((p) => p.to));
+    const pagesOf = (role) => sectionsFor(role).flatMap((s) => s.pages.flatMap((p) => p.views.map((v) => v.to)));
     expect(pagesOf("owner")).toContain("/admin/settings");
     expect(pagesOf("finance")).toContain("/admin/payments");
     expect(pagesOf("finance")).not.toContain("/admin/moderation");
@@ -94,12 +102,12 @@ describe("sidebar visibility follows the role", () => {
     expect(pagesOf("support")).toContain("/admin/messages");
   });
 
-  it("marks the current section in the sidebar and the current page under the header", () => {
+  it("marks the current section, page and view", () => {
     mountShell("/admin/plans");
     const side = within(screen.getByRole("navigation", { name: "Admin navigation" })).getAllByRole("link");
     expect(side.filter((a) => a.hasAttribute("aria-current")).map(text)).toEqual(["Money"]);
-    const pages = within(subnav("Money")).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
-    expect(pages.map(text)).toEqual(["Plans"]);
+    const current = within(views("Payments")).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
+    expect(current.map(text)).toEqual(["Plans"]);
   });
 });
 

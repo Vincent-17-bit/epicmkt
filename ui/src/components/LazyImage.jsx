@@ -11,6 +11,9 @@ import styles from "./LazyImage.module.css";
 //     screen shows first (it loads straight away and is not faded).
 //   - A smaller copy is requested when the host can resize (see lib/imageUrl.js), so a card never downloads a
 //     multi-megabyte original.
+//   - A lazy picture is sized from its own box (`sizes="auto"`), so a narrow card downloads a narrow file. Turn that off
+//     with `autoSize={false}` where a cropped picture (object-fit: cover) sits in a box much taller than it is wide,
+//     because there the box width understates the pixels needed.
 //   - If the file fails, the placeholder stays, the wave stops, and the space does not collapse.
 const DEFAULT_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
 
@@ -31,6 +34,7 @@ export default function LazyImage({
   width = 480,
   widths,
   sizes,
+  autoSize = true,
   onLoad,
   onError,
   ...rest
@@ -66,12 +70,14 @@ export default function LazyImage({
       {src && (
         <img
           ref={imgRef}
-          src={resizedUrl(src, width)}
-          srcSet={set}
-          sizes={set ? (priority ? slot : `auto, ${slot}`) : undefined}
-          alt={alt}
+          // The order below matters. React sets attributes in this order, and the browser honours `sizes="auto"` only if
+          // the picture is already lazy when its address arrives. With `src` first, every card downloaded the fallback size.
           loading={priority ? "eager" : "lazy"}
           fetchpriority={priority ? "high" : undefined}
+          sizes={set ? (priority || !autoSize ? slot : `auto, ${slot}`) : undefined}
+          srcSet={set}
+          src={resizedUrl(src, width)}
+          alt={alt}
           decoding="async"
           draggable="false"
           width={attrs.width}

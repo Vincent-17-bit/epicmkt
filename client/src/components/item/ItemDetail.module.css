@@ -752,12 +752,12 @@
 /* ---- Goes well with and Similar products: full-width cards right after the top of the page, before What's included ---- */
 
 .similar {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .root[data-variant="page"] .body .similar {
   max-width: 48rem;
-  margin: var(--space-3) auto var(--space-4);
+  margin: var(--space-2) auto var(--space-3);
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
@@ -775,7 +775,7 @@
    white panels and line up with those cards: centred 48rem columns on smaller screens, the page's full width from 64rem. The panel
    clips what runs to its edges on phones (pictures, the player, the table) to its round corners. */
 .root[data-variant="page"] .body > section[id^="item-"]:not(.similar) {
-  margin-block: var(--space-3) var(--space-4);
+  margin-block: var(--space-2) var(--space-3);
   overflow: clip;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
@@ -826,7 +826,7 @@
   .order { font-size: var(--text-sm); padding: 0 var(--space-3); }
   .root[data-variant="page"] .header,
   .root[data-variant="page"] .body { padding-inline: var(--space-3); }
-  .root[data-variant="page"] .body > section[id^="item-"]:not(.similar) { border-width: 1px; margin-block: var(--space-2) var(--space-3); }
+  .root[data-variant="page"] .body > section[id^="item-"]:not(.similar) { border-width: 1px; margin-block: var(--space-1) var(--space-2); }
   .root[data-variant="page"] .footer { border-width: 1px; }
 }
 @media (max-width: 22.5rem) {

@@ -114,7 +114,7 @@ function drawRow(c, row, at, image, y) {
   const foot = Math.max(top + THUMB - 4, line + 30);
   c.font = font(28);
   c.fillStyle = SOFT;
-  c.fillText(row.amount ?? "", X, foot);
+  c.fillText(row.amount === "Qty 1" ? "" : row.amount ?? "", X, foot);
   c.font = font(34, 700);
   c.fillStyle = BRAND;
   c.textAlign = "right";
@@ -123,7 +123,7 @@ function drawRow(c, row, at, image, y) {
 }
 
 /** PNG files, six products to a picture (or all in one with perPage: Infinity). The total goes on the last. */
-export async function drawOrderCards({ shop, rows, total = "", subtitle = "", perPage = PER_PAGE }) {
+export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAGE }) {
   const images = await Promise.all(rows.map((r) => loadImage(r.image)));
   const size = Math.min(perPage, rows.length) || 1;
   const pages = Math.ceil(rows.length / size);
@@ -135,19 +135,22 @@ export async function drawOrderCards({ shop, rows, total = "", subtitle = "", pe
     let c = canvas.getContext("2d");
     const places = part.map((r) => layout(c, r));
     const last = page === pages - 1;
-    canvas.height = 168 + places.reduce((sum, p) => sum + p.height, 0) + (last && total ? 132 : 24);
+    canvas.height = 108 + places.reduce((sum, p) => sum + p.height, 0) + (last && total && rows.length > 1 ? 132 : 24);
     c = canvas.getContext("2d");
     c.fillStyle = "#fff";
     c.fillRect(0, 0, W, canvas.height);
     c.fillStyle = BRAND;
-    c.fillRect(0, 0, W, 168);
+    c.fillRect(0, 0, W, 108);
     c.fillStyle = "#fff";
     c.font = font(48, 700);
-    c.fillText(wrap(shop, W - PAD * 2, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 80);
-    c.font = font(28);
-    const count = rows.length === 1 ? "1 item" : `${rows.length} items`;
-    c.fillText(subtitle || `Order from EpicMKT, ${count}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`, PAD, 126);
-    let y = 168;
+    c.fillText(wrap(shop, W - PAD * 2 - 80, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 70);
+    if (pages > 1) {
+      c.font = font(28);
+      c.textAlign = "right";
+      c.fillText(`${page + 1}/${pages}`, W - PAD, 68);
+      c.textAlign = "left";
+    }
+    let y = 108;
     part.forEach((row, i) => {
       drawRow(c, row, places[i], images[page * size + i], y);
       y += places[i].height;
@@ -156,7 +159,7 @@ export async function drawOrderCards({ shop, rows, total = "", subtitle = "", pe
         c.fillRect(X, y, W - X - PAD, 2);
       }
     });
-    if (last && total) {
+    if (last && total && rows.length > 1) {
       c.fillStyle = "#eef4f1";
       c.fillRect(0, y + 12, W, 120);
       c.fillStyle = INK;
@@ -172,6 +175,15 @@ export async function drawOrderCards({ shop, rows, total = "", subtitle = "", pe
     files.push(new File([blob], `order-${page + 1}.png`, { type: "image/png" }));
   }
   return files;
+}
+
+/** The words that go with the picture: a greeting, then each item's name and one line of specs and price. Never a link. */
+export function captionFor({ greeting = "", rows, total = "" }) {
+  const items = rows.map((r) => {
+    const detail = [...(r.specs ?? []).map((x) => `${x.label}: ${x.value}`), r.amount && r.amount !== "Qty 1" ? r.amount : null, r.price || null].filter(Boolean).join(" · ");
+    return [`*${String(r.name).replace(/[*_~`]/g, "")}*`, detail].filter(Boolean).join("\n");
+  });
+  return [greeting, ...items, rows.length > 1 && total ? `Total: ${total}` : ""].filter(Boolean).join("\n");
 }
 
 /** "share" on a phone that can share pictures, "copy" on a computer that can copy one, else null (the plain text link stays). */

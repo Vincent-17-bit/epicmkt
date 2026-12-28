@@ -15,6 +15,7 @@ import Options from "./Options.jsx";
 import ProductInformation, { ProductInfoLink, openProductInfo } from "./ProductInformation.jsx";
 import Quantity from "./Quantity.jsx";
 import Recommend, { RecommendSection } from "./Recommend.jsx";
+import RecentlyViewed from "../home/RecentlyViewed.jsx";
 import SoldFrom from "./SoldFrom.jsx";
 import SeasonDeal from "../season/SeasonDeal.jsx";
 import styles from "./ItemDetail.module.css";
@@ -75,6 +76,7 @@ export default function ItemLayout({ ctx }) {
       <ProductInformation key={`info-${item.id}`} item={item} />
       <BrandStory key={`brand-${item.id}`} item={item} />
       <CompareTable key={`compare-${item.id}`} item={item} business={business} />
+      <RecentlyViewed key={`viewed-${item.id}`} excludeId={item.id} id="item-recently-viewed" />
     </>
   );
 }

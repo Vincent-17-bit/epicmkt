@@ -201,7 +201,7 @@ export default function Business() {
       focusSection={sectionId}
       breadcrumbs={<PageBreadcrumbs />}
       onContact={(business, type) => logContactEvent({ businessId: business.id, type })}
-      onShare={() => setSharing(true)}
+      onShare={() => (pictureMode() ? setPicture(true) : setSharing(true))}
       onBack={() => navigate(-1)}
       nearby={nearby ?? []}
       nearbyTitle={userOrigin ? "Stores near you" : `Stores near ${data.name}`}
@@ -211,17 +211,12 @@ export default function Business() {
       onReport={() => { setReportItem(null); setReporting(true); }}
     >
       <ReportDialog business={data} item={reportItem ? { id: reportItem } : null} open={reporting} onClose={() => setReporting(false)} />
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} onPicture={pictureMode() ? () => { setSharing(false); setPicture(true); } : undefined} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} url={shortUrl} title={data.name} text={`${data.name} on EpicMKT`} labels={shareLabels()} />
       {picture && (
         <SendSheet
           heading="Share this store"
+          greeting={data.name}
           shop={data.name}
-          subtitle="See it on EpicMKT"
-          choose="Then choose who to share it with."
-          textLabel="Share the link only"
-          textHref={`https://wa.me/?text=${encodeURIComponent(`${data.name} on EpicMKT\n${shortUrl}`)}`}
-          caption={`${data.name} on EpicMKT\n${shortUrl}`}
-          total=""
           rows={(data.services ?? []).slice(0, 6).map((svc) => {
             const card = cardItemOf(svc, data);
             const photo = coverUrl(card);

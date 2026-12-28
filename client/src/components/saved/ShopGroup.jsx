@@ -56,11 +56,12 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const km = exact && hasPin ? distanceKm(exact, { lat, lng }) : null;
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
-  const whatsapp = shop?.whatsapp;
-  const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, link: pageLink(l.href), measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
+  const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
+  const messageLines = lines.map((l) => ({ link: pageLink(l.href), name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
-  const [picture, setPicture] = useState(false);
 
+  // A direct chat draws one photo only; with several items the picture screen carries every one of them.
+  const [picture, setPicture] = useState(false);
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
     for (const l of lines) logContactEvent({ businessId: group.businessId, itemId: l.itemId ?? l.entry.itemId, type: "whatsapp" });
@@ -120,13 +121,16 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         </button>
       )}
 
+      {href && lines.length > 1 && pictureMode() && (
+        <button type="button" className={styles.photos} onClick={() => setPicture(true)}>Send all photos</button>
+      )}
+
       {picture && (
         <SendSheet
           shop={group.name}
           whatsapp={whatsapp}
-          textHref={href}
+          greeting={`Hi ${group.name}, I'd like to ${lines.every((l) => l.service) ? "book" : "order"}:`}
           total={group.priced > 0 ? formatKes(group.subtotal) : ""}
-          caption={listMessage({ business: shop, lines: messageLines.map((l) => ({ ...l, link: null })) })}
           rows={lines.map((l) => ({
             name: l.name,
             image: l.image ? resizedUrl(l.image, 480) : null,
@@ -165,12 +169,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             </a>
           )}
           {href ? (
-            <a href={href} {...external} className={styles.send} onClick={(e) => {
-              // One item opens the chat directly (its link draws the photo); several need the picture to show every photo.
-              if (lines.length === 1 || !pictureMode()) return onSend();
-              e.preventDefault();
-              setPicture(true);
-            }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
+            <a href={href} {...external} className={styles.send} onClick={onSend} data-testid="saved-send" aria-label={t("saved.sendLong")}>
               <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
               <span>{t("saved.send")}</span>
             </a>

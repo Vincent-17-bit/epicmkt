@@ -22,7 +22,7 @@ import NotificationBell from "../components/NotificationBell.jsx";
 import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
 import { refreshRate, useAdminView } from "../lib/displayCurrency.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
-import { navGroups, navSections, tabSections } from "./navConfig.js";
+import { navGroups, sectionsFor, tabSections } from "./navConfig.js";
 import "../styles/shell.css";   // everything the signed-in screens need; the sign-in page does not download it
 
 export default function AdminLayout() {
@@ -77,17 +77,22 @@ export default function AdminLayout() {
     return () => window.removeEventListener("keydown", onKey);
   }, [tip]);
 
-  // A section is shown if the role can open at least one of its pages, and links to the first one it can open.
-  const sections = navSections
-    .map((section) => {
-      const pages = section.pages.filter((page) => !page.permission || can(page.permission));
-      const count = pages.reduce((sum, page) => sum + (badges[page.to] || 0), 0);
-      const hint = pages.filter((page) => badges[page.to]).map((page) => page.hint).filter(Boolean).join(", ");
-      return { ...section, pages, count, hint, to: pages[0]?.to, active: pages.some((page) => isItemActive(page, pathname)) };
-    })
-    .filter((section) => section.pages.length > 0);
+  // Only what the role can open, with the badge counts of each page's views added up.
+  const sum = (items) => items.reduce((total, item) => total + (badges[item.to] || 0), 0);
+  const hints = (items) => items.filter((item) => badges[item.to]).map((item) => item.hint).filter(Boolean).join(", ");
+  const sections = sectionsFor(can).map((section) => {
+    const pages = section.pages.map((page) => ({
+      ...page,
+      count: sum(page.views),
+      hint: hints(page.views),
+      active: page.views.some((item) => isItemActive(item, pathname)),
+    }));
+    const views = pages.flatMap((page) => page.views);
+    return { ...section, pages, count: sum(views), hint: hints(views), to: pages[0].to, active: pages.some((page) => page.active) };
+  });
   const current = sections.find((section) => section.active);
   const tabItems = sections.filter((section) => tabSections.includes(section.label));
+  const currentPage = current?.pages.find((page) => page.active);
   const moreSections = sections.filter((section) => !tabSections.includes(section.label));
   const moreActive = moreSections.some((section) => section.active);
   const moreBadge = moreSections.reduce((sum, section) => sum + section.count, 0);
@@ -223,11 +228,25 @@ export default function AdminLayout() {
           {current && current.pages.length > 1 ? (
             <nav className="admin-subnav" aria-label={`${current.label} pages`}>
               {current.pages.map((page) => {
-                const text = badgeText(badges[page.to]);
+                const text = badgeText(page.count);
                 return (
-                  <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-subnav__link ${isActive ? "is-active" : ""}`}>
+                  <Link key={page.label} to={page.to} className={`admin-subnav__link ${page.active ? "is-active" : ""}`} aria-current={page.active ? "page" : undefined}>
                     {page.label}
                     {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
+
+          {currentPage && currentPage.views.length > 1 ? (
+            <nav className="admin-views" aria-label={`${currentPage.label} views`}>
+              {currentPage.views.map((item) => {
+                const text = badgeText(badges[item.to]);
+                return (
+                  <NavLink key={item.to} to={item.to} className={({ isActive }) => `admin-views__link ${isActive ? "is-active" : ""}`}>
+                    {item.label}
+                    {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {item.hint}</span></span> : null}
                   </NavLink>
                 );
               })}
@@ -258,16 +277,16 @@ export default function AdminLayout() {
                 <p className="admin-more__title">{section.label}</p>
                 <div className="admin-more__grid">
                   {section.pages.map((page) => {
-                    const text = badgeText(badges[page.to]);
+                    const text = badgeText(page.count);
                     return (
-                      <NavLink key={page.to} to={page.to} className={({ isActive }) => `admin-more__item ${isActive ? "is-active" : ""}`}>
+                      <Link key={page.label} to={page.to} className={`admin-more__item ${page.active ? "is-active" : ""}`} aria-current={page.active ? "page" : undefined}>
                         <span className="admin-more__icon" aria-hidden="true">
                           <FontAwesomeIcon icon={page.tileIcon} />
-                          {text ? <b className="admin-more__badge">{text}</b> : null}
                         </span>
                         <span>{page.label}</span>
+                        {text ? <b className="admin-more__badge" aria-hidden="true">{text}</b> : null}
                         {text ? <span className="sr-only">{text} {page.hint}</span> : null}
-                      </NavLink>
+                      </Link>
                     );
                   })}
                 </div>

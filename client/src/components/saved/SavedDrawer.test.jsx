@@ -284,15 +284,12 @@ describe("SavedDrawer", () => {
     const links = sends.map((a) => a.getAttribute("href"));
     const mine = links.find((h) => h.includes("254712345678"));
     const text = decodeURIComponent(mine);
-    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n\n1. *Lamp*\n   Qty 2 · KES 1,800");
-    expect(text).toContain("Total: KES 1,800");
-    expect(text).toContain("Please confirm it is available and how I can pay and receive it.\nSent from EpicMKT\nhttp");
+    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n1. *Lamp*\n   Qty 2 · KES 1,800");
+    expect(text.split("\n").at(-1)).toMatch(/^https?:\/\/[^\s]+\/b\/[^\s]+\/i\/[^\s]+$/); // the photo comes from it
     expect(text).not.toMatch(/×| each/);
-    // Each item carries its own page, so the shop sees which product (and option) is meant.
-    expect(text.split("\n").at(-1)).toMatch(/^https?:\/\/[^\s]+\/b\/[^\s]+\/i\/[^\s]+$/);
     const glow = links.find((h) => h.includes("254722000111"));
     expect(decodeURIComponent(glow)).toContain("I'd like to book:");
-    expect(decodeURIComponent(glow)).toContain("Please confirm when you are free.");
+    expect(decodeURIComponent(glow)).not.toContain("Please confirm");
     sends[0].addEventListener("click", (e) => e.preventDefault());
     await userEvent.click(sends[0]);
     expect(mocks.logEvent).toHaveBeenCalledWith("saved_send", expect.objectContaining({ lines: 1 }));

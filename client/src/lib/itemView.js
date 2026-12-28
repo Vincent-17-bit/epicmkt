@@ -93,12 +93,10 @@ const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " 
 
 export function orderMessage({ item, shop = "", choices = [], order }) {
   const verb = item.kind === "service" ? "book" : "order";
-  const lines = [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, "", `*${plain(item.name)}*`];
-  for (const c of choices) lines.push(`${plain(c.label)}: ${plain(c.value)}`);
-  lines.push(order.measure ? `Amount: ${amountText(order.qty, order.unitLabel)}` : `Quantity: ${order.qty}`);
-  if (Number.isFinite(order.unit)) lines.push(`Price: ${order.measure ? perUnitText(order.unit, order.unitLabel) : `${formatKes(order.unit)} each`}`);
-  lines.push(`Total: ${formatKes(order.total)}`, "", "Please confirm it is available and how I can pay and receive it.", "Sent from EpicMKT");
-  return lines.join("\n");
+  const picked = choices.map((c) => `${plain(c.label)}: ${plain(c.value)}`);
+  const amount = order.measure ? amountText(order.qty, order.unitLabel) : order.qty > 1 ? `Qty ${order.qty}` : null;
+  const detail = [...picked, amount, formatKes(order.total)].filter(Boolean).join(" · ");
+  return [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, `*${plain(item.name)}*`, detail].join("\n");
 }
 
 export function chatMessage({ item, variant, pricing, greeting }) {
@@ -269,27 +267,17 @@ export function listMessage({ business, lines }) {
     return `${what} · ${money ?? ask}`;
   };
 
-  const row = (l, n, links) => {
+  const row = (l, n) => {
     let head = `${n}. *${plain(l.name)}*`;
     if (l.optionLabel) head += ` (${plain(l.optionLabel)})`;
     const out = [head, `   ${detail(l)}`];
-    if (links && l.link) out.push(`   ${l.link}`);
+    
     return out;
   };
 
   const ordered = [...products, ...services];
-  const closing =
-    products.length && services.length
-      ? "Please confirm availability and when you are free."
-      : products.length
-        ? `Please confirm ${products.length === 1 ? "it is" : "they are"} available and how I can pay and receive ${products.length === 1 ? "it" : "them"}.`
-        : "Please confirm when you are free.";
-
-  // One item: its page goes last, as in the item page's own message, so the picture WhatsApp draws from it sits above a clean message. Several
-  // items: each page goes under its item (WhatsApp draws a picture only for the first link).
-  const single = ordered.length === 1 && Boolean(ordered[0].link);
   const build = (shown, links) => {
-    const out = [open, ""];
+    const out = [open];
     let n = 0;
     let marked = false;
     for (const l of ordered.slice(0, shown)) {
@@ -298,13 +286,14 @@ export function listMessage({ business, lines }) {
         marked = true;
       }
       n += 1;
-      out.push(...row(l, n, links && !single));
+      out.push(...row(l, n));
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
-    out.push("");
-    if ((products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`, "");
-    out.push(closing, "Sent from EpicMKT");
-    if (single && links) out.push(ordered[0].link);
+    // One item's own line already says what it costs.
+    if (ordered.length > 1 && (products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
+    // WhatsApp draws a photo for one link only, so one goes: the first item's, at the end.
+    const linked = ordered.find((l) => l.link);
+    if (links && linked) out.push(linked.link);
     return out.join("\n");
   };
   const fits = (text) => encodeURIComponent(text).length <= MESSAGE_LIMIT;

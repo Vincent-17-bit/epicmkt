@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { whatsappLink } from "@epicmkt/shared";
-import { drawOrderCards, pictureMode } from "../../lib/orderCard.js";
+import { captionFor, drawOrderCards, pictureMode } from "../../lib/orderCard.js";
 import styles from "./SendSheet.module.css";
 
-// Shows the order picture before it goes. A phone shares the picture itself (the buyer picks the shop's chat); a computer copies it and opens
-// the shop's chat to paste into. The text-only link is always there.
-export default function SendSheet({ shop, rows, total, caption, whatsapp, textHref, onSent, onClose, heading = "Send your order", subtitle, choose, textLabel = "Send text only" }) {
+// The picture and its few words, before they go. A phone hands both to whichever app the buyer picks (WhatsApp, Telegram, Messages, email);
+// a computer copies the picture and opens the shop's WhatsApp chat to paste into. No link is ever sent. A browser that can do neither sends the
+// words alone.
+export default function SendSheet({ shop, rows, total = "", greeting = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
+  const caption = captionFor({ greeting, rows, total });
+  const textHref = whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`;
   const ref = useRef(null);
   const [mode] = useState(pictureMode);
   const [files, setFiles] = useState(null);
@@ -18,7 +21,7 @@ export default function SendSheet({ shop, rows, total, caption, whatsapp, textHr
     let live = true;
     let made = [];
     // Drawn as soon as the sheet opens: share() must run straight from the tap.
-    drawOrderCards({ shop, rows, total, subtitle, ...(mode === "copy" ? { perPage: Infinity } : {}) })
+    drawOrderCards({ shop, rows, total, ...(mode === "copy" ? { perPage: Infinity } : {}) })
       .then((out) => {
         if (!live) return;
         made = out.map((f) => URL.createObjectURL(f));
@@ -59,17 +62,14 @@ export default function SendSheet({ shop, rows, total, caption, whatsapp, textHr
         {urls.length ? urls.map((u) => <img key={u} src={u} alt="Your order with a photo and details of each product" />) : <p>Preparing your pictures…</p>}
       </div>
       {note && <p className={styles.note} role="status">{note}</p>}
-      {mode === "share" ? (
-        <>
-          <button type="button" className={styles.send} disabled={!files} onClick={share}>Send with photos</button>
-          <p className={styles.hint}>{choose ?? `Then choose WhatsApp and ${shop}.`}</p>
-        </>
-      ) : !mode ? null : files ? (
-        <a className={styles.send} href={whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open chat</a>
-      ) : (
-        <button type="button" className={styles.send} disabled>Copy picture and open chat</button>
+      {mode === "share" && !note && <button type="button" className={styles.send} disabled={!files} onClick={share}>Send</button>}
+      {mode === "copy" && files && !note && (
+        <a className={styles.send} href={textHref} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open WhatsApp</a>
       )}
-      <a className={styles.text} href={textHref} target="_blank" rel="noopener noreferrer" onClick={() => { onSent?.(); onClose(); }}>{textLabel}</a>
+      {mode !== "share" && urls.length > 0 && <a className={styles.text} href={urls[0]} download="order.png">Download picture</a>}
+      {(!mode || note) && (
+        <a className={styles.text} href={textHref} target="_blank" rel="noopener noreferrer" onClick={() => { onSent?.(); onClose(); }}>Send text only</a>
+      )}
     </dialog>,
     document.body
   );

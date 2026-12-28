@@ -1,5 +1,5 @@
 /* Product information and the seller's questions. The panel itself (.section, the heading line) comes from ItemSections.module.css. */
-.section { outline: none; gap: var(--space-4); }
+.section { outline: none; gap: var(--space-3); }
 .block { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .block[data-after] { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
 

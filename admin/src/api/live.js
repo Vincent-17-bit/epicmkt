@@ -794,8 +794,6 @@ export const updateOptionValue = (id, fields) => detailRpc("admin_update_option_
 // Rename and merge answer with the value plus `itemsUpdated` (how many items now show the new spelling).
 export const renameOptionValue = (id, label) => detailRpc("admin_rename_option_value", { p_id: id, p_label: label });
 export const mergeOptionValue = (from, into) => detailRpc("admin_merge_option_value", { p_from: from, p_into: into });
-// Category kit import (migration 0112): adds an approved value, or finds the one there. -> { created, value }
-export const importOptionValue = (kind, label, fields = null) => detailRpc("admin_import_option_value", { p_kind: kind, p_label: label, p_fields: fields });
 
 // What shoppers asked for and did not find (migration 0115), across the platform. period is 7 or 30; category is optional.
 // -> { period, total, rows: [{ categoryId, productTypeId, filters, count, shops: [{ id, slug, name, count }] }] }

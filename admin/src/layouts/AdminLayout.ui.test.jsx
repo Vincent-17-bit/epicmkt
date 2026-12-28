@@ -67,7 +67,8 @@ describe("header", () => {
 
   it("keeps the page title in the browser tab", () => {
     mount("/admin/audit");
-    expect(document.title).toBe("Audit log · EpicMKT Admin");
+    expect(document.title).toBe("Settings · EpicMKT Admin");
+    expect(within(screen.getByRole("navigation", { name: "Settings views" })).getByRole("link", { name: "Audit log" })).toHaveAttribute("aria-current", "page");
   });
 
   it("offers a skip link to the main content", () => {

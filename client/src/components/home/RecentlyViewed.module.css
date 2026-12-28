@@ -1,0 +1,16 @@
+.flat.flat { border-top: 0; padding-top: var(--space-2); }
+.flat.flat > div:first-child { padding-inline: var(--space-4); }
+.flat.flat > div:last-child { padding-inline: calc(var(--space-4) - 2px); }
+.clear {
+  flex: none;
+  padding: var(--space-2);
+  margin-block: calc(var(--space-2) * -1);
+  line-height: 1.35;
+  border: 0;
+  background: none;
+  color: var(--link, var(--text-muted));
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.clear:hover { text-decoration: underline; }

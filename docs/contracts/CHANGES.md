@@ -878,3 +878,8 @@ Entry format:
 - Why: seller and buyer needs differ by product (a bulb pairs with a smart hub, a tyre fits a vehicle, ink fits a printer model).
 - Who must act: run 0184 after 0183 (or the regenerated catch-up).
 - Request files: none
+
+## 2026-12-28 Admin menu merged from 28 pages to 14; category kits removed
+
+- Related screens are now views of one menu page (`admin/src/layouts/navConfig.js`). Every URL and permission is unchanged, except `/admin/kits`.
+- Removed: the kits page (export, import, clone a type) and `admin/src/lib/kit.js`. The database function `admin_import_option_value` is left in place, unused by the admin.

@@ -1,10 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { faLocationCrosshairs, faRotateLeft, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useGeoStore } from "../../stores/geo.js";
 import { showToast } from "../../stores/toast.js";
 import { Button, IconButton } from "@epicmkt/ui";
 import PlaceSearch from "./PlaceSearch.jsx";
 import styles from "./LocationDialog.module.css";
+
+const subscribeNever = () => () => {};
 
 export default function LocationDialog() {
   const ref = useRef(null);
@@ -20,7 +22,8 @@ export default function LocationDialog() {
   const close = useGeoStore((s) => s.close);
   const reset = useGeoStore((s) => s.reset);
   const isSet = status === "granted";
-  const canLocate = typeof navigator !== "undefined" && "geolocation" in navigator && !deviceBlocked;
+  const hasGeolocation = useSyncExternalStore(subscribeNever, () => "geolocation" in navigator, () => true);
+  const canLocate = hasGeolocation && !deviceBlocked;
 
   useEffect(() => {
     const dialog = ref.current;
