@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+// The content policy forbids building code from text; without this zod tries it once to see, and the browser reports it.
+z.config({ jitless: true });
 import { isValidPhone } from "@epicmkt/shared/phone";
 import {
   AVAILABILITY_DEFAULTS,
@@ -100,12 +103,15 @@ export const patchSchema = z.object({
   onboarding: z.object({ status: oneOf(["active", "skipped", "done"]), dismissed_tips: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(40), completed_at: z.string().nullable(), qr_seen: z.boolean() }).partial().strict()
 }).partial().strict();
 
+// A value that was not sent at all, as opposed to a wrong one.
+const isMissing = (issue) => issue.code === "invalid_type" && issue.message.endsWith("received undefined");
+
 // Returns { ok: true } or { ok: false, message, path } for the first problem.
 export function validatePatch(patch) {
   const result = patchSchema.safeParse(patch);
   if (result.success) return { ok: true };
   const issue = result.error.issues[0];
-  return { ok: false, message: issue.message === "Required" || issue.code === "unrecognized_keys" ? "That setting is not available." : issue.message, path: issue.path.join(".") };
+  return { ok: false, message: isMissing(issue) || issue.code === "unrecognized_keys" ? "That setting is not available." : issue.message, path: issue.path.join(".") };
 }
 
 export const validateField = (schema, value) => {

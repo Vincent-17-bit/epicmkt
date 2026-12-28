@@ -254,6 +254,10 @@ describe("in the editor", () => {
     expect(saved.axes[0]).toMatchObject({ key: "size", label: "Size" });
     expect(saved.variants.map((v) => [v.choice.size, v.price])).toEqual([["s", 1400], ["m", null]]);
 
+    // Saving carries on after the item exists: let it finish, then leave and open the item again so it really is reloaded.
+    await screen.findByText("All changes saved", {}, { timeout: 5000 });
+    await router.navigate("/business/catalog");
+    await waitFor(() => expect(screen.queryByLabelText("S price")).toBeNull());
     await router.navigate(`/business/catalog/${item.id}/edit`);
     expect(await screen.findByLabelText("S price")).toHaveValue("1400");
     expect(screen.getByText(/2 combinations/)).toBeInTheDocument();
