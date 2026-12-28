@@ -57,16 +57,6 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
           </p>
         )}
         {action}
-        {!loading && pos.pages > 1 && (
-          <div className={styles.nav}>
-            <button type="button" className={styles.arrow} onClick={move(-1)} disabled={pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
-              <FontAwesomeIcon icon={faChevronLeft} />
-            </button>
-            <button type="button" className={styles.arrow} onClick={move(1)} disabled={pos.end} aria-label={t("reco.next").replace("{what}", title)} aria-controls={`${id}-track`}>
-              <FontAwesomeIcon icon={faChevronRight} />
-            </button>
-          </div>
-        )}
       </div>
       <div className={styles.frame}>
         <ul id={`${id}-track`} ref={track} className={styles.track} onScroll={measure}>
@@ -84,6 +74,16 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
                 </li>
               ))}
         </ul>
+        {!loading && pos.pages > 1 && (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={move(-1)} disabled={pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
+              <FontAwesomeIcon icon={faChevronLeft} />
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={move(1)} disabled={pos.end} aria-label={t("reco.next").replace("{what}", title)} aria-controls={`${id}-track`}>
+              <FontAwesomeIcon icon={faChevronRight} />
+            </button>
+          </>
+        )}
       </div>
     </section>
   );
