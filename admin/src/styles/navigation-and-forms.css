@@ -73,6 +73,11 @@
 .admin-views__link:hover { color: var(--text); border-color: var(--border-strong); }
 .admin-views__link.is-active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: var(--fw-semibold); }
 @media (pointer: coarse) { .admin-views__link { min-height: 2.75rem; } }
+/* Phones: equal buttons in even rows that fill the width. */
+@media (max-width: 40rem) {
+  .admin-views { gap: var(--space-1); padding: var(--space-2) var(--space-3) 0; }
+  .admin-views__link { flex: 1 1 30%; justify-content: center; padding: 0 var(--space-2); border-radius: var(--radius-md); font-size: var(--fs-xs); white-space: nowrap; }
+}
 
 /* Level 3: filters inside a page are a quiet segmented control, so they never look like navigation. */
 .tabs {

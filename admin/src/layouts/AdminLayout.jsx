@@ -282,9 +282,9 @@ export default function AdminLayout() {
                       <Link key={page.label} to={page.to} className={`admin-more__item ${page.active ? "is-active" : ""}`} aria-current={page.active ? "page" : undefined}>
                         <span className="admin-more__icon" aria-hidden="true">
                           <FontAwesomeIcon icon={page.tileIcon} />
-                          {text ? <b className="admin-more__badge">{text}</b> : null}
                         </span>
                         <span>{page.label}</span>
+                        {text ? <b className="admin-more__badge" aria-hidden="true">{text}</b> : null}
                         {text ? <span className="sr-only">{text} {page.hint}</span> : null}
                       </Link>
                     );
