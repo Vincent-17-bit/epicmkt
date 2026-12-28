@@ -5,10 +5,12 @@ const PAD = 40;
 const THUMB = 164;
 const X = PAD + THUMB + 28;
 const PER_PAGE = 6;
-const INK = "#17211e";
-const SOFT = "#66736f";
-const BRAND = "#0f3d33";
-const RULE = "#e3e8e6";
+const INK = "#0b0f14";
+const SOFT = "#5b6470";
+const BRAND = "#0b0f14"; // the header: the site's black, ruled in its blue
+const BLUE = "#38b6ff";
+const PRICE = "#0369a1"; // the blue, dark enough to read on white
+const RULE = "#e2e8f0";
 const font = (size, weight = 400) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 
 /** Words into at most `max` lines of `width`; the last one ends in … when something is left over. */
@@ -74,7 +76,7 @@ function layout(c, row) {
 function drawRow(c, row, at, image, y) {
   const top = y + 20;
   box(c, PAD, top, THUMB, THUMB, 18);
-  c.fillStyle = "#f2f4f3";
+  c.fillStyle = "#f4f7fa";
   c.fill();
   if (image) {
     // The whole product is shown, never cropped.
@@ -116,7 +118,7 @@ function drawRow(c, row, at, image, y) {
   c.fillStyle = SOFT;
   c.fillText(row.amount === "Qty 1" ? "" : row.amount ?? "", X, foot);
   c.font = font(34, 700);
-  c.fillStyle = BRAND;
+  c.fillStyle = PRICE;
   c.textAlign = "right";
   c.fillText(row.price ?? "", W - PAD, foot);
   c.textAlign = "left";
@@ -141,6 +143,8 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
     c.fillRect(0, 0, W, canvas.height);
     c.fillStyle = BRAND;
     c.fillRect(0, 0, W, 108);
+    c.fillStyle = BLUE;
+    c.fillRect(0, 100, W, 8);
     c.fillStyle = "#fff";
     c.font = font(48, 700);
     c.fillText(wrap(shop, W - PAD * 2 - 80, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 70);
@@ -160,13 +164,13 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
       }
     });
     if (last && total && rows.length > 1) {
-      c.fillStyle = "#eef4f1";
+      c.fillStyle = "#eaf6ff";
       c.fillRect(0, y + 12, W, 120);
       c.fillStyle = INK;
       c.font = font(34, 600);
       c.fillText("Total", PAD, y + 86);
       c.font = font(52, 700);
-      c.fillStyle = BRAND;
+      c.fillStyle = PRICE;
       c.textAlign = "right";
       c.fillText(total, W - PAD, y + 90);
       c.textAlign = "left";
