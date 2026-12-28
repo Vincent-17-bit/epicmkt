@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { items } from "../../api/index.js";
 import { t } from "../../i18n/index.js";
 import { useNearViewport } from "../../hooks/useNearViewport.js";
-import { getViewed, subscribeViewed } from "../../lib/recentlyViewed.js";
+import { clearViewed, getViewed, subscribeViewed } from "../../lib/recentlyViewed.js";
 import RecoCarousel from "./RecoCarousel.jsx";
+import styles from "./RecentlyViewed.module.css";
 
 const snapshot = () => getViewed().join(",");
 
-export default function RecentlyViewed({ excludeId = "", id = "recently-viewed", className = "" }) {
+export default function RecentlyViewed({ excludeId = "", id = "recently-viewed", flat = false }) {
   const marker = useRef(null);
   const near = useNearViewport(marker);
   const joined = useSyncExternalStore(subscribeViewed, snapshot, () => "");
@@ -25,5 +26,15 @@ export default function RecentlyViewed({ excludeId = "", id = "recently-viewed",
   if (!near) return <div ref={marker} aria-hidden="true" />;
   const rows = Array.isArray(data) ? data.filter((row) => row?.id && row.business?.slug) : [];
   if (!isPending && !rows.length) return null;
-  return <RecoCarousel id={id} title={t("recent.title")} rows={rows} loading={isPending} className={className} />;
+  return (
+    <RecoCarousel
+      id={id}
+      title={t("recent.title")}
+      rows={rows}
+      loading={isPending}
+      className={flat ? styles.flat : ""}
+      hideArrowsWhenFit
+      action={<button type="button" className={styles.clear} onClick={clearViewed}>{t("recent.clear")}</button>}
+    />
+  );
 }

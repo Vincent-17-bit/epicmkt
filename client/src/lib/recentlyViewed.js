@@ -21,7 +21,23 @@ export function addViewed(itemId) {
   listeners.forEach((fn) => fn());
 }
 
+export function clearViewed() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    return;
+  }
+  listeners.forEach((fn) => fn());
+}
+
 export function subscribeViewed(fn) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  const onStorage = (event) => {
+    if (event.key === KEY || event.key === null) fn();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener("storage", onStorage);
+  };
 }

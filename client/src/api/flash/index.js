@@ -68,7 +68,11 @@ export const getStoreSelective = async (businessId, opts) => {
 
 export const getItemsByIds = async (ids, opts) => {
   try {
-    if (!isLive()) return [];
+    if (!isLive()) {
+      const all = await backend.getAllProducts();
+      const byId = new Map(all.map((row) => [row.id, row]));
+      return ids.map((id) => byId.get(id)).filter(Boolean);
+    }
     const live = await liveAdapter();
     const rows = await live.getItemsByIds(ids, opts);
     return Array.isArray(rows) ? rows : [];

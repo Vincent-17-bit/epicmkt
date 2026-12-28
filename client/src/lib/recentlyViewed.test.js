@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { addViewed, getViewed, subscribeViewed } from "./recentlyViewed.js";
+import { addViewed, clearViewed, getViewed, subscribeViewed } from "./recentlyViewed.js";
 
 describe("recently viewed", () => {
   beforeEach(() => localStorage.clear());
@@ -31,6 +31,25 @@ describe("recently viewed", () => {
     addViewed("a");
     off();
     addViewed("b");
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the list and tells listeners", () => {
+    addViewed("a");
+    const fn = vi.fn();
+    const off = subscribeViewed(fn);
+    clearViewed();
+    off();
+    expect(getViewed()).toEqual([]);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows changes made in another tab", () => {
+    const fn = vi.fn();
+    const off = subscribeViewed(fn);
+    window.dispatchEvent(new StorageEvent("storage", { key: "epicmkt.recent.v1" }));
+    window.dispatchEvent(new StorageEvent("storage", { key: "other" }));
+    off();
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });
