@@ -7,8 +7,8 @@ import styles from "./SendSheet.module.css";
 // The picture and its few words, before they go. A phone hands both to whichever app the buyer picks (WhatsApp, Telegram, Messages, email);
 // a computer copies the picture and opens the shop's WhatsApp chat to paste into. No link is ever sent. A browser that can do neither sends the
 // words alone.
-export default function SendSheet({ shop, rows, total = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
-  const caption = captionFor({ rows, total });
+export default function SendSheet({ shop, rows, total = "", label = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
+  const caption = captionFor({ rows, total, label });
   const textHref = whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`;
   const ref = useRef(null);
   const [mode] = useState(pictureMode);
@@ -21,7 +21,7 @@ export default function SendSheet({ shop, rows, total = "", whatsapp = "", onSen
     let live = true;
     let made = [];
     // Drawn as soon as the sheet opens: share() must run straight from the tap.
-    drawOrderCards({ shop, rows, total, ...(mode === "copy" ? { perPage: Infinity } : {}) })
+    drawOrderCards({ shop, rows, total, label, ...(mode === "copy" ? { perPage: Infinity } : {}) })
       .then((out) => {
         if (!live) return;
         made = out.map((f) => URL.createObjectURL(f));

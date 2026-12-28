@@ -1,3 +1,4 @@
+import logoMark from "../../../ui/src/assets/logo-mark.webp";
 // The order as a picture: each product's photo (the chosen option's own, else the item's first) small on the left, its specs on the right.
 // Sent as a real image, so the message needs no link. Drawn from the lines' own data, so any new kind of product works without changes here.
 const W = 1080;
@@ -42,15 +43,43 @@ function watermark(c, height) {
   c.save();
   c.globalAlpha = 0.1;
   c.fillStyle = BLUE;
-  c.font = font(46, 800);
+  c.font = font(28, 700);
   c.textAlign = "center";
   c.translate(W / 2, height / 2);
   c.rotate(-Math.PI / 7);
   const reach = Math.hypot(W, height) / 2 + 200;
-  for (let y = -reach, i = 0; y <= reach; y += 170, i += 1) {
-    for (let x = -reach + (i % 2) * 170; x <= reach; x += 340) c.fillText("EpicMKT", x, y);
+  for (let y = -reach, i = 0; y <= reach; y += 130, i += 1) {
+    for (let x = -reach + (i % 2) * 120; x <= reach; x += 240) c.fillText("EpicMKT", x, y);
   }
   c.restore();
+}
+
+const HEAD = 108;
+const BAND = 92; // the line that says what this card is: an order, a question, something shared
+
+// The site's bag mark and a small wordmark, at the right of the header. Returns the width it took.
+function brand(c, logo) {
+  c.font = font(24, 700);
+  const mkt = c.measureText("MKT").width;
+  const epic = c.measureText("Epic").width;
+  c.textAlign = "left";
+  c.fillStyle = "#fff";
+  c.fillText("Epic", W - PAD - mkt - epic, 62);
+  c.fillStyle = BLUE;
+  c.fillText("MKT", W - PAD - mkt, 62);
+  const at = W - PAD - mkt - epic - 58;
+  if (logo) c.drawImage(logo, at, 29, 48, 48);
+  return W - PAD - at;
+}
+
+function labelPill(c, label) {
+  c.font = font(32, 700);
+  const text = wrap(label, W - PAD * 2 - 48, 1, (t) => c.measureText(t).width)[0] ?? "";
+  box(c, PAD, HEAD + 22, c.measureText(text).width + 48, 58, 29);
+  c.fillStyle = BLUE;
+  c.fill();
+  c.fillStyle = INK;
+  c.fillText(text, PAD + 24, HEAD + 62);
 }
 
 // An <img> reads every format the site shows (an SVG drawing too); crossOrigin keeps the canvas exportable.
@@ -141,8 +170,9 @@ function drawRow(c, row, at, image, y) {
 }
 
 /** PNG files, six products to a picture (or all in one with perPage: Infinity). The total goes on the last. */
-export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAGE }) {
-  const images = await Promise.all(rows.map((r) => loadImage(r.image)));
+export async function drawOrderCards({ shop, rows, total = "", label = "", perPage = PER_PAGE }) {
+  const [logo, ...images] = await Promise.all([loadImage(logoMark), ...rows.map((r) => loadImage(r.image))]);
+  const top = HEAD + (label ? BAND : 0);
   const size = Math.min(perPage, rows.length) || 1;
   const pages = Math.ceil(rows.length / size);
   const files = [];
@@ -153,7 +183,7 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
     let c = canvas.getContext("2d");
     const places = part.map((r) => layout(c, r));
     const last = page === pages - 1;
-    canvas.height = 108 + places.reduce((sum, p) => sum + p.height, 0) + (last && total && rows.length > 1 ? 132 : 24);
+    canvas.height = top + places.reduce((sum, p) => sum + p.height, 0) + (last && total && rows.length > 1 ? 132 : 24);
     c = canvas.getContext("2d");
     c.fillStyle = "#fff";
     c.fillRect(0, 0, W, canvas.height);
@@ -161,19 +191,14 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
     c.fillRect(0, 0, W, 108);
     c.fillStyle = BLUE;
     c.fillRect(0, 100, W, 8);
-    c.font = font(34, 800);
-    c.textAlign = "right";
-    c.fillStyle = BLUE;
-    c.fillText("MKT", W - PAD, 66);
-    const tail = c.measureText("MKT").width;
+    const mark = brand(c, logo);
     c.fillStyle = "#fff";
-    c.fillText("Epic", W - PAD - tail, 66);
-    const mark = tail + c.measureText("Epic").width;
     c.textAlign = "left";
     c.font = font(42, 700);
     const title = pages > 1 ? `${shop} (${page + 1}/${pages})` : shop;
     c.fillText(wrap(title, W - PAD * 2 - mark - 40, 1, (t) => c.measureText(t).width)[0] ?? "", PAD, 68);
-    let y = 108;
+    if (label) labelPill(c, label);
+    let y = top;
     part.forEach((row, i) => {
       drawRow(c, row, places[i], images[page * size + i], y);
       y += places[i].height;
@@ -202,13 +227,13 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
 }
 
 /** The words under the picture. */
-export function captionFor({ rows, total = "" }) {
+export function captionFor({ rows, total = "", label = "" }) {
   // Product, specs, cost: three lines for each item, a blank line between items. No greeting, no link.
   const items = rows.map((r) => {
     const specs = [...(r.specs ?? []).map((x) => `${x.label}: ${x.value}`), r.amount && r.amount !== "Qty 1" ? r.amount : null].filter(Boolean).join(" · ");
     return [`*${String(r.name).replace(/[*_~`]/g, "")}*`, specs, r.price].filter(Boolean).join("\n");
   });
-  return [...items, rows.length > 1 && total ? `*Total: ${total}*` : ""].filter(Boolean).join("\n\n");
+  return [label ? `*${label}*` : "", ...items, rows.length > 1 && total ? `*Total: ${total}*` : ""].filter(Boolean).join("\n\n");
 }
 
 /** "share" on a phone that can share pictures, "copy" on a computer that can copy one, else null (the plain text link stays). */

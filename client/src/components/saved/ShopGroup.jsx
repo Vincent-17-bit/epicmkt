@@ -111,6 +111,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
       {picture && (
         <SendSheet
           shop={group.name}
+          label={lines.every((l) => l.service) ? "Booking request from my wishlist" : "Order from my wishlist"}
           whatsapp={whatsapp}
           total={group.priced > 0 ? formatKes(group.subtotal) : ""}
           rows={lines.map((l) => ({

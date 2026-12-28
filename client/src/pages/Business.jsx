@@ -215,7 +215,7 @@ export default function Business() {
       {picture && (
         <SendSheet
           heading="Share this store"
-          greeting={data.name}
+          label="Shop shared with you"
           shop={data.name}
           rows={(data.services ?? []).slice(0, 6).map((svc) => {
             const card = cardItemOf(svc, data);

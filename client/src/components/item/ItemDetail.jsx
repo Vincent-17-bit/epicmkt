@@ -337,7 +337,7 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
         <StickyNav ctx={ctx} />
       </section>
       <ShareSheet open={sharing} onClose={() => setSharing(false)} url={itemLink || shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} />
-      {sending && current && <SendSheet heading={sending === "share" ? "Share" : sending === "ask" ? "Ask the seller" : "Send your order"} shop={seller?.name ?? business.name} whatsapp={sending === "share" ? "" : reach} rows={[shareRow()]} onClose={() => setSending("")} />}
+      {sending && current && <SendSheet label={sending === "share" ? "Shared with you" : sending === "ask" ? "Question about this item" : current.kind === "service" ? "Booking request" : "New order"} heading={sending === "share" ? "Share" : sending === "ask" ? "Ask the seller" : "Send your order"} shop={seller?.name ?? business.name} whatsapp={sending === "share" ? "" : reach} rows={[shareRow()]} onClose={() => setSending("")} />}
     </div>
   );
 }
