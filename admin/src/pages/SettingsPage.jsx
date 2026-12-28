@@ -6,7 +6,6 @@ import Button from "../components/Button.jsx";
 import LoadError from "../components/LoadError.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { friendlyError } from "../lib/businessDetail.js";
-import HealthSettings from "./settings/HealthSettings.jsx";
 import ZoomSettings from "./settings/ZoomSettings.jsx";
 import SeasonsSettings from "./settings/SeasonsSettings.jsx";
 
@@ -66,7 +65,7 @@ export default function SettingsPage() {
   return (
     <div className="page-shell">
       <nav className="settings-jump" aria-label="Settings sections">
-        {["System settings", "Seasons", "Photo zoom", "Business health"].map((title) => (
+        {["System settings", "Seasons", "Photo zoom"].map((title) => (
           <button key={title} type="button" onClick={() => jumpTo(title)}>{title}</button>
         ))}
       </nav>
@@ -109,8 +108,6 @@ export default function SettingsPage() {
 
       <SeasonsSettings />
       <ZoomSettings />
-
-      <HealthSettings />
     </div>
   );
 }

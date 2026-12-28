@@ -97,3 +97,20 @@ describe("item link preview", () => {
     expect(html).toContain("og:image");
   });
 });
+
+describe("a whole order's link", () => {
+  it("previews every item's photo in one picture", async () => {
+    const other = "33333333-3333-4333-8333-333333333333";
+    const rows = [{ ...item, image_paths: ["items/one"], media: [] }, { ...item, id: other, image_paths: ["items/two"], media: [] }];
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo");
+    vi.stubEnv("VITE_CLOUDINARY_CLOUD_NAME", "demo");
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (input) => (String(input?.url ?? input).includes("public_items") ? json(rows) : real(input))));
+    const html = await (await handler(new Request(`https://epicmkt.example/api/preview?slug=shop&o=${ID},${other}`))).text();
+    expect(image(html)).toContain("l_items:two/");
+    expect(image(html).endsWith("/items/one")).toBe(true);
+    expect(html).toContain('property="og:title" content="2 items"');
+    expect(html).toContain('content="summary_large_image"');
+    vi.unstubAllEnvs();
+  });
+});

@@ -142,26 +142,16 @@ export default function StoreSelective({ businessId, businessSlug, excludeItemId
               </>
             )}
         </ul>
-        <button
-          type="button"
-          className={`${styles.nav} ${styles.prev}`}
-          onClick={page(-1)}
-          disabled={!edges.left}
-          aria-label={t("item.scrollLeft")}
-          tabIndex={-1}
-        >
-          <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={`${styles.nav} ${styles.next}`}
-          onClick={page(1)}
-          disabled={!edges.right}
-          aria-label={t("item.scrollRight")}
-          tabIndex={-1}
-        >
-          <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
-        </button>
+        {(edges.left || edges.right) && (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={page(-1)} disabled={!edges.left} aria-label={t("item.scrollLeft")} tabIndex={-1}>
+              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={page(1)} disabled={!edges.right} aria-label={t("item.scrollRight")} tabIndex={-1}>
+              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

@@ -16,8 +16,6 @@ import { t } from "../../i18n/index.js";
 import { external } from "../item/links.js";
 import { fill, groupDelivery, sendable } from "./model.js";
 import SavedLine from "./SavedLine.jsx";
-import SendSheet from "../share/SendSheet.jsx";
-import { pictureMode } from "../../lib/orderCard.js";
 import { useSaveActions } from "./useSave.js";
 import styles from "./ShopGroup.module.css";
 
@@ -58,10 +56,10 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const delivery = groupDelivery(lines, shop);
   const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
   const messageLines = lines.map((l) => ({ link: pageLink(l.href), name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
+  // Several items share one link: WhatsApp draws a single preview, so that preview is a grid of every item's photo.
+  const orderLink = lines.length > 1 && shop?.slug ? `${window.location.origin}/b/${shop.slug}?o=${lines.map((l) => [l.entry.itemId, l.entry.optionParam].filter(Boolean).join("~")).map(encodeURIComponent).join(",")}` : "";
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines, link: orderLink })) : null;
 
-  // A direct chat draws one photo only; with several items the picture screen carries every one of them.
-  const [picture, setPicture] = useState(false);
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
     for (const l of lines) logContactEvent({ businessId: group.businessId, itemId: l.itemId ?? l.entry.itemId, type: "whatsapp" });
@@ -119,28 +117,6 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         <button type="button" className={styles.more} onClick={() => setAll((v) => !v)} aria-expanded={all}>
           {all ? t("saved.showFewer") : fill("saved.showMore", { n: String(hidden) })}
         </button>
-      )}
-
-      {href && lines.length > 1 && pictureMode() && (
-        <button type="button" className={styles.photos} onClick={() => setPicture(true)}>Send all photos</button>
-      )}
-
-      {picture && (
-        <SendSheet
-          shop={group.name}
-          whatsapp={whatsapp}
-          greeting={`Hi ${group.name}, I'd like to ${lines.every((l) => l.service) ? "book" : "order"}:`}
-          total={group.priced > 0 ? formatKes(group.subtotal) : ""}
-          rows={lines.map((l) => ({
-            name: l.name,
-            image: l.image ? resizedUrl(l.image, 480) : null,
-            specs: l.specs?.length ? l.specs : l.optionLabel ? [{ label: "Option", value: l.optionLabel }] : [],
-            amount: l.mode === "measure" ? `${l.qty} ${l.unitLabel ?? ""}` : `Qty ${l.qty}`,
-            price: l.total !== null ? formatKes(l.total) : "Ask price"
-          }))}
-          onSent={onSend}
-          onClose={() => setPicture(false)}
-        />
       )}
 
       <footer className={styles.foot}>

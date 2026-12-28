@@ -1,6 +1,5 @@
 import { api } from "../api/index.js";
 import DataTable from "../components/DataTable/index.js";
-import HealthRing from "../components/HealthRing.jsx";
 import { compactCountdown, daysLeft, formatBusinessDate, formatDate, formatDateTime } from "../lib/time.js";
 
 const columns = [
@@ -48,15 +47,6 @@ const columns = [
     csv: (row) => row.paidUntil,
   },
   { key: "items", header: "Items", min: 90, align: "end", sortKey: true, accessor: (row) => row.items },
-  {
-    key: "healthScore",
-    header: "Health",
-    min: 90,
-    align: "end",
-    sortKey: true,
-    render: (row) => <HealthRing score={row.healthScore} />,
-    accessor: (row) => row.healthScore,
-  },
   {
     key: "lastLogin",
     header: "Last login",

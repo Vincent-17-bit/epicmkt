@@ -322,5 +322,3 @@
 .delivery[data-state="delivers"] .deliveryIcon { color: var(--primary-pressed); }
 .deliveryText { display: grid; gap: 0.125rem; min-width: 0; }
 .deliveryLine { margin: 0; font-size: 0.8125rem; font-weight: 600; }
-
-.photos { min-height: var(--tap); border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; }

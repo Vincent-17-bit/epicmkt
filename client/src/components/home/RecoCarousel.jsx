@@ -15,7 +15,7 @@ import styles from "./RecoCarousel.module.css";
  *
  * The row only moves when the visitor moves it: no autoplay, no reshuffling while it is on screen.
  */
-export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null, hideArrowsWhenFit = false }) {
+export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null }) {
   const track = useRef(null);
   const [pos, setPos] = useState({ page: 1, pages: 1, start: true, end: true });
 
@@ -59,9 +59,6 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
         {action}
       </div>
       <div className={styles.frame}>
-        {(!hideArrowsWhenFit || loading || pos.pages > 1) && <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={move(-1)} disabled={loading || pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
-          <FontAwesomeIcon icon={faChevronLeft} />
-        </button>}
         <ul id={`${id}-track`} ref={track} className={styles.track} onScroll={measure}>
           {loading
             ? Array.from({ length: 6 }, (_, i) => (
@@ -77,9 +74,16 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
                 </li>
               ))}
         </ul>
-        {(!hideArrowsWhenFit || loading || pos.pages > 1) && <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={move(1)} disabled={loading || pos.end} aria-label={t("reco.next").replace("{what}", title)} aria-controls={`${id}-track`}>
-          <FontAwesomeIcon icon={faChevronRight} />
-        </button>}
+        {!loading && pos.pages > 1 && (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={move(-1)} disabled={pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
+              <FontAwesomeIcon icon={faChevronLeft} />
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={move(1)} disabled={pos.end} aria-label={t("reco.next").replace("{what}", title)} aria-controls={`${id}-track`}>
+              <FontAwesomeIcon icon={faChevronRight} />
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

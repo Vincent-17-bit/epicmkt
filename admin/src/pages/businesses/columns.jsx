@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faMinus, faStar } from "@fortawesome/free-solid-svg-icons";
-import HealthRing from "../../components/HealthRing.jsx";
 import StatusChip, { FlagChip, STATE_META } from "../../components/StatusChip.jsx";
 import { compactCountdown, daysLeft, formatBusinessDate, formatDate, formatDateTime } from "../../lib/time.js";
 import { deriveState } from "../../lib/status.js";
@@ -97,15 +96,6 @@ export const columns = [
     min: 96,
     render: (row) => (row.openFlags ? <FlagChip count={row.openFlags} /> : "None"),
     csv: (row) => row.openFlags,
-  },
-  {
-    key: "health",
-    header: "Health",
-    min: 150,
-    sortKey: "healthScore",
-    render: (row) => <HealthRing health={row.health} score={row.healthScore} trend={row.healthTrend} showLabel />,
-    accessor: (row) => row.healthScore,
-    csv: (row) => (row.healthScore === null || row.healthScore === undefined ? "" : `${row.healthScore} ${row.health?.label ?? ""}`.trim()),
   },
   {
     key: "lastLogin", hiddenByDefault: true,

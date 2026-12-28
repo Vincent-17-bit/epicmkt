@@ -10,6 +10,7 @@
 // (This cannot be a Supabase edge function: on the default domain those return HTML as text/plain, which crawlers ignore.)
 
 import { categories } from "../src/data/categories.js";
+import { collageUrl, parseOrder } from "./_lib/collage.js";
 import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath, variantLabel } from "./_lib/meta.js";
 import { cloudinaryCloud, configured, rest, rpc, siteOrigin, supabaseUrl } from "./_lib/supabase.js";
 
@@ -53,7 +54,23 @@ export default async function handler(req) {
     const options = item && variant ? await rpc("public_item_options", { p_item: item.id }, { timeoutMs: 2500 }).catch(() => null) : null;
     const variantPath = options ? variantImagePath({ options, param: variant, media: item.media }) : null;
     const variantName = options ? variantLabel({ options, param: variant }) : "";
-    const page = injectHead(shell, buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath, variantName, variantParam: variantName ? variant : "" }));
+    let meta = buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath, variantName, variantParam: variantName ? variant : "" });
+    // A whole order's link: one picture of every item's chosen photo.
+    const order = item ? [] : parseOrder(url.searchParams.get("o")).filter((x) => isUuid(x.id));
+    if (order.length > 1) {
+      const rows = await rest(`public_items?select=id,image_paths,media&id=in.(${order.map((x) => x.id).join(",")})&business_id=eq.${business.id}`).catch(() => []);
+      const paths = await Promise.all(
+        order.map(async ({ id, variant: v }) => {
+          const row = rows.find((r) => r.id === id);
+          if (!row) return null;
+          const opts = v ? await rpc("public_item_options", { p_item: id }, { timeoutMs: 2500 }).catch(() => null) : null;
+          return (opts && variantImagePath({ options: opts, param: v, media: row.media })) || row.image_paths?.[0] || null;
+        })
+      );
+      const image = collageUrl(cloudinaryCloud(), paths);
+      if (image) meta = { ...meta, image, imageAlt: `${order.length} items`, cardTitle: `${order.length} items`, cardText: business.name, compact: false, shareUrl: `${meta.canonical}?o=${encodeURIComponent(url.searchParams.get("o"))}` };
+    }
+    const page = injectHead(shell, meta);
     return html(page, 200, "public, s-maxage=300, stale-while-revalidate=86400");
   } catch {
     return html(shell, 200, "no-store");

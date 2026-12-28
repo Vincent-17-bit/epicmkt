@@ -33,7 +33,6 @@ export default function RecentlyViewed({ excludeId = "", id = "recently-viewed",
       rows={rows}
       loading={isPending}
       className={flat ? styles.flat : ""}
-      hideArrowsWhenFit
       action={<button type="button" className={styles.clear} onClick={clearViewed}>{t("recent.clear")}</button>}
     />
   );
