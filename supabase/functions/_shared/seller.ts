@@ -14,7 +14,7 @@ export type Db = any;
 export type Deps = {
   db: Db;
   anon: Db;
-  sms: (to: string, message: string) => Promise<boolean>;
+  sms: (to: string, message: string, code?: string) => Promise<boolean>;
   email: (to: string, subject: string, html: string) => Promise<boolean>;
   code: () => string;
   salt: string;
@@ -167,7 +167,7 @@ export async function sendOtp(d: Deps, channel: "sms" | "email", to: { phone: st
     const m = otpEmail(code);
     return d.email(to.email, m.subject, m.html);
   }
-  return d.sms(to.phone, otpMessage(code));
+  return d.sms(to.phone, otpMessage(code), code);
 }
 
 export type LoginBusiness = { id: string; seller_id: string; phone: string; status: string; user_id: string | null; login_email: string | null; login_email_verified_at: string | null };

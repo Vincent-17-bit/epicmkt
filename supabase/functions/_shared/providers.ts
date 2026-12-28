@@ -113,3 +113,67 @@ export async function deliverEmail(to: string | undefined, subject: string, html
     return { ok: false, mock: false, error: "provider_unreachable" };
   }
 }
+
+// ---------------------------------------------------------------------------
+// One-time codes: SMS first, WhatsApp (through Twilio) when SMS cannot reach the number.
+// Only codes go this way: the approved Meta authentication template carries a code and nothing else.
+// ---------------------------------------------------------------------------
+
+/** SMS refusals that concern this number, so another route can help. Credit or login faults are not among them. */
+const SMS_CANNOT_REACH = new Set([
+  "at_UserInBlacklist", "at_InvalidPhoneNumber", "at_UnsupportedNumberType", "at_CouldNotRoute",
+  "at_DoNotDisturbRejection", "provider_http_409",
+]);
+
+/** Null until every Twilio secret is set: without them nothing about SMS changes. */
+function twilio() {
+  const get = (name: string) => Deno.env.get(name)?.trim() ?? "";
+  const c = {
+    account: get("TWILIO_ACCOUNT_SID"), key: get("TWILIO_API_KEY"), secret: get("TWILIO_API_SECRET"),
+    from: get("TWILIO_WHATSAPP_FROM").replace(/^whatsapp:/, ""), template: get("TWILIO_OTP_TEMPLATE_SID"),
+  };
+  return Object.values(c).every(Boolean) ? c : null;
+}
+
+export async function deliverWhatsappCode(to: string, code: string, deps: DeliveryDeps = {}): Promise<Delivery> {
+  if (!E164.test(to)) return { ok: false, mock: isMockMode(), error: "invalid_phone" };
+  if (isMockMode()) return { ok: true, mock: true, providerId: `mock-wa-${crypto.randomUUID()}` };
+  const c = twilio();
+  if (!c) return { ok: false, mock: false, error: "whatsapp_not_configured" };
+  try {
+    const res = await (deps.fetch ?? fetch)(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(c.account)}/Messages.json`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${btoa(`${c.key}:${c.secret}`)}`, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({ To: `whatsapp:${to}`, From: `whatsapp:${c.from}`, ContentSid: c.template, ContentVariables: JSON.stringify({ 1: code }) }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = await res.json().catch(() => null);
+    // Twilio's error number only: its error text can repeat the phone number.
+    if (!res.ok) return { ok: false, mock: false, error: Number.isInteger(data?.code) ? `twilio_${data.code}` : `twilio_http_${res.status}` };
+    if (data?.status === "failed" || data?.status === "undelivered") return { ok: false, mock: false, error: `twilio_${data.error_code ?? data.status}` };
+    return { ok: true, mock: false, providerId: String(data?.sid ?? "") };
+  } catch (_) {
+    return { ok: false, mock: false, error: "twilio_unreachable" };
+  }
+}
+
+/**
+ * Sends a one-time code to a phone. Numbers starting with a prefix in WHATSAPP_FIRST_PREFIXES ("+44,+1": countries
+ * your SMS cannot reach) get WhatsApp first and SMS if that fails; all others get SMS first.
+ */
+export async function deliverCodeSms(to: string, code: string, message: string, deps: DeliveryDeps = {}): Promise<Delivery> {
+  if (isMockMode() || !twilio()) return deliverSms(to, message, deps);
+  const first = (Deno.env.get("WHATSAPP_FIRST_PREFIXES") ?? "").split(",").map((p) => p.trim()).filter((p) => /^\+\d{1,7}$/.test(p));
+  if (first.some((p) => to.startsWith(p))) {
+    const wa = await deliverWhatsappCode(to, code, deps);
+    if (wa.ok) return wa;
+    console.error("whatsapp_failed", wa.error);
+    return deliverSms(to, message, deps);
+  }
+  const sms = await deliverSms(to, message, deps);
+  if (sms.ok || !SMS_CANNOT_REACH.has(sms.error ?? "")) return sms;
+  const wa = await deliverWhatsappCode(to, code, deps);
+  if (wa.ok) return wa;
+  console.error("whatsapp_failed", wa.error);
+  return sms;
+}

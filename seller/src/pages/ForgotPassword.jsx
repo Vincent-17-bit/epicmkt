@@ -68,6 +68,7 @@ export default function ForgotPassword({ initialIdentifier = "", onBack, onDone 
             <label style={radio}><input type="radio" name="fp-channel" value="email" checked={channel === "email"} onChange={() => setChannel("email")} /><span>Email (only if you added and verified your email)</span></label>
           </fieldset>
           {error && <p className={ui.error} role="alert">{error}</p>}
+          {import.meta.env.VITE_WHATSAPP_CODES === "on" && <p className={ui.muted}>If an SMS cannot reach you, we may send the code on WhatsApp.</p>}
           <button type="submit" className={ui.btn} disabled={busy}>{busy ? "Sending" : "Send code"}</button>
           <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={onBack}>Back to sign in</button>
         </form>

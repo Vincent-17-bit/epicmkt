@@ -1,5 +1,5 @@
 import { isHttpError } from "./errors.ts";
-import { deliverEmail, deliverSms, isProduction } from "./providers.ts";
+import { deliverCodeSms, deliverEmail, deliverSms, isProduction } from "./providers.ts";
 
 export const corsHeaders = () => ({
   "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
@@ -91,8 +91,9 @@ export async function sendMail(to: string | undefined, subject: string, html: st
   await deliverEmail(to, subject, html);
 }
 
-export async function sendSms(to: string, message: string): Promise<boolean> {
-  const r = await deliverSms(to, message);
+// Pass the code when the message is a one-time code, so WhatsApp can carry it if SMS cannot.
+export async function sendSms(to: string, message: string, code?: string): Promise<boolean> {
+  const r = code ? await deliverCodeSms(to, code, message) : await deliverSms(to, message);
   // Only the provider's reason (sms_not_configured, provider_http_401, at_InsufficientBalance...) is logged, never the number or the text.
   if (!r.ok) console.error("sms_failed", r.error);
   return r.ok;

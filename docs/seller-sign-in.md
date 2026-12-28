@@ -106,3 +106,16 @@ a code for one address can never confirm another; the old address is told when t
 2. Deploy the new functions: `supabase functions deploy seller-set-email --no-verify-jwt` and `supabase functions deploy seller-set-phone --no-verify-jwt`, and redeploy `seller-otp-request`.
 3. Make sure these secrets exist in production: `AT_API_KEY`, `AT_USERNAME` (SMS; `AT_SENDER` only with an approved sender ID) and **`RESEND_API_KEY`, `MAIL_FROM`** (email codes). Without the Resend ones, email codes fail with `send_failed` and the SMS option keeps working.
 4. Existing sellers: nothing to migrate. They are prompted to add an email; sellers who already chose their own password only see the soft "Add email" prompt on Account.
+
+## WhatsApp backup for codes (Twilio)
+
+Login, password, phone-change and application-status codes can fall back to WhatsApp. Other messages stay SMS and email.
+
+1. In Twilio, register a WhatsApp sender (this needs a Meta business portfolio; plan on business verification).
+2. Create a `whatsapp/authentication` content template with a copy-code button and submit it for approval. Note its `HX...` SID.
+3. Set the Supabase secrets `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY`, `TWILIO_API_SECRET`, `TWILIO_WHATSAPP_FROM` (`+` and number) and `TWILIO_OTP_TEMPLATE_SID`.
+4. Set `VITE_WHATSAPP_CODES=on` for the buyer and seller sites in Vercel and redeploy, so people are told before a code goes to WhatsApp.
+
+WhatsApp is used when SMS refuses the number (blocked, invalid, unsupported, unroutable, do-not-disturb), or first for the
+prefixes in `WHATSAPP_FIRST_PREFIXES`. An SMS that is accepted and then not delivered does not trigger it.
+Failures are logged as `whatsapp_failed twilio_<error number>`.

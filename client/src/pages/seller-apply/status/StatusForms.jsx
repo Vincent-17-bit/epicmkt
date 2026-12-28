@@ -96,6 +96,7 @@ export function RequestForm({ initial, onSent }) {
         <ErrorLine id="status-phone-err" message={errors.phone} />
       </div>
       <ErrorLine message={formError} />
+      {import.meta.env.VITE_WHATSAPP_CODES === 'on' && <p className={styles.small}>If an SMS cannot reach you, we may send the code on WhatsApp.</p>}
       <Button type="submit" disabled={busy}>
         {busy ? "Sending" : "Send me a code"}
       </Button>
