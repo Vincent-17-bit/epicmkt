@@ -176,8 +176,8 @@
   --status-warn-bg: #3a2210;
   --status-warn-text: #fdba74;
   --status-bad: #f87171;
-  --saved: var(--status-bad);
-  --on-saved: #111111;
+  --saved: #e02424;
+  --on-saved: #ffffff;
   --media-stage: #ececee;
   --z-saved: 85;
   --star: #f0a020;
