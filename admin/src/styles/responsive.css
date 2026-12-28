@@ -342,10 +342,6 @@
     margin-right: 0;
   }
 
-  .banner__more {
-    display: none;
-  }
-
   .admin-tab .admin-tab__label {
     max-width: 100%;
     overflow: hidden;
@@ -497,4 +493,141 @@ table[data-cards] td :is(input, select, textarea) { max-width: 100%; min-width: 
 @media (max-width: 47.99rem) {
   .admin-main:not(:has(.msg-layout)) { overflow-y: auto; }
   .admin-main:not(:has(.msg-layout)) > .admin-content { flex: 1 0 auto; overflow: visible; }
+}
+
+/* Phones: one menu to move around a section, instead of two rows of links. */
+@media (max-width: 47.99rem) {
+  .admin-subnav,
+  .admin-views,
+  .admin-pagehead .admin-crumbs {
+    display: none;
+  }
+
+  .admin-pagehead {
+    flex-wrap: nowrap;
+    padding-inline: var(--space-3);
+  }
+
+  .admin-pagehead:not(:has(.admin-switcher)) .admin-crumbs {
+    display: block;
+    flex: 1;
+  }
+
+  /* The title stays for screen readers; the menu shows where you are. */
+  .admin-switcher {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+  }
+
+  .admin-pagehead:has(.mode-badge[open]) {
+    flex-wrap: wrap;
+  }
+}
+
+/* Fingers need room: at least 44px for anything you press on a touch screen or a phone. */
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .admin-app :is(button, .admin-button, .primary-button, .secondary-button, summary):not(.admin-backdrop, .dt__sort),
+  .modal :is(button, .admin-button),
+  .admin-app :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])),
+  .modal :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])),
+  .admin-app .dt select,
+  .tabs .tabs__tab,
+  .mode-badge summary {
+    min-height: 2.75rem;
+  }
+
+  .admin-app :is(button, .admin-button):not(.admin-backdrop),
+  .admin-avatar {
+    min-width: 2.75rem;
+  }
+
+  .admin-avatar {
+    height: 2.75rem;
+  }
+
+  .admin-app input:is([type="checkbox"], [type="radio"]),
+  .modal input:is([type="checkbox"], [type="radio"]) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .admin-app :is(label, span):has(> input:is([type="checkbox"], [type="radio"])):not(.dt__tick),
+  .modal label:has(> input:is([type="checkbox"], [type="radio"])) {
+    display: flex;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .admin-brand,
+  .admin-app .dt__cell a,
+  .admin-app .dt__cell .dt__link,
+  .admin-app td a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* Watches: keep the header to one row (search and currency need a bigger screen) and nothing wider than the face. */
+@media (max-width: 17rem) {
+  .admin-header .admin-search,
+  .admin-header .admin-currency,
+  .admin-header .theme-toggle {
+    display: none;
+  }
+
+  .admin-header {
+    flex-wrap: nowrap;
+  }
+
+  .admin-content {
+    overflow-x: hidden;
+  }
+
+  .admin-content :where(table, pre, img, svg, canvas, iframe) {
+    max-width: 100%;
+  }
+
+  .admin-pagehead {
+    padding-inline: var(--space-2);
+  }
+
+  .mode-badge {
+    display: none;
+  }
+
+  .admin-content :is(section, details, fieldset, table, tbody, tr, td) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-content label {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-content :is(.biz-columns, .sc-editor__main, .sc-editor__side) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-content .tabs {
+    flex-wrap: wrap;
+  }
+
+  /* A table that cannot become cards scrolls inside itself, not the whole page. */
+  .admin-content table:not([data-cards]) {
+    display: block;
+    overflow-x: auto;
+  }
 }

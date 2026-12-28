@@ -1,4 +1,5 @@
 import Button from "../../components/Button.jsx";
+import DateInput from "../../components/DateInput.jsx";
 import { STATE_META } from "../../components/StatusChip.jsx";
 import { emptyFilters } from "./filters.js";
 
@@ -69,11 +70,11 @@ export default function Filters({ value, onChange, options }) {
       </label>
       <label className="field">
         Created from
-        <input type="date" value={value.createdFrom} onChange={(event) => set({ createdFrom: event.target.value })} />
+        <DateInput value={value.createdFrom} onChange={(event) => set({ createdFrom: event.target.value })} />
       </label>
       <label className="field">
         Created to
-        <input type="date" value={value.createdTo} onChange={(event) => set({ createdTo: event.target.value })} />
+        <DateInput value={value.createdTo} onChange={(event) => set({ createdTo: event.target.value })} />
       </label>
       <label className="filters__check">
         <input type="checkbox" checked={value.hasFlags} onChange={(event) => set({ hasFlags: event.target.checked })} />

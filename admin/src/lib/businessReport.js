@@ -4,6 +4,7 @@ import { STATE_META } from "../components/StatusChip.jsx";
 import { deriveState, isVisibleToCustomers } from "./status.js";
 
 export const REPORT_GROUPS = [
+  { id: "shown", label: "What the table shows now", title: "Businesses on screen", hint: "The tab, search and filters you have set.", match: () => true },
   { id: "all", label: "All (including deleted)", title: "All businesses", match: () => true },
   { id: "active", label: "Active (customers see them)", title: "Active businesses", match: (r) => isVisibleToCustomers(r) },
   ...["live", "expiring", "grace", "expired", "paused", "suspended", "unlisted", "deleted"].map((state) => ({
@@ -24,7 +25,7 @@ export const REPORT_GROUPS = [
   { id: "unpaid", label: "With an unconfirmed payment", title: "Businesses with an unconfirmed payment", match: (r) => Boolean(r.unconfirmedPayment) },
 ];
 
-export const groupById = (id) => REPORT_GROUPS.find((group) => group.id === id) ?? REPORT_GROUPS[0];
+export const groupById = (id) => REPORT_GROUPS.find((group) => group.id === id) ?? REPORT_GROUPS[1];
 
 const yesNo = (value) => (value ? "Yes" : "No");
 const day = (value) => (value ? String(value).slice(0, 10) : "");

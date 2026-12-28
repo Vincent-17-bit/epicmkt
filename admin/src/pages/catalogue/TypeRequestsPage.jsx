@@ -31,7 +31,7 @@ export default function TypeRequestsPage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Type requests</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Type requests</h2></div>
       <p className="muted">Sellers ask for a product type when none fits. If a type already covers it, point them to it. If you add a new one, create it under <Link to="/admin/product-types">Product types</Link> first, then answer here.</p>
       <div className="kit-row">
         <label className="field">Show

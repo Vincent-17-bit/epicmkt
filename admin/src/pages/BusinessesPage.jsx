@@ -23,7 +23,7 @@ const ID_PREFIX = "businesses";
 export default function BusinessesPage() {
   const toast = useToast();
   const { can } = usePermissions();
-  const [reportOpen, setReportOpen] = useState(false);
+  const [reportFor, setReportFor] = useState(null); // how to fetch what the table shows, while the window is open
   const [params] = useSearchParams();
   const initialSearch = params.get("q") ?? "";
   const [tab, setTab] = useState("all");
@@ -92,22 +92,23 @@ export default function BusinessesPage() {
             )
           }
           selectable
-          toolbar={
+          csv={false}
+          toolbar={(fetchShown) => (
             <>
               <Button size="sm" icon={faFilter} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
                 {activeFilters ? `Filters (${activeFilters})` : "Filters"}
               </Button>
               {can("businesses.export") ? (
-                <Button size="sm" variant="primary" icon={faFileArrowDown} onClick={() => setReportOpen(true)}>Report</Button>
+                <Button size="sm" icon={faFileArrowDown} onClick={() => setReportFor(() => fetchShown)}>Download</Button>
               ) : null}
             </>
-          }
+          )}
           renderBulk={({ rows, ids, clear }) =>
             options.data ? <BulkBar rows={rows} ids={ids} clear={clear} tab={tab} options={options.data} /> : null
           }
         />
       </div>
-      {reportOpen ? <ReportDialog filters={filters} filterCount={activeFilters} onClose={() => setReportOpen(false)} /> : null}
+      {reportFor ? <ReportDialog fetchShown={reportFor} filters={filters} filterCount={activeFilters} onClose={() => setReportFor(null)} /> : null}
     </div>
   );
 }

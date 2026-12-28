@@ -63,7 +63,7 @@
   min-height: 2.25rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text-muted);
   font-size: var(--fs-sm);
@@ -76,7 +76,7 @@
 /* Phones: equal buttons in even rows that fill the width. */
 @media (max-width: 40rem) {
   .admin-views { gap: var(--space-1); padding: var(--space-2) var(--space-3) 0; }
-  .admin-views__link { flex: 1 1 30%; justify-content: center; padding: 0 var(--space-2); border-radius: var(--radius-md); font-size: var(--fs-xs); white-space: nowrap; }
+  .admin-views__link { flex: 1 1 30%; justify-content: center; padding: 0 var(--space-2); font-size: var(--fs-xs); white-space: nowrap; }
 }
 
 /* Level 3: filters inside a page are a quiet segmented control, so they never look like navigation. */
@@ -95,7 +95,10 @@
 .tabs .tabs__tab[aria-selected="true"] .tabs__count { background: var(--primary); color: var(--on-primary); }
 
 /* Readable width on large screens. */
-.admin-content > * { width: 100%; max-width: 90rem; margin-inline: auto; }
+.admin-main { --content-max: 80rem; }
+.admin-content > * { width: 100%; max-width: var(--content-max); margin-inline: auto; }
+/* The title and menus line up with the content on very wide screens. */
+.admin-pagehead, .admin-subnav, .admin-views { padding-inline: max(var(--space-4), (100% - var(--content-max)) / 2); }
 .admin-content { display: flex; flex-direction: column; gap: var(--space-3); }
 .admin-content > * { flex: none; }
 .admin-content > .page-shell { flex: 1 0 auto; }
@@ -121,7 +124,7 @@
   min-height: 2.25rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-sm);
@@ -143,3 +146,19 @@
 
 /* Status filters wrap on wide screens instead of scrolling off the edge. */
 @media (min-width: 64rem) { .tabs { flex-wrap: wrap; } }
+
+/* A wrong field says why, right under it. */
+.field-error { display: block; margin-top: var(--space-1); color: var(--danger); font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: var(--lh-sm); }
+.admin-app :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); }
+.date-hint { display: block; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.admin-search input:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 1px; }
+
+/* Test mode: a small badge beside the title; pressing it says what it means. */
+.admin-pagehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.mode-badge summary { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--space-2); border: 1px solid var(--warning); border-radius: var(--radius-sm); font-size: var(--fs-xs); font-weight: var(--fw-semibold); cursor: pointer; list-style: none; }
+.mode-badge summary::-webkit-details-marker { display: none; }
+.mode-badge[open] { flex-basis: 100%; }
+.mode-badge p { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: var(--lh-sm); }
+
+/* Shown on phones only, in place of the two rows of page links. */
+.admin-switcher { display: none; }

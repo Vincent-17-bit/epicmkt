@@ -10,6 +10,7 @@ import { ToastProvider } from "./components/Toast.jsx";
 import { AuthProvider } from "./auth/AuthContext.jsx";
 import { applySavedTheme } from "./lib/theme.js";
 import { recoverFromStaleBuild } from "@epicmkt/ui";
+import { startTvRemote } from "./lib/tvRemote.js";
 import { ThemeProvider } from "./theme/ThemeProvider.jsx";
 
 applySavedTheme();
@@ -25,6 +26,7 @@ const queryClient = new QueryClient({
 });
 
 recoverFromStaleBuild();
+startTvRemote();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

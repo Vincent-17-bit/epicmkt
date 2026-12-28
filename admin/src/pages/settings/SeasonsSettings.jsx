@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DateInput from "../../components/DateInput.jsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { checkSeason } from "@epicmkt/shared";
 import { api } from "../../api/index.js";
@@ -31,8 +32,8 @@ function SeasonCard({ season, saving, onSave, onEnd }) {
       </label>
       <p className="muted season-card__auto">It starts and ends by itself on its dates.</p>
       <div className="season-card__grid">
-        <label>First day<input type="date" value={form.startsOn} onChange={set("startsOn")} /></label>
-        <label>Last day<input type="date" value={form.endsOn} onChange={set("endsOn")} /></label>
+        <label>First day<DateInput value={form.startsOn} onChange={set("startsOn")} /></label>
+        <label>Last day<DateInput value={form.endsOn} onChange={set("endsOn")} /></label>
       </div>
       <label>Name<input type="text" maxLength={60} value={form.name} onChange={set("name")} /></label>
       <label>Headline<input type="text" maxLength={80} value={form.headline} onChange={set("headline")} /></label>

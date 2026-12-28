@@ -40,7 +40,7 @@ export default function NeedsTypePage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Items needing a type</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Items needing a type</h2></div>
       <p className="muted">Every live item must have a product type so search can find it. These are live items the automatic backfill could not type safely. Choosing a type does not hide the item.</p>
       <div className="kit-row">
         <label className="field">Show

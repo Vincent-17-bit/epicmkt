@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/index.js";
 
 // Says which messaging mode the server is really in. In "mock" mode nothing is sent: SMS and email are recorded as
-// "simulated". By default only the mock warning shows (every page); `always` also shows a quiet "Live" badge,
-// for the message log. If the mode cannot be read it renders nothing rather than guess.
-export default function MessagingModeBanner({ always = false }) {
+// "simulated", and a small "Test mode" badge in the page head says so (press it for the reason). `showLive` adds a
+// quiet "Live" note instead, for the message log. If the mode cannot be read it renders nothing rather than guess.
+export default function MessagingModeBanner({ showLive = false }) {
   const { data } = useQuery({
     queryKey: ["admin-messaging-mode"],
     queryFn: () => api.getMessagingMode(),
@@ -12,15 +12,14 @@ export default function MessagingModeBanner({ always = false }) {
     refetchInterval: 5 * 60_000,
     retry: false,
   });
-  if (data?.mode === "mock") {
-    return (
-      <div className="banner banner--warning" role="status" data-testid="messaging-mode">
-        <span><strong>Messaging is in test mode.</strong><span className="banner__more"> SMS and email are not being sent. They are recorded as &ldquo;simulated&rdquo;.</span></span>
-      </div>
-    );
+  if (showLive) {
+    return data?.mode === "live" ? <p className="muted" role="status" data-testid="messaging-mode"><span className="status-pill status-pill--healthy">Live</span> Messages are sent for real.</p> : null;
   }
-  if (data?.mode === "live" && always) {
-    return <p className="muted" role="status" data-testid="messaging-mode"><span className="status-pill status-pill--healthy">Live</span> Messages are sent for real.</p>;
-  }
-  return null;
+  if (data?.mode !== "mock") return null;
+  return (
+    <details className="mode-badge" data-testid="messaging-mode">
+      <summary>Test mode</summary>
+      <p>Messaging is in test mode. SMS and email are not being sent. They are recorded as &ldquo;simulated&rdquo;.</p>
+    </details>
+  );
 }

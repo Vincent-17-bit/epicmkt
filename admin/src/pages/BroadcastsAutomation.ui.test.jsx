@@ -161,8 +161,6 @@ describe("Message log and templates", () => {
       { id: "m9", created_at: minutesBack(5), channel: "sms", status: "simulated", subject: "Weekend offer", business_id: "b1", business_name: "Lakeside Provisions", to_address: "+254712345678", attempts: 1, scheduled_at: minutesBack(5) },
     ] });
     renderPage(<BroadcastsPage />, "/?tab=log");
-    expect(await screen.findByText(/Messaging is in test mode/)).toBeInTheDocument();
-    expect(screen.getByText(/not being sent/)).toBeInTheDocument();
     expect(await screen.findByText(/simulated \(never sent, no cost\)/)).toBeInTheDocument();
     expect(screen.getByText("Not sent")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Simulated/ })).toBeInTheDocument();

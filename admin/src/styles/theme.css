@@ -96,7 +96,7 @@
   --focus-ring: 2px solid var(--primary-text);
 
   /* Theme-independent layout sizes live with the tokens for one place to look. */
-  --rail-w: 3.5rem;
+  --rail-w: 5.75rem;
   --rail-open-w: 15rem;
   --topbar-bg: #232f3e;
   --topbar-text: #ffffff;
