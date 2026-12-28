@@ -21,7 +21,7 @@ export { deleteRelation, listRelations, saveRelation } from "./mockRelations.js"
 export { listDepartments, listRequestTypes, listTypeRequests, resolveTypeRequest, saveDepartment } from "./mockDepartments.js";   // B28
 export { listOfficialStores, removeOfficialStore, resetOfficialStoresMock, setOfficialStore } from "./mockOfficialStores.js";   // 0222
 export { listItemTypeReview, resolveItemTypeReview, dismissItemTypeReview } from "./mockItemTypeReview.js";   // 0190
-export { approveOptionValue, importOptionValue, listOptionValues, mergeOptionValue, renameOptionValue, updateOptionValue } from "./mockValues.js";   // A18
+export { approveOptionValue, listOptionValues, mergeOptionValue, renameOptionValue, updateOptionValue } from "./mockValues.js";   // A18
 export {
   cancelBroadcast, rescheduleBroadcast, deleteTemplate, getAutomationStatus, getMessageDetail, getMessageSummary, getMessagingMode, listMessageLog, listPendingBroadcasts, listTemplates, retryFailedMessages, retryMessage,
   runJob, saveTemplate, sendBroadcast, setJobActive, setTemplateEnabled,

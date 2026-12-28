@@ -42,6 +42,38 @@
   text-align: center;
 }
 
+/* The narrowest phones: keep every page of a section on screen. */
+@media (max-width: 22rem) {
+  .admin-subnav { gap: var(--space-2); justify-content: space-between; padding: 0 var(--space-3); }
+  .admin-subnav__link { gap: var(--space-1); }
+}
+
+/* The views of one page: pills that wrap, so none is ever hidden off the side of a phone. */
+.admin-views {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+}
+.admin-views__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.admin-views__link:hover { color: var(--text); border-color: var(--border-strong); }
+.admin-views__link.is-active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: var(--fw-semibold); }
+@media (pointer: coarse) { .admin-views__link { min-height: 2.75rem; } }
+
 /* Level 3: filters inside a page are a quiet segmented control, so they never look like navigation. */
 .tabs {
   align-self: flex-start;
