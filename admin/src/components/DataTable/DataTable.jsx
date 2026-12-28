@@ -136,12 +136,12 @@ export default function DataTable({
 
   const scrollMargin = mobile ? 0 : HEAD_HEIGHT;
   const virtualizer = useVirtualizer({
-    count: rows.length,
+    // Phones show the whole page of cards in the normal flow: the page scrolls, not a box inside it.
+    count: mobile ? 0 : rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => (mobile ? 190 : ROW_HEIGHT[density]),
+    estimateSize: () => ROW_HEIGHT[density],
     getItemKey: (index) => (rows[index] ? rowId(rows[index]) : index),
     overscan: 8,
-    gap: mobile ? 12 : 0,
     scrollMargin,
     scrollPaddingStart: scrollMargin,
   });
@@ -220,7 +220,8 @@ export default function DataTable({
     const move = (index) => {
       const next = Math.max(0, Math.min(last, index));
       setActive(next);
-      virtualizer.scrollToIndex(next);
+      if (mobile) document.getElementById(`${uid}-r${next}`)?.scrollIntoView?.({ block: "nearest" });
+      else virtualizer.scrollToIndex(next);
       event.preventDefault();
     };
     const row = rows[active];
@@ -352,21 +353,21 @@ export default function DataTable({
               ))
             : null}
 
-          <div className="dt__body" style={{ "--dt-body-h": `${virtualizer.getTotalSize()}px` }}>
-            {virtualizer.getVirtualItems().map((item) => {
+          <div className="dt__body" style={mobile ? undefined : { "--dt-body-h": `${virtualizer.getTotalSize()}px` }}>
+            {(mobile ? rows.map((row, index) => ({ key: rowId(row), index })) : virtualizer.getVirtualItems()).map((item) => {
               const row = rows[item.index];
               if (!row) return null;
               const isSelected = selected.has(rowId(row));
               return (
                 <div
                   key={item.key}
-                  ref={virtualizer.measureElement}
+                  ref={mobile ? undefined : virtualizer.measureElement}
                   data-index={item.index}
                   id={`${uid}-r${item.index}`}
                   role="row"
                   aria-selected={selectable ? isSelected : undefined}
                   className={["dt__row", item.index === active && "is-active", isSelected && "is-selected", onRowOpen && "is-clickable"].filter(Boolean).join(" ")}
-                  style={{ "--dt-y": `${item.start - scrollMargin}px`, "--dt-cols": mobile ? undefined : template }}
+                  style={mobile ? undefined : { "--dt-y": `${item.start - scrollMargin}px`, "--dt-cols": template }}
                   onClick={() => {
                     setActive(item.index);
                     onRowOpen?.(row);

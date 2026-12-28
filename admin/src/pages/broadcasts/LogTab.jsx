@@ -69,24 +69,24 @@ export default function LogTab() {
       </div>
       {isError ? <LoadError what="the message log" error={error} onRetry={refetch} /> : (
         <div className="table-shell">
-          <table>
+          <table className="bc-cards" data-cards>
             <thead><tr><th scope="col">When</th><th scope="col">To</th><th scope="col">Message</th><th scope="col">Channel</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {isLoading ? Array.from({ length: 4 }).map((_, i) => <tr key={i}>{Array.from({ length: 6 }).map((__, c) => <td key={c}><span className="skeleton" /></td>)}</tr>)
                 : rows.length === 0 ? <tr><td colSpan={6}>No messages match.</td></tr>
                 : rows.map((row) => (
                   <tr key={row.id}>
-                    <td>{ago(row.created_at)}</td>
-                    <td>{row.business_id ? <Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link> : row.application_name ?? "Applicant"}<div className="muted">{row.business_id ? null : "Applicant · "}{row.to_address ?? "In-app"}</div></td>
-                    <td><strong>{row.subject}</strong>{row.template_key ? <div className="muted">Template: {row.template_key}</div> : null}</td>
-                    <td>{row.channel === "in_app" ? "In-app" : row.channel.toUpperCase()}</td>
-                    <td>
+                    <td className="bc-meta" style={{ order: 3 }}>{ago(row.created_at)}</td>
+                    <td className="bc-lead" style={{ order: 1 }}>{row.business_id ? <Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link> : row.application_name ?? "Applicant"}<div className="muted">{row.business_id ? null : "Applicant · "}{row.to_address ?? "In-app"}</div></td>
+                    <td className="bc-main" style={{ order: 2 }}><strong>{row.subject}</strong>{row.template_key ? <div className="muted">Template: {row.template_key}</div> : null}</td>
+                    <td className="bc-meta" style={{ order: 4 }}>{row.channel === "in_app" ? "In-app" : row.channel.toUpperCase()}</td>
+                    <td style={{ order: 1 }}>
                       <span className={`status-pill status-pill--${tone[row.status] ?? "neutral"}`}>{row.status}</span>
                       {row.status === "simulated" ? <div className="muted">Not sent</div> : null}
                       {row.status === "failed" ? <div className="muted">{row.error ?? "send_failed"} after {row.attempts} {row.attempts === 1 ? "try" : "tries"}</div> : null}
                       {row.status === "queued" && Date.parse(row.scheduled_at) > Date.now() ? <div className="muted">Scheduled for {formatNairobiDateTime(row.scheduled_at)}</div> : null}
                     </td>
-                    <td>
+                    <td className="bc-actions" style={{ order: 5 }}>
                       <Button size="sm" onClick={() => setOpenId(row.id)} aria-label={`View message ${row.subject}`}>View</Button>
                       {row.status === "failed" && <Button size="sm" disabled={!canRetry || retry.isPending} title={why("messages.send")} onClick={() => retry.mutate(row.id)} aria-label={`Retry message to ${row.business_name ?? row.application_name ?? "applicant"}`}>Retry</Button>}
                     </td>

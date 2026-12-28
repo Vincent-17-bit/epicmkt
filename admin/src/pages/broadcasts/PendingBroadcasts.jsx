@@ -48,18 +48,18 @@ export default function PendingBroadcasts() {
     <section className="pending" aria-label="Broadcasts waiting to send">
       <h3 className="heading-flow">Waiting to send</h3>
       <div className="table-shell">
-        <table data-cards>
+        <table className="bc-cards" data-cards>
           <thead><tr><th scope="col">Message</th><th scope="col">Goes out</th><th scope="col">Waiting</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {data.map((b) => (
               <tr key={b.batch_id} data-testid="pending-broadcast">
-                <td data-label="Message">
+                <td className="bc-main" data-label="Message">
                   <strong>{b.subject}</strong>
                   <div className="muted">{b.channels.map((c) => CHANNEL[c] ?? c).join(", ")} · {b.recipients} {b.recipients === 1 ? "recipient" : "recipients"}{b.template_key ? ` · ${b.template_key}` : ""}</div>
                 </td>
-                <td data-label="Goes out">{stampNairobi(b.scheduled_at)}</td>
-                <td data-label="Waiting">{b.pending} of {b.total}</td>
-                <td className="row-actions" data-label="Actions">
+                <td className="bc-meta" data-label="Goes out"><span className="bc-word">Goes out </span>{stampNairobi(b.scheduled_at)}</td>
+                <td className="bc-meta" data-label="Waiting">{b.pending} of {b.total}<span className="bc-word"> waiting</span></td>
+                <td className="row-actions bc-actions" data-label="Actions">
                   <Button size="sm" disabled={!canCancel} title={why("messages.send")} onClick={() => { move.reset(); setMoving({ batch: b, when: toNairobiInput(new Date(Date.parse(b.scheduled_at) || Date.now())) }); }} aria-label={`Change time of ${b.subject}`}>Change time</Button>
                   <Button size="sm" disabled={!canCancel} title={why("messages.send")} onClick={() => { cancel.reset(); setTarget(b); }} aria-label={`Cancel broadcast ${b.subject}`}>Cancel</Button>
                 </td>

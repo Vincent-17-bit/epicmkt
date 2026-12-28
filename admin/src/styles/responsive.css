@@ -491,3 +491,10 @@
 
 /* Fields inside a table that is stacked into cards stay within their card. */
 table[data-cards] td :is(input, select, textarea) { max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Phones: the title and the page links scroll away with the page, leaving the whole screen for its content.
+   Messages keeps its own layout, which fills the screen and scrolls the conversation. */
+@media (max-width: 47.99rem) {
+  .admin-main:not(:has(.msg-layout)) { overflow-y: auto; }
+  .admin-main:not(:has(.msg-layout)) > .admin-content { flex: 1 0 auto; overflow: visible; }
+}

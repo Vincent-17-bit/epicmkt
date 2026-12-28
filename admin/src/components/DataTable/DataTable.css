@@ -202,7 +202,6 @@
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  overscroll-behavior: contain;
 }
 
 .dt__scroll:focus-visible {
@@ -365,8 +364,17 @@
 }
 
 .dt--mobile .dt__scroll {
+  max-height: none;
+  overflow: visible;
   border: none;
   border-radius: 0;
+}
+
+.dt--mobile .dt__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: auto;
 }
 
 .dt--mobile .dt__cell {

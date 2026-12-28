@@ -78,19 +78,19 @@ export default function TemplatesTab() {
         <Button variant="primary" className="toolbar__bulk" disabled={!canEdit} title={why("catalogue.edit")} onClick={() => setEditing(empty)}>New template</Button>
       </div>
       <div className="table-shell">
-        <table>
+        <table className="bc-cards" data-cards>
           <thead><tr><th scope="col">Key</th><th scope="col">Channel</th><th scope="col">Text</th><th scope="col">Used (30 days)</th><th scope="col">Version</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {isLoading ? <tr><td colSpan={6}><span className="skeleton" /></td></tr>
               : data.length === 0 ? <tr><td colSpan={6}>No templates yet.</td></tr>
               : data.map((t) => (
                 <tr key={t.key}>
-                  <td><strong>{t.key}</strong>{t.disabled_at ? <div><span className="status-pill status-pill--neutral">Disabled</span></div> : null}{t.transactional ? <div className="muted">Billing notice</div> : null}{t.system ? <div className="muted">Used by the system</div> : null}</td>
-                  <td>{t.channel === "in_app" ? "In-app" : t.channel.toUpperCase()}</td>
-                  <td>{t.subject ? <strong>{t.subject}<br /></strong> : null}{t.body_en}{t.body_sw ? <div className="muted">Kiswahili: {t.body_sw}</div> : null}</td>
-                  <td>{t.used_30d}</td>
-                  <td>v{t.version}</td>
-                  <td>
+                  <td className="bc-lead"><strong>{t.key}</strong>{t.disabled_at ? <div><span className="status-pill status-pill--neutral">Disabled</span></div> : null}{t.transactional ? <div className="muted">Billing notice</div> : null}{t.system ? <div className="muted">Used by the system</div> : null}</td>
+                  <td className="bc-meta">{t.channel === "in_app" ? "In-app" : t.channel.toUpperCase()}</td>
+                  <td className="bc-main"><div className="bc-clamp">{t.subject ? <strong>{t.subject}<br /></strong> : null}{t.body_en}</div>{t.body_sw ? <div className="muted bc-clamp">Kiswahili: {t.body_sw}</div> : null}</td>
+                  <td className="bc-meta"><span className="bc-word">Used </span>{t.used_30d}<span className="bc-word"> in 30 days</span></td>
+                  <td className="bc-meta">v{t.version}</td>
+                  <td className="bc-actions">
                     <Button size="sm" disabled={!canEdit} title={why("catalogue.edit")} onClick={() => setEditing({ key: t.key, channel: t.channel, subject: t.subject ?? "", bodyEn: t.body_en, bodySw: t.body_sw ?? "", transactional: t.transactional, isNew: false })} aria-label={`Edit template ${t.key}`}>Edit</Button>
                     <Button size="sm" disabled={!canEdit || toggle.isPending} title={why("catalogue.edit")} onClick={() => toggle.mutate({ key: t.key, enabled: !!t.disabled_at })} aria-label={`${t.disabled_at ? "Enable" : "Disable"} template ${t.key}`}>{t.disabled_at ? "Enable" : "Disable"}</Button>
                     <Button size="sm" className="admin-button--danger" disabled={!canEdit || t.system} title={t.system ? "The system uses this template. Disable it instead." : why("catalogue.edit")} onClick={() => { remove.reset(); setDeleting(t); }} aria-label={`Delete template ${t.key}`}>Delete</Button>

@@ -40,3 +40,25 @@
 .schedule p { margin: 0; }
 .compose__pending { grid-column: 1 / -1; }
 .pending .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Phones: each message or template is a short card, without a label on every line. */
+@media (max-width: 47.99rem) {
+  .bc-cards[data-cards] tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-2); margin-top: var(--space-2); padding: var(--space-2) var(--space-3); font-size: var(--fs-sm); }
+  .bc-cards[data-cards] td { display: block; min-width: 0; padding: 0; }
+  .bc-cards[data-cards] td::before { content: none; }
+  .bc-cards[data-cards] td[colspan] { flex: 1 1 100%; }
+  .bc-cards[data-cards] td .muted { font-size: var(--fs-xs); }
+  .bc-cards[data-cards] td.bc-main { flex: 1 1 100%; }
+  .bc-cards[data-cards] td.bc-lead { flex: 1 1 60%; }
+  .bc-cards[data-cards] td.bc-meta { color: var(--text-muted); font-size: var(--fs-xs); }
+  .bc-cards[data-cards] td.bc-actions { display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-1); }
+  .bc-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
+/* What a card shows in place of the column heading. */
+.bc-word { display: none; }
+@media (max-width: 47.99rem) { .bc-word { display: inline; } }
+/* Tablets and small laptops: tighter columns, so the message log's buttons stay on screen. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .bc-cards :is(th, td) { padding-inline: var(--space-2); overflow-wrap: anywhere; }
+  .bc-cards .bc-actions .admin-button { display: block; margin-block: 2px; white-space: nowrap; }
+}
