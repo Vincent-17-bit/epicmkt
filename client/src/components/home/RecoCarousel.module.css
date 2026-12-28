@@ -41,6 +41,8 @@
 .track::-webkit-scrollbar { display: none; }
 @media (min-width: 48rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 6 * var(--space-3)) / 7)); } }
 @media (min-width: 80rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 8 * var(--space-3)) / 9)); } }
+@media (min-width: 100rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 10 * var(--space-3)) / 11)); } }
+@media (min-width: 125rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 12 * var(--space-3)) / 13)); } }
 
 .cell { display: grid; align-content: start; gap: 6px; min-width: 0; scroll-snap-align: start; }
 

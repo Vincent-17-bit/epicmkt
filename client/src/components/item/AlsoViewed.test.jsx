@@ -34,9 +34,9 @@ describe("pickAlsoViewed", () => {
     expect(pickAlsoViewed(input, { itemId: "cur", skip: ["b"] }).map((r) => r.id)).toEqual(["a", "c"]);
   });
 
-  it("keeps at most 12 in the order given", () => {
-    const ids = Array.from({ length: 20 }, (_, i) => `i${i}`);
-    expect(pickAlsoViewed(rows(ids), { itemId: "cur", skip: [] }).map((r) => r.id)).toEqual(ids.slice(0, 12));
+  it("keeps at most 24 in the order given", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `i${i}`);
+    expect(pickAlsoViewed(rows(ids), { itemId: "cur", skip: [] }).map((r) => r.id)).toEqual(ids.slice(0, 24));
   });
 
   it("copes with a missing or malformed answer", () => {
