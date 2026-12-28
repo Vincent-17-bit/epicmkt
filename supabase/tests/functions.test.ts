@@ -1,4 +1,5 @@
 import nodeAssert from "node:assert/strict";
+import { jsonBody, MAX_BODY_BYTES, readBody } from "../functions/_shared/http.ts";
 import { sellerLogin } from "../functions/seller-login/handler.ts";
 import { sellerForgotRequest } from "../functions/seller-forgot-request/handler.ts";
 import { sellerForgotVerify } from "../functions/seller-forgot-verify/handler.ts";
@@ -842,4 +843,11 @@ Deno.test("password check: failed sign-ins by strangers do not block a signed-in
   assertEquals((await login(from("1.2.3.4", w.validPassword))).status, 429);
   await sellerOtpRequest(deps(w))(authed({ purpose: "verify_email", email: "new@example.com" }));
   assertEquals((await sellerSetEmail(deps(w))(authed({ code: "123456", currentPassword: w.validPassword }))).status, 200);
+});
+
+Deno.test("request bodies are read up to 1 MB and no further", async () => {
+  const post = (body: string) => new Request("http://x", { method: "POST", body });
+  nodeAssert.deepEqual(await jsonBody(post('{"a":"é"}')), { a: "é" });
+  nodeAssert.equal(await readBody(new Request("http://x")), "");
+  await nodeAssert.rejects(() => readBody(post("x".repeat(MAX_BODY_BYTES + 1))), /body_too_large/);
 });

@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/validate.ts";
-import { clientIp, corsHeaders, escapeHtml, json, sha256Hex } from "../_shared/http.ts";
+import { clientIp, corsHeaders, escapeHtml, json, sha256Hex, jsonBody } from "../_shared/http.ts";
 import { deliverEmail, deliverSms, useDevOtp } from "../_shared/providers.ts";
 import { OTP_MINUTES, nowPlus } from "../_shared/status.ts";
 import { otpMail, otpSms } from "../_shared/messages.ts";
@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   let body: any;
-  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  try { body = await jsonBody(req); } catch { return json({ error: "bad_request" }, 400); }
   const ref = String(body?.referenceNo ?? "").trim().toUpperCase();
   const phone = normalizePhone(String(body?.phone ?? ""));
   if (!/^EPM-\d{4}-[A-Z0-9]{6}$/.test(ref) || !phone) return json(GENERIC);

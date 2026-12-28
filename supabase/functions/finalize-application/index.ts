@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { MIME_BY_KIND, SLOT_LIMITS, requiredSlots } from "../_shared/validate.ts";
 import { pdfIsSafe, sniff } from "../_shared/files.ts";
-import { clientIp, corsHeaders, escapeHtml, json, randomToken, sendMail, sendSms, sha256Hex } from "../_shared/http.ts";
+import { clientIp, corsHeaders, escapeHtml, json, randomToken, sendMail, sendSms, sha256Hex, jsonBody } from "../_shared/http.ts";
 import { emailHtml } from "../_shared/emailTemplate.ts";
 import { applicationReceived } from "../_shared/messages.ts";
 import { REMEMBER_MINUTES, nowPlus } from "../_shared/status.ts";
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   let body: any;
-  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  try { body = await jsonBody(req); } catch { return json({ error: "bad_request" }, 400); }
   const ip = clientIp(req);
   const ipHash = await sha256Hex((Deno.env.get("IP_HASH_SALT") ?? "") + ip);
   const ok = await db.rpc("hit_rate_limit", { p_key: `finalize:ip:${ipHash}`, p_max: 20, p_window_seconds: 3600 });

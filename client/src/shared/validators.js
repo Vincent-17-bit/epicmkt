@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { isValidPhone } from '@epicmkt/shared/phone';
 
+// The content policy forbids building code from text; without this zod tries it once to see, and the browser reports it.
+z.config({ jitless: true });
+
 export const MAX_FILES = 14;
 export const SLOT_LIMITS = { image: 10 * 1024 * 1024, pdf: 8 * 1024 * 1024 };
 export const ALLOWED_EXT = {
@@ -44,10 +47,12 @@ const phone = z.string().max(24).transform((v, ctx) => {
   }
   return n;
 });
-const optionalPhone = z.union([z.literal(''), z.undefined(), phone]).transform((v) => (v === '' ? undefined : v));
+// `.optional()` goes last: a field that may be missing has to say so on the outside, or the schema insists the key is there.
+const optionalPhone = z.union([z.literal(''), phone]).transform((v) => (v === '' ? undefined : v)).optional();
 const optionalUrl = z
-  .union([z.literal(''), z.undefined(), z.string().url().max(200).refine((u) => /^https?:\/\//i.test(u), 'Use http or https')])
-  .transform((v) => (v === '' ? undefined : v));
+  .union([z.literal(''), z.string().url().max(200).refine((u) => /^https?:\/\//i.test(u), 'Use http or https')])
+  .transform((v) => (v === '' ? undefined : v))
+  .optional();
 
 export const ID_TYPES = ['passport', 'national_id', 'drivers_licence', 'residence_permit'];
 // Legacy value kept so applications sent before the global form still read back and validate.
@@ -86,13 +91,13 @@ export const applicationSchema = z
       businessPhones: z.array(phone).min(1).max(3),
       whatsapp: phone,
       website: optionalUrl,
-      socials: z.record(z.string().max(200)).default({}),
+      socials: z.record(z.string(), z.string().max(200)).default({}),
     }),
     // The shop's own clock (an IANA name such as Asia/Tokyo), taken from the applicant's device. Opening hours follow it.
     timezone: z.string().max(64).refine(isZone, 'Unknown time zone').optional(),
     currency: z.enum(['KES', 'USD']).optional(),
-    templateValues: z.record(z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, 'Too large'),
-    conditionalDocs: z.record(z.boolean()).default({}),
+    templateValues: z.record(z.string(), z.unknown()).default({}).refine((v) => JSON.stringify(v).length <= 8000, 'Too large'),
+    conditionalDocs: z.record(z.string(), z.boolean()).default({}),
     termsVersion: z.string().max(40),
     privacyVersion: z.string().max(40),
     agreeTerms: z.literal(true),

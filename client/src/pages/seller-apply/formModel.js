@@ -181,7 +181,7 @@ export function friendly(issue) {
   const label = LABELS[path] ?? "This field";
   const empty =
     issue.code === "invalid_type" ||
-    (issue.code === "too_small" && issue.type === "string" && Number(issue.minimum) <= 1);
+    (issue.code === "too_small" && issue.origin === "string" && Number(issue.minimum) <= 1);
   if (empty) return `${label} is required`;
   if (path.startsWith("contacts.businessPhones") || ["phone", "altPhone", "contacts.whatsapp"].includes(path))
     return PHONE_HELP;

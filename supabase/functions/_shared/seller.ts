@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { clientIp, corsHeaders, isDbDown, isProduction, json, sendSms, serverError, sha256Hex } from "./http.ts";
+import { clientIp, corsHeaders, isDbDown, isProduction, json, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
 import { HttpError } from "./errors.ts";
 import { emailHtml } from "./emailTemplate.ts";
 import { normalizePhone } from "./validate.ts";
@@ -79,7 +79,7 @@ export const wrap = (fn: (req: Request) => Promise<Response>) => async (req: Req
 
 export async function readJson(req: Request): Promise<unknown> {
   try {
-    return await req.json();
+    return await jsonBody(req);
   } catch {
     return null;
   }

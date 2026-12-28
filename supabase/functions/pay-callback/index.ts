@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { escapeHtml, json, sendMail } from "../_shared/http.ts";
+import { escapeHtml, json, sendMail, readBody } from "../_shared/http.ts";
 import { ACCEPTED, alertFor, bodyOf, routeOf, sameSecret } from "./parse.ts";
 import { realAdminDeps } from "../_shared/adminKit.ts";
 import { autoActivate } from "../_shared/activate.ts";
@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   if (route.kind === "validation") return json(ACCEPTED);
   if (route.kind !== "confirmation" && route.kind !== "stk") return json({ error: "not_found" }, 404);
 
-  const body = bodyOf(await req.text());
+  const body = bodyOf(await readBody(req).catch(() => ""));
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
 
   // STK Push ("Pay now") answers: stored raw, checked with Safaricom's status query, then credited (see _shared/stk.ts).
