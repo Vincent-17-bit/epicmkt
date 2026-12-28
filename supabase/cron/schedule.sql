@@ -95,6 +95,14 @@ select cron.schedule(
   $$ select public.deletion_requests_expire(14); $$
 );
 
+-- item-co-views: 00:20 UTC, once the UTC day has turned (migration 0225). Counts which items the same visitors opened the day before, for the
+-- "Customers also viewed" row. Plain SQL inside the database. Without it the row stays hidden.
+select cron.schedule(
+  'item-co-views',
+  '20 0 * * *',
+  $$ select public.refresh_item_co_views(); $$
+);
+
 -- proofs-purge: 01:00 UTC = 04:00 Nairobi, off peak. Deletes proof uploads 90 days after their flag was resolved and
 -- uploads that were never finalized (pending for over an hour), from storage and from flag_attachments.
 select cron.schedule(
@@ -121,6 +129,7 @@ select cron.schedule(
 --   select cron.unschedule('media-gc');
 --   select cron.unschedule('search-rollups');
 --   select cron.unschedule('trending');
+--   select cron.unschedule('item-co-views');
 --   select cron.unschedule('pay-reconcile');
 
 -- media-gc: every 10 minutes. Deletes from Cloudinary the pictures nothing points at any more (removed photos, replaced logos,
