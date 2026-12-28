@@ -95,11 +95,11 @@ select cron.schedule(
   $$ select public.deletion_requests_expire(14); $$
 );
 
--- item-co-views: 00:20 UTC, once the UTC day has turned (migration 0225). Counts which items the same visitors opened the day before, for the
+-- item-co-views: 04:00 UTC = 07:00 Nairobi, with daily-lifecycle, long after the UTC day has turned (migration 0225). Counts which items the same visitors opened the day before, for the
 -- "Customers also viewed" row. Plain SQL inside the database. Without it the row stays hidden.
 select cron.schedule(
   'item-co-views',
-  '20 0 * * *',
+  '0 4 * * *',
   $$ select public.refresh_item_co_views(); $$
 );
 
