@@ -27,7 +27,7 @@ export default function ForgotPassword({ initialIdentifier = "", onBack, onDone 
     setBusy(true);
     try {
       const r = await api.forgotRequest({ identifier: identifier.trim(), channel });
-      setInfo(r?.message ?? "If we found an account, we have sent a code.");
+      setInfo(r?.message ?? "If we found an account, we have tried to send a code.");
       setStep("reset");
     } catch (err) {
       setError(errorText(err, "We could not send the code. Try again in a moment."));
@@ -75,6 +75,7 @@ export default function ForgotPassword({ initialIdentifier = "", onBack, onDone 
         <form className={ui.card} onSubmit={reset} noValidate>
           <h1 style={{ margin: 0, fontSize: "var(--text-xl)" }}>Choose a new password</h1>
           <p className={ui.muted}>{info}</p>
+          <p className={ui.muted}>Nothing on a Safaricom line? Dial *456*9*5#, allow promotional messages, then ask for a new code.</p>
           <div className={ui.field}>
             <label className={ui.label} htmlFor="fp-code">Code</label>
             <input id="fp-code" className={ui.input} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />

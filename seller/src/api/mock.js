@@ -104,7 +104,7 @@ export const login = async (identifier, password) => {
 };
 export const logout = async () => { state.signedIn = false; };
 export const hasSession = async () => state.signedIn;
-const FORGOT_MESSAGE = "If we found an account, we have sent a code. Email codes only work once you have added and verified your email in Account.";
+const FORGOT_MESSAGE = "If we found an account, we have tried to send a code. Email codes only work once you have added and verified your email in Account.";
 export const forgotRequest = async ({ identifier, channel = "sms" } = {}) => {
   await wait();
   const b = bill.business;

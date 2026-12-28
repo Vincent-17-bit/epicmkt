@@ -171,7 +171,7 @@ describe("signing in", () => {
     expect(screen.getByLabelText("Seller ID or email")).toHaveValue("ES100001");
     expect(screen.getByRole("radio", { name: /SMS/ })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Send code" }));
-    expect(await screen.findByText(/If we found an account, we have sent a code/)).toBeInTheDocument();
+    expect(await screen.findByText(/If we found an account, we have tried to send a code/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Code"), "123456");
     await user.type(screen.getByLabelText("New password"), "short");
     await user.click(screen.getByRole("button", { name: "Reset password" }));

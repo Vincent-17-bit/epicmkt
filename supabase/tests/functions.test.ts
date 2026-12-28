@@ -857,3 +857,19 @@ Deno.test("request bodies are read up to 1 MB and no further", async () => {
   nodeAssert.equal(await readBody(new Request("http://x")), "");
   await nodeAssert.rejects(() => readBody(post("x".repeat(MAX_BODY_BYTES + 1))), /body_too_large/);
 });
+
+Deno.test("forgot-request: a refused text goes to the verified email; when nothing leaves the code is taken back", async () => {
+  const w = world();
+  Object.assign(w.tables.businesses[0], { login_email: "jane@example.com", login_email_verified_at: "2026-10-01T00:00:00Z" });
+  const mailed: string[] = [];
+  const d = { ...deps(w), sms: async () => false, email: async (to: string) => (mailed.push(to), true) };
+  assertEquals((await read(await sellerForgotRequest(d)(post({ sellerId: "ES100001" })))).status, 200);
+  assertEquals(mailed, ["jane@example.com"]);
+
+  const w2 = world();
+  w2.tables.seller_otps = [{ business_id: "b1", purpose: "forgot_password", used: false }];
+  const known = await read(await sellerForgotRequest({ ...deps(w2), sms: async () => false })(post({ sellerId: "ES100001" })));
+  const unknown = await read(await sellerForgotRequest(deps(world()))(post({ sellerId: "ES555555" })));
+  assertEquals(known, unknown);
+  assertEquals(w2.tables.seller_otps, []);
+});

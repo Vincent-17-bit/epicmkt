@@ -9,7 +9,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
   auth: { persistSession: false },
 });
 
-const GENERIC = { ok: true, message: "If these details match an application, we have sent a code by SMS and email." };
+const GENERIC = { ok: true, message: "If these details match an application, we have tried to send a code by SMS and email." };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders() });

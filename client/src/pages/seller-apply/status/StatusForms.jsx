@@ -149,7 +149,7 @@ export function CodeForm({ details, onVerified, onBack }) {
       setLocked(false);
       setCode("");
       setWait(60);
-      setResent("If these details match an application, we have sent a new code.");
+      setResent("If these details match an application, we have tried to send a new code.");
     } catch (err) {
       setError(err?.details?.retryAfter > 60 ? "You have asked for too many codes. Please try again in an hour." : "Please wait a minute before asking for another code.");
     }
@@ -158,7 +158,8 @@ export function CodeForm({ details, onVerified, onBack }) {
   return (
     <form className={styles.card} onSubmit={verify} noValidate aria-labelledby="code-title">
       <h1 id="code-title">Enter your code</h1>
-      <p role="status">If these details match an application, we have sent a code.</p>
+      <p role="status">If these details match an application, we have tried to send a code.</p>
+      <p>Nothing on a Safaricom line? Dial *456*9*5#, allow promotional messages, then ask for a new code.</p>
       {devTools && <p className={styles.small}>Development: the code is 123456.</p>}
       <div className={form.field}>
         <label htmlFor="status-code" className={form.label}>6 digit code</label>

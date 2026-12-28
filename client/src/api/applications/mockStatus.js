@@ -60,7 +60,7 @@ export async function findReference({ phone }) {
 
 export async function requestStatusOtp({ referenceNo, phone }) {
   await wait(300);
-  const generic = { ok: true, message: 'If these details match an application, we have sent a code.' };
+  const generic = { ok: true, message: 'If these details match an application, we have tried to send a code.' };
   const ref = normRef(referenceNo);
   const norm = normalizePhone(String(phone ?? ''));
   if (!REF.test(ref) || !norm) return generic;
