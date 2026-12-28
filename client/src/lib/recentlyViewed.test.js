@@ -11,9 +11,9 @@ describe("recently viewed", () => {
     expect(getViewed()).toEqual(["a", "b"]);
   });
 
-  it("keeps at most 20", () => {
+  it("keeps at most 12", () => {
     for (let i = 0; i < 30; i++) addViewed(`i${i}`);
-    expect(getViewed()).toHaveLength(20);
+    expect(getViewed()).toHaveLength(12);
     expect(getViewed()[0]).toBe("i29");
   });
 

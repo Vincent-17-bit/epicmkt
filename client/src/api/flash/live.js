@@ -518,39 +518,34 @@ export async function getItemsByIds(ids, { signal = null } = {}) {
   const wanted = [...new Set(ids)].filter(isLiveId).slice(0, 24);
   if (!wanted.length) return [];
   const read = (query) => (signal ? query.abortSignal(signal) : query);
+  const soft = (promise, fallback) => promise.catch(() => fallback);
+  const sales = soft(flashForItems(wanted), { now: Date.now(), entries: [] });
+  const lows = soft(tierFromFor(wanted), new Map());
   const rows = (unwrap(await read(supabase.from("public_items").select(CARD_COLUMNS).in("id", wanted))) ?? []).filter(isListed);
   if (!rows.length) return [];
-  const stores = new Map();
-  for (const b of unwrap(await read(supabase.from("public_businesses").select(SIMILAR_STORE_COLUMNS).in("id", [...new Set(rows.map((row) => row.business_id))]))) ?? []) stores.set(b.id, b);
-  const usable = rows.filter((row) => stores.has(row.business_id));
-  let live = { now: Date.now(), entries: [] };
-  let chips = new Map();
-  try {
-    live = await flashForItems(usable.map((row) => row.id));
-  } catch {}
-  try {
-    chips = await chipsForShops(usable.map((row) => row.business_id));
-  } catch {}
-  const sales = new Map(live.entries.map((entry) => [entry.item.id, entry]));
-  const lows = await tierFromFor(usable.map((row) => row.id));
-  const byId = new Map(
-    usable.map((row) => {
-      const business = stores.get(row.business_id);
-      const item = itemRow(row, business);
-      const entry = sales.get(row.id);
-      return [
-        row.id,
-        {
-          ...item,
-          pricing: cardPricing(item, entry),
-          ...tierFromOf(lows, row.id),
-          flash: entry ? flashParts(entry, live.now) : null,
-          offer: chips.get(row.id) ?? null,
-          business: cardBusinessOf(business, { featured: PLAN_FEATURES[business.plan_key]?.featured === true })
-        }
-      ];
-    })
-  );
+  const shopIds = [...new Set(rows.map((row) => row.business_id))];
+  const [storeRows, chips] = await Promise.all([
+    read(supabase.from("public_businesses").select(SIMILAR_STORE_COLUMNS).in("id", shopIds)).then(unwrap),
+    soft(chipsForShops(shopIds), new Map())
+  ]);
+  const stores = new Map((storeRows ?? []).map((b) => [b.id, b]));
+  const [live, low] = await Promise.all([sales, lows]);
+  const entries = new Map(live.entries.map((entry) => [entry.item.id, entry]));
+  const byId = new Map();
+  for (const row of rows) {
+    const business = stores.get(row.business_id);
+    if (!business) continue;
+    const item = itemRow(row, business);
+    const entry = entries.get(row.id);
+    byId.set(row.id, {
+      ...item,
+      pricing: cardPricing(item, entry),
+      ...tierFromOf(low, row.id),
+      flash: entry ? flashParts(entry, live.now) : null,
+      offer: chips.get(row.id) ?? null,
+      business: cardBusinessOf(business, { featured: PLAN_FEATURES[business.plan_key]?.featured === true })
+    });
+  }
   return wanted.map((id) => byId.get(id)).filter(Boolean);
 }
 

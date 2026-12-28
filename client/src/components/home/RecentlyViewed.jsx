@@ -17,13 +17,13 @@ export default function RecentlyViewed({ excludeId = "", id = "recently-viewed",
   const { data, isPending } = useQuery({
     queryKey: ["recently-viewed", ids.join(",")],
     queryFn: ({ signal }) => items.getByIds(ids, { signal }),
-    enabled: near && ids.length > 0,
+    enabled: (flat || near) && ids.length > 0,
     staleTime: 60_000,
     retry: false
   });
 
   if (!ids.length) return null;
-  if (!near) return <div ref={marker} aria-hidden="true" />;
+  if (!flat && !near) return <div ref={marker} aria-hidden="true" />;
   const rows = Array.isArray(data) ? data.filter((row) => row?.id && row.business?.slug) : [];
   if (!isPending && !rows.length) return null;
   return (
