@@ -237,7 +237,7 @@ const MESSAGE_LIMIT = 3000; // the encoded text stays under this, so the link op
  * so the shop sees which one is meant; a list too long for one message loses the links first, then ends "+6 more items": the list on the
  * device keeps every line, only the message is cut.
  */
-export function listMessage({ business, lines }) {
+export function listMessage({ business, lines, link = "" }) {
   const name = plain(business?.name);
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);
@@ -292,8 +292,8 @@ export function listMessage({ business, lines }) {
     // One item's own line already says what it costs.
     if (ordered.length > 1 && (products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
     // WhatsApp draws a photo for one link only, so one goes: the first item's, at the end.
-    const linked = ordered.find((l) => l.link);
-    if (links && linked) out.push(linked.link);
+    const linked = link || ordered.find((l) => l.link)?.link;
+    if (links && linked) out.push(linked);
     return out.join("\n");
   };
   const fits = (text) => encodeURIComponent(text).length <= MESSAGE_LIMIT;
