@@ -30,6 +30,13 @@ const sentText = (at) => {
 // One shop's box: its head, the lines that can be ordered (the first four, then "Show N more"), its subtotal and the one button that sends the whole
 // list. A line that cannot be bought is not here: the Unavailable section at the bottom of the list holds it.
 // The item's page as a full address, so the shop can open the exact product and option. Without one (an item that has no page) there is no link.
+// A UUID in 22 characters instead of 36 (the preview endpoint reads both).
+const shortId = (id) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return id;
+  const bytes = id.replace(/-/g, "").match(/../g).map((h) => String.fromCharCode(parseInt(h, 16)));
+  return btoa(bytes.join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
 const pageLink = (href) => {
   if (!href) return null;
   try {
@@ -57,7 +64,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
   const messageLines = lines.map((l) => ({ link: pageLink(l.href), name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
   // Several items share one link: WhatsApp draws a single preview, so that preview is a grid of every item's photo.
-  const orderLink = lines.length > 1 && shop?.slug ? `${window.location.origin}/b/${shop.slug}?o=${lines.map((l) => [l.entry.itemId, l.entry.optionParam].filter(Boolean).join("~")).map(encodeURIComponent).join(",")}` : "";
+  const orderLink = lines.length > 1 && shop?.slug ? `${window.location.origin}/b/${shop.slug}?o=${lines.map((l) => [shortId(l.entry.itemId), l.entry.optionParam].filter(Boolean).join("~")).map(encodeURIComponent).join(",")}` : "";
   const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines, link: orderLink })) : null;
 
   const onSend = () => {

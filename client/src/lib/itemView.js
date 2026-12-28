@@ -300,11 +300,13 @@ export function listMessage({ business, lines, link = "" }) {
 
   let text = build(ordered.length, true);
   if (fits(text)) return text;
-  text = build(ordered.length, false);
+  // An order's one link carries all its photos, so it is never dropped: item rows give way to "+N more" first.
+  const keep = Boolean(link);
+  text = build(ordered.length, keep);
   let shown = ordered.length;
   while (shown > 1 && !fits(text)) {
     shown -= 1;
-    text = build(shown, false);
+    text = build(shown, keep);
   }
   return text;
 }

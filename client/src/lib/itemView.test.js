@@ -341,6 +341,14 @@ describe("listMessage", () => {
     expect(text).not.toMatch(/more items?/);
   });
 
+  it("never drops an order's photo link, even for fifteen long names", () => {
+    const lines = Array.from({ length: 15 }, (_, i) => line({ name: `Product number ${i + 1} with a really long descriptive name for the shelf`, total: 100 }));
+    const link = `https://epicmkt.co.ke/b/nyumbani?o=${Array(15).fill("EREREREREREREREREREREQ~blue").join(",")}`;
+    const text = listMessage({ business: shop, lines, link });
+    expect(encodeURIComponent(text).length).toBeLessThanOrEqual(3000);
+    expect(text.split("\n").at(-1)).toBe(link);
+  });
+
   it("a very long list ends with +N more items and stays under the limit when encoded", () => {
     const lines = Array.from({ length: 120 }, (_, i) => line({ name: `Product number ${i + 1} with a rather long name`, total: 100, unit: 100, link: "https://epicmkt.example/b/nyumbani/i/some-item" }));
     const text = listMessage({ business: shop, lines });
