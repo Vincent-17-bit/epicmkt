@@ -37,6 +37,22 @@ export function wrap(text, width, max, measure) {
   });
 }
 
+// A faint "EpicMKT" across the whole card, over photos and words alike.
+function watermark(c, height) {
+  c.save();
+  c.globalAlpha = 0.1;
+  c.fillStyle = BLUE;
+  c.font = font(46, 800);
+  c.textAlign = "center";
+  c.translate(W / 2, height / 2);
+  c.rotate(-Math.PI / 7);
+  const reach = Math.hypot(W, height) / 2 + 200;
+  for (let y = -reach, i = 0; y <= reach; y += 170, i += 1) {
+    for (let x = -reach + (i % 2) * 170; x <= reach; x += 340) c.fillText("EpicMKT", x, y);
+  }
+  c.restore();
+}
+
 // An <img> reads every format the site shows (an SVG drawing too); crossOrigin keeps the canvas exportable.
 function loadImage(url) {
   if (!url) return Promise.resolve(null);
@@ -145,15 +161,18 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
     c.fillRect(0, 0, W, 108);
     c.fillStyle = BLUE;
     c.fillRect(0, 100, W, 8);
+    c.font = font(34, 800);
+    c.textAlign = "right";
+    c.fillStyle = BLUE;
+    c.fillText("MKT", W - PAD, 66);
+    const tail = c.measureText("MKT").width;
     c.fillStyle = "#fff";
-    c.font = font(48, 700);
-    c.fillText(wrap(shop, W - PAD * 2 - 80, 1, (s) => c.measureText(s).width)[0] ?? "", PAD, 70);
-    if (pages > 1) {
-      c.font = font(28);
-      c.textAlign = "right";
-      c.fillText(`${page + 1}/${pages}`, W - PAD, 68);
-      c.textAlign = "left";
-    }
+    c.fillText("Epic", W - PAD - tail, 66);
+    const mark = tail + c.measureText("Epic").width;
+    c.textAlign = "left";
+    c.font = font(42, 700);
+    const title = pages > 1 ? `${shop} (${page + 1}/${pages})` : shop;
+    c.fillText(wrap(title, W - PAD * 2 - mark - 40, 1, (t) => c.measureText(t).width)[0] ?? "", PAD, 68);
     let y = 108;
     part.forEach((row, i) => {
       drawRow(c, row, places[i], images[page * size + i], y);
@@ -175,19 +194,21 @@ export async function drawOrderCards({ shop, rows, total = "", perPage = PER_PAG
       c.fillText(total, W - PAD, y + 90);
       c.textAlign = "left";
     }
+    watermark(c, canvas.height);
     const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no picture"))), "image/png"));
     files.push(new File([blob], `order-${page + 1}.png`, { type: "image/png" }));
   }
   return files;
 }
 
-/** The words that go with the picture: a greeting, then each item's name and one line of specs and price. Never a link. */
-export function captionFor({ greeting = "", rows, total = "" }) {
+/** The words under the picture. */
+export function captionFor({ rows, total = "" }) {
+  // Product, specs, cost: three lines for each item, a blank line between items. No greeting, no link.
   const items = rows.map((r) => {
-    const detail = [...(r.specs ?? []).map((x) => `${x.label}: ${x.value}`), r.amount && r.amount !== "Qty 1" ? r.amount : null, r.price || null].filter(Boolean).join(" · ");
-    return [`*${String(r.name).replace(/[*_~`]/g, "")}*`, detail].filter(Boolean).join("\n");
+    const specs = [...(r.specs ?? []).map((x) => `${x.label}: ${x.value}`), r.amount && r.amount !== "Qty 1" ? r.amount : null].filter(Boolean).join(" · ");
+    return [`*${String(r.name).replace(/[*_~`]/g, "")}*`, specs, r.price].filter(Boolean).join("\n");
   });
-  return [greeting, ...items, rows.length > 1 && total ? `Total: ${total}` : ""].filter(Boolean).join("\n");
+  return [...items, rows.length > 1 && total ? `*Total: ${total}*` : ""].filter(Boolean).join("\n\n");
 }
 
 /** "share" on a phone that can share pictures, "copy" on a computer that can copy one, else null (the plain text link stays). */
