@@ -16,6 +16,7 @@ import ProductInformation, { ProductInfoLink, openProductInfo } from "./ProductI
 import Quantity from "./Quantity.jsx";
 import Recommend, { RecommendSection } from "./Recommend.jsx";
 import RecentlyViewed from "../home/RecentlyViewed.jsx";
+import AlsoViewed from "./AlsoViewed.jsx";
 import SoldFrom from "./SoldFrom.jsx";
 import SeasonDeal from "../season/SeasonDeal.jsx";
 import styles from "./ItemDetail.module.css";
@@ -70,6 +71,7 @@ export default function ItemLayout({ ctx }) {
           questions, the brand, and the comparison. */}
       <RecommendSection key={`recommend-${item.id}`} ctx={ctx} />
       <Recommend key={`similar-${item.id}`} ctx={ctx} />
+      <AlsoViewed key={`also-${item.id}`} itemId={item.id} businessId={business.id} />
       <ItemIncluded key={`included-${item.id}`} item={item} />
       <ItemImages key={`images-${item.id}`} item={item} />
       <ItemVideos key={`videos-${item.id}`} item={item} />

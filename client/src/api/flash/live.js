@@ -549,6 +549,15 @@ export async function getItemsByIds(ids, { signal = null } = {}) {
   return wanted.map((id) => byId.get(id)).filter(Boolean);
 }
 
+export async function getAlsoViewed(itemId, { limit = 24, signal = null } = {}) {
+  if (!isLiveId(itemId)) return [];
+  const call = supabase.rpc("item_also_viewed", { p_item: itemId, p_limit: limit });
+  const found = unwrap(await (signal ? call.abortSignal(signal) : call)) ?? [];
+  const order = (Array.isArray(found) ? found : []).map((row) => row.item_id).filter(Boolean);
+  if (!order.length) return [];
+  return getItemsByIds(order, { signal });
+}
+
 // "Goes well with this" (C19, items.getRelated): products that complete this one, from any shop (a soda or a juice with a pilau,
 // a regulator with a gas cylinder), never more of the same kind (that is Similar items). Most live items carry no product type,
 // so the item's NAME decides what it goes with (the shared complement map), and the candidates are fetched by the partner

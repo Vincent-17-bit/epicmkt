@@ -55,6 +55,7 @@ export const items = {
   // Items like this one from other stores of the same category, ranked; [] when none or on any failure.
   getSimilar: (itemId, opts) => flashApi.getSimilarItems(itemId, opts),
   getByIds: (ids, opts) => flashApi.getItemsByIds(ids, opts),
+  getAlsoViewed: (itemId, opts) => flashApi.getAlsoViewed(itemId, opts),
   // Items that go with this one, from any shop, one page at a time: { items, page, pageSize, hasMore, total } (C19).
   getRelated: (itemId, opts) => flashApi.getRelatedPage(itemId, opts),
   getAll: () => flashApi.getAllProducts(),
