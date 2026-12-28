@@ -104,13 +104,13 @@ describe("SimilarItems", () => {
     mocks.getSimilar.mockResolvedValue(similar(6));
     mount();
     await screen.findByText("Other 0");
-    const next = screen.getByRole("button", { name: "Next page of Similar products" });
-    const prev = screen.getByRole("button", { name: "Previous page of Similar products" });
-    expect(prev).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Next page of Similar products" })).toBeNull();
     const row = document.querySelector("[data-similar] ul");
     Object.defineProperties(row, { scrollWidth: { value: 2000, configurable: true }, clientWidth: { value: 400, configurable: true } });
     row.scrollBy = vi.fn();
     row.dispatchEvent(new Event("scroll"));
+    const next = await screen.findByRole("button", { name: "Next page of Similar products" });
+    expect(screen.getByRole("button", { name: "Previous page of Similar products" })).toBeDisabled();
     await waitFor(() => expect(next).toBeEnabled());
     expect(screen.getByText("Page 1 of 5")).toBeInTheDocument();
     await userEvent.click(next);

@@ -30,7 +30,10 @@ describe("Goes well with this (C19)", () => {
     expect(mocks.getRelated).toHaveBeenCalledTimes(1);
     expect(mocks.getRelated).toHaveBeenCalledWith("b_040-jbl", expect.objectContaining({ businessId: "b_040", page: 1, seed: expect.any(String) }));
     expect(within(section).getByRole("link", { name: /Related 3/ })).toHaveAttribute("href", "/b/shop-3/i/r3");
-    expect(within(section).getByRole("button", { name: "Next page of Goes well with this" })).toBeInTheDocument();
+    const row = section.querySelector("ul");
+    Object.defineProperties(row, { scrollWidth: { value: 2000, configurable: true }, clientWidth: { value: 400, configurable: true } });
+    row.dispatchEvent(new Event("scroll"));
+    expect(await within(section).findByRole("button", { name: "Next page of Goes well with this" })).toBeInTheDocument();
   });
 
   it("the tab shows the first five and links down to the full section", async () => {

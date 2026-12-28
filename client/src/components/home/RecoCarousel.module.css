@@ -11,7 +11,7 @@
 
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   min-width: 0;
@@ -22,7 +22,7 @@
 .note { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.35; }
 .pageOf { flex: none; margin: 0; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
 
-.frame { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); padding-inline: calc(var(--space-3) - 2px); }
+.frame { position: relative; min-width: 0; padding-inline: calc(var(--space-3) - 2px); }
 
 .track {
   display: grid;
@@ -44,25 +44,25 @@
 
 .cell { display: grid; align-content: start; gap: 6px; min-width: 0; scroll-snap-align: start; }
 
+.nav { display: flex; flex: none; gap: var(--space-2); }
 .arrow {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 64px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control, 10px);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-1);
   cursor: pointer;
+  transition: opacity var(--dur) ease, background-color var(--dur) ease;
 }
-.arrow:hover:not(:disabled) { background: var(--surface-2); }
+.arrow:hover:not(:disabled) { background: var(--primary-tint); }
 .arrow:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.arrow:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
-/* On a phone the row is swiped; the arrows would take a third of the width. */
-@media (max-width: 47.99rem) {
-  .frame { grid-template-columns: minmax(0, 1fr); padding-inline: calc(var(--space-3) - 2px); }
-  .arrow { display: none; }
+.arrow:disabled { opacity: 0.35; cursor: default; }
+@media (pointer: coarse) {
+  .arrow { width: 40px; height: 40px; }
 }
 
 /* The card itself is the site's ProductTile; a card cell stretches so every card in the row is the same height. */
@@ -70,3 +70,7 @@
 .card { display: flex; min-width: 0; }
 
 .skeleton { aspect-ratio: 1 / 1; width: 100%; }
+
+@media (max-width: 47.99rem) {
+  .pageOf { display: none; }
+}

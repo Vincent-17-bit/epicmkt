@@ -101,9 +101,21 @@ export default function StoreSelective({ businessId, businessSlug, excludeItemId
 
   return (
     <section className={styles.section} aria-labelledby="store-selective-title">
-      <h3 id="store-selective-title" className={styles.title}>
-        {t("item.storeSelective")}
-      </h3>
+      <div className={styles.head}>
+        <h3 id="store-selective-title" className={styles.title}>
+          {t("item.storeSelective")}
+        </h3>
+        {(edges.left || edges.right) && (
+          <div className={styles.nav}>
+            <button type="button" className={styles.arrow} onClick={page(-1)} disabled={!edges.left} aria-label={t("item.scrollLeft")} tabIndex={-1}>
+              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+            </button>
+            <button type="button" className={styles.arrow} onClick={page(1)} disabled={!edges.right} aria-label={t("item.scrollRight")} tabIndex={-1}>
+              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
       <div className={styles.frame}>
         <ul
           ref={rowRef}
@@ -142,26 +154,6 @@ export default function StoreSelective({ businessId, businessSlug, excludeItemId
               </>
             )}
         </ul>
-        <button
-          type="button"
-          className={`${styles.nav} ${styles.prev}`}
-          onClick={page(-1)}
-          disabled={!edges.left}
-          aria-label={t("item.scrollLeft")}
-          tabIndex={-1}
-        >
-          <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={`${styles.nav} ${styles.next}`}
-          onClick={page(1)}
-          disabled={!edges.right}
-          aria-label={t("item.scrollRight")}
-          tabIndex={-1}
-        >
-          <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
-        </button>
       </div>
     </section>
   );
