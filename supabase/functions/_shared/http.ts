@@ -39,6 +39,28 @@ export const unavailable = (retryAfter = 30) => json({ error: "unavailable", ret
 export const serverError = (e: unknown) =>
   isDbDown(e) || (isHttpError(e) && e.status === 503) ? unavailable() : json({ error: "server_error" }, 500);
 
+// No request this site sends comes near this. Without a limit, one huge body could tie up a function: the validation
+// library (zod 3 here) keeps checking every entry of a list even after it has seen the list is too long.
+export const MAX_BODY_BYTES = 1024 * 1024;
+export async function readBody(req: Request): Promise<string> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new Error("body_too_large");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+export const jsonBody = async (req: Request) => JSON.parse(await readBody(req));
+
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");

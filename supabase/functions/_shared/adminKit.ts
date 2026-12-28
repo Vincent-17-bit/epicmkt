@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { requireAdmin } from "./admin.ts";
-import { clientIp, corsHeaders, isProduction, json, sendMail, sendSms, serverError, sha256Hex } from "./http.ts";
+import { clientIp, corsHeaders, isProduction, json, sendMail, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
 import { generateSellerId, makeTempPassword } from "./ids.ts";
 import { hitRateLimit } from "./ratelimit.ts";
 import type { Db } from "./seller.ts";
@@ -54,7 +54,7 @@ export const adminFn = <S extends z.ZodTypeAny>(d: AdminDeps, cfg: Config<S>, ru
       if (!(await hitRateLimit(d.db, `admin:${cfg.name}:${who.user.id}`, cfg.max, cfg.seconds))) {
         return json({ error: "rate_limited", retryAfter: cfg.seconds }, 429);
       }
-      const parsed = cfg.schema.safeParse(await req.json().catch(() => null));
+      const parsed = cfg.schema.safeParse(await jsonBody(req).catch(() => null));
       if (!parsed.success) {
         const issues = parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
         return json({ error: "invalid_input", issues }, 400);

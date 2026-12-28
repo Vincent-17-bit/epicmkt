@@ -1,4 +1,5 @@
 // Zod building blocks and the request parser shared by the admin functions.
+import { readBody } from "./http.ts";
 import { z } from "npm:zod@3";
 import { HttpError } from "./errors.ts";
 import { isDay } from "./dates.ts";
@@ -68,7 +69,7 @@ export function parseValue<T>(value: unknown, schema: z.ZodType<T, z.ZodTypeDef,
 export async function parseBody<T>(req: Request, schema: z.ZodType<T, z.ZodTypeDef, unknown>, opts: { allowEmpty?: boolean } = {}): Promise<T> {
   let body: unknown;
   try {
-    const text = await req.text();
+    const text = await readBody(req);
     body = text.trim() === "" && opts.allowEmpty ? {} : JSON.parse(text);
   } catch {
     throw new HttpError(400, "bad_request");
