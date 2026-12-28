@@ -32,14 +32,18 @@ The reason is recorded in the function logs (Supabase → Edge Functions → `se
 
 | Reason in the log | What it means | What to do |
 |---|---|---|
-| `sms_not_configured` | `AT_API_KEY` or `AT_USERNAME` is not set as a function secret | Set them (and `AT_SENDER` if you use a sender ID), then retry |
+| `sms_not_configured` | `AT_API_KEY` or `AT_USERNAME` is not set as a function secret | Set them, then retry |
 | `provider_http_401` / `_403` | Africa's Talking rejected the key or username | Check the key belongs to that username; `AT_USERNAME=sandbox` uses the sandbox, which cannot reach real phones |
 | `at_InsufficientBalance` | The Africa's Talking account is out of credit | Top it up |
 | `at_UserInBlacklist`, `at_InvalidSenderId`, `at_RiskHold` | The number or sender ID is blocked | Fix the sender ID, or try another number |
 | `at_InvalidPhoneNumber` / destination not allowed | The account is not enabled for that country | Enable the country in Africa's Talking (international SMS is off by default) |
 | `provider_unreachable` | Africa's Talking did not answer within 10 seconds | Retry; check their status page |
 
-Also check `APP_ENV=production` (or `MESSAGING_MODE=live`): in any other mode no SMS is sent and the fixed code `123456` is used.
+Also check `APP_ENV=production` and that `MESSAGING_MODE` is not `mock` on the live project: in mock mode no SMS is sent and the fixed code `123456` is used.
+
+Leave `AT_SENDER` unset unless Africa's Talking has approved that sender ID: an unapproved one makes every message fail with `at_InvalidSenderId`.
+
+A failed send is logged as `sms_failed <reason>` in the Supabase function logs.
 
 ### Call number and WhatsApp number are separate
 
@@ -100,5 +104,5 @@ a code for one address can never confirm another; the old address is told when t
 
 1. Apply `supabase/migrations/0044_seller_sign_in.sql`, then `0156_seller_verified_phone.sql` and `0158_contact_history.sql` (or the regenerated catch-up files).
 2. Deploy the new functions: `supabase functions deploy seller-set-email --no-verify-jwt` and `supabase functions deploy seller-set-phone --no-verify-jwt`, and redeploy `seller-otp-request`.
-3. Make sure these secrets exist in production: `AT_API_KEY`, `AT_USERNAME`, `AT_SENDER` (SMS) and **`RESEND_API_KEY`, `MAIL_FROM`** (email codes). Without the Resend ones, email codes fail with `send_failed` and the SMS option keeps working.
+3. Make sure these secrets exist in production: `AT_API_KEY`, `AT_USERNAME` (SMS; `AT_SENDER` only with an approved sender ID) and **`RESEND_API_KEY`, `MAIL_FROM`** (email codes). Without the Resend ones, email codes fail with `send_failed` and the SMS option keeps working.
 4. Existing sellers: nothing to migrate. They are prompted to add an email; sellers who already chose their own password only see the soft "Add email" prompt on Account.

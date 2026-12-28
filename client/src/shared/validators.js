@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isValidPhone } from '@epicmkt/shared/phone';
+import { isValidPhone, toE164 } from '@epicmkt/shared/phone';
 
 // The content policy forbids building code from text; without this zod tries it once to see, and the browser reports it.
 z.config({ jitless: true });
@@ -23,11 +23,14 @@ const noEmoji = (s) => !/\p{Extended_Pictographic}/u.test(s);
 export function normalizePhone(raw) {
   const s = String(raw ?? '').replace(/[\s\-().]/g, '');
   // Kenyan numbers in local or 254 form: 0712345678, 254712345678
-  let m = s.match(/^(?:254|0)([1-9]\d{8})$/);
+  let m = s.match(/^(?:2540|254|0)([1-9]\d{8})$/);
   if (m) return `+254${m[1]}`;
   // Any other country: +CC... or 00CC..., 8 to 15 digits, first digit not 0
   m = s.match(/^(?:\+|00)([1-9]\d{7,14})$/);
-  return m ? `+${m[1]}` : null;
+  if (!m) return null;
+  // Drop the national "0" people leave after the country code (+256 0772...); countries that keep it (Italy) still do.
+  const n = `+${m[1]}`;
+  return isValidPhone(n) ? toE164(n) : n;
 }
 
 /** A real number in its own country, not just digits of the right length: "+254712345678" yes, "+25471234" no. */

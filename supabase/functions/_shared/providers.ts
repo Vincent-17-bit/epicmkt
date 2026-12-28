@@ -1,6 +1,6 @@
 // SMS (Africa's Talking) and email (Resend) delivery with an explicit mock mode.
 //
-// Mode: MESSAGING_MODE=mock|live wins; otherwise live in production and mock everywhere else.
+// Mode: MESSAGING_MODE=mock|live wins; otherwise live in production or when a provider key is set, else mock.
 //   mock  never touches the network, returns ok with a "mock-" provider id (used in development, tests, the seed).
 //   live  needs the provider secrets; if one is missing the result is a clear failure, never a fake success.
 // Secrets are read here, on the server, and never leave it. Message bodies are never logged.
@@ -22,16 +22,17 @@ export const isProduction = () => Deno.env.get("APP_ENV") === "production";
 export function messagingMode(): "live" | "mock" {
   const forced = Deno.env.get("MESSAGING_MODE");
   if (forced === "live" || forced === "mock") return forced;
-  return isProduction() ? "live" : "mock";
+  // A project that holds a provider key means to send, even if APP_ENV was never set.
+  return isProduction() || Deno.env.get("AT_API_KEY") || Deno.env.get("RESEND_API_KEY") ? "live" : "mock";
 }
 export const isMockMode = () => messagingMode() === "mock";
 
 /**
  * The development shortcut for one-time codes: the fixed code 123456 and no SMS.
- * Only when this is NOT production AND messaging is in mock mode. Production always issues a random code, and any
- * environment with MESSAGING_MODE=live sends a real SMS, so an OTP can never be both "live" and silently unsent.
+ * Only when MESSAGING_MODE=mock is set on purpose and this is not production. A missing setting must never
+ * turn on a code that anyone can guess.
  */
-export const useDevOtp = () => !isProduction() && isMockMode();
+export const useDevOtp = () => !isProduction() && Deno.env.get("MESSAGING_MODE") === "mock";
 
 /** KES per SMS part in mock mode, close to the real Africa's Talking price, so cost columns look plausible. */
 export const MOCK_SMS_COST_KES = 0.8;
@@ -50,10 +51,11 @@ export async function deliverSms(to: string, message: string, deps: DeliveryDeps
     return { ok: true, mock: true, providerId: `mock-${crypto.randomUUID()}`, costKes: Math.round(countSms(message).segments * MOCK_SMS_COST_KES * 100) / 100 };
   }
 
-  const key = Deno.env.get("AT_API_KEY");
-  const username = Deno.env.get("AT_USERNAME");
+  // Trimmed: a space or line break pasted into a secret makes the provider refuse the login.
+  const key = Deno.env.get("AT_API_KEY")?.trim();
+  const username = Deno.env.get("AT_USERNAME")?.trim();
   if (!key || !username) return { ok: false, mock: false, error: "sms_not_configured" };
-  const sender = Deno.env.get("AT_SENDER");
+  const sender = Deno.env.get("AT_SENDER")?.trim();
   const host = username === "sandbox" ? "api.sandbox.africastalking.com" : "api.africastalking.com";
   const body = new URLSearchParams({ username, to, message });
   if (sender) body.set("from", sender);
@@ -68,7 +70,11 @@ export async function deliverSms(to: string, message: string, deps: DeliveryDeps
     if (!r.ok) return { ok: false, mock: false, error: `provider_http_${r.status}` };
     const data = await r.json().catch(() => null);
     const recipient = data?.SMSMessageData?.Recipients?.[0];
-    if (!recipient) return { ok: false, mock: false, error: "provider_no_recipient" };
+    // When the whole request is refused (InvalidSenderId, for one) the list is empty and the reason is in Message.
+    if (!recipient) {
+      const reason = String(data?.SMSMessageData?.Message ?? "");
+      return { ok: false, mock: false, error: /^[A-Za-z]{3,40}$/.test(reason) ? `at_${reason}` : "provider_no_recipient" };
+    }
     if (!AT_OK.has(Number(recipient.statusCode))) {
       return { ok: false, mock: false, error: `at_${String(recipient.status ?? recipient.statusCode ?? "failed").replace(/[^A-Za-z0-9_]/g, "")}` };
     }

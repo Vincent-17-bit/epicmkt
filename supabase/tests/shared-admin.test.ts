@@ -1,4 +1,5 @@
 // Admin shared modules: auth + role check, rate limit, audit writer, zod helpers, providers (mock mode, Africa's Talking).
+import { normalizePhone } from "../functions/_shared/validate.ts";
 import nodeAssert from "node:assert/strict";
 import { adminHandler, requireAdmin } from "../functions/_shared/admin.ts";
 import { HttpError } from "../functions/_shared/errors.ts";
@@ -277,4 +278,32 @@ Deno.test("providers: live email through Resend", async () => {
     assertEquals([ok.ok, ok.providerId, auth], [true, "em_1", "Bearer rk"]);
     assertEquals((await deliverEmail("a@b.co", "s", "h", { fetch: async () => new Response("{}", { status: 422 }) })).error, "provider_http_422");
   });
+});
+
+Deno.test("sms: a refused request reports the provider's reason, and pasted secrets are trimmed", async () => {
+  await withEnv({ APP_ENV: "production", AT_API_KEY: " k\n", AT_USERNAME: " epicmkt ", AT_SENDER: " " }, async () => {
+    let sent: URLSearchParams | undefined;
+    let key: string | undefined;
+    const fake = async (_url: string, init?: RequestInit) => {
+      sent = init!.body as URLSearchParams;
+      key = (init!.headers as Record<string, string>).apiKey;
+      return new Response(JSON.stringify({ SMSMessageData: { Message: "InvalidSenderId", Recipients: [] } }), { status: 201 });
+    };
+    assertEquals((await deliverSms("+254712345678", "hi", { fetch: fake })).error, "at_InvalidSenderId");
+    assertEquals(key, "k");
+    assertEquals(sent!.get("username"), "epicmkt");
+    assertEquals(sent!.has("from"), false);
+  });
+});
+
+Deno.test("sms: a provider key means live even without APP_ENV", async () => {
+  await withEnv({ AT_API_KEY: "k", AT_USERNAME: "epicmkt" }, async () => assertEquals(messagingMode(), "live"));
+});
+
+Deno.test("phone: the national 0 after a country code is dropped, except where it belongs", () => {
+  for (const [given, want] of [
+    ["+254 0712 345 678", "+254712345678"], ["+254 (0)712 345 678", "+254712345678"], ["2540712345678", "+254712345678"],
+    ["+256 0772 123456", "+256772123456"], ["+44 (0)7911 123456", "+447911123456"], ["00234 0803 123 4567", "+2348031234567"],
+    ["+39 06 6982 0000", "+390669820000"], ["0110 345 678", "+254110345678"], ["+1 415 555 2671", "+14155552671"],
+  ]) assertEquals(normalizePhone(given), want, given);
 });

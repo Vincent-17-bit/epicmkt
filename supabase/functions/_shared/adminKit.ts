@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { requireAdmin } from "./admin.ts";
-import { clientIp, corsHeaders, isProduction, json, sendMail, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
+import { clientIp, corsHeaders, json, sendMail, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
 import { generateSellerId, makeTempPassword } from "./ids.ts";
 import { hitRateLimit } from "./ratelimit.ts";
 import type { Db } from "./seller.ts";
@@ -24,7 +24,7 @@ export function realAdminDeps(): AdminDeps {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   return {
     db: createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }),
-    sms: isProduction() ? sendSms : async () => true,
+    sms: sendSms,
     mail: sendMail,
     now: () => new Date(),
     sellerId: () => generateSellerId(),

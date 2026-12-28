@@ -583,7 +583,7 @@ Deno.test("export-data: own rows only, no secrets, rate limited", async () => {
   assertEquals((await h(authed())).status, 429);
 });
 
-Deno.test("real deps: development uses 123456 and sends no SMS, production sends a random code", async () => {
+Deno.test("real deps: explicit mock mode uses 123456 and sends no SMS, production sends a random code", async () => {
   const set = (k: string, v?: string) => (v === undefined ? Deno.env.delete(k) : Deno.env.set(k, v));
   const saved = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY", "APP_ENV", "MESSAGING_MODE", "AT_API_KEY", "AT_USERNAME", "AT_SENDER"].map((k) => [k, Deno.env.get(k)] as const);
   const realFetch = globalThis.fetch;
@@ -596,14 +596,20 @@ Deno.test("real deps: development uses 123456 and sends no SMS, production sends
     set("AT_API_KEY", "k");
     set("AT_USERNAME", "sandbox");
     set("AT_SENDER", "EpicMKT");
-    set("MESSAGING_MODE", undefined);
+    set("MESSAGING_MODE", "mock");
     set("APP_ENV", "development");
     const dev = realDeps();
     assertEquals(dev.code(), "123456");
     assertEquals(await dev.sms("+254712345678", "Your EpicMKT code is 123456."), true);
     assertEquals(await dev.email("jane@example.com", "Your EpicMKT code", "<p>123456</p>"), true);
     assertEquals(sent.length, 0);
+    // APP_ENV forgotten on a project that has the SMS key: a real, random code, really sent.
+    set("MESSAGING_MODE", undefined);
+    set("APP_ENV", undefined);
+    const forgot = realDeps();
+    assert(new Set(Array.from({ length: 20 }, () => forgot.code())).size > 1);
     set("APP_ENV", "production");
+    set("MESSAGING_MODE", undefined);
     const prod = realDeps();
     const codes = new Set(Array.from({ length: 20 }, () => prod.code()));
     assert([...codes].every((c) => /^\d{6}$/.test(c)));
