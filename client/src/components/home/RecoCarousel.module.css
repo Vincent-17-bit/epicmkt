@@ -22,7 +22,7 @@
 .note { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.35; }
 .pageOf { flex: none; margin: 0; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
 
-.frame { position: relative; min-width: 0; padding-inline: calc(var(--space-3) - 2px); }
+.frame { position: relative; min-width: 0; padding-inline: var(--space-3); }
 
 .track {
   display: grid;

@@ -1,6 +1,6 @@
 .flat.flat { border-top: 0; padding-top: var(--space-2); }
 .flat.flat > div:first-child { padding-inline: var(--space-4); }
-.flat.flat > div:last-child { padding-inline: calc(var(--space-4) - 2px); }
+.flat.flat > div:last-child { padding-inline: var(--space-4); }
 .clear {
   flex: none;
   padding: var(--space-2);
