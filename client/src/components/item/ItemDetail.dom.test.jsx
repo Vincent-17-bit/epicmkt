@@ -23,7 +23,7 @@ const cases = {
   offers: { ...base, pricing: pricing(300, 240), offers: [view("a"), view("b"), view("c")], availability: "by_appointment" },
   bare: { id: "x", name: "Bare", images: [], offers: [], flash: null, specs: [], availability: "available", pricing: null, business: base.business }
 };
-const norm = (html) => html.replace(/svg-inline--fa-title-[A-Za-z0-9]+/g, "fa-title").replace(/_([A-Za-z0-9]+)_[A-Za-z0-9]{5,8}\b/g, "$1").replace(/\bid="[^"]*:r[0-9a-z]+:[^"]*"/g, 'id="X"').replace(/:r[0-9a-z]+:/g, ":rX:").replace(/(aria-controls|aria-labelledby|id)="[^"]*-(head|body|title)"/g, '$1="X-$2"').replace(/class="layout layout" data-variant="(page|sheet)"/g, 'class="layout"');
+const norm = (html) => html.replace(/ data-discover="true"/g, "").replace(/svg-inline--fa-title-[A-Za-z0-9]+/g, "fa-title").replace(/_([A-Za-z0-9]+)_[A-Za-z0-9]{5,8}\b/g, "$1").replace(/\bid="[^"]*:r[0-9a-z]+:[^"]*"/g, 'id="X"').replace(/:r[0-9a-z]+:/g, ":rX:").replace(/(aria-controls|aria-labelledby|id)="[^"]*-(head|body|title)"/g, '$1="X-$2"').replace(/class="layout layout" data-variant="(page|sheet)"/g, 'class="layout"');
 const mocks = vi.hoisted(() => ({ getDetail: vi.fn(), getStoreSelective: vi.fn() }));
 vi.mock("../../api/index.js", () => ({ logContactEvent: vi.fn(), logEvent: vi.fn(), items: mocks }));
 
