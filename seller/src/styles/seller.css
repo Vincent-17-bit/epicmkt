@@ -152,3 +152,6 @@ main h2 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* The map credit is a link inside a line of text: colour alone does not show that. */
+.leaflet-container .leaflet-control-attribution a { text-decoration: underline; }

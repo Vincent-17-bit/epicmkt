@@ -118,7 +118,7 @@ export default function MergeItems() {
   });
 
   return (
-    <div className={ui.page}>
+    <main className={ui.page}>
       <ExternalBar to="/business/catalog" label="Back to your listings" short="Listings" />
       <header className={ui.pageHead}>
         <h1>Combine similar items</h1>
@@ -152,6 +152,6 @@ export default function MergeItems() {
       {groups.data?.map((g) => (
         <GroupCard key={g.items.map((i) => i.id).join(",")} group={g} onDone={async (res) => { setNote(`Combined ${res.count} items into “${res.name}”. You can undo this for 24 hours.`); await refresh(); }} />
       ))}
-    </div>
+    </main>
   );
 }
