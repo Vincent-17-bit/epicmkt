@@ -43,6 +43,7 @@ export default function AdminLayout() {
   const { collapsed, toggle: toggleSidebar } = useSidebar();
   const [tip, setTip] = useState(null);
   const contentRef = useRef(null);
+  const mainRef = useRef(null);
   // Switching currency redraws the page, which clears anything typed and not saved. Remember that something was typed on this page.
   const view = useAdminView();
   const typed = useRef(false);
@@ -59,6 +60,11 @@ export default function AdminLayout() {
     return ok;
   };
   useTableLabels(contentRef);
+  // Each page starts at its top. On phones the whole column scrolls; on wider screens only the content does.
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [pathname]);
   useEffect(() => setMoreOpen(false), [pathname]);
   useEffect(() => setTip(null), [pathname, collapsed]);
   useEffect(() => {
@@ -204,7 +210,7 @@ export default function AdminLayout() {
 
       {tip ? <div className="admin-tooltip" role="presentation" style={{ "--tip-top": `${tip.top}px`, "--tip-left": `${tip.left}px` }}>{tip.label}</div> : null}
 
-        <div className="admin-main">
+        <div className="admin-main" ref={mainRef}>
           <div className="admin-pagehead">
             <div className="admin-crumbs">
               {crumbs.length > 1 ? (
