@@ -128,16 +128,16 @@ test("an item that is not listed now is hidden, even if it has history", async (
   assert.deepEqual((await also(x)).map((r) => r.item_id), [y]);
 });
 
-test("a visitor who opens more than 10 items is a crawler and counts nowhere", async () => {
+test("a visitor who opens many items counts like any other visitor", async () => {
   const x = await item("A", SAME);
   const y = await item("B", SAME);
   const filler = [];
   for (let i = 0; i < 10; i += 1) filler.push(await item("C", farType));
   await crowd("a", 0, 25, [x, y]);
-  await visit("bot", [x, y, ...filler]);
+  await visit("heavy", [x, y, ...filler]);
   await refresh();
   const [{ n }] = await sql(c, `select coalesce(sum(visitors), 0)::int as n from item_view_daily where item_id = '${x}'`);
-  assert.equal(n, 25);
+  assert.equal(n, 26);
 });
 
 test("running the refresh again gives the same numbers, and old days are dropped", async () => {

@@ -5,7 +5,7 @@
 --                        shop are never stored.
 --
 -- A visitor is the anonymous per-day hash of business_events (0082): it cannot be followed across days, so a pair is only ever built
--- from one day. Visitors who open more than 10 different items in a day are treated as crawlers and left out of both tables.
+-- from one day.
 -- refresh_item_co_views(day) rebuilds one UTC day and drops days older than 90; it is safe to run again. item_also_viewed(item) reads the
 -- last 90 days and returns the best matches: shown only with at least 5 shared visitors and 20 visitors on each item, in the same product
 -- type (or the same department and a shared category), listed now, from another shop, at most 2 per shop.
@@ -53,11 +53,8 @@ begin
     ) e
     join public.items i on i.id = e.item_id
   ),
-  visitors as (
-    select client_hash from day_views group by client_hash having count(*) <= 10
-  ),
   kept as (
-    select d.client_hash, d.item_id, d.business_id from day_views d join visitors v on v.client_hash = d.client_hash
+    select client_hash, item_id, business_id from day_views
   )
   insert into public.item_view_daily (day, item_id, visitors)
   select p_day, item_id, count(*) from kept group by item_id;
@@ -71,11 +68,8 @@ begin
     ) e
     join public.items i on i.id = e.item_id
   ),
-  visitors as (
-    select client_hash from day_views group by client_hash having count(*) <= 10
-  ),
   kept as (
-    select d.client_hash, d.item_id, d.business_id from day_views d join visitors v on v.client_hash = d.client_hash
+    select client_hash, item_id, business_id from day_views
   )
   insert into public.item_co_view_daily (day, item_a, item_b, visitors)
   select p_day, a.item_id, b.item_id, count(*)
