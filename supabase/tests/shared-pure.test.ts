@@ -200,7 +200,8 @@ const withEnv = async (vars: Record<string, string>, run: () => Promise<void> | 
 };
 
 test("dev OTP (fixed 123456, no SMS) only when not production AND messaging is mock", async () => {
-  await withEnv({}, () => assert.equal(useDevOtp(), true)); // a bare local project
+  await withEnv({}, () => assert.equal(useDevOtp(), false)); // nothing set: never a guessable code
+  await withEnv({ APP_ENV: "development" }, () => assert.equal(useDevOtp(), false));
   await withEnv({ APP_ENV: "development", MESSAGING_MODE: "mock" }, () => assert.equal(useDevOtp(), true));
   // The reported bug: Africa's Talking is live but APP_ENV is not "production". A real code must be sent.
   await withEnv({ APP_ENV: "staging", MESSAGING_MODE: "live" }, () => assert.equal(useDevOtp(), false));

@@ -48,7 +48,7 @@ setting means no quiet hours (nothing is held back).
 300 seconds (its `scheduled_at` is pushed forward) so overlapping runs never send the same row twice; a crashed run's
 lease simply expires.
 
-**Dev mode**: when the messaging mode is `mock` (default whenever `APP_ENV` is not `production`, or `MESSAGING_MODE=mock`)
+**Dev mode**: when the messaging mode is `mock` (`MESSAGING_MODE=mock`, or nothing set: `APP_ENV` not `production` and no provider key)
 `dispatch-messages` sends nothing and records SMS/email rows as `simulated` (never `sent`) with `provider_id = 'dev'` (migration 0079). In `live` mode (the
 default in production) it calls Africa's Talking (SMS) and Resend (email); a missing provider secret is a failed
 attempt (`sms_not_configured` / `email_not_configured`), never a fake success.

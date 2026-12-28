@@ -1,4 +1,5 @@
 import { z } from "npm:zod@3";
+import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.13.17/min";
 
 export const MAX_FILES = 14;
 export const SLOT_LIMITS = { image: 10 * 1024 * 1024, pdf: 8 * 1024 * 1024 };
@@ -19,11 +20,14 @@ const noEmoji = (s: string) => !/\p{Extended_Pictographic}/u.test(s);
 export function normalizePhone(raw: string): string | null {
   const s = String(raw ?? "").replace(/[\s\-().]/g, '');
   // Kenyan numbers in local or 254 form: 0712345678, 254712345678
-  let m = s.match(/^(?:254|0)([1-9]\d{8})$/);
+  let m = s.match(/^(?:2540|254|0)([1-9]\d{8})$/);
   if (m) return `+254${m[1]}`;
   // Any other country: +CC... or 00CC..., 8 to 15 digits, first digit not 0
   m = s.match(/^(?:\+|00)([1-9]\d{7,14})$/);
-  return m ? `+${m[1]}` : null;
+  if (!m) return null;
+  // Drop the national "0" people leave after the country code (+256 0772...); countries that keep it (Italy) still do.
+  const p = parsePhoneNumberFromString(`+${m[1]}`);
+  return p?.isValid() ? p.number : `+${m[1]}`;
 }
 
 const isZone = (v: string) => { try { new Intl.DateTimeFormat("en", { timeZone: v }); return true; } catch { return false; } };

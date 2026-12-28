@@ -1,11 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { clientIp, corsHeaders, isDbDown, isProduction, json, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
+import { clientIp, corsHeaders, isDbDown, json, sendSms, serverError, sha256Hex, jsonBody } from "./http.ts";
 import { HttpError } from "./errors.ts";
 import { emailHtml } from "./emailTemplate.ts";
 import { normalizePhone } from "./validate.ts";
 import { otpMail, otpSms } from "./messages.ts";
-import { deliverEmail } from "./providers.ts";
+import { deliverEmail, useDevOtp } from "./providers.ts";
 import { cloudinaryConfigFromEnv, makeCloudinary, type CloudinaryClient } from "./cloudinary.ts";
 
 export { corsHeaders, json, z };
@@ -54,13 +54,13 @@ export const passwordSchema = z.string().min(1).max(200);
 export function realDeps(): Deps {
   const url = Deno.env.get("SUPABASE_URL")!;
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-  const prod = isProduction();
   return {
     db: createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, opts),
     anon: createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, opts),
-    sms: prod ? sendSms : async () => true,
-    email: prod ? async (to, subject, html) => (await deliverEmail(to, subject, html)).ok : async () => true,
-    code: () => (prod ? String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0") : "123456"),
+    // providers.ts decides live or mock in one place, the same for every function.
+    sms: sendSms,
+    email: async (to, subject, html) => (await deliverEmail(to, subject, html)).ok,
+    code: () => (useDevOtp() ? "123456" : String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0")),
     salt: Deno.env.get("IP_HASH_SALT") ?? "",
     cronSecret: Deno.env.get("CRON_SECRET") ?? undefined,
     cloudinary: (() => { const cfg = cloudinaryConfigFromEnv((n) => Deno.env.get(n)); return cfg ? makeCloudinary(cfg) : null; })(),
