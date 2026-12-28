@@ -70,13 +70,18 @@ describe("saving from the editor", () => {
     expect(saved.axes[1].values.map((v) => v.stored)).toEqual([{ scale: "storage", value: 128, unit: "GB" }, { scale: "storage", value: 1024, unit: "GB" }]);
     expect(saved.axes[0].scale).toBeUndefined();
 
-    // editing the item loads them again, so a re-save (here: only the name changes) does not lose them
+    // editing the item loads them again, so a re-save (here: only the name changes) does not lose them.
+    // Saving carries on after the item exists: let it finish, then leave and open the item again.
+    await screen.findByText("All changes saved", {}, { timeout: 5000 });
+    await router.navigate("/business/catalog");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Save as draft" })).toBeNull());
     await router.navigate(`/business/catalog/${(await named("Galaxy A")).id}/edit`);
     const nameBox = (await screen.findAllByLabelText("Name"))[0];   // the item name; each option type also has a Name box
     expect(nameBox).toHaveValue("Galaxy A");
     await user.type(nameBox, " 2");
     await user.click(screen.getAllByRole("button", { name: /Save changes|Save and stay|Save as draft/ })[0]);
     await waitFor(async () => expect(await named("Galaxy A 2")).toBeTruthy(), { timeout: 5000 });
+    await screen.findByText("All changes saved", {}, { timeout: 5000 });
     const again = await api.getItemOptions((await named("Galaxy A 2")).id);
     expect(again.axes[1].scale).toBe("storage");
     expect(again.axes[1].values[1].stored).toEqual({ scale: "storage", value: 1024, unit: "GB" });
