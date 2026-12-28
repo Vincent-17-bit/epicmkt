@@ -888,3 +888,8 @@ Entry format:
 
 - Removed: the Health column and filter in Businesses, the Health panel on a business page and the "Business health" section in Settings.
 - The database is unchanged: the daily job still saves scores (`snapshot_business_health`), unused by the admin. Flags, reports and strikes stay.
+
+## 2026-12-28 Business report download
+
+- `admin-export` has a new dataset, `business_report` (owner and support; `ids` required): store and owner contact details joined from `businesses` and `applications`. Identity numbers, tax numbers and documents are not included. **The function must be redeployed.** No database change.
+- Every CSV the admin saves now starts with who downloaded it and when, and its file name carries the time.

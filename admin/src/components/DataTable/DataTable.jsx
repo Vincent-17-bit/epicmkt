@@ -17,7 +17,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Button from "../Button.jsx";
 import { useMediaQuery } from "../../lib/useMediaQuery.js";
-import { todayEat } from "../../lib/time.js";
 import ColumnChooser from "./ColumnChooser.jsx";
 import SavedViews from "./SavedViews.jsx";
 import { downloadCsv, toCsv } from "./csv.js";
@@ -208,7 +207,7 @@ export default function DataTable({
       // A table whose dataset the admin-export function covers hands the matching rows to it (role check, allow-list, cap, audit row).
       // Other tables keep building the file in the browser.
       if (exportAction) await exportAction(all);
-      else downloadCsv(`${exportName}-${todayEat()}.csv`, toCsv(visible, all));
+      else downloadCsv(`${exportName}.csv`, toCsv(visible, all));
     } finally {
       setExporting(false);
     }

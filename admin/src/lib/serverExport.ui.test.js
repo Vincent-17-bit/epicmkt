@@ -14,7 +14,7 @@ describe("exportThroughServer", () => {
     exportDataset.mockResolvedValue({ text: "﻿id\r\n1\r\n", filename: "epicmkt-businesses-20261014.csv", rows: 1, truncated: false });
     expect(await exportThroughServer({ dataset: "businesses", ids: ["a"], toast, timeZone: "Asia/Kathmandu" })).toBe(true);
     expect(exportDataset).toHaveBeenCalledWith({ dataset: "businesses", ids: ["a"], from: undefined, to: undefined, timeZone: "Asia/Kathmandu" });
-    expect(saved).toEqual([["epicmkt-businesses-20261014.csv", "id\r\n1\r\n"]]);
+    expect(saved).toEqual([["epicmkt-businesses.csv", "id\r\n1\r\n"]]);
     expect(toast.push).toHaveBeenCalledWith({ message: "Exported 1 row." });
   });
 

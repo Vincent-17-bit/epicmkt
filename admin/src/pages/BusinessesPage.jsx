@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { faFilter, faStore, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faFileArrowDown, faFilter, faStore, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { api } from "../api/index.js";
 import Button from "../components/Button.jsx";
 import DataTable from "../components/DataTable/index.js";
@@ -9,6 +9,8 @@ import Tabs from "../components/Tabs.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { exportThroughServer } from "../lib/serverExport.js";
 import EmptyState from "../components/EmptyState.jsx";
+import { usePermissions } from "../hooks/usePermissions.js";
+import ReportDialog from "./businesses/ReportDialog.jsx";
 import BulkBar from "./businesses/BulkBar.jsx";
 import Filters from "./businesses/Filters.jsx";
 import { columns } from "./businesses/columns.jsx";
@@ -20,6 +22,8 @@ const ID_PREFIX = "businesses";
 
 export default function BusinessesPage() {
   const toast = useToast();
+  const { can } = usePermissions();
+  const [reportOpen, setReportOpen] = useState(false);
   const [params] = useSearchParams();
   const initialSearch = params.get("q") ?? "";
   const [tab, setTab] = useState("all");
@@ -89,15 +93,21 @@ export default function BusinessesPage() {
           }
           selectable
           toolbar={
-            <Button size="sm" icon={faFilter} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
-              {activeFilters ? `Filters (${activeFilters})` : "Filters"}
-            </Button>
+            <>
+              <Button size="sm" icon={faFilter} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
+                {activeFilters ? `Filters (${activeFilters})` : "Filters"}
+              </Button>
+              {can("businesses.export") ? (
+                <Button size="sm" variant="primary" icon={faFileArrowDown} onClick={() => setReportOpen(true)}>Report</Button>
+              ) : null}
+            </>
           }
           renderBulk={({ rows, ids, clear }) =>
             options.data ? <BulkBar rows={rows} ids={ids} clear={clear} tab={tab} options={options.data} /> : null
           }
         />
       </div>
+      {reportOpen ? <ReportDialog filters={filters} filterCount={activeFilters} onClose={() => setReportOpen(false)} /> : null}
     </div>
   );
 }

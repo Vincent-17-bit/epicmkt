@@ -61,7 +61,8 @@ test("font weights come from the 400/500/600 tokens", () => {
 
 test("no JS/JSX hard-codes a font size", () => {
   const bad = files
-    .filter((f) => /\.(jsx?|tsx?)$/.test(f) && !/\.test\./.test(f))
+    // reportWorkbook.js sizes text inside an Excel file, in points; CSS tokens cannot reach it.
+    .filter((f) => /\.(jsx?|tsx?)$/.test(f) && !/\.test\./.test(f) && !f.endsWith("reportWorkbook.js"))
     .filter((f) => /fontSize\s*:|font-size\s*:/.test(readFileSync(f, "utf8")))
     .map((f) => relative(SRC, f));
   assert.deepEqual(bad, []);

@@ -25,7 +25,7 @@ export {
   cancelBroadcast, rescheduleBroadcast, deleteTemplate, getAutomationStatus, getMessageDetail, getMessageSummary, getMessagingMode, listMessageLog, listPendingBroadcasts, listTemplates, retryFailedMessages, retryMessage,
   runJob, saveTemplate, sendBroadcast, setJobActive, setTemplateEnabled,
 } from "./mockMessaging.js";
-export { exportDataset } from "./mockExport.js";
+export { exportDataset, getBusinessReportDetails } from "./mockExport.js";
 export { getContentConfig, listLegalVersions, getLegalVersion, saveLegalVersion, listSiteFaqs, saveSiteFaq, reorderSiteFaqs, deleteSiteFaq, getSupportConfig, saveSupportConfig } from "./mockContent.js";
 export {
   bulkSetItemsHidden, clearItemWorksWith, decideChangeRequest, getExpiryRadar, getModerationCounts, listCatalog, listChangeRequests, listFlags, getFlagProofUrl, listReports,

@@ -19,7 +19,7 @@ export const exportErrorText = (code) => EXPORT_ERROR_TEXT[code] ?? EXPORT_ERROR
 export async function exportThroughServer({ dataset, ids, from, to, toast, timeZone = getUserTimeZone() }) {
   try {
     const result = await api.exportDataset({ dataset, ids, from, to, timeZone });
-    downloadCsv(result.filename, result.text.replace(/^\uFEFF/, "")); // the saver adds the byte-order mark itself
+    downloadCsv(`epicmkt-${dataset}.csv`, result.text.replace(/^\uFEFF/, "")); // the saver adds the byte-order mark itself
     toast?.push({ message: result.truncated ? `Exported the first ${EXPORT_ROW_CAP.toLocaleString()} rows. Narrow the view to get the rest.` : `Exported ${result.rows.toLocaleString()} ${result.rows === 1 ? "row" : "rows"}.` });
     return true;
   } catch (failure) {

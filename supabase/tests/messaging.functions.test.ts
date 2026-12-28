@@ -387,6 +387,25 @@ Deno.test("admin-export: roles are enforced per dataset and every export is audi
   assertEquals(w.tables.audit_log.map((a) => [a.action, a.target_type, a.after.rows]), [["export.run", "payments", 0]]);
 });
 
+Deno.test("admin-export: the business report adds the owner's application details for the asked rows only", async () => {
+  const w = world();
+  const one = "11111111-1111-4111-8111-111111111111", two = "22222222-2222-4222-8222-222222222222", app = "33333333-3333-4333-8333-333333333333";
+  w.tables.businesses = [
+    { id: one, application_id: app, owner_name: "Ann", phone: "0700", email: "shop@x.co", login_email: "ann@x.co", pin: "secret-hash", created_at: "2026-10-01T00:00:00Z" },
+    { id: two, application_id: null, owner_name: "Ben", phone: "0701", created_at: "2026-10-02T00:00:00Z" },
+  ];
+  w.tables.applications = [{ id: app, owner_full_name: "Ann Wanjiru", email: "owner@x.co", phone: "0799", owner_id_number: "12345678", kra_pin: "A1" }];
+  w.role = "reviewer";
+  assertEquals((await adminExport(makeDeps(w))(post({ dataset: "business_report", ids: [one] }, bearer))).status, 403);
+  w.role = "support";
+  assertEquals((await adminExport(makeDeps(w))(post({ dataset: "business_report" }, bearer))).status, 422);
+  const out = await (await adminExport(makeDeps(w))(post({ dataset: "business_report", format: "json", ids: [one, two] }, bearer))).json();
+  const ann = out.rows.find((r: any) => r.id === one), ben = out.rows.find((r: any) => r.id === two);
+  assertEquals([ann.owner_full_name, ann.owner_email, ann.owner_phone, ann.email, ann.login_email], ["Ann Wanjiru", "owner@x.co", "0799", "shop@x.co", "ann@x.co"]);
+  assertEquals(ben.owner_email, null);
+  assert(!JSON.stringify(out.rows).match(/12345678|secret-hash|kra_pin|application_id/), "identity numbers and internal columns stay out");
+});
+
 Deno.test("admin-export: CSV has a header, only allow-listed columns, and neutralises spreadsheet formulas", async () => {
   const w = world();
   w.tables.businesses = [

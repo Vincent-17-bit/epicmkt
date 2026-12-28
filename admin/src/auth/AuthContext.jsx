@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from "@tanstack/react-query";
 import { configError, isLive, supabase } from "../lib/supabaseClient.js";
 
+import { setDownloader } from "../lib/downloadStamp.js";
 import { IDLE_NOTICE, IDLE_NOTICE_KEY, sessionWentStale, writeLastActive } from "./idle.js";
 
 const AuthContext = createContext(null);
@@ -240,6 +241,8 @@ export function AuthProvider({ children }) {
     signIn, signOut, sendRecoveryCode, verifyRecoveryCode, cancelRecovery, finishRecovery,
     sendChangeCode, changePassword, listSessions, signOutOthers, retry,
   ]);
+
+  useEffect(() => setDownloader(value.admin?.displayName || value.admin?.email), [value.admin]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

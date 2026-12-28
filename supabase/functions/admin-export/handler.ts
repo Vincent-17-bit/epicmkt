@@ -17,7 +17,9 @@ const PAGE = 1000; // PostgREST returns at most one page per request
 // whose currency code is written next to it: the column name says the currency (`amount_kes` is KES), and the code goes in the
 // computed column `currency`. Those computed columns are not in the table, so they are never selected.
 type Money = { amount: string; currency: string };
-type Dataset = { table: string; roles: AdminRole[]; dateColumn: string; columns: string[]; timestamps?: string[]; money?: Money[] };
+// `related` adds columns from the row another table points at (`key` is the pointer), written as `<prefix>_<column>`.
+type Related = { key: string; table: string; prefix: string; columns: string[] };
+type Dataset = { table: string; roles: AdminRole[]; dateColumn: string; columns: string[]; timestamps?: string[]; money?: Money[]; related?: Related; idsOnly?: boolean };
 
 /** The zone date ranges and timestamps are drawn in when the caller names none. */
 export const DEFAULT_EXPORT_ZONE = "UTC";
@@ -33,6 +35,14 @@ export const DATASETS: Record<string, Dataset> = {
     timestamps: ["paid_until", "created_at"],
     columns: ["id", "seller_id", "slug", "name", "category_id", "plan_key", "status", "verification_level", "featured", "paid_until", "phone", "email", "county", "town", "created_at"],
   },
+  // The full owner-and-business record behind the admin's "Download report". Only for the rows asked for, never the whole table.
+  // Identity numbers, tax numbers and documents stay out.
+  business_report: {
+    table: "businesses", roles: ["owner", "support"], dateColumn: "created_at", idsOnly: true,
+    timestamps: ["deleted_at"],
+    columns: ["id", "owner_name", "phone", "whatsapp", "email", "login_email", "county", "town", "address", "status_reason", "monthly_price", "deleted_at", "created_at"],
+    related: { key: "application_id", table: "applications", prefix: "owner", columns: ["owner_full_name", "phone", "alt_phone", "email", "reg_number", "website"] },
+  },
   messages: {
     table: "messages", roles: ["owner", "support"], dateColumn: "created_at", timestamps: ["scheduled_at", "sent_at", "created_at"], money: [{ amount: "cost_kes", currency: "cost_currency" }],
     columns: ["id", "business_id", "application_id", "channel", "kind", "template_key", "subject", "status", "attempts", "transactional", "provider_id", "error", "cost_kes", "cost_currency", "scheduled_at", "sent_at", "created_at"],
@@ -46,7 +56,7 @@ export const DATASETS: Record<string, Dataset> = {
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "bad_date");
 
 const Body = z.object({
-  dataset: z.enum(["payments", "businesses", "messages", "audit"]),
+  dataset: z.enum(["payments", "businesses", "business_report", "messages", "audit"]),
   format: z.enum(["csv", "json"]).default("csv"),
   from: day.optional(), // inclusive calendar day in `timeZone`
   to: day.optional(),   // inclusive
@@ -87,6 +97,8 @@ export const adminExport = (d: OutboundDeps) => wrap(async (req) => {
   const b = parsed.data;
   const ds = DATASETS[b.dataset];
 
+  if (ds.idsOnly && !b.ids) return json({ error: "bad_request", issues: ["ids_required"] }, 422);
+
   const actor = await requireRole(req, d.db, ds.roles);
   if (isResponse(actor)) return actor;
   const limited = await limitAdmin(d, actor, "export");
@@ -97,7 +109,7 @@ export const adminExport = (d: OutboundDeps) => wrap(async (req) => {
   // The day AFTER `to` begins, exclusive: right on a 23 or 25 hour day too, unlike adding 24 hours.
   const lt = b.to ? startOfDayUtcIso(addDays(b.to, 1), zone) : null;
   const computed = new Set((ds.money ?? []).map((m) => m.currency));
-  const select = ds.columns.filter((c) => !computed.has(c)).join(",");
+  const select = [...ds.columns.filter((c) => !computed.has(c)), ...(ds.related ? [ds.related.key] : [])].join(",");
 
   const rows: Record<string, unknown>[] = [];
   if (b.ids) {
@@ -122,7 +134,30 @@ export const adminExport = (d: OutboundDeps) => wrap(async (req) => {
   }
   const truncated = rows.length > MAX_ROWS;
   if (truncated) rows.length = MAX_ROWS;
-  const out = rows.map((r) => shapeRow(ds, r, zone));
+  let columns = ds.columns;
+  let full = rows;
+  if (ds.related) {
+    const { key, table, prefix, columns: extra } = ds.related;
+    const name = (c: string) => (c.startsWith(`${prefix}_`) ? c : `${prefix}_${c}`);
+    const wanted = [...new Set(rows.map((r) => r[key]).filter(Boolean))] as string[];
+    const found = new Map<unknown, Record<string, unknown>>();
+    for (let i = 0; i < wanted.length; i += 100) {
+      const { data, error } = await d.db.from(table).select(["id", ...extra].join(",")).in("id", wanted.slice(i, i + 100));
+      if (error) return json({ error: "server_error" }, 500);
+      for (const r of (data ?? []) as Record<string, unknown>[]) found.set(r.id, r);
+    }
+    full = rows.map((r) => {
+      const other = found.get(r[key]);
+      return { ...r, ...Object.fromEntries(extra.map((c) => [name(c), other?.[c] ?? null])) };
+    });
+    // owner_full_name and the business's own owner_name keep their own columns.
+    columns = [...ds.columns, ...extra.map(name)];
+  }
+  // Only the listed columns leave, in CSV and JSON alike.
+  const out = full.map((r) => {
+    const shaped = shapeRow(ds, r, zone);
+    return Object.fromEntries(columns.map((c) => [c, shaped[c] ?? null]));
+  });
 
   await writeAudit(d.db, {
     actor: { id: actor.userId, email: actor.email },
@@ -136,7 +171,7 @@ export const adminExport = (d: OutboundDeps) => wrap(async (req) => {
 
   // The date in the file name is the date in the caller's zone, the same zone the range and the timestamps use.
   const stamp = zonedDay(d.now(), zone).replace(/-/g, "");
-  return new Response(toCsv(ds.columns, out), {
+  return new Response(toCsv(columns, out), {
     status: 200,
     headers: {
       ...corsHeaders(),

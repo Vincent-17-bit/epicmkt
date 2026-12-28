@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { downloadCsv } from "../../components/DataTable/csv.js";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { demandCsv, filterLabel } from "@epicmkt/shared";
@@ -18,12 +19,7 @@ export default function DemandPage() {
   const names = useMemo(() => Object.fromEntries((cats.data ?? []).map((c) => [c.id, c.name])), [cats.data]);
   const rows = q.data?.rows ?? [];
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([demandCsv(rows, { period, names })], { type: "text/csv" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `unmet-demand-${period}d.csv` });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = () => downloadCsv(`unmet-demand-${period}d.csv`, demandCsv(rows, { period, names }).replace(/^\uFEFF/, ""));
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
