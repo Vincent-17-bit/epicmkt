@@ -57,13 +57,14 @@ export default function ReportDialog({ filters, filterCount, onClose }) {
   return (
     <Modal title="Download report" onClose={busy ? () => {} : onClose}>
       <form className="modal__form" onSubmit={download}>
-        <p className="modal__summary">Owner and business details, numbered, with your name and the time. The file holds phone numbers and emails, so keep it private.</p>
+        <p className="modal__summary">Owner and business details. Keep the file private: it has phone numbers and emails.</p>
         <label className="field">
           Which businesses
           <select value={group} onChange={(event) => { setGroup(event.target.value); setError(""); }}>
             {REPORT_GROUPS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
+        {groupById(group).hint ? <p className="muted">{groupById(group).hint}</p> : null}
         <label className="field">
           File type
           <select value={format} onChange={(event) => setFormat(event.target.value)}>
@@ -74,10 +75,10 @@ export default function ReportDialog({ filters, filterCount, onClose }) {
         {filterCount ? (
           <label className="report-check">
             <input type="checkbox" checked={useFilters} onChange={(event) => setUseFilters(event.target.checked)} />
-            Also apply the {filterCount} {filterCount === 1 ? "filter" : "filters"} set on this screen
+            Also apply the {filterCount} screen {filterCount === 1 ? "filter" : "filters"}
           </label>
         ) : (
-          <p className="muted">To narrow by category, county, plan or date, set Filters on the screen first.</p>
+          <p className="muted">To narrow further, set Filters first.</p>
         )}
         {error ? <p className="modal__error" role="alert">{error}</p> : null}
         <div className="modal__footer">
