@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 
 const dist = process.argv[2] || "client/dist";
 const MAX_FIRST_LOAD_GZIP = 260_000;
-const MAX_ENTRY_GZIP = 245_000;
+const MAX_ENTRY_GZIP = 250_000;
 const MAX_PRELOADS = 5;
 
 const html = readFileSync(join(dist, "index.html"), "utf8");

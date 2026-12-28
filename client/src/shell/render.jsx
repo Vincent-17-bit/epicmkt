@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom/server";
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom";
 import { ErrorBoundary } from "@epicmkt/ui";
 import CountdownProvider from "../components/flash/CountdownProvider.jsx";
 import { routeObjects } from "../routeObjects.jsx";
