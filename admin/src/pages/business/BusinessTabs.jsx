@@ -8,7 +8,6 @@ import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
 import { auditLabel, friendlyError } from "../../lib/businessDetail.js";
 import { daysLeft, formatBusinessDate, formatDate, formatDateTime, timeAgo } from "../../lib/time.js";
-import HealthPanel from "./HealthPanel.jsx";
 import { formatKes } from "@epicmkt/shared";
 import { itemMoney } from "../../lib/shopMoney.js";
 import { useShopCurrencies } from "../../lib/useShopCurrencies.js";
@@ -66,7 +65,6 @@ export function OverviewTab({ detail }) {
 
   return (
     <div className="biz-overview">
-      <HealthPanel businessId={b.id} />
       <ul className="biz-stats" aria-label="Summary">
         <li><strong>{s.items}</strong><span>Items listed</span></li>
         <li><strong>{s.items_hidden}</strong><span>Hidden by admin</span></li>

@@ -651,8 +651,6 @@ export const getBusinessDetail = (id) => detailRpc("admin_business_detail", { p_
 export const getContactHistory = (businessId) => detailRpc("admin_contact_history", { p_business: businessId });
 // Owner only. The removal is written to the audit log with what was removed.
 export const deleteContactHistory = (id) => detailRpc("admin_delete_contact_history", { p_id: id });
-// The live breakdown plus 30 days of daily snapshots (migration 0078_business_health.sql).
-export const getBusinessHealth = (id) => detailRpc("admin_business_health", { p_business: id });
 export async function getLoginDelivery(businessId) {
   const { data } = check(
     await client().from("messages").select("channel,status,error,created_at").eq("business_id", businessId)
@@ -776,11 +774,6 @@ export const saveSettings = async (settings, reason = null) =>
 export const getZoomSettings = async () => check(await client().rpc("zoom_settings")).data;
 export const saveZoomSettings = async (settings, reason = null) =>
   check(await client().rpc("admin_save_zoom_settings", { p_settings: settings, p_reason: reason })).data;
-
-// Business health weights and thresholds (owner only). site_settings 'health_config', migration 0078_business_health.sql.
-export const getHealthConfig = async () => check(await client().rpc("admin_get_health_config")).data;
-export const saveHealthConfig = async (config, reason = null) =>
-  check(await client().rpc("admin_save_health_config", { p_config: config, p_reason: reason })).data;
 
 export const setBusinessGrace = ({ id, days, reason }) =>
   detailRpc("admin_set_business_grace", { p_business: id, p_days: days, p_reason: reason });

@@ -78,5 +78,3 @@
 .biz-title__mark--star { color: var(--warning); }
 .biz-name .dt__stack, .biz-title { min-width: 0; }
 .biz-title .dt__link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The weak-part hint is in the ring's pop-up; in a table cell it was cut off. */
-.dt__scroll .health-hint { display: none; }

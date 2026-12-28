@@ -883,3 +883,8 @@ Entry format:
 
 - Related screens are now views of one menu page (`admin/src/layouts/navConfig.js`). Every URL and permission is unchanged, except `/admin/kits`.
 - Removed: the kits page (export, import, clone a type) and `admin/src/lib/kit.js`. The database function `admin_import_option_value` is left in place, unused by the admin.
+
+## 2026-12-28 Business health score removed from the admin
+
+- Removed: the Health column and filter in Businesses, the Health panel on a business page and the "Business health" section in Settings.
+- The database is unchanged: the daily job still saves scores (`snapshot_business_health`), unused by the admin. Flags, reports and strikes stay.

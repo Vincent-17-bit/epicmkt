@@ -1,12 +1,11 @@
 import { ApiError } from "./errors.js";
-import { fixtureHistory } from "./mockHealth.js";
 import { businessFilterOptions, businessStore, countBusinessTabs, queryBusinesses } from "./mockBusinesses.js";
 import { mockApplicationCounts } from "./mockApplications.js";
 import { normalizeCounts } from "../lib/counts.js";
 
 export { bulkBusinessAction, listAuditEntries, undoBulkBusinessAction } from "./mockBusinessActions.js";
 export { getSettings, saveSettings, setBusinessGrace } from "./mockSettings.js";
-export { getHealthConfig, saveHealthConfig } from "./mockHealth.js";
+
 export { getZoomSettings, saveZoomSettings } from "./mockZoom.js";
 export { getSeasons, saveSeason, seasonsDefault } from "./mockSeasons.js";
 export { endFlashSale, getShopCurrencies, listFlashSales } from "./mockFlash.js";
@@ -393,9 +392,3 @@ export async function deleteBusinessNote(noteId) {
   throw new ApiError("not_found", "not_found");
 }
 
-export async function getBusinessHealth(id) {
-  await new Promise((resolve) => setTimeout(resolve, 120));
-  const row = businessStore.find((b) => b.id === id);
-  if (!row) throw new ApiError("not_found");
-  return { current: row.health, history: row.healthScore === null ? [] : fixtureHistory(id, row.healthScore) };
-}

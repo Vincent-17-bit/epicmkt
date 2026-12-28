@@ -48,7 +48,8 @@ export default function BusinessesPage() {
 
   const applyExtra = (state) => {
     setTab(state?.tab ?? "all");
-    setFilters({ ...emptyFilters, ...(state?.filters ?? {}) });
+    // Only known filters: a view saved earlier may carry one that no longer has a control.
+    setFilters(Object.fromEntries(Object.entries(emptyFilters).map(([key, empty]) => [key, state?.filters?.[key] ?? empty])));
   };
 
   return (
