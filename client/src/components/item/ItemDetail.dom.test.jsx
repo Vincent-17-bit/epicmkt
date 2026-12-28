@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -45,8 +45,6 @@ const file = (name) => join(process.cwd(), "src/components/item/__dom__", `itemD
 const expected = (name) => readFileSync(file(name), "utf8");
 
 describe("ItemDetail markup", () => {
-  beforeEach(() => localStorage.clear());
-
   for (const name of Object.keys(cases)) {
     it(`${name} matches the page it replaced`, async () => {
       const html = (await run(ItemDetail, cases[name])).replace(/></g, ">\n<");

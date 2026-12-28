@@ -267,18 +267,15 @@ export function listMessage({ business, lines }) {
     return `${what} · ${money ?? ask}`;
   };
 
-  const row = (l, n, links) => {
+  const row = (l, n) => {
     let head = `${n}. *${plain(l.name)}*`;
     if (l.optionLabel) head += ` (${plain(l.optionLabel)})`;
     const out = [head, `   ${detail(l)}`];
-    if (links && l.link) out.push(`   ${l.link}`);
+    
     return out;
   };
 
   const ordered = [...products, ...services];
-  // One item: its page goes last, as in the item page's own message, so the picture WhatsApp draws from it sits above a clean message. Several
-  // items: each page goes under its item (WhatsApp draws a picture only for the first link).
-  const single = ordered.length === 1 && Boolean(ordered[0].link);
   const build = (shown, links) => {
     const out = [open];
     let n = 0;
@@ -289,12 +286,14 @@ export function listMessage({ business, lines }) {
         marked = true;
       }
       n += 1;
-      out.push(...row(l, n, links && !single));
+      out.push(...row(l, n));
     }
     if (shown < ordered.length) out.push(`+${ordered.length - shown} more item${ordered.length - shown === 1 ? "" : "s"}`);
     // One item's own line already says what it costs.
     if (ordered.length > 1 && (products.length || lines.some((l) => l.counted)) && Number.isFinite(total) && priced.length) out.push(`Total: ${formatKes(total)}`);
-    if (single && links) out.push(ordered[0].link);
+    // WhatsApp draws a photo for one link only, so one goes: the first item's, at the end.
+    const linked = ordered.find((l) => l.link);
+    if (links && linked) out.push(linked.link);
     return out.join("\n");
   };
   const fits = (text) => encodeURIComponent(text).length <= MESSAGE_LIMIT;

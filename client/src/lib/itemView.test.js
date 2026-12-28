@@ -259,11 +259,10 @@ describe("listMessage", () => {
     expect(text.split(link)).toHaveLength(2);
   });
 
-  it("puts each item's page under it when there are several, so the shop sees which product and option is meant", () => {
+  it("sends one page link, the first item's, at the end: a chat draws one photo", () => {
     const text = listMessage({ business: shop, lines: [line({ link: "https://epicmkt.example/i/a?v=walnut" }), line({ name: "Lamp", optionLabel: "", total: 900, link: "https://epicmkt.example/i/b" })] });
-    expect(rows(text).slice(1, 6)).toEqual(["1. *Wooden coffee table* (Walnut)", "   KES 8,500", "   https://epicmkt.example/i/a?v=walnut", "2. *Lamp*", "   KES 900"]);
-    expect(rows(text)).toContain("   https://epicmkt.example/i/b");
-    expect(rows(text).at(-1)).toBe("Total: KES 9,400");
+    expect(rows(text).at(-1)).toBe("https://epicmkt.example/i/a?v=walnut");
+    expect(text).not.toContain("/i/b");
   });
 
   it("is short: no closing paragraph, no signature, no blank lines", () => {
@@ -333,11 +332,11 @@ describe("listMessage", () => {
     expect(text).toContain("1. *Beef*\n   1.5 kg · KES 1,200");
   });
 
-  it("a long list loses the links first and still names every item", () => {
+  it("a long list keeps the one photo link and still names every item", () => {
     const lines = Array.from({ length: 20 }, (_, i) => line({ name: `Product number ${i + 1}`, optionLabel: "", total: 100, unit: 100, link: `https://epicmkt.example/b/nyumbani/i/${"x".repeat(120)}-${i}` }));
     const text = listMessage({ business: shop, lines });
     expect(encodeURIComponent(text).length).toBeLessThanOrEqual(3000);
-    expect(text).not.toContain("https://");
+    expect(text.match(/https:\/\//g)).toHaveLength(1);
     expect(text).toContain("20. *Product number 20*");
     expect(text).not.toMatch(/more items?/);
   });

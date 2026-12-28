@@ -32,7 +32,7 @@ const mount = (detail) => {
 const order = () => screen.queryByTestId("order-whatsapp");
 const orderText = () => decodeURIComponent(order().getAttribute("href"));
 
-const tail = () => ""; // a message carries no link
+const tail = (v = "") => `\nhttp://localhost:3000/b/shop/i/it${v ? `?v=${v}` : ""}`;
 const wa = "https://wa.me/254712555101?text=";
 
 describe("order now", () => {
@@ -61,7 +61,7 @@ describe("order now", () => {
     mount(beef());
     await screen.findByRole("heading", { name: "Fresh beef" });
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(orderText()).toContain("*Fresh beef*\n0.75 kg · KES 600");
+    expect(orderText()).toContain("*Fresh beef*\n0.75 kg · KES 600\n");
     expect(orderText()).not.toContain("Quantity:");
   });
 
@@ -84,7 +84,7 @@ describe("order now", () => {
     const box = screen.getByRole("spinbutton");
     await userEvent.clear(box);
     await userEvent.type(box, "11");
-    expect(orderText()).toContain("*Photocopy*\nQty 11 · KES 77");
+    expect(orderText()).toContain("*Photocopy*\nQty 11 · KES 77\n");
   });
 
   it("ignores the seller's own greeting: the button always sends the order", async () => {
