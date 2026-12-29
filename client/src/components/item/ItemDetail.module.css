@@ -309,16 +309,95 @@
   color: var(--text-muted);
 }
 
-/* Visit store, Chat and Call: side by side when they fit, else two on a row and the third the full width under them. */
+/* Visit store, Chat and Call share one row, with "More" (share, report) as a square button at its end. */
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-
 .actions > * {
-  flex: 1 1 6rem;
+  flex: 1 1 0;
+}
+
+.actions > .moreWrap {
+  flex: 0 0 auto;
+}
+
+.short {
+  display: none;
+}
+
+.moreWrap {
+  position: relative;
+}
+
+.moreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.moreBtn:focus-visible,
+.menuItem:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 4;
+  display: grid;
+  width: max-content;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(17 17 17 / 0.14);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .moreBtn:hover,
+  .menuItem:hover {
+    background: var(--primary-tint);
+  }
+}
+
+@media (max-width: 30rem) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
 }
 
 .outline,
@@ -371,40 +450,6 @@
   }
 }
 
-
-.secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-1);
-  margin-inline: calc(-1 * var(--space-2));
-}
-
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color var(--dur) ease, transform var(--dur) ease;
-}
-
-.ghost:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) {
-  .ghost:hover {
-    background: var(--link-hover-bg);
-  }
-}
 
 .note {
   color: var(--text-muted);
@@ -819,8 +864,9 @@
   .header { min-height: 48px; }
   .sold { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
   .logo { width: 40px; height: 40px; }
-  .actions > * { flex-basis: 6.5rem; }
-  .outline, .chat, .orderInline { height: 38px; font-size: var(--text-sm); }
+  .outline, .chat { height: 38px; font-size: var(--text-sm); }
+  .moreBtn { width: 38px; height: 38px; }
+  .orderInline { display: none; }
   .iconBtn { width: 38px; height: 38px; font-size: 0.9375rem; }
   .footer { padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--safe-bottom)); }
   .order { font-size: var(--text-sm); padding: 0 var(--space-3); }
@@ -832,41 +878,43 @@
 @media (max-width: 22.5rem) {
   .orderTotal { display: none; }
 }
-@media (max-width: 20rem) {
-  .actions > * { flex-basis: 100%; }
-}
 
 /* The order footer with Save: Save, Chat and Visit are icon buttons, "Order now" takes the rest. When the total is long the three icons share a row under it. */
 .footer[data-order][data-save] {
   grid-template-columns: auto auto auto minmax(0, 1fr);
 }
 
-/* On a phone four buttons in a row squeeze "Order now" down to its label and hide the total. So up to 480 px "Order now" has the row to itself
- * (the total stays readable) and Save, Chat and Store share the row under it. */
+/* On a phone the footer is one row: Save and Chat as square icons, "Order now" with its total taking the rest. Visit Store is in the seller card. */
 @media (max-width: 30rem) {
   .footer[data-order][data-save] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .footer[data-order][data-save] .storeBtn {
+    display: none;
   }
 
   .footer[data-order][data-save] .order {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .footer[data-order][data-save] .iconBtn {
-    flex-direction: row;
-    gap: var(--space-2);
-    width: 100%;
+    width: 38px;
     min-width: 0;
+    padding-inline: 0;
   }
 
   .footer[data-order][data-save] .iconLabel {
-    font-size: var(--text-sm);
+    display: none;
   }
 
-  /* The full-width Order button has room for its total, even on the narrowest phones where the single-row footer has to drop it. */
   .footer[data-order][data-save] .orderTotal {
     display: inline;
+  }
+
+  .footer[data-order][data-save] .orderTotal[data-long] {
+    font-size: var(--text-xs);
   }
 }
 

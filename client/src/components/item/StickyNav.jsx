@@ -23,7 +23,7 @@ export default function StickyNav({ ctx }) {
           <span className={styles.iconLabel} aria-hidden="true">{t("item.chatShort")}</span>
           <span className="sr-only">{t("item.chatSeller")}</span>
         </a>
-        <Link to={`/b/${seller.slug}`} className={styles.iconBtn} data-tip={t("item.visitStore")} onClick={onVisit("footer")}>
+        <Link to={`/b/${seller.slug}`} className={`${styles.iconBtn} ${styles.storeBtn}`} data-tip={t("item.visitStore")} onClick={onVisit("footer")}>
           <FontAwesomeIcon icon={faStore} aria-hidden="true" />
           <span className={styles.iconLabel} aria-hidden="true">{t("item.visitShort")}</span>
           <span className="sr-only">{t("item.visitStore")}</span>

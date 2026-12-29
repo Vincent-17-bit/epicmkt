@@ -147,8 +147,10 @@ describe("item slots", () => {
       expect(screen.getByText("Open")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /Visit Store/ })).toHaveAttribute("href", "/b/fade-kings");
       expect(screen.getByRole("link", { name: /Call/ })).toHaveAttribute("href", expect.stringContaining("tel:"));
-      await userEvent.click(screen.getByRole("button", { name: /Share/ }));
-      await userEvent.click(screen.getByRole("button", { name: /Report/ }));
+      await userEvent.click(screen.getByRole("button", { name: "More" }));
+      await userEvent.click(screen.getByRole("menuitem", { name: /Share/ }));
+      await userEvent.click(screen.getByRole("button", { name: "More" }));
+      await userEvent.click(screen.getByRole("menuitem", { name: /Report/ }));
       expect(ctx.onShare).toHaveBeenCalledTimes(1);
       expect(ctx.onReport).toHaveBeenCalledTimes(1);
     });

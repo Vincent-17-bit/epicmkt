@@ -55,11 +55,13 @@ function Where({ seller, business, distanceKm }) {
       <h3 className={styles.whereTitle}>{t("delivery.whereTitle")}</h3>
       <ShopMap name={seller.name} lat={lat} lng={lng} interactive={false} className={styles.map} />
       <p className="sr-only">{`Map: ${seller.name} is in ${place || "the pinned area"}.`}</p>
-      <p className={styles.place}>
-        <strong>{place || seller.name}</strong>
-        {Number.isFinite(distanceKm) ? ` · ${formatDistance(distanceKm)} ${t("delivery.fromYou")}` : ""}
-      </p>
-      <MapActions lat={lat} lng={lng} directionsHref={directionsHref(seller)} labels={{ directions: t("delivery.directions"), larger: t("delivery.larger") }} />
+      <div className={styles.foot}>
+        <p className={styles.place}>
+          <strong>{place || seller.name}</strong>
+          {Number.isFinite(distanceKm) ? ` · ${formatDistance(distanceKm)} ${t("delivery.fromYou")}` : ""}
+        </p>
+        <MapActions lat={lat} lng={lng} directionsHref={directionsHref(seller)} labels={{ directions: t("delivery.directions"), larger: t("delivery.larger") }} />
+      </div>
     </div>
   );
 }

@@ -263,10 +263,6 @@
   }
 }
 
-.offerBadge {
-  --offer-chip-size: var(--text-xs);
-}
-
 @media (min-width: 64rem) {
   .layout[data-variant="page"] {
     display: grid;

@@ -55,14 +55,14 @@ describe("Save on the item page", () => {
     expect(useToastStore.getState().toasts.at(-1).action.label).toBe("Undo");
   });
 
-  it("the footer's Save comes first, before Chat with seller, and the seller card has one too", async () => {
+  it("the footer's Save comes first, before Chat with seller, and the seller card has none", async () => {
     mount(plain());
     await screen.findByRole("heading", { name: "Lamp" });
     const footer = footerSave().closest("footer");
     const order = within(footer).getAllByRole("button").concat(within(footer).getAllByRole("link"));
     expect(footer.firstElementChild).toBe(footerSave());
     expect(order.length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByTestId("save-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("save-card")).toBeNull();
   });
 
   it("saves the chosen option and its label, the way ?v= names it", async () => {

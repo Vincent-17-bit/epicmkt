@@ -1,14 +1,53 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faCommentDots, faFlag, faPhone, faShareNodes, faStore } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faCommentDots, faEllipsis, faFlag, faPhone, faShareNodes, faStore } from "@fortawesome/free-solid-svg-icons";
 import { formatDistance, telLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { external } from "./links.js";
-import { CardSave } from "./SaveItem.jsx";
 import styles from "./ItemDetail.module.css";
 
-// The "Sold by" card: who sells it, whether they are open, and the visit / chat / call / share / report actions.
+function More({ onShare, onReport }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const pick = (fn) => (e) => {
+    setOpen(false);
+    fn(e);
+  };
+  return (
+    <div className={styles.moreWrap} ref={box}>
+      <button type="button" className={styles.moreBtn} aria-haspopup="menu" aria-expanded={open} aria-label={t("item.more")} onClick={() => setOpen((o) => !o)}>
+        <FontAwesomeIcon icon={faEllipsis} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className={styles.menu} role="menu">
+          <button type="button" role="menuitem" className={styles.menuItem} onClick={pick(onShare)}>
+            <FontAwesomeIcon icon={faShareNodes} aria-hidden="true" />
+            <span>{t("item.share")}</span>
+          </button>
+          <button type="button" role="menuitem" className={styles.menuItem} onClick={pick(onReport)}>
+            <FontAwesomeIcon icon={faFlag} aria-hidden="true" />
+            <span>{t("item.reportPrice")}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The "Sold by" card: who sells it, whether they are open, and the visit / chat / call actions, with share and report under "More".
 export default function SoldFrom({ ctx }) {
   const { seller, sellerCount, distanceKm, chatHref, onVisit, onChat, onCall, onShare, onReport } = ctx;
   if (!seller) return null;
@@ -41,11 +80,13 @@ export default function SoldFrom({ ctx }) {
       <div className={styles.actions}>
         <Link to={`/b/${seller.slug}`} className={styles.outline} onClick={onVisit("card")}>
           <FontAwesomeIcon icon={faStore} className={styles.icon} aria-hidden="true" />
-          <span>{t("item.visitStore")}</span>
+          <span className={styles.long}>{t("item.visitStore")}</span>
+          <span className={styles.short} aria-hidden="true">{t("item.visitShort")}</span>
         </Link>
         <a href={chatHref} {...external} className={styles.outline} onClick={onChat("card")}>
           <FontAwesomeIcon icon={faCommentDots} className={styles.icon} aria-hidden="true" />
-          <span>{t("item.chatSeller")}</span>
+          <span className={styles.long}>{t("item.chatSeller")}</span>
+          <span className={styles.short} aria-hidden="true">{t("item.chatShort")}</span>
         </a>
         {/* Calling is a main way to reach the shop (it is a big button on the store page too), so it sits with Visit and Chat. */}
         {seller.phone && (
@@ -54,18 +95,7 @@ export default function SoldFrom({ ctx }) {
             <span>{t("item.call")}</span>
           </a>
         )}
-      </div>
-
-      <div className={styles.secondary}>
-        <CardSave ctx={ctx} className={styles.ghost} />
-        <button type="button" className={styles.ghost} onClick={onShare}>
-          <FontAwesomeIcon icon={faShareNodes} aria-hidden="true" />
-          <span>{t("item.share")}</span>
-        </button>
-        <button type="button" className={styles.ghost} onClick={onReport}>
-          <FontAwesomeIcon icon={faFlag} aria-hidden="true" />
-          <span>{t("item.reportPrice")}</span>
-        </button>
+        <More onShare={onShare} onReport={onReport} />
       </div>
 
       <p className={styles.note}>{t("item.disclaimer")}</p>

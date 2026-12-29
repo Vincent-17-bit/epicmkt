@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { formatKes, offerLabel } from "@epicmkt/shared";
-import OfferChip from "../components/OfferChip.jsx";
+import { formatKes } from "@epicmkt/shared";
 import StockTag from "../components/StockTag.jsx";
 import ItemDetails from "./ItemDetails.jsx";
 import ItemGallery from "./ItemGallery.jsx";
@@ -75,16 +74,9 @@ export default function ItemView({
 
             {offers}
 
-            {(item.section || item.offers.length > 0) && (
+            {item.section && (
               <div className={styles.badges}>
-                {item.section && <span className={styles.tag}>{item.section}</span>}
-                {item.offers.length > 0 && (
-                  <OfferChip
-                    offer={{ label: offerLabel(item.offers[0].offer), extra: item.offers.length - 1 }}
-                    className={styles.offerBadge}
-                    labels={{ offer: t("offer.chip"), more: t("offer.more") }}
-                  />
-                )}
+                <span className={styles.tag}>{item.section}</span>
               </div>
             )}
           </div>
