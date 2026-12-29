@@ -20,7 +20,7 @@ export const navSections = [
     pages: [
       page(faFileSignature, "Applications", [view("Applications", "/admin/applications", "applications.view", "applications waiting for a decision")]),
       page(faStore, "Businesses", [
-        view("Directory", "/admin/businesses", "businesses.view", "sellers expiring within 7 days or in grace"),
+        view("List", "/admin/businesses", "businesses.view", "sellers expiring within 7 days or in grace"),
         view("Renewals", "/admin/expiry-radar", "expiry.view"),
         view("Official stores", "/admin/official-stores", "producttypes.view"),
       ]),
@@ -35,7 +35,7 @@ export const navSections = [
     icon: faCreditCard,
     pages: [
       page(faCreditCard, "Payments", [
-        view("Payments", "/admin/payments", "payments.view", "payments to confirm"),
+        view("Transactions", "/admin/payments", "payments.view", "payments to confirm"),
         view("Plans", "/admin/plans", "plans.view"),
       ]),
     ],

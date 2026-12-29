@@ -7,12 +7,12 @@ import { downloadCsv, saveFile, toCsv } from "../../components/DataTable/csv.js"
 import { useToast } from "../../components/Toast.jsx";
 import { REPORT_COLUMNS, REPORT_GROUPS, groupById, reportFileName, reportRows } from "../../lib/businessReport.js";
 import { downloadStamp, stampedName } from "../../lib/downloadStamp.js";
-import { exportErrorText } from "../../lib/serverExport.js";
+import { exportErrorText, exportThroughServer } from "../../lib/serverExport.js";
 
 /** Choose which businesses and which file, then download every owner and business detail for them. */
-export default function ReportDialog({ filters, filterCount, onClose }) {
+export default function ReportDialog({ fetchShown, filters, filterCount, onClose }) {
   const toast = useToast();
-  const [group, setGroup] = useState("all");
+  const [group, setGroup] = useState("shown");
   const [format, setFormat] = useState("xlsx");
   const [useFilters, setUseFilters] = useState(filterCount > 0);
   const [busy, setBusy] = useState(false);
@@ -25,12 +25,16 @@ export default function ReportDialog({ filters, filterCount, onClose }) {
     try {
       const extra = { filters: useFilters ? filters : {} };
       // "All" in the table leaves the recycle bin out, so it is fetched on its own.
-      const [current, deleted] = await Promise.all([
-        api.listAllBusinesses({ extra: { ...extra, tab: "all" } }),
-        api.listAllBusinesses({ extra: { ...extra, tab: "deleted" } }),
-      ]);
+      const [current, deleted] =
+        group === "shown"
+          ? [await fetchShown(), []]
+          : await Promise.all([api.listAllBusinesses({ extra: { ...extra, tab: "all" } }), api.listAllBusinesses({ extra: { ...extra, tab: "deleted" } })]);
       const chosen = [...new Map([...current, ...deleted].map((row) => [row.id, row])).values()].filter(groupById(group).match);
       if (!chosen.length) return setError("No business matches this choice, so there is nothing to download.");
+      if (format === "short") {
+        const sent = await exportThroughServer({ dataset: "businesses", ids: chosen.map((row) => row.id), toast });
+        return sent ? onClose() : undefined;
+      }
       const details = await api.getBusinessReportDetails({ ids: chosen.map((row) => row.id), timeZone: getUserTimeZone() });
       const rows = reportRows(chosen, details);
       const name = reportFileName(group);
@@ -55,29 +59,31 @@ export default function ReportDialog({ filters, filterCount, onClose }) {
   };
 
   return (
-    <Modal title="Download report" onClose={busy ? () => {} : onClose}>
+    <Modal title="Download" onClose={busy ? () => {} : onClose}>
       <form className="modal__form" onSubmit={download}>
-        <p className="modal__summary">Owner and business details, numbered, with your name and the time. The file holds phone numbers and emails, so keep it private.</p>
+        <p className="modal__summary">Owner and business details. Keep the file private: it has phone numbers and emails.</p>
         <label className="field">
           Which businesses
           <select value={group} onChange={(event) => { setGroup(event.target.value); setError(""); }}>
             {REPORT_GROUPS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
+        {groupById(group).hint ? <p className="muted">{groupById(group).hint}</p> : null}
         <label className="field">
           File type
           <select value={format} onChange={(event) => setFormat(event.target.value)}>
             <option value="xlsx">Excel, with logo and design</option>
-            <option value="csv">CSV, plain data</option>
+            <option value="csv">CSV, full details</option>
+            <option value="short">CSV, short list</option>
           </select>
         </label>
-        {filterCount ? (
+        {group === "shown" ? null : filterCount ? (
           <label className="report-check">
             <input type="checkbox" checked={useFilters} onChange={(event) => setUseFilters(event.target.checked)} />
-            Also apply the {filterCount} {filterCount === 1 ? "filter" : "filters"} set on this screen
+            Also apply the {filterCount} screen {filterCount === 1 ? "filter" : "filters"}
           </label>
         ) : (
-          <p className="muted">To narrow by category, county, plan or date, set Filters on the screen first.</p>
+          <p className="muted">To narrow further, set Filters first.</p>
         )}
         {error ? <p className="modal__error" role="alert">{error}</p> : null}
         <div className="modal__footer">

@@ -54,7 +54,7 @@ export default function LogTab() {
   const by = summary?.by_status ?? {};
   return (
     <div>
-      <MessagingModeBanner always />
+      <MessagingModeBanner showLive />
       <PendingBroadcasts />
       {summary && (
         <p className="log-summary">

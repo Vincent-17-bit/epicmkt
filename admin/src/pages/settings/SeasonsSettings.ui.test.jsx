@@ -41,7 +41,7 @@ describe("Seasons settings", () => {
   it("will not save when the last day is before the first", async () => {
     wrap();
     const form = await screen.findByRole("form", { name: "Christmas & New Year" });
-    fireEvent.change(within(form).getByLabelText("Last day"), { target: { value: "2026-11-01" } });
+    fireEvent.change(within(form).getByLabelText(/^Last day/), { target: { value: "2026-11-01" } });
     expect(within(form).getByRole("button", { name: "Save" })).toBeDisabled();
     expect(within(form).getByText("The last day must be on or after the first day.")).toBeInTheDocument();
   });

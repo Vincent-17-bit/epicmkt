@@ -1,6 +1,6 @@
 import { useFocusTrap } from "../hooks/useFocusTrap.js";
 import { LogoMark } from "@epicmkt/ui";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAnglesLeft, faAnglesRight, faEllipsis, faRightFromBracket, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -17,6 +17,7 @@ import SystemStatusCard from "../components/SystemStatusCard.jsx";
 import GlobalSearch from "../components/GlobalSearch.jsx";
 import { usePermissions } from "../hooks/usePermissions.js";
 import useSidebar from "../hooks/useSidebar.js";
+import useFieldMessages from "../hooks/useFieldMessages.js";
 import useTableLabels from "../hooks/useTableLabels.js";
 import NotificationBell from "../components/NotificationBell.jsx";
 import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
@@ -41,7 +42,8 @@ export default function AdminLayout() {
   // The More sheet is a dialog: focus moves into it, Tab stays in it, Escape closes it and focus returns to the button.
   useFocusTrap(moreRef, moreOpen, { onEscape: () => setMoreOpen(false), returnTo: moreButtonRef });
   const { collapsed, toggle: toggleSidebar } = useSidebar();
-  const [tip, setTip] = useState(null);
+  const navigate = useNavigate();
+  useFieldMessages();
   const contentRef = useRef(null);
   const mainRef = useRef(null);
   // Switching currency redraws the page, which clears anything typed and not saved. Remember that something was typed on this page.
@@ -66,7 +68,6 @@ export default function AdminLayout() {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [pathname]);
   useEffect(() => setMoreOpen(false), [pathname]);
-  useEffect(() => setTip(null), [pathname, collapsed]);
   useEffect(() => {
     document.title = `${pageTitle} · EpicMKT Admin`;
   }, [pageTitle]);
@@ -76,13 +77,6 @@ export default function AdminLayout() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [moreOpen]);
-  useEffect(() => {
-    if (!tip) return undefined;
-    const onKey = (event) => event.key === "Escape" && setTip(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [tip]);
-
   // Only what the role can open, with the badge counts of each page's views added up.
   const sum = (items) => items.reduce((total, item) => total + (badges[item.to] || 0), 0);
   const hints = (items) => items.filter((item) => badges[item.to]).map((item) => item.hint).filter(Boolean).join(", ");
@@ -102,33 +96,6 @@ export default function AdminLayout() {
   const moreSections = sections.filter((section) => !tabSections.includes(section.label));
   const moreActive = moreSections.some((section) => section.active);
   const moreBadge = moreSections.reduce((sum, section) => sum + section.count, 0);
-
-  // The collapsed rail shows a name tooltip on mouse hover and on keyboard focus only. A tap just navigates, so
-  // nothing here depends on hover. Labels stay in the page for screen readers either way.
-  const showTip = (event, label) => {
-    if (!collapsed) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    setTip({ label, top: box.top + box.height / 2, left: box.right });
-  };
-  const showTipOnMouse = (event, label) => {
-    if (event.pointerType === "mouse") showTip(event, label);
-  };
-  const showTipOnKeyboardFocus = (event, label) => {
-    let keyboard = false;
-    try {
-      keyboard = event.currentTarget.matches(":focus-visible");
-    } catch {
-      keyboard = false;
-    }
-    if (keyboard) showTip(event, label);
-  };
-  const hideTip = () => setTip(null);
-  const tipHandlers = (label) => ({
-    onPointerEnter: (event) => showTipOnMouse(event, label),
-    onPointerLeave: hideTip,
-    onFocus: (event) => showTipOnKeyboardFocus(event, label),
-    onBlur: hideTip,
-  });
 
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
@@ -175,7 +142,6 @@ export default function AdminLayout() {
                       to={section.to}
                       className={`admin-nav-item ${section.active ? "is-active" : ""}`}
                       aria-current={section.active ? (section.pages.length > 1 ? "true" : "page") : undefined}
-                      {...tipHandlers(section.label)}
                     >
                       <span className="admin-nav-item__icon"><FontAwesomeIcon icon={section.icon} fixedWidth /></span>
                       <span className="admin-nav-item__label">{section.label}</span>
@@ -198,7 +164,6 @@ export default function AdminLayout() {
                 aria-expanded={!collapsed}
                 aria-controls="admin-sidebar"
                 onClick={toggleSidebar}
-                {...tipHandlers(toggleLabel)}
               >
                 <span className="admin-nav-item__icon"><FontAwesomeIcon icon={collapsed ? faAnglesRight : faAnglesLeft} fixedWidth /></span>
                 <span className="admin-sidebar-toggle__label">{toggleLabel}</span>
@@ -207,8 +172,6 @@ export default function AdminLayout() {
             </div>
           </aside>
         </div>
-
-      {tip ? <div className="admin-tooltip" role="presentation" style={{ "--tip-top": `${tip.top}px`, "--tip-left": `${tip.left}px` }}>{tip.label}</div> : null}
 
         <div className="admin-main" ref={mainRef}>
           <div className="admin-pagehead">
@@ -229,6 +192,19 @@ export default function AdminLayout() {
               ) : null}
               <h1 className="admin-page-title">{pageTitle}</h1>
             </div>
+            {current && (current.pages.length > 1 || currentPage.views.length > 1) ? (
+              <select className="admin-switcher" aria-label="Go to" value={current.pages.flatMap((page) => page.views).find((item) => item.to === pathname)?.to ?? ""} onChange={(event) => navigate(event.target.value)}>
+                <option value="" disabled>Go to…</option>
+                {current.pages.map((page) => (
+                  <optgroup key={page.label} label={page.label}>
+                    {page.views.map((item) => (
+                      <option key={item.to} value={item.to}>{badges[item.to] ? `${item.label} (${badgeText(badges[item.to])})` : item.label}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            ) : null}
+            <MessagingModeBanner />
           </div>
 
           {current && current.pages.length > 1 ? (
@@ -261,7 +237,6 @@ export default function AdminLayout() {
 
           <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>
             <ConvertedNote />
-            <MessagingModeBanner />
             <Fragment key={view}><PageBoundary key={pathname}><Suspense fallback={<p className="muted page-loading" role="status">Loading…</p>}><Outlet /></Suspense></PageBoundary></Fragment>
           </main>
         </div>

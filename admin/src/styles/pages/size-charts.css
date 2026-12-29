@@ -1,7 +1,7 @@
 /* styles/pages/size-charts.css: the Size charts page (Sizes 1.9). Colours come from theme.css tokens only. */
 .sc-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-block: var(--space-3); }
 .sc-toolbar .field { flex: 1 1 14rem; }
-.sc-list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); list-style: none; margin: 0; padding: 0; }
+.sc-list { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); list-style: none; margin: 0; padding: 0; }
 .sc-item { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-4); display: grid; gap: var(--space-2); align-content: start; }
 .sc-item__name { font-weight: var(--fw-semibold); margin: 0; }
 .sc-item__meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); color: var(--text-muted); font-size: var(--fs-sm); }
@@ -23,7 +23,7 @@
 }
 .sc-card { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-4); display: grid; gap: var(--space-3); min-width: 0; margin: 0; }
 .sc-card legend { padding-inline: var(--space-2); }
-.sc-row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.sc-row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .sc-check { display: flex; gap: var(--space-2); align-items: center; min-block-size: 2.75rem; }
 .sc-error { color: var(--danger); font-size: var(--fs-xs); display: block; }
 .sc-error::before { content: "\26A0\00a0"; }

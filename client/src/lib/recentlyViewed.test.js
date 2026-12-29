@@ -11,10 +11,10 @@ describe("recently viewed", () => {
     expect(getViewed()).toEqual(["a", "b"]);
   });
 
-  it("keeps at most 12", () => {
-    for (let i = 0; i < 30; i++) addViewed(`i${i}`);
-    expect(getViewed()).toHaveLength(12);
-    expect(getViewed()[0]).toBe("i29");
+  it("keeps at most 24", () => {
+    for (let i = 0; i < 40; i++) addViewed(`i${i}`);
+    expect(getViewed()).toHaveLength(24);
+    expect(getViewed()[0]).toBe("i39");
   });
 
   it("ignores bad stored data and bad ids", () => {

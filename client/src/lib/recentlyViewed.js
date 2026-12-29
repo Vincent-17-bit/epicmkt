@@ -1,5 +1,5 @@
 const KEY = "epicmkt.recent.v1";
-const MAX = 12;
+const MAX = 24;
 const listeners = new Set();
 
 export function getViewed() {

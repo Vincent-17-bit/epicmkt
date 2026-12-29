@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import DateInput from "../components/DateInput.jsx";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/index.js";
@@ -41,8 +42,8 @@ export default function AuditPage() {
             </select>
           </label>
           <label className="field">Who<input value={filters.actor} placeholder="Email" onChange={(e) => set({ actor: e.target.value })} /></label>
-          <label className="field">From<input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-          <label className="field">To<input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+          <label className="field">From<DateInput value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
+          <label className="field">To<DateInput value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
           {dirty && <Button size="sm" onClick={() => set(blank)}>Clear filters</Button>}
         </div>
 

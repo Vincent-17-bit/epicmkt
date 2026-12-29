@@ -4,8 +4,9 @@ import { STATE_META } from "../components/StatusChip.jsx";
 import { deriveState, isVisibleToCustomers } from "./status.js";
 
 export const REPORT_GROUPS = [
-  { id: "all", label: "All businesses, including deleted", title: "All businesses", match: () => true },
-  { id: "active", label: "Active (customers can see them)", title: "Active businesses", match: (r) => isVisibleToCustomers(r) },
+  { id: "shown", label: "What the table shows now", title: "Businesses on screen", hint: "The tab, search and filters you have set.", match: () => true },
+  { id: "all", label: "All (including deleted)", title: "All businesses", match: () => true },
+  { id: "active", label: "Active (customers see them)", title: "Active businesses", match: (r) => isVisibleToCustomers(r) },
   ...["live", "expiring", "grace", "expired", "paused", "suspended", "unlisted", "deleted"].map((state) => ({
     id: state,
     label: STATE_META[state].label,
@@ -16,14 +17,15 @@ export const REPORT_GROUPS = [
   { id: "flagged", label: "With open flags", title: "Businesses with open flags", match: (r) => r.openFlags > 0 },
   {
     id: "warning",
-    label: "Under warning (a strike or open flag, still open for business)",
+    label: "Under warning",
+    hint: "A strike or an open flag, and not suspended or deleted.",
     title: "Businesses under warning",
     match: (r) => (r.strikes > 0 || r.openFlags > 0) && !["suspended", "deleted"].includes(deriveState(r)),
   },
   { id: "unpaid", label: "With an unconfirmed payment", title: "Businesses with an unconfirmed payment", match: (r) => Boolean(r.unconfirmedPayment) },
 ];
 
-export const groupById = (id) => REPORT_GROUPS.find((group) => group.id === id) ?? REPORT_GROUPS[0];
+export const groupById = (id) => REPORT_GROUPS.find((group) => group.id === id) ?? REPORT_GROUPS[1];
 
 const yesNo = (value) => (value ? "Yes" : "No");
 const day = (value) => (value ? String(value).slice(0, 10) : "");

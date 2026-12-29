@@ -82,7 +82,7 @@ export default function TrendingPage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Trending</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Trending</h2></div>
       <p className="muted">
         What shoppers search for, whatever it is: a store, a product, a flash sale or a category, ranked together. Counted as different people.
         Rebuilt every hour. Only words a shopper can actually reach right now are shown.

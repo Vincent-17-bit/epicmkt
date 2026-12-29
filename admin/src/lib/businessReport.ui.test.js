@@ -14,6 +14,7 @@ const ids = (group) => rows.filter(groupById(group).match).map((r) => r.id);
 
 describe("business report", () => {
   it("picks the businesses each choice names", () => {
+    expect(ids("shown")).toEqual(["1", "2", "3", "4"]);
     expect(ids("all")).toEqual(["1", "2", "3", "4"]);
     expect(ids("active")).toEqual(["1", "2"]);
     expect(ids("deleted")).toEqual(["4"]);

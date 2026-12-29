@@ -1,7 +1,7 @@
 /* styles/pages/settings.css */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13.75rem, 100%), 1fr));
   gap: var(--space-3);
 }
 

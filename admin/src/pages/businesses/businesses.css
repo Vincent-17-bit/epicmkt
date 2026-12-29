@@ -29,6 +29,48 @@
   grid-column: 1 / -1;
 }
 
+/* Phones: two filters to a row, so the panel stays short and pairs (county and town, from and to) sit side by side. */
+@media (max-width: 47.99rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .filters .field,
+  .filters select,
+  .filters input:not([type="checkbox"]) {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .filters__check {
+    grid-column: 1 / -1;
+  }
+
+  .filters__actions .admin-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 30rem) and (max-width: 47.99rem) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Narrowest phones: less padding, so "All categories" and a full date still fit in half the width. */
+@media (max-width: 22rem) {
+  .filters {
+    padding: var(--space-2);
+  }
+
+  .filters select,
+  .filters input:not([type="checkbox"]) {
+    padding-inline: var(--space-1);
+  }
+}
+
 .field--group {
   margin: 0;
   padding: 0;

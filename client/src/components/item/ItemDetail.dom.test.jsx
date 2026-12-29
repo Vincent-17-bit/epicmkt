@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter } from "react-router-dom";
@@ -23,24 +23,19 @@ const cases = {
   offers: { ...base, pricing: pricing(300, 240), offers: [view("a"), view("b"), view("c")], availability: "by_appointment" },
   bare: { id: "x", name: "Bare", images: [], offers: [], flash: null, specs: [], availability: "available", pricing: null, business: base.business }
 };
-const norm = (html) => html.replace(/ data-discover="true"/g, "").replace(/svg-inline--fa-title-[A-Za-z0-9]+/g, "fa-title").replace(/_([A-Za-z0-9]+)_[A-Za-z0-9]{5,8}\b/g, "$1").replace(/\bid="[^"]*:r[0-9a-z]+:[^"]*"/g, 'id="X"').replace(/:r[0-9a-z]+:/g, ":rX:").replace(/(aria-controls|aria-labelledby|id)="[^"]*-(head|body|title)"/g, '$1="X-$2"').replace(/class="layout layout" data-variant="(page|sheet)"/g, 'class="layout"');
-const mocks = vi.hoisted(() => ({ getDetail: vi.fn(), getStoreSelective: vi.fn(), getRelated: vi.fn(), getSimilar: vi.fn() }));
+const norm = (html) => html.replace(/svg-inline--fa-title-[A-Za-z0-9]+/g, "fa-title").replace(/_([A-Za-z0-9]+)_[A-Za-z0-9]{5,8}\b/g, "$1").replace(/\bid="[^"]*:r[0-9a-z]+:[^"]*"/g, 'id="X"').replace(/:r[0-9a-z]+:/g, ":rX:").replace(/(aria-controls|aria-labelledby|id)="[^"]*-(head|body|title)"/g, '$1="X-$2"').replace(/class="layout layout" data-variant="(page|sheet)"/g, 'class="layout"');
+const mocks = vi.hoisted(() => ({ getDetail: vi.fn(), getStoreSelective: vi.fn() }));
 vi.mock("../../api/index.js", () => ({ logContactEvent: vi.fn(), logEvent: vi.fn(), items: mocks }));
 
 const run = async (Component, data) => {
   mocks.getDetail.mockResolvedValue(data);
   mocks.getStoreSelective.mockResolvedValue([]);
-  // Never answers, so the recommendation rows are always still loading when the copy is taken, on a slow machine or a fast one.
-  mocks.getRelated.mockReturnValue(new Promise(() => {}));
-  mocks.getSimilar.mockReturnValue(new Promise(() => {}));
   const { container, unmount } = render(
     <MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <Component business={{ id: "b_001", slug: "fade-kings", name: "Fade Kings" }} itemId={data.id} onClose={() => {}} onSelect={() => {}} onReport={() => {}} layout="page" />
     </QueryClientProvider></MemoryRouter>
   );
   await screen.findByRole("heading", { name: data.name });
-  // "Similar products" replaces its marker one step after the page appears: wait for it, or the copy depends on timing.
-  await waitFor(() => expect(container.querySelector("#item-similar")).not.toBeNull());
   const html = norm(container.innerHTML);
   unmount();
   return html;

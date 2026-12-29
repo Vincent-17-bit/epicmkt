@@ -16,6 +16,8 @@ import { t } from "../../i18n/index.js";
 import { external } from "../item/links.js";
 import { fill, groupDelivery, sendable } from "./model.js";
 import SavedLine from "./SavedLine.jsx";
+import SendSheet from "../share/SendSheet.jsx";
+import { pictureMode } from "../../lib/orderCard.js";
 import { useSaveActions } from "./useSave.js";
 import styles from "./ShopGroup.module.css";
 
@@ -25,25 +27,6 @@ const FIRST = 4;
 const sentText = (at) => {
   const same = formatDate(at) === formatDate(Date.now());
   return same ? fill("saved.sentAt", { time: formatTime(at) }) : fill("saved.sentOn", { date: formatDate(at, { year: undefined }) });
-};
-
-// One shop's box: its head, the lines that can be ordered (the first four, then "Show N more"), its subtotal and the one button that sends the whole
-// list. A line that cannot be bought is not here: the Unavailable section at the bottom of the list holds it.
-// The item's page as a full address, so the shop can open the exact product and option. Without one (an item that has no page) there is no link.
-// A UUID in 22 characters instead of 36 (the preview endpoint reads both).
-const shortId = (id) => {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return id;
-  const bytes = id.replace(/-/g, "").match(/../g).map((h) => String.fromCharCode(parseInt(h, 16)));
-  return btoa(bytes.join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-};
-
-const pageLink = (href) => {
-  if (!href) return null;
-  try {
-    return new URL(href, import.meta.env?.VITE_SITE_URL || window.location.origin).href;
-  } catch {
-    return null;
-  }
 };
 
 export default function ShopGroup({ group, index = 0, loading, goTo }) {
@@ -62,11 +45,10 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
   const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
-  const messageLines = lines.map((l) => ({ link: pageLink(l.href), name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
-  // Several items share one link: WhatsApp draws a single preview, so that preview is a grid of every item's photo.
-  const orderLink = lines.length > 1 && shop?.slug ? `${window.location.origin}/b/${shop.slug}?o=${lines.map((l) => [shortId(l.entry.itemId), l.entry.optionParam].filter(Boolean).join("~")).map(encodeURIComponent).join(",")}` : "";
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines, link: orderLink })) : null;
+  const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
 
+  const [picture, setPicture] = useState(false);
   const onSend = () => {
     const services = lines.filter((l) => l.service).length;
     for (const l of lines) logContactEvent({ businessId: group.businessId, itemId: l.itemId ?? l.entry.itemId, type: "whatsapp" });
@@ -126,6 +108,24 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
         </button>
       )}
 
+      {picture && (
+        <SendSheet
+          shop={group.name}
+          label={lines.every((l) => l.service) ? "Booking request from my wishlist" : "Order from my wishlist"}
+          whatsapp={whatsapp}
+          total={group.priced > 0 ? formatKes(group.subtotal) : ""}
+          rows={lines.map((l) => ({
+            name: l.name,
+            image: l.image ? resizedUrl(l.image, 480) : null,
+            specs: l.specs?.length ? l.specs : l.optionLabel ? [{ label: "Option", value: l.optionLabel }] : [],
+            amount: l.mode === "measure" ? `${l.qty} ${l.unitLabel ?? ""}` : `Qty ${l.qty}`,
+            price: l.total !== null ? formatKes(l.total) : "Ask price"
+          }))}
+          onSent={onSend}
+          onClose={() => setPicture(false)}
+        />
+      )}
+
       <footer className={styles.foot}>
         <DeliveryBox delivery={delivery} />
         <ShipBox shop={shop} items={group.lines.filter((l) => l.status !== "unavailable")} />
@@ -152,7 +152,11 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             </a>
           )}
           {href ? (
-            <a href={href} {...external} className={styles.send} onClick={onSend} data-testid="saved-send" aria-label={t("saved.sendLong")}>
+            <a href={href} {...external} className={styles.send} onClick={(e) => {
+              if (!pictureMode()) return onSend();
+              e.preventDefault();
+              setPicture(true);
+            }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
               <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
               <span>{t("saved.send")}</span>
             </a>

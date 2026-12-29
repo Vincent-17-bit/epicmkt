@@ -285,7 +285,7 @@ describe("SavedDrawer", () => {
     const mine = links.find((h) => h.includes("254712345678"));
     const text = decodeURIComponent(mine);
     expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n1. *Lamp*\n   Qty 2 · KES 1,800");
-    expect(text.split("\n").at(-1)).toMatch(/^https?:\/\/[^\s]+\/b\/[^\s]+(\/i\/|\?o=)[^\s]+$/); // the photo comes from it
+    expect(text.split("?text=")[1]).not.toContain("http");
     expect(text).not.toMatch(/×| each/);
     const glow = links.find((h) => h.includes("254722000111"));
     expect(decodeURIComponent(glow)).toContain("I'd like to book:");

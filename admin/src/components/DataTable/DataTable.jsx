@@ -7,7 +7,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faArrowDownWideShort,
+  faArrowDownWideShort, faEllipsis,
   faChevronDown,
   faChevronLeft,
   faChevronRight,
@@ -45,6 +45,7 @@ export default function DataTable({
   selectable = false,
   renderBulk,
   toolbar,
+  csv = true,
   onRowOpen,
   exportName = "export",
   exportAction,
@@ -56,7 +57,7 @@ export default function DataTable({
 }) {
   const stored = useMemo(() => readStore(storageKey), [storageKey]);
   const uid = useId();
-  const mobile = useMediaQuery("(max-width: 767px)");
+  const mobile = useMediaQuery("(max-width: 767px), (max-width: 1024px) and (orientation: portrait), (max-width: 1100px) and (pointer: coarse)");
   const searchRef = useRef(null);
   const scrollRef = useRef(null);
   const headCheckRef = useRef(null);
@@ -80,6 +81,7 @@ export default function DataTable({
   const [selected, setSelected] = useState(() => new Map());
   const [active, setActive] = useState(-1);
   const [exporting, setExporting] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const extraKey = JSON.stringify(extra ?? null);
   const params = { search, sort, page, pageSize, extra };
@@ -267,26 +269,37 @@ export default function DataTable({
           />
           <kbd aria-hidden="true">/</kbd>
         </label>
-        {toolbar}
+        {typeof toolbar === "function" ? toolbar(() => (fetchAll ? fetchAll({ search, sort, extra }) : Promise.resolve(rows))) : toolbar}
         <div className="dt__tools">
-          {mobile && sortable.length ? (
+          {mobile ? (
             <div className="dt__sort-mobile">
-              <select value={sort?.key} aria-label="Sort by" onChange={(event) => setSort({ key: event.target.value, dir: sort?.dir ?? "asc" })}>
-                {sortable.map((column) => (
-                  <option key={column.key} value={column.sortKey === true ? column.key : column.sortKey}>{column.label ?? column.header}</option>
-                ))}
-              </select>
-              <Button size="sm" icon={faArrowDownWideShort} aria-label={`Sort ${sort?.dir === "desc" ? "descending" : "ascending"}`} onClick={() => setSort({ ...sort, dir: sort?.dir === "desc" ? "asc" : "desc" })} />
+              {sortable.length ? (
+                <>
+                  <select value={sort?.key} aria-label="Sort by" onChange={(event) => setSort({ key: event.target.value, dir: sort?.dir ?? "asc" })}>
+                    {sortable.map((column) => (
+                      <option key={column.key} value={column.sortKey === true ? column.key : column.sortKey}>{column.label ?? column.header}</option>
+                    ))}
+                  </select>
+                  <Button size="sm" icon={faArrowDownWideShort} aria-label={`Sort ${sort?.dir === "desc" ? "descending" : "ascending"}`} onClick={() => setSort({ ...sort, dir: sort?.dir === "desc" ? "asc" : "desc" })} />
+                </>
+              ) : null}
+              <Button size="sm" icon={faEllipsis} aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)}>More</Button>
             </div>
           ) : null}
+          {!mobile || toolsOpen ? (
+            <>
           <SavedViews views={views} onApply={applyView} onDelete={(id) => setViews((current) => current.filter((view) => view.id !== id))} onSave={saveView} />
           <ColumnChooser columns={columns} hidden={hidden} onToggle={toggleColumn} onReset={() => setHidden([])} />
           <Button size="sm" aria-pressed={density === "compact"} onClick={() => setDensity((current) => (current === "compact" ? "comfortable" : "compact"))}>
             {density === "compact" ? "Comfortable" : "Compact"}
           </Button>
-          <Button size="sm" icon={faDownload} disabled={exporting || !total} onClick={exportCsv}>
+          {csv ? (
+            <Button size="sm" icon={faDownload} disabled={exporting || !total} onClick={exportCsv}>
             {exporting ? "Exporting" : "CSV"}
           </Button>
+          ) : null}
+            </>
+          ) : null}
         </div>
       </div>
 
@@ -319,7 +332,7 @@ export default function DataTable({
             <div className="dt__head" role="row" style={{ "--dt-cols": template }}>
               {selectable ? (
                 <div className="dt__hcell dt__hcell--check" role="columnheader">
-                  <input ref={headCheckRef} type="checkbox" checked={pageAll} onChange={togglePage} aria-label="Select all rows on this page" />
+                  <label className="dt__tick"><input ref={headCheckRef} type="checkbox" checked={pageAll} onChange={togglePage} aria-label="Select all rows on this page" /></label>
                 </div>
               ) : null}
               {visible.map((column) => {
@@ -374,7 +387,7 @@ export default function DataTable({
                 >
                   {selectable ? (
                     <div className="dt__cell dt__cell--check" role="gridcell" onClick={stop}>
-                      <input type="checkbox" tabIndex={-1} checked={isSelected} onChange={() => toggleRow(row)} aria-label="Select row" />
+                      <label className="dt__tick"><input type="checkbox" tabIndex={-1} checked={isSelected} onChange={() => toggleRow(row)} aria-label="Select row" /></label>
                     </div>
                   ) : null}
                   {visible.map((column, columnIndex) => (

@@ -7,7 +7,7 @@ import RecoCarousel from "../home/RecoCarousel.jsx";
 import { useSimilar } from "./SimilarItems.jsx";
 
 const MIN_SHOWN = 4;
-const MAX_SHOWN = 12;
+const MAX_SHOWN = 24;
 
 export function pickAlsoViewed(rows, { itemId, skip }) {
   const seen = new Set([itemId, ...skip]);

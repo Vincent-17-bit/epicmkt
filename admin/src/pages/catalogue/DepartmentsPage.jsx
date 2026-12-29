@@ -38,7 +38,7 @@ export default function DepartmentsPage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Departments</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Departments</h2></div>
       <p className="muted">Departments group product types for shoppers, whatever kind of shop sells them. A phone from a cyber shop appears under Phones.</p>
 
       <form className="kit-row" onSubmit={add} aria-label="Add a department">

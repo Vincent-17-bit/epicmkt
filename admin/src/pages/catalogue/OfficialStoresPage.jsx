@@ -30,7 +30,7 @@ export default function OfficialStoresPage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Official stores</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Official stores</h2></div>
       <p className="muted">An official store shows an “Official store” label on its product cards. Make a store official for all of its products, or only for the brands it officially sells. Shoppers see the change within a few minutes.</p>
 
       <AddStore busy={busy} onAdd={(id, fields) => save.mutate({ id, fields, added: true })} />

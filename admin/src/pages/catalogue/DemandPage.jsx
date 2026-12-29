@@ -23,7 +23,7 @@ export default function DemandPage() {
 
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
-      <div className="panel__header"><h1 className="heading-sm" id={`${uid}-t`}>Unmet demand</h1></div>
+      <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Unmet demand</h2></div>
       <p className="muted">What shoppers chose and did not find, counted as different shoppers. Use it to decide which options, sizes and types to ask shops to add.</p>
       <div className="kit-row">
         <label className="field">Period

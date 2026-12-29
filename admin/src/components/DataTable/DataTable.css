@@ -33,12 +33,14 @@
   height: 2.25rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 
 .dt__search:focus-within {
   border-color: var(--primary);
+  outline: 2px solid var(--primary-text);
+  outline-offset: 1px;
 }
 
 .dt__search input {
@@ -174,6 +176,7 @@
 }
 
 .dt__link {
+  min-height: 1.5rem;
   border: none;
   background: transparent;
   padding: 0;
@@ -249,6 +252,7 @@
 }
 
 .dt__sort {
+  min-height: 1.5rem;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -427,7 +431,7 @@
   border: none;
 }
 
-@media (max-width: 47.99rem) {
+@media (max-width: 47.99rem), (max-width: 64rem) and (orientation: portrait), (max-width: 68.75rem) and (pointer: coarse) {
   .dt {
     padding: var(--space-3);
   }
@@ -436,14 +440,55 @@
     max-width: none;
   }
 
+  /* Phones: search on its own row, the page's buttons share the next, then the table tools in even columns. */
+  .dt__search {
+    flex-basis: 100%;
+  }
+
+  .dt__bar > .admin-button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
   .dt__tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-left: 0;
     width: 100%;
+  }
+
+  .dt__sort-mobile {
+    grid-column: 1 / -1;
+  }
+
+  .dt__sort-mobile select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dt__tools > .admin-button,
+  .dt__pop > .admin-button {
+    width: 100%;
+    justify-content: center;
   }
 
   .dt__panel {
     right: auto;
     left: 0;
+  }
+}
+
+/* Two columns: the second menu sits on the right, so it opens towards the left. */
+@media (max-width: 29.99rem) {
+  .dt__pop + .dt__pop .dt__panel {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (min-width: 30rem) and (max-width: 47.99rem) {
+  .dt__tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -466,4 +511,20 @@
 .dt--mobile .dt__stack {
   align-items: flex-start;
   text-align: left;
+}
+
+/* Tablets have room for four values across a card. */
+@media (min-width: 48rem) and (max-width: 64rem) and (orientation: portrait), (min-width: 48rem) and (max-width: 68.75rem) and (pointer: coarse) {
+  .dt--mobile .dt__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The whole square around a tick box can be pressed. */
+.dt__tick {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
 }

@@ -22,7 +22,7 @@
 .note { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.35; }
 .pageOf { flex: none; margin: 0; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
 
-.frame { position: relative; min-width: 0; padding-inline: calc(var(--space-3) - 2px); }
+.frame { position: relative; min-width: 0; padding-inline: var(--space-3); }
 
 .track {
   display: grid;
@@ -41,6 +41,8 @@
 .track::-webkit-scrollbar { display: none; }
 @media (min-width: 48rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 6 * var(--space-3)) / 7)); } }
 @media (min-width: 80rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 8 * var(--space-3)) / 9)); } }
+@media (min-width: 100rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 10 * var(--space-3)) / 11)); } }
+@media (min-width: 125rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 12 * var(--space-3)) / 13)); } }
 
 .cell { display: grid; align-content: start; gap: 6px; min-width: 0; scroll-snap-align: start; }
 
