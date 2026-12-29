@@ -78,4 +78,10 @@ export function reportRows(rows, details) {
     .map((row, index) => [index + 1, ...REPORT_COLUMNS.map((column) => column.value(row, byId.get(row.id) ?? {}) ?? "")]);
 }
 
+/** The columns and rows without the columns that are empty for every business, so a spreadsheet opens on real information. */
+export function withoutEmptyColumns(columns, rows) {
+  const kept = columns.map((_, i) => i).filter((i) => rows.some((row) => row[i + 1] !== "" && row[i + 1] != null));
+  return { columns: kept.map((i) => columns[i]), rows: rows.map((row) => [row[0], ...kept.map((i) => row[i + 1])]) };
+}
+
 export const reportFileName = (groupId) => `epicmkt-${groupById(groupId).title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;

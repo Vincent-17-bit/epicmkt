@@ -1,6 +1,7 @@
 import { downloadStamp, stampedName } from "../../lib/downloadStamp.js";
+import { readablePhone } from "../../lib/phone.js";
 const cell = (value) => {
-  let text = value == null ? "" : String(value);
+  let text = value == null ? "" : readablePhone(String(value));
   if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
@@ -15,10 +16,10 @@ export function toCsv(columns, rows) {
   return [head, ...body].join("\r\n");
 }
 
-/** Saves a CSV. The file name carries the time, and the first lines say who downloaded it and when. */
+/** Saves a CSV. The file name carries the time, and the last lines say who downloaded it and when (the first line stays the column names). */
 export function downloadCsv(name, text) {
   const stamp = downloadStamp();
-  saveFile(stampedName(name, stamp), new Blob(["\uFEFF", `${csvLine(["Downloaded by", stamp.by])}\r\n${csvLine(["Downloaded on", stamp.on])}\r\n\r\n`, text], { type: "text/csv;charset=utf-8" }));
+  saveFile(stampedName(name, stamp), new Blob(["\uFEFF", `${text}\r\n\r\n${csvLine(["Downloaded by", stamp.by])}\r\n${csvLine(["Downloaded on", stamp.on])}\r\n`], { type: "text/csv;charset=utf-8" }));
 }
 
 export function saveFile(name, blob) {

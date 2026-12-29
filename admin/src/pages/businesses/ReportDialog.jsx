@@ -5,15 +5,15 @@ import Button from "../../components/Button.jsx";
 import Modal from "../../components/Modal.jsx";
 import { downloadCsv, saveFile, toCsv } from "../../components/DataTable/csv.js";
 import { useToast } from "../../components/Toast.jsx";
-import { REPORT_COLUMNS, REPORT_GROUPS, groupById, reportFileName, reportRows } from "../../lib/businessReport.js";
+import { REPORT_COLUMNS, REPORT_GROUPS, groupById, reportFileName, reportRows, withoutEmptyColumns } from "../../lib/businessReport.js";
 import { downloadStamp, stampedName } from "../../lib/downloadStamp.js";
-import { exportErrorText, exportThroughServer } from "../../lib/serverExport.js";
+import { exportErrorText } from "../../lib/serverExport.js";
 
 /** Choose which businesses and which file, then download every owner and business detail for them. */
 export default function ReportDialog({ fetchShown, filters, filterCount, onClose }) {
   const toast = useToast();
   const [group, setGroup] = useState("shown");
-  const [format, setFormat] = useState("xlsx");
+  const [format, setFormat] = useState(() => (window.matchMedia?.("(pointer: coarse)").matches ? "pdf" : "xlsx"));
   const [useFilters, setUseFilters] = useState(filterCount > 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,28 +31,42 @@ export default function ReportDialog({ fetchShown, filters, filterCount, onClose
           : await Promise.all([api.listAllBusinesses({ extra: { ...extra, tab: "all" } }), api.listAllBusinesses({ extra: { ...extra, tab: "deleted" } })]);
       const chosen = [...new Map([...current, ...deleted].map((row) => [row.id, row])).values()].filter(groupById(group).match);
       if (!chosen.length) return setError("No business matches this choice, so there is nothing to download.");
-      if (format === "short") {
-        const sent = await exportThroughServer({ dataset: "businesses", ids: chosen.map((row) => row.id), toast });
-        return sent ? onClose() : undefined;
+      const ids = chosen.map((row) => row.id);
+      let details = [];
+      let missing = "";
+      try {
+        details = await api.getBusinessReportDetails({ ids, timeZone: getUserTimeZone() });
+      } catch (failure) {
+        if (failure?.code !== "bad_request") throw failure;
+        // An export function that has not been updated does not know the report. The plain export still records the download.
+        await api.exportDataset({ dataset: "businesses", ids, timeZone: getUserTimeZone() });
+        missing = " Owner emails and application details are missing until the export function in Supabase is updated.";
       }
-      const details = await api.getBusinessReportDetails({ ids: chosen.map((row) => row.id), timeZone: getUserTimeZone() });
       const rows = reportRows(chosen, details);
       const name = reportFileName(group);
-      const title = groupById(group).title;
-      const filtersText = useFilters && filterCount ? `Narrowed by ${filterCount} screen ${filterCount === 1 ? "filter" : "filters"}` : "No extra filters";
+      const stamp = downloadStamp();
+      const report = {
+        title: groupById(group).title,
+        stamp,
+        filtersText: useFilters && filterCount ? `Narrowed by ${filterCount} screen ${filterCount === 1 ? "filter" : "filters"}` : "No extra filters",
+        columns: REPORT_COLUMNS,
+        rows,
+      };
       if (format === "csv") {
-        const columns = ["No.", ...REPORT_COLUMNS.map((column) => column.header)].map((header, i) => ({ header, accessor: (row) => row[i] }));
-        downloadCsv(`${name}.csv`, toCsv(columns, rows));
+        const filled = withoutEmptyColumns(REPORT_COLUMNS, rows);
+        const columns = ["No.", ...filled.columns.map((column) => column.header)].map((header, i) => ({ header, accessor: (row) => row[i] }));
+        downloadCsv(`${name}.csv`, toCsv(columns, filled.rows));
+      } else if (format === "pdf") {
+        const { reportPdf } = await import("../../lib/reportPdf.js");
+        saveFile(stampedName(`${name}.pdf`, stamp), reportPdf(report));
       } else {
         const { reportWorkbook } = await import("../../lib/reportWorkbook.js");
-        const stamp = downloadStamp();
-        saveFile(stampedName(`${name}.xlsx`, stamp), await reportWorkbook({ title, stamp, filtersText, columns: REPORT_COLUMNS, rows }));
+        saveFile(stampedName(`${name}.xlsx`, stamp), await reportWorkbook(report));
       }
-      toast.push({ message: `Downloaded ${rows.length} ${rows.length === 1 ? "business" : "businesses"}.` });
+      toast.push({ message: `Downloaded ${rows.length} ${rows.length === 1 ? "business" : "businesses"}.${missing}` });
       return onClose();
     } catch (failure) {
-      // An older admin-export function does not know the report yet and answers "bad_request".
-      return setError(failure?.code === "bad_request" ? "The export function in Supabase needs updating before reports work." : exportErrorText(failure?.code));
+      return setError(exportErrorText(failure?.code));
     } finally {
       setBusy(false);
     }
@@ -72,9 +86,9 @@ export default function ReportDialog({ fetchShown, filters, filterCount, onClose
         <label className="field">
           File type
           <select value={format} onChange={(event) => setFormat(event.target.value)}>
+            <option value="pdf">PDF, easy to read on a phone</option>
             <option value="xlsx">Excel, with logo and design</option>
-            <option value="csv">CSV, full details</option>
-            <option value="short">CSV, short list</option>
+            <option value="csv">CSV, plain data for other programs</option>
           </select>
         </label>
         {group === "shown" ? null : filterCount ? (

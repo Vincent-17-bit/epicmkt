@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { REPORT_COLUMNS, REPORT_GROUPS, groupById, reportFileName, reportRows } from "./businessReport.js";
+import { REPORT_COLUMNS, REPORT_GROUPS, groupById, reportFileName, reportRows, withoutEmptyColumns } from "./businessReport.js";
 import { reportWorkbook } from "./reportWorkbook.js";
+import { reportPdf } from "./reportPdf.js";
+import { toCsv } from "../components/DataTable/csv.js";
 import { downloadStamp, setDownloader, stampedName } from "./downloadStamp.js";
 
 const row = (over) => ({ id: "1", name: "Zed", status: "live", state: "live", paidUntil: "2999-01-01", strikes: 0, openFlags: 0, ...over });
@@ -35,6 +37,20 @@ describe("business report", () => {
     const stamp = downloadStamp(new Date("2026-12-28T11:36:00Z"), "Africa/Nairobi");
     expect(stampedName(`${reportFileName("strikes")}.xlsx`, stamp)).toBe("epicmkt-businesses-with-strikes_2026-12-28-1436.xlsx");
     const blob = await reportWorkbook({ title: "T", stamp, filtersText: "None", columns: REPORT_COLUMNS, rows: reportRows(rows, []) });
+    expect(blob.size).toBeGreaterThan(5000);
+  });
+
+  it("leaves out empty columns and writes phone numbers so a spreadsheet keeps them as written", () => {
+    const filled = withoutEmptyColumns(REPORT_COLUMNS, reportRows(rows, [{ id: "1", owner_phone: "+254712345678" }]));
+    expect(filled.columns.map((c) => c.header)).toContain("Owner phone");
+    expect(filled.columns.map((c) => c.header)).not.toContain("Website");
+    expect(toCsv([{ header: "Phone", accessor: (r) => r }], ["+254712345678", "=1+1"])).toBe("Phone\r\n(+254) 712 345 678\r\n'=1+1");
+  });
+
+  it("makes a real PDF that runs onto more pages", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => row({ id: String(i), name: `Shop ${i}` }));
+    const blob = reportPdf({ title: "All businesses", stamp: downloadStamp(), filtersText: "No extra filters", columns: REPORT_COLUMNS, rows: reportRows(many, []) });
+    expect(blob.type).toBe("application/pdf");
     expect(blob.size).toBeGreaterThan(5000);
   });
 });
