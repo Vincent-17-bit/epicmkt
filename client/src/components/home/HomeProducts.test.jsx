@@ -112,9 +112,11 @@ describe("HomeProducts", () => {
   it.each([
     [390, 2, 50],
     [600, 3, 51],
-    [800, 4, 52],
+    [800, 3, 51],
     [1100, 4, 52],
-    [1400, 6, 54]
+    [1400, 5, 50],
+    [1920, 6, 54],
+    [2560, 8, 56]
   ])("on a %ipx screen (%i columns) a page is %i cards, a whole number of rows", async (px, columns, size) => {
     atWidth(px);
     expect(GRID_PAGE_SIZES[columns]).toBe(size);

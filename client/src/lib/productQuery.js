@@ -10,9 +10,9 @@ import { FEED_MAX_PAGES, blendFeed, clampVariant, epochOf, pagesOf } from "./fee
 export const PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 60;
 
-// Cards per page on the home grid, by how many columns the screen shows (2 phone, 3 small tablet, 4 tablet and laptop, 6 wide).
+// Cards per page on the home grid, by how many columns the screen shows (2 phone, 3 tablet, 4 and 5 laptop, 6 and 8 very large).
 // Each is about 50 and a multiple of its column count, so every row of every page is full.
-export const GRID_PAGE_SIZES = { 2: 50, 3: 51, 4: 52, 6: 54 };
+export const GRID_PAGE_SIZES = { 2: 50, 3: 51, 4: 52, 5: 50, 6: 54, 8: 56 };
 export const pageSizeFor = (columns) => GRID_PAGE_SIZES[columns] ?? PAGE_SIZE;
 export { FEED_MAX_PAGES };
 

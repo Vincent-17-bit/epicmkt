@@ -19,6 +19,7 @@
 }
 .headText { min-width: 0; flex: 1; }
 .title { margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: 1.25; }
+.titleIcon { margin-right: var(--space-2); }
 .note { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.35; }
 .pageOf { flex: none; margin: 0; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
 
@@ -27,8 +28,8 @@
 .track {
   display: grid;
   grid-auto-flow: column;
-  /* Two cards and a peek on a phone, then as many ~190px cards as fit. Each card snaps to the left edge. */
-  grid-auto-columns: clamp(105px, 32%, 150px);
+  /* Two cards and a peek on a phone; from a tablet up, fewer and wider cards. Each card snaps to the left edge. */
+  grid-auto-columns: clamp(130px, 41%, 180px);
   gap: var(--space-3);
   margin: 0;
   padding: 2px 2px var(--space-2);
@@ -39,10 +40,10 @@
   list-style: none;
 }
 .track::-webkit-scrollbar { display: none; }
-@media (min-width: 48rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 6 * var(--space-3)) / 7)); } }
-@media (min-width: 80rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 8 * var(--space-3)) / 9)); } }
-@media (min-width: 100rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 10 * var(--space-3)) / 11)); } }
-@media (min-width: 125rem) { .track { grid-auto-columns: minmax(128px, calc((100% - 12 * var(--space-3)) / 13)); } }
+@media (min-width: 48rem) { .track { grid-auto-columns: calc((100% - 3 * var(--space-3)) / 4); } }
+@media (min-width: 64rem) { .track { grid-auto-columns: calc((100% - 4 * var(--space-3)) / 5); } }
+@media (min-width: 110rem) { .track { grid-auto-columns: calc((100% - 5 * var(--space-3)) / 6); } }
+@media (min-width: 150rem) { .track { grid-auto-columns: calc((100% - 7 * var(--space-3)) / 8); } }
 
 .cell { display: grid; align-content: start; gap: 6px; min-width: 0; scroll-snap-align: start; }
 
