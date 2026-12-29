@@ -60,8 +60,8 @@ export default function ItemLayout({ ctx }) {
         }
         seller={
           <>
-            <div id="item-delivery"><Delivery ctx={ctx} /></div>
             <SoldFrom ctx={ctx} />
+            <div id="item-delivery"><Delivery ctx={ctx} /></div>
           </>
         }
         after={selective}

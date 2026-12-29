@@ -1,4 +1,4 @@
-.root { padding: var(--space-2) var(--space-4); }
+.root { padding: var(--space-1) var(--space-3); }
 .root[data-flush] { padding: 0; }
 .title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 700; color: var(--text); }
 .list { display: grid; gap: var(--space-2); margin: 0; }
@@ -15,7 +15,7 @@
 .sub { display: block; font-size: var(--text-sm); color: var(--text-muted); }
 .more { padding: 0; font: inherit; font-weight: 600; color: var(--primary-pressed); background: none; border: 0; cursor: pointer; }
 .more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.root[data-card] { margin-block: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.root[data-card] { margin-block: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .where { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .whereTitle { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
 .map { padding-bottom: 43.75%; }

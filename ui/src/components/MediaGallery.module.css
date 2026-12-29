@@ -14,7 +14,7 @@
 /* One fixed shape for the stage, so nothing moves while a picture or a video loads. */
 .track {
   display: flex;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 3;
   max-height: 80vh;
   max-height: 80dvh;
   overflow-x: auto;
@@ -296,7 +296,7 @@
   }
 
   .track {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 5 / 4;
   }
 
   .rail {
