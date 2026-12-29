@@ -40,7 +40,7 @@ export const sellerSetPhone = (d: Deps) => wrap(async (req) => {
 
   // Tell the OLD number, and the verified email if there is one, so a takeover cannot go unnoticed. Best effort.
   const n = phoneChanged(maskPhone(phone));
-  try { await d.sms(previous, n.sms); } catch (_) { /* notice only */ }
+  try { await d.sms(previous, n.sms, { kind: "phone_changed" }); } catch (_) { /* notice only */ }
   if (b.login_email && b.login_email_verified_at) {
     try { await d.email(b.login_email, n.subject, emailHtml(n.text)); } catch (_) { /* notice only */ }
   }

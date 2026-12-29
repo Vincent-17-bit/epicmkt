@@ -11,6 +11,8 @@ import Notice from "./Notice.jsx";
 import ui from "../styles/ui.module.css";
 import styles from "./phoneChange.module.css";
 
+const WHATSAPP = import.meta.env.VITE_WHATSAPP_CODES === "on";
+
 // Changing the phone number on the listing, from anywhere in the world. The number is the one customers call and the one that gets
 // sign-in and password codes, so it is changed only by someone who has both the current password and the new phone in hand:
 //   1. the new number (country picker + number) and the current password -> a code is texted to the NEW number
@@ -49,7 +51,7 @@ function explain(err) {
       failed: true,
     };
   }
-  if (code === "invalid_code") return { text: "That code is not valid or has expired.", more: "Check the latest text you received, or ask for a new code." };
+  if (code === "invalid_code") return { text: "That code is not valid or has expired.", more: WHATSAPP ? "Check the latest SMS or WhatsApp you received, or ask for a new code." : "Check the latest text you received, or ask for a new code." };
   return { text: errorText(err, "Something went wrong. Please try again.") };
 }
 
@@ -121,7 +123,7 @@ export default function PhoneChange({ currentPhone, currentWhatsapp, onAskAdmin,
   const save = async (e) => {
     e.preventDefault();
     setError(null);
-    if (!code.trim()) return setError({ text: "Enter the code from the text message." });
+    if (!code.trim()) return setError({ text: WHATSAPP ? "Enter the code from the message." : "Enter the code from the text message." });
     setBusy(true);
     try {
       const saved = await api.setLoginPhone({ code: code.trim(), currentPassword, alsoWhatsapp });
@@ -181,7 +183,7 @@ export default function PhoneChange({ currentPhone, currentWhatsapp, onAskAdmin,
         <div className={`${styles.cnPanel} ${startOpen ? styles.cnPanelOnly : ""}`}>
           <Steps current={1} />
           <form className={styles.cnForm} onSubmit={sendCode} noValidate>
-            <p className={styles.cnIntro}>We will text a <strong>6-digit code</strong> to the new number to check it is yours. Your Seller ID will keep working.</p>
+            <p className={styles.cnIntro}>We will {WHATSAPP ? "send" : "text"} a <strong>6-digit code</strong> to the new number{WHATSAPP ? " by SMS or WhatsApp" : ""} to check it is yours. Your Seller ID will keep working.</p>
             <div className={styles.cnGrid}>
               <div className={ui.field}>
                 <label className={ui.label} htmlFor="pc-phone">New phone number</label>
@@ -225,9 +227,9 @@ export default function PhoneChange({ currentPhone, currentWhatsapp, onAskAdmin,
         <div className={`${styles.cnPanel} ${startOpen ? styles.cnPanelOnly : ""}`}>
           <Steps current={2} />
           <form className={styles.cnForm} onSubmit={save} noValidate>
-            <p className={styles.cnIntro}>Code sent by SMS to <strong className={styles.cnNumber}>{sentTo}</strong>{countryOfNew ? ` (${countryOfNew})` : ""}. It can take a minute to arrive.</p>
+            <p className={styles.cnIntro}>Code sent by {WHATSAPP ? "SMS or WhatsApp" : "SMS"} to <strong className={styles.cnNumber}>{sentTo}</strong>{countryOfNew ? ` (${countryOfNew})` : ""}. It can take a minute to arrive.</p>
             <div className={`${ui.field} ${styles.cnCodeField}`}>
-              <label className={ui.label} htmlFor="pc-code">Code from the text message</label>
+              <label className={ui.label} htmlFor="pc-code">{WHATSAPP ? "Code from the message" : "Code from the text message"}</label>
               <input id="pc-code" className={`${ui.input} ${styles.cnCodeBox}`} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="······" autoFocus />
             </div>
             {info && <Notice tone="info"><p>{info}</p></Notice>}

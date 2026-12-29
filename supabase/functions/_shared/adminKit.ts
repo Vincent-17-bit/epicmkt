@@ -10,7 +10,7 @@ export { json, z };
 
 export type AdminDeps = {
   db: Db;
-  sms: (to: string, message: string) => Promise<boolean>;
+  sms: (to: string, message: string, also?: import("./providers.ts").WhatsappNotice) => Promise<boolean>;
   mail: (to: string | undefined, subject: string, html: string) => Promise<void>;
   now: () => Date;
   sellerId: () => string;

@@ -107,15 +107,27 @@ a code for one address can never confirm another; the old address is told when t
 3. Make sure these secrets exist in production: `AT_API_KEY`, `AT_USERNAME` (SMS; `AT_SENDER` only with an approved sender ID) and **`RESEND_API_KEY`, `MAIL_FROM`** (email codes). Without the Resend ones, email codes fail with `send_failed` and the SMS option keeps working.
 4. Existing sellers: nothing to migrate. They are prompted to add an email; sellers who already chose their own password only see the soft "Add email" prompt on Account.
 
-## WhatsApp backup for codes (Twilio)
-
-Login, password, phone-change and application-status codes can fall back to WhatsApp. Other messages stay SMS and email.
-
-1. In Twilio, register a WhatsApp sender (this needs a Meta business portfolio; plan on business verification).
-2. Create a `whatsapp/authentication` content template with a copy-code button and submit it for approval. Note its `HX...` SID.
-3. Set the Supabase secrets `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY`, `TWILIO_API_SECRET`, `TWILIO_WHATSAPP_FROM` (`+` and number) and `TWILIO_OTP_TEMPLATE_SID`.
-4. Set `VITE_WHATSAPP_CODES=on` for the buyer and seller sites in Vercel and redeploy, so people are told before a code goes to WhatsApp.
+## WhatsApp backup (Twilio)
 
 WhatsApp is used when SMS refuses the number (blocked, invalid, unsupported, unroutable, do-not-disturb), or first for the
 prefixes in `WHATSAPP_FIRST_PREFIXES`. An SMS that is accepted and then not delivered does not trigger it.
-Failures are logged as `whatsapp_failed twilio_<error number>`.
+
+1. In Twilio, register a WhatsApp sender (this needs a Meta business portfolio; plan on business verification).
+2. Set the Supabase secrets `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY`, `TWILIO_API_SECRET` and `TWILIO_WHATSAPP_FROM` (`+` and number).
+3. Create these content templates, get each approved, and set its `HX...` SID. A kind without a template stays SMS only.
+
+| Secret | Category | Suggested text (replace the addresses with yours) |
+|---|---|---|
+| `TWILIO_OTP_TEMPLATE_SID` | Authentication, copy-code button | fixed by Meta |
+| `TWILIO_REFERENCE_TEMPLATE_SID` | Utility | Your EpicMKT application reference is {{1}}. Keep it to check your application. |
+| `TWILIO_LOGIN_TEMPLATE_SID` | Utility | Your EpicMKT Seller ID is {{1}}. To set your password, open the seller site and choose Forgot password. |
+| `TWILIO_PHONE_CHANGED_TEMPLATE_SID` | Utility | The phone number on your EpicMKT shop was changed. If this was not you, contact EpicMKT support. |
+| `TWILIO_APPLICATION_UPDATE_TEMPLATE_SID` | Utility | There is an update on your EpicMKT application. Open the application status page to read it. |
+| `TWILIO_SELLER_UPDATE_TEMPLATE_SID` | Utility | You have a new message about your EpicMKT shop. Sign in to the seller site to read it. |
+
+Meta decides what it approves. Passwords are never sent on WhatsApp, and marketing messages stay on SMS and email.
+A login message sent this way is still recorded as a failed SMS, because the password did not arrive.
+
+4. Set `VITE_WHATSAPP_CODES=on` for the buyer and seller sites in Vercel and redeploy, so people are told before we use WhatsApp.
+
+Failures are logged as `whatsapp_failed <kind> twilio_<error number>`.

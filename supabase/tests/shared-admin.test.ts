@@ -1,4 +1,5 @@
 // Admin shared modules: auth + role check, rate limit, audit writer, zod helpers, providers (mock mode, Africa's Talking).
+import { queuedNotice } from "../functions/_shared/outbound.ts";
 import { normalizePhone } from "../functions/_shared/validate.ts";
 import nodeAssert from "node:assert/strict";
 import { adminHandler, requireAdmin } from "../functions/_shared/admin.ts";
@@ -6,7 +7,7 @@ import { HttpError } from "../functions/_shared/errors.ts";
 import { enforceRateLimit, hitRateLimit } from "../functions/_shared/ratelimit.ts";
 import { ACTION_RE, redact, writeAudit } from "../functions/_shared/audit.ts";
 import { kenyanPhone, mpesaCode, pagination, pageRange, parseBody, reason, z } from "../functions/_shared/schemas.ts";
-import { deliverCodeSms, deliverWhatsappCode, deliverEmail, deliverSms, messagingMode } from "../functions/_shared/providers.ts";
+import { deliverMessage, deliverWhatsapp, deliverEmail, deliverSms, messagingMode } from "../functions/_shared/providers.ts";
 import { roleAllowed } from "../functions/_shared/roles.ts";
 import { json } from "../functions/_shared/http.ts";
 
@@ -211,7 +212,7 @@ Deno.test("parseBody: bad JSON is 400, empty body is 400 unless allowed, schema 
 
 // ---- providers --------------------------------------------------------------------------------
 async function withEnv<T>(vars: Record<string, string | undefined>, fn: () => Promise<T>): Promise<T> {
-  const keys = ["APP_ENV", "MESSAGING_MODE", "AT_API_KEY", "AT_USERNAME", "AT_SENDER", "RESEND_API_KEY", "MAIL_FROM", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY", "TWILIO_API_SECRET", "TWILIO_WHATSAPP_FROM", "TWILIO_OTP_TEMPLATE_SID", "WHATSAPP_FIRST_PREFIXES"];
+  const keys = ["APP_ENV", "MESSAGING_MODE", "AT_API_KEY", "AT_USERNAME", "AT_SENDER", "RESEND_API_KEY", "MAIL_FROM", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY", "TWILIO_API_SECRET", "TWILIO_WHATSAPP_FROM", "TWILIO_OTP_TEMPLATE_SID", "WHATSAPP_FIRST_PREFIXES", "TWILIO_REFERENCE_TEMPLATE_SID", "TWILIO_LOGIN_TEMPLATE_SID", "TWILIO_PHONE_CHANGED_TEMPLATE_SID", "TWILIO_APPLICATION_UPDATE_TEMPLATE_SID", "TWILIO_SELLER_UPDATE_TEMPLATE_SID"];
   const saved = keys.map((k) => [k, Deno.env.get(k)] as const);
   for (const k of keys) Deno.env.delete(k);
   for (const [k, v] of Object.entries(vars)) if (v !== undefined) Deno.env.set(k, v);
@@ -327,7 +328,7 @@ function providers(smsCode: number, smsStatus: string, twStatus = 201, twBody: u
 Deno.test("code delivery: a number SMS cannot reach gets the code on WhatsApp", async () => {
   await withEnv(TW, async () => {
     const p = providers(406, "UserInBlacklist");
-    assertEquals((await deliverCodeSms("+254712345678", "482913", "Your code is 482913", p)).ok, true);
+    assertEquals((await deliverMessage("+254712345678", "Your code is 482913", { kind: "code", value: "482913" }, p)).ok, true);
     assertEquals(p.hosts(), ["sms", "wa"]);
     const wa = p.calls[1];
     assertEquals(wa.url, "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json");
@@ -339,23 +340,23 @@ Deno.test("code delivery: a number SMS cannot reach gets the code on WhatsApp", 
 Deno.test("code delivery: success or an empty wallet stays on SMS; a Twilio refusal reports the SMS reason", async () => {
   await withEnv(TW, async () => {
     const ok = providers(101, "Success");
-    await deliverCodeSms("+254712345678", "1", "m", ok);
+    await deliverMessage("+254712345678", "m", { kind: "code", value: "1" }, ok);
     assertEquals(ok.hosts(), ["sms"]);
     const broke = providers(405, "InsufficientBalance");
-    await deliverCodeSms("+254712345678", "1", "m", broke);
+    await deliverMessage("+254712345678", "m", { kind: "code", value: "1" }, broke);
     assertEquals(broke.hosts(), ["sms"]);
     const both = providers(406, "UserInBlacklist", 400, { code: 63016, message: "to +254712345678" });
-    assertEquals((await deliverCodeSms("+254712345678", "1", "m", both)).error, "at_UserInBlacklist");
+    assertEquals((await deliverMessage("+254712345678", "m", { kind: "code", value: "1" }, both)).error, "at_UserInBlacklist");
   });
 });
 
 Deno.test("code delivery: listed prefixes go to WhatsApp first and SMS if that fails", async () => {
   await withEnv({ ...TW, WHATSAPP_FIRST_PREFIXES: "+44, +1" }, async () => {
     const good = providers(101, "Success");
-    await deliverCodeSms("+447911123456", "1", "m", good);
+    await deliverMessage("+447911123456", "m", { kind: "code", value: "1" }, good);
     assertEquals(good.hosts(), ["wa"]);
     const bad = providers(101, "Success", 500, {});
-    assertEquals((await deliverCodeSms("+447911123456", "1", "m", bad)).ok, true);
+    assertEquals((await deliverMessage("+447911123456", "m", { kind: "code", value: "1" }, bad)).ok, true);
     assertEquals(bad.hosts(), ["wa", "sms"]);
   });
 });
@@ -363,19 +364,67 @@ Deno.test("code delivery: listed prefixes go to WhatsApp first and SMS if that f
 Deno.test("code delivery: without the Twilio secrets, and in mock mode, nothing changes", async () => {
   await withEnv({ ...TW, TWILIO_API_SECRET: undefined }, async () => {
     const p = providers(406, "UserInBlacklist");
-    assertEquals((await deliverCodeSms("+254712345678", "1", "m", p)).error, "at_UserInBlacklist");
+    assertEquals((await deliverMessage("+254712345678", "m", { kind: "code", value: "1" }, p)).error, "at_UserInBlacklist");
     assertEquals(p.hosts(), ["sms"]);
   });
   await withEnv({ ...TW, MESSAGING_MODE: "mock" }, async () => {
     const p = providers(101, "Success");
-    assertEquals((await deliverCodeSms("+254712345678", "1", "m", p)).mock, true);
+    assertEquals((await deliverMessage("+254712345678", "m", { kind: "code", value: "1" }, p)).mock, true);
     assertEquals(p.calls.length, 0);
   });
 });
 
 Deno.test("whatsapp: mock mode reports a mock send without the network", async () => {
   await withEnv({ MESSAGING_MODE: "mock" }, async () => {
-    const r = await deliverWhatsappCode("+254712345678", "1", { fetch: never as any });
+    const r = await deliverWhatsapp("+254712345678", { kind: "code", value: "1" }, { fetch: never as any });
     assert(r.ok && r.mock && r.providerId!.startsWith("mock-"));
   });
+});
+
+const ALL = {
+  ...TW, TWILIO_REFERENCE_TEMPLATE_SID: "HXref", TWILIO_LOGIN_TEMPLATE_SID: "HXlogin", TWILIO_PHONE_CHANGED_TEMPLATE_SID: "HXphone",
+  TWILIO_APPLICATION_UPDATE_TEMPLATE_SID: "HXapp", TWILIO_SELLER_UPDATE_TEMPLATE_SID: "HXseller",
+};
+
+Deno.test("whatsapp: each kind uses its own template; only the ones with a value send one; no template means SMS only", async () => {
+  await withEnv(ALL, async () => {
+    for (const [notice, sid, vars] of [
+      [{ kind: "reference", value: "EPM-2026-AAAAAA" }, "HXref", '{"1":"EPM-2026-AAAAAA"}'],
+      [{ kind: "phone_changed" }, "HXphone", null], [{ kind: "application_update" }, "HXapp", null], [{ kind: "seller_update" }, "HXseller", null],
+    ] as const) {
+      const p = providers(406, "UserInBlacklist");
+      assertEquals((await deliverMessage("+254712345678", "long sms text", notice, p)).ok, true);
+      assertEquals([p.calls[1].body.get("ContentSid"), p.calls[1].body.get("ContentVariables")], [sid, vars]);
+      assertEquals(p.calls[1].body.has("Body"), false);
+    }
+  });
+  await withEnv(TW, async () => {
+    const p = providers(406, "UserInBlacklist");
+    await deliverMessage("+254712345678", "m", { kind: "seller_update" }, p);
+    await deliverMessage("+254712345678", "m", undefined, p);
+    assertEquals(p.hosts(), ["sms", "sms"]);
+  });
+});
+
+Deno.test("whatsapp: a login message never carries the password and still reports the SMS as not delivered", async () => {
+  await withEnv({ ...ALL, WHATSAPP_FIRST_PREFIXES: "+44" }, async () => {
+    for (const to of ["+254712345678", "+447911123456"]) {
+      const p = providers(406, "UserInBlacklist");
+      const r = await deliverMessage(to, "Seller ID ES100001, temporary password Secret9x", { kind: "seller_login", value: "ES100001" }, p);
+      assertEquals([r.ok, r.error], [false, "at_UserInBlacklist"]);
+      assertEquals(p.hosts(), ["sms", "wa"]);
+      assertEquals(p.calls[1].body.toString().includes("Secret9x"), false);
+    }
+    const ok = providers(101, "Success");
+    await deliverMessage("+254712345678", "m", { kind: "seller_login", value: "ES100001" }, ok);
+    assertEquals(ok.hosts(), ["sms"]);
+  });
+});
+
+Deno.test("whatsapp: queued marketing messages stay on SMS", async () => {
+  const db = (row: unknown) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row }) }) }) }) }) as any;
+  assertEquals(await queuedNotice(db({ transactional: false, business_id: "b" }), "1"), undefined);
+  assertEquals(await queuedNotice(db({ transactional: true, business_id: "b" }), "1"), { kind: "seller_update" });
+  assertEquals(await queuedNotice(db({ transactional: true, business_id: null, application_id: "a" }), "1"), { kind: "application_update" });
+  assertEquals(await queuedNotice(db(null), "1"), undefined);
 });

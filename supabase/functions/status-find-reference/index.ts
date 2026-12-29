@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/validate.ts";
 import { clientIp, corsHeaders, escapeHtml, json, sha256Hex, jsonBody } from "../_shared/http.ts";
-import { deliverEmail, deliverSms } from "../_shared/providers.ts";
+import { deliverEmail, deliverMessage } from "../_shared/providers.ts";
 import { referenceSms } from "../_shared/messages.ts";
 
 // "Lost your reference?" on the application status page: texts the reference number(s) of the applications made with this phone
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
   // SMS reaches some countries and not others, so the reference also goes by email, to the address on the application only.
   const emails = [...new Set(apps.map((a: any) => a.email).filter(Boolean))] as string[];
   const [sent, ...mailed] = await Promise.all([
-    deliverSms(phone, sms),
+    deliverMessage(phone, sms, { kind: "reference", value: list.map((a) => a.ref).join(", ") }),
     ...emails.map((to) => deliverEmail(to, "Your EpicMKT application reference", `<p>${escapeHtml(sms.replace(/^EpicMKT: /, ""))}</p>`)),
   ]);
   const delivery = {

@@ -45,7 +45,7 @@ export const dispatchMessages = (d: OutboundDeps) => wrap(async (req) => {
       result = { ok: false, error: "no_recipient_address" };
     } else {
       try {
-        result = m.channel === "sms" ? await d.sendSms(m.to_address, m.body) : await d.sendEmail(m.to_address, m.subject, m.body);
+        result = m.channel === "sms" ? await d.sendSms(m.to_address, m.body, m.id) : await d.sendEmail(m.to_address, m.subject, m.body);
       } catch (e) {
         result = { ok: false, error: e instanceof Error ? `provider_${e.name}` : "provider_error" };
       }
