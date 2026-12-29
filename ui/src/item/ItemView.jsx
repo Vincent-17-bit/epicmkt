@@ -57,35 +57,40 @@ export default function ItemView({
       </div>
       <div className={styles.content}>
         <div className={styles.details} data-zoom-fit="">
-          {flash}
+          <div className={styles.main}>
+            {flash}
 
-          <div className={styles.info}>
-            {fill(header, { item, shown, t, Heading, headingRef, headingId, marks }, ItemHeader)}
+            <div className={styles.info}>
+              {fill(header, { item, shown, t, Heading, headingRef, headingId, marks }, ItemHeader)}
 
-            {fill(options, { item, activeId, onVariant, t, money }, ItemOptions)}
+              {fill(options, { item, activeId, onVariant, t, money }, ItemOptions)}
 
-            {item.availability === "limited_stock" && <StockTag item={item} labels={{ lowStock: t("item.lowStock"), onlyLeft: t("item.onlyLeft") }} className={styles.stockTag} />}
-            {item.availability === "by_appointment" && <p className={styles.availability}>{t("item.availability.by_appointment")}</p>}
-            {item.packSize && (
-              <p className={styles.packSize}>
-                <span className={styles.packLabel}>{t("item.packSize")}:</span> {item.packSize}
-              </p>
-            )}
+              {item.availability === "limited_stock" && <StockTag item={item} labels={{ lowStock: t("item.lowStock"), onlyLeft: t("item.onlyLeft") }} className={styles.stockTag} />}
+              {item.availability === "by_appointment" && <p className={styles.availability}>{t("item.availability.by_appointment")}</p>}
+              {item.packSize && (
+                <p className={styles.packSize}>
+                  <span className={styles.packLabel}>{t("item.packSize")}:</span> {item.packSize}
+                </p>
+              )}
 
-            {offers}
-
-            {item.section && (
-              <div className={styles.badges}>
-                <span className={styles.tag}>{item.section}</span>
-              </div>
-            )}
+              {item.section && (
+                <div className={styles.badges}>
+                  <span className={styles.tag}>{item.section}</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {seller}
+          <div className={styles.buy}>
+            <div className={styles.offerBox}>{offers}</div>
+            {seller}
+          </div>
 
-          {fill(details, { item, t, marks, onMoreSpecs: hasSpecs ? () => setPinged((n) => n + 1) : undefined }, ItemDetails)}
+          <div className={styles.rest}>
+            {fill(details, { item, t, marks, onMoreSpecs: hasSpecs ? () => setPinged((n) => n + 1) : undefined }, ItemDetails)}
 
-          {after}
+            {after}
+          </div>
         </div>
 
         <div className={styles.panels} data-hl={mark("specs")}>

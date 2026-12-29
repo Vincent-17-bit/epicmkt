@@ -2,7 +2,7 @@
 .root[data-flush] { padding: 0; }
 .title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 700; color: var(--text); }
 .list { display: grid; gap: var(--space-1); margin: 0; }
-.row { display: grid; grid-template-columns: 1.25rem 8.25rem minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
+.row { display: grid; grid-template-columns: 1.25rem 8.75rem minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
 .icon { width: 1.25rem; align-self: center; color: var(--primary-pressed); }
 .row[data-row="delivery"] .icon { color: var(--go); }
 .row[data-row="overseas"] .icon { color: var(--ship); }

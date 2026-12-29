@@ -203,6 +203,7 @@
 }
 
 .sold {
+  container: sold / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
@@ -390,7 +391,7 @@
   }
 }
 
-@media (max-width: 30rem) {
+@container sold (max-width: 26rem) {
   .long {
     display: none;
   }

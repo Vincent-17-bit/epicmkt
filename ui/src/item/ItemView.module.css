@@ -249,38 +249,6 @@
   background: var(--surface);
 }
 
-@media (min-width: 64rem) {
-  .layout[data-variant="page"] .media {
-    position: sticky;
-    top: calc(var(--header-h) + var(--space-3));
-    max-width: none;
-    margin: 0;
-  }
-
-  .layout[data-variant="page"] .content {
-    max-width: none;
-    margin: 0;
-  }
-}
-
-@media (min-width: 64rem) {
-  .layout[data-variant="page"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    /* Row 1: the item column; row 2: Features & Specs under it. Spare height (when the photos are taller) goes below both. */
-    grid-template-rows: auto 1fr;
-    gap: var(--space-3) var(--space-4);
-  }
-}
-
-@media (min-width: 64rem) {
-  .layout[data-variant="page"] {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: var(--space-4) var(--space-5);
-  }
-}
-
 @media (min-width: 90rem) {
   .layout[data-variant="page"] {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -298,47 +266,98 @@
   }
 }
 
-@media (min-width: 64rem) {
-  /* The photos take the left column for the whole height of the item: everything about the item (header, options, seller,
-     description, Features & Specs, Item details) is in the right column beside them, so nothing ever scrolls under the sticky
-     photos. Only the recommendations, outside this grid, run the full width below. */
+.main,
+.buy,
+.rest {
+  min-width: 0;
+}
+
+.offerBox {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.offerBox:empty,
+.rest:empty,
+.rest:has(> :global(#item-details):only-child:empty) {
+  display: none;
+}
+
+/* From a tablet up the photos stay in view in the left column while the item scrolls beside them. Each part of the item is its own card:
+   the item (title, price, options), the buy box (offers, quantity, order, seller, delivery), then the description and Features & Specs. */
+@media (min-width: 48rem) {
+  .layout[data-variant="page"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-items: start;
+    gap: var(--space-3);
+  }
+
   .layout[data-variant="page"] .media {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 5;
+    position: sticky;
+    top: calc(var(--header-h, 4rem) + var(--space-3));
     max-width: none;
     margin: 0;
-    /* The photos stay in view while the details column scrolls past them. */
-    position: sticky;
-    top: calc(var(--header-h, 4rem) + var(--space-4));
-    align-self: start;
   }
 
   .layout[data-variant="page"] .content {
     display: contents;
   }
 
-  .layout[data-variant="page"] .details,
+  .layout[data-variant="page"] .details {
+    display: contents;
+  }
+
+  .layout[data-variant="page"] .main,
+  .layout[data-variant="page"] .buy,
+  .layout[data-variant="page"] .rest,
   .layout[data-variant="page"] .panels {
+    grid-column: 2;
     overflow: hidden;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-card);
     background: var(--surface);
   }
 
-  .layout[data-variant="page"] .details {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .layout[data-variant="page"] .panels {
     --spec-section-border: 0;
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
   }
 
   .layout[data-variant="page"] .panels:empty {
     display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .layout[data-variant="page"] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* Wide screens: the photos, the item and a buy box that stays in view, as on Amazon. */
+@media (min-width: 80rem) {
+  .layout[data-variant="page"] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(19rem, 0.8fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+  }
+
+  .layout[data-variant="page"] .media {
+    grid-row: 1 / span 4;
+  }
+
+  .layout[data-variant="page"] .buy {
+    grid-column: 3;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: calc(var(--header-h, 4rem) + var(--space-3));
+    max-height: calc(100dvh - var(--header-h, 4rem) - 2 * var(--space-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
@@ -367,8 +386,13 @@
 .leadSep { font-weight: 400; }
 
 @media (max-width: 47.99rem) {
-  .info { gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); }
+  .info { gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-2); }
+  .offerBox { gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
   .variants { gap: 6px; }
   .variant { min-height: 2.125rem; padding: 0 var(--space-3); font-size: var(--text-sm); }
   .price, .salePrice { font-size: var(--text-lg); }
+}
+
+.offerBox:empty + * {
+  border-top: 0;
 }
