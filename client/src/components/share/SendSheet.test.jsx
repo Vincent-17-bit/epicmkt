@@ -21,8 +21,7 @@ describe("what another app is handed", () => {
     await waitFor(() => expect(send).toBeEnabled());
     fireEvent.click(send);
     const data = share.mock.calls[0][0];
-    expect(Object.keys(data).sort()).toEqual(["files", "text"]);
+    expect(Object.keys(data).sort()).toEqual(["files"]); // the card only, no words
     expect(data.files[0].type).toBe("image/png");
-    expect(data.text).toBe("*New order*\n\n*Juice*\nType: Pure orange\nKES 200");
   });
 });

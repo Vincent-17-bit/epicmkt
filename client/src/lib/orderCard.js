@@ -112,10 +112,18 @@ const box = (c, x, y, w, h, r) => {
 // One row's text, measured before drawing so the row is as tall as its specs need.
 function layout(c, row) {
   c.font = font(34, 700);
-  const name = wrap(row.name, W - X - PAD, 2, (s) => c.measureText(s).width);
+  const name = wrap(row.name, W - X - PAD, 4, (s) => c.measureText(s).width);
   c.font = font(28);
-  const specs = (row.specs ?? []).slice(0, 6).map((s) => ({ label: `${s.label}  `, value: s.value }));
-  return { name, specs, height: Math.max(THUMB, name.length * 40 + specs.length * 36 + 56) + 40 };
+  const specs = (row.specs ?? []).map((s) => {
+    const label = `${s.label}  `;
+    const used = c.measureText(label).width;
+    c.font = font(28, 600);
+    const lines = wrap(s.value, Math.max(200, W - X - PAD - used), 6, (t) => c.measureText(t).width);
+    c.font = font(28);
+    return { label, used, lines };
+  });
+  const count = specs.reduce((sum, s) => sum + Math.max(1, s.lines.length), 0);
+  return { name, specs, height: Math.max(THUMB, name.length * 40 + count * 36 + 56) + 40 };
 }
 
 function drawRow(c, row, at, image, y) {
@@ -152,16 +160,17 @@ function drawRow(c, row, at, image, y) {
     c.font = font(28);
     c.fillStyle = SOFT;
     c.fillText(spec.label, X, line + 2);
-    const used = c.measureText(spec.label).width;
     c.font = font(28, 600);
     c.fillStyle = INK;
-    c.fillText(wrap(spec.value, W - X - PAD - used, 1, (s) => c.measureText(s).width)[0] ?? "", X + used, line + 2);
-    line += 36;
+    for (const text of spec.lines.length ? spec.lines : [""]) {
+      c.fillText(text, X + spec.used, line + 2);
+      line += 36;
+    }
   }
   const foot = Math.max(top + THUMB - 4, line + 30);
   c.font = font(28);
   c.fillStyle = SOFT;
-  c.fillText(row.amount === "Qty 1" ? "" : row.amount ?? "", X, foot);
+  c.fillText(row.amount ?? "", X, foot);
   c.font = font(34, 700);
   c.fillStyle = PRICE;
   c.textAlign = "right";

@@ -9,6 +9,7 @@ import styles from "./SendSheet.module.css";
 // words alone.
 export default function SendSheet({ shop, rows, total = "", label = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
   const caption = captionFor({ rows, total, label });
+  const chatHref = whatsapp ? whatsappLink(whatsapp, "") : "https://wa.me/";
   const textHref = whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`;
   const ref = useRef(null);
   const [mode] = useState(pictureMode);
@@ -37,12 +38,22 @@ export default function SendSheet({ shop, rows, total = "", label = "", whatsapp
 
   const share = async () => {
     try {
-      await navigator.share({ files, text: caption });
+      await navigator.share({ files }); // the card alone: everything is written on it
       onSent?.();
       onClose();
     } catch (error) {
       if (error?.name !== "AbortError") setNote("Sharing did not work. Send the text instead.");
     }
+  };
+  const saveAndOpen = () => {
+    for (const [i, url] of urls.entries()) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `order-${i + 1}.png`;
+      a.click();
+    }
+    setNote("Card saved. Attach it in the chat.");
+    onSent?.();
   };
   const copy = () => {
     navigator.clipboard.write([new window.ClipboardItem({ "image/png": files[0] })]).then(
@@ -64,7 +75,11 @@ export default function SendSheet({ shop, rows, total = "", label = "", whatsapp
       {note && <p className={styles.note} role="status">{note}</p>}
       {mode === "share" && !note && <button type="button" className={styles.send} disabled={!files} onClick={share}>Send</button>}
       {mode === "copy" && files && !note && (
-        <a className={styles.send} href={textHref} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open WhatsApp</a>
+        <a className={styles.send} href={chatHref} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open WhatsApp</a>
+      )}
+      {/* The share list only offers people the buyer already has: this reaches a shop that is new to them. */}
+      {mode === "share" && whatsapp && urls.length > 0 && !note && (
+        <a className={styles.text} href={chatHref} target="_blank" rel="noopener noreferrer" onClick={saveAndOpen}>Save card and open {shop}’s chat</a>
       )}
       {mode !== "share" && urls.length > 0 && <a className={styles.text} href={urls[0]} download="order.png">Download picture</a>}
       {(!mode || note) && (
