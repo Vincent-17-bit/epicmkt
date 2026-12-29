@@ -87,10 +87,11 @@ export default function ReportDialog({ fetchShown, filters, filterCount, onClose
           File type
           <select value={format} onChange={(event) => setFormat(event.target.value)}>
             <option value="pdf">PDF, easy to read on a phone</option>
-            <option value="xlsx">Excel, with logo and design</option>
+            <option value="xlsx">Excel, designed spreadsheet</option>
             <option value="csv">CSV, plain data for other programs</option>
           </select>
         </label>
+        {format === "csv" ? <p className="muted">A CSV file cannot hold any design. For Excel, choose Excel.</p> : null}
         {group === "shown" ? null : filterCount ? (
           <label className="report-check">
             <input type="checkbox" checked={useFilters} onChange={(event) => setUseFilters(event.target.checked)} />

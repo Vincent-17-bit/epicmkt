@@ -31,7 +31,7 @@ const yesNo = (value) => (value ? "Yes" : "No");
 const day = (value) => (value ? String(value).slice(0, 10) : "");
 const words = (value) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : "");
 
-// [header, width in characters, value(row, detail)]
+// [header, width in characters, value(row, detail), kind]. "date" and "money" become real Excel values.
 export const REPORT_COLUMNS = [
   ["Business name", 28, (r) => r.name],
   ["Seller ID", 14, (r) => r.sellerId],
@@ -39,10 +39,10 @@ export const REPORT_COLUMNS = [
   ["Status", 14, (r) => STATE_META[deriveState(r)]?.label ?? deriveState(r)],
   ["Status reason", 26, (r, d) => d.status_reason],
   ["Plan", 10, (r) => words(r.plan)],
-  ["Monthly price (KES)", 12, (r, d) => d.monthly_price],
+  ["Monthly price (KES)", 12, (r, d) => d.monthly_price, "money"],
   ["Verified", 9, (r) => yesNo(r.verified)],
   ["Featured", 9, (r) => yesNo(r.featured)],
-  ["Paid until", 12, (r) => day(r.paidUntil)],
+  ["Paid until", 12, (r) => day(r.paidUntil), "date"],
   ["Unconfirmed payment", 12, (r) => yesNo(r.unconfirmedPayment)],
   ["Owner name", 24, (r, d) => d.owner_full_name || d.owner_name || r.ownerName],
   ["Owner email", 30, (r, d) => d.owner_email],
@@ -64,11 +64,19 @@ export const REPORT_COLUMNS = [
   ["Open reports", 9, (r) => r.openReports],
   ["Agent", 18, (r) => r.agent],
   ["Tags", 20, (r) => (r.tags ?? []).join(", ")],
-  ["Joined", 12, (r, d) => day(d.created_at || r.createdAt)],
-  ["Last login", 12, (r) => day(r.lastLogin)],
-  ["Last edit", 12, (r) => day(r.lastEdit)],
-  ["Deleted on", 12, (r, d) => day(d.deleted_at)],
-].map(([header, width, value]) => ({ header, width, value }));
+  ["Joined", 12, (r, d) => day(d.created_at || r.createdAt), "date"],
+  ["Last login", 12, (r) => day(r.lastLogin), "date"],
+  ["Last edit", 12, (r) => day(r.lastEdit), "date"],
+  ["Deleted on", 12, (r, d) => day(d.deleted_at), "date"],
+].map(([header, width, value, kind]) => ({ header, width, value, kind }));
+
+// The heading over each group of columns, named at the group's first column.
+const SECTION_STARTS = { "Business name": "Business", "Owner name": "Owner", "Store email": "Contacts", County: "Location", Items: "Records" };
+let section = "";
+for (const column of REPORT_COLUMNS) {
+  section = SECTION_STARTS[column.header] ?? section;
+  column.section = section;
+}
 
 /** The numbered rows of the report, in name order. */
 export function reportRows(rows, details) {
