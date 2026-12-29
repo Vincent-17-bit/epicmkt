@@ -6,7 +6,7 @@ const Body = z.object({ identifier: identifierSchema.optional(), sellerId: ident
   .refine((v) => !!(v.identifier ?? v.sellerId));
 
 // The same answer for every request, so nobody can use this to find out which IDs, emails or channels exist.
-const GENERIC = { ok: true, message: "If we found an account, we have sent a code. Email codes only work once you have added and verified your email in Account." };
+const GENERIC = { ok: true, message: "If we found an account, we have tried to send a code. Email codes only work once you have added and verified your email in Account." };
 
 export const sellerForgotRequest = (d: Deps) => wrap(async (req) => {
   const parsed = Body.safeParse(await readJson(req));
@@ -25,6 +25,15 @@ export const sellerForgotRequest = (d: Deps) => wrap(async (req) => {
 
   const code = d.code();
   const issued = (await d.db.rpc("seller_otp_issue", { p_business: business.id, p_purpose: "forgot_password", p_code: code, p_channel: channel })).data;
-  if (issued?.ok) await sendOtp(d, channel, { phone: business.phone, email: business.login_email }, code);
+  if (issued?.ok) {
+    const to = { phone: business.phone, email: business.login_email };
+    let sent = await sendOtp(d, channel, to, code);
+    // A text the network refuses (promotional messages blocked, no credit) still reaches a verified email.
+    if (!sent && channel === "sms" && business.login_email_verified_at) sent = await sendOtp(d, "email", to, code);
+    // Nothing left: take the code back so it does not count against the seller's limits. The answer stays the same for everyone.
+    if (!sent) {
+      try { await d.db.from("seller_otps").delete().eq("business_id", business.id).eq("purpose", "forgot_password").eq("used", false); } catch (_) { /* it expires on its own */ }
+    }
+  }
   return json(GENERIC);
 });

@@ -45,7 +45,7 @@ function explain(err) {
   if (code === "send_failed") {
     return {
       text: "We could not text that number, and no code was used up.",
-      more: "Check that it is a mobile number that can receive text messages, then try again. If it keeps failing, ask an admin to change it instead.",
+      more: "Check that it is a mobile number that can receive text messages, then try again. On a Safaricom line, dial *456*9*5# and allow promotional messages. If it keeps failing, ask an admin to change it instead.",
       failed: true,
     };
   }

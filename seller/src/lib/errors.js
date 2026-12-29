@@ -23,7 +23,7 @@ const MESSAGES = {
   invalid_password: "That is not your current password.",
   no_change: "That is already your number.",
   invalid_whatsapp: "Enter a valid WhatsApp number. Choose the country, then type the number.",
-  send_failed: "We could not send the code. Try again in a moment, or choose the other option.",
+  send_failed: "We could not send the code. On a Safaricom line, dial *456*9*5# and allow promotional messages, then try again, or choose email.",
   invalid_date: "Choose a valid date.",
   invalid_timezone: "Choose a time zone from the list.",
   invalid_location: "Place the pin on the map, then try again.",

@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/validate.ts";
 import { clientIp, corsHeaders, escapeHtml, json, sha256Hex, jsonBody } from "../_shared/http.ts";
-import { deliverEmail, deliverSms, useDevOtp } from "../_shared/providers.ts";
+import { deliverCodeSms, deliverEmail, useDevOtp } from "../_shared/providers.ts";
 import { OTP_MINUTES, nowPlus } from "../_shared/status.ts";
 import { otpMail, otpSms } from "../_shared/messages.ts";
 
@@ -9,7 +9,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
   auth: { persistSession: false },
 });
 
-const GENERIC = { ok: true, message: "If these details match an application, we have sent a code by SMS and email." };
+const GENERIC = { ok: true, message: "If these details match an application, we have tried to send a code by SMS and email." };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders() });
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     // SMS reaches some countries and not others, so the code also goes by email, to the address on this application only.
     const m = otpMail(code, OTP_MINUTES);
     const [sent, mailed] = await Promise.all([
-      deliverSms(phone, otpSms(code, OTP_MINUTES)),
+      deliverCodeSms(phone, code, otpSms(code, OTP_MINUTES)),
       deliverEmail(app.email, m.subject, `<p style="white-space:pre-line">${escapeHtml(m.text)}</p>`),
     ]);
     delivery = {

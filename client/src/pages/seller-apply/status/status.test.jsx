@@ -79,7 +79,7 @@ describe("check my application", () => {
     await user.type(screen.getByLabelText("Reference number"), "EPM-2026-NOPE99");
     await user.type(screen.getByLabelText("Phone number"), "0700000000");
     await user.click(screen.getByRole("button", { name: "Send me a code" }));
-    expect(await screen.findByText(/If these details match an application, we have sent a code/)).toBeInTheDocument();
+    expect(await screen.findByText(/If these details match an application, we have tried to send a code/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("6 digit code"), "123456");
     await user.click(screen.getByRole("button", { name: "Check my application" }));
     expect(await screen.findByText(/not correct or has expired/)).toBeInTheDocument();

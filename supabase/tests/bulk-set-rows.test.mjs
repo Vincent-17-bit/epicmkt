@@ -40,7 +40,7 @@ test("one bad row is reported and the others still save", async () => {
   const flash = await item("Beard");
   await sql(c, `insert into flash_sales (business_id, item_id, starts_at, ends_at, discount_type, discount_value) values ($1, $2, now(), now() + interval '6 hours', 'percent', 20)`, [ids.bizA, flash]);
   const contact = await item("Quote", { price_type: "contact", price: null });
-  const r = await rows([{ id: ok, price: 1100 }, { id: flash, price: 900 }, { id: contact, price: 50 }, { id: ok.replace(/.$/, "0"), price: 5 }]);
+  const r = await rows([{ id: ok, price: 1100 }, { id: flash, price: 900 }, { id: contact, price: 50 }, { id: ok.replace(/.$/, ok.endsWith("0") ? "1" : "0"), price: 5 }]);
   assert.equal(r.affected, 1);
   assert.equal(reasons(r)[flash], "in_flash_sale");
   assert.equal(reasons(r)[contact], "no_fixed_price");
