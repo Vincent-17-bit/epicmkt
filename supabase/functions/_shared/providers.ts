@@ -115,9 +115,23 @@ export async function deliverEmail(to: string | undefined, subject: string, html
 }
 
 // ---------------------------------------------------------------------------
-// One-time codes: SMS first, WhatsApp (through Twilio) when SMS cannot reach the number.
-// Only codes go this way: the approved Meta authentication template carries a code and nothing else.
+// WhatsApp (through Twilio) when SMS cannot reach a number. WhatsApp only allows messages a business starts as
+// pre-approved templates, so each kind of message has its own, and a kind without one stays SMS only.
+// Passwords never go this way, and neither do marketing messages.
 // ---------------------------------------------------------------------------
+
+export type WhatsappKind = "code" | "reference" | "seller_login" | "phone_changed" | "application_update" | "seller_update";
+/** `value` fills {{1}} in the templates that have it: the code, the reference number(s) or the Seller ID. */
+export type WhatsappNotice = { kind: WhatsappKind; value?: string };
+
+const TEMPLATE_SECRET: Record<WhatsappKind, string> = {
+  code: "TWILIO_OTP_TEMPLATE_SID",
+  reference: "TWILIO_REFERENCE_TEMPLATE_SID",
+  seller_login: "TWILIO_LOGIN_TEMPLATE_SID",
+  phone_changed: "TWILIO_PHONE_CHANGED_TEMPLATE_SID",
+  application_update: "TWILIO_APPLICATION_UPDATE_TEMPLATE_SID",
+  seller_update: "TWILIO_SELLER_UPDATE_TEMPLATE_SID",
+};
 
 /** SMS refusals that concern this number, so another route can help. Credit or login faults are not among them. */
 const SMS_CANNOT_REACH = new Set([
@@ -125,55 +139,62 @@ const SMS_CANNOT_REACH = new Set([
   "at_DoNotDisturbRejection", "provider_http_409",
 ]);
 
-/** Null until every Twilio secret is set: without them nothing about SMS changes. */
-function twilio() {
-  const get = (name: string) => Deno.env.get(name)?.trim() ?? "";
+const env = (name: string) => Deno.env.get(name)?.trim() ?? "";
+
+/** Null until the account secrets and this kind's template are set: without them nothing about SMS changes. */
+function twilio(kind: WhatsappKind) {
   const c = {
-    account: get("TWILIO_ACCOUNT_SID"), key: get("TWILIO_API_KEY"), secret: get("TWILIO_API_SECRET"),
-    from: get("TWILIO_WHATSAPP_FROM").replace(/^whatsapp:/, ""), template: get("TWILIO_OTP_TEMPLATE_SID"),
+    account: env("TWILIO_ACCOUNT_SID"), key: env("TWILIO_API_KEY"), secret: env("TWILIO_API_SECRET"),
+    from: env("TWILIO_WHATSAPP_FROM").replace(/^whatsapp:/, ""), template: env(TEMPLATE_SECRET[kind]),
   };
   return Object.values(c).every(Boolean) ? c : null;
 }
 
-export async function deliverWhatsappCode(to: string, code: string, deps: DeliveryDeps = {}): Promise<Delivery> {
+export async function deliverWhatsapp(to: string, notice: WhatsappNotice, deps: DeliveryDeps = {}): Promise<Delivery> {
   if (!E164.test(to)) return { ok: false, mock: isMockMode(), error: "invalid_phone" };
   if (isMockMode()) return { ok: true, mock: true, providerId: `mock-wa-${crypto.randomUUID()}` };
-  const c = twilio();
+  const c = twilio(notice.kind);
   if (!c) return { ok: false, mock: false, error: "whatsapp_not_configured" };
+  const form = new URLSearchParams({ To: `whatsapp:${to}`, From: `whatsapp:${c.from}`, ContentSid: c.template });
+  if (notice.value) form.set("ContentVariables", JSON.stringify({ 1: notice.value }));
   try {
     const res = await (deps.fetch ?? fetch)(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(c.account)}/Messages.json`, {
       method: "POST",
       headers: { Authorization: `Basic ${btoa(`${c.key}:${c.secret}`)}`, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-      body: new URLSearchParams({ To: `whatsapp:${to}`, From: `whatsapp:${c.from}`, ContentSid: c.template, ContentVariables: JSON.stringify({ 1: code }) }),
+      body: form,
       signal: AbortSignal.timeout(10_000),
     });
     const data = await res.json().catch(() => null);
     // Twilio's error number only: its error text can repeat the phone number.
     if (!res.ok) return { ok: false, mock: false, error: Number.isInteger(data?.code) ? `twilio_${data.code}` : `twilio_http_${res.status}` };
     if (data?.status === "failed" || data?.status === "undelivered") return { ok: false, mock: false, error: `twilio_${data.error_code ?? data.status}` };
-    return { ok: true, mock: false, providerId: String(data?.sid ?? "") };
+    return { ok: true, mock: false, providerId: `whatsapp:${data?.sid ?? ""}` };
   } catch (_) {
     return { ok: false, mock: false, error: "twilio_unreachable" };
   }
 }
 
 /**
- * Sends a one-time code to a phone. Numbers starting with a prefix in WHATSAPP_FIRST_PREFIXES ("+44,+1": countries
- * your SMS cannot reach) get WhatsApp first and SMS if that fails; all others get SMS first.
+ * Sends a message to a phone, with WhatsApp as the other route. Numbers starting with a prefix in
+ * WHATSAPP_FIRST_PREFIXES ("+44,+1": countries your SMS cannot reach) get WhatsApp first and SMS if that fails;
+ * all others get SMS first. A login message is different: the password can only go by SMS, so SMS is always tried,
+ * WhatsApp only adds the Seller ID, and the answer is the SMS answer so the admin still sees an undelivered password.
  */
-export async function deliverCodeSms(to: string, code: string, message: string, deps: DeliveryDeps = {}): Promise<Delivery> {
-  if (isMockMode() || !twilio()) return deliverSms(to, message, deps);
-  const first = (Deno.env.get("WHATSAPP_FIRST_PREFIXES") ?? "").split(",").map((p) => p.trim()).filter((p) => /^\+\d{1,7}$/.test(p));
-  if (first.some((p) => to.startsWith(p))) {
-    const wa = await deliverWhatsappCode(to, code, deps);
-    if (wa.ok) return wa;
-    console.error("whatsapp_failed", wa.error);
-    return deliverSms(to, message, deps);
+export async function deliverMessage(to: string, message: string, notice?: WhatsappNotice, deps: DeliveryDeps = {}): Promise<Delivery> {
+  if (!notice || isMockMode() || !twilio(notice.kind)) return deliverSms(to, message, deps);
+  const login = notice.kind === "seller_login";
+  const first = env("WHATSAPP_FIRST_PREFIXES").split(",").map((p) => p.trim()).filter((p) => /^\+\d{1,7}$/.test(p)).some((p) => to.startsWith(p));
+  const whatsapp = async () => {
+    const wa = await deliverWhatsapp(to, notice, deps);
+    if (!wa.ok) console.error("whatsapp_failed", notice.kind, wa.error);
+    return wa;
+  };
+  if (first && !login) {
+    const wa = await whatsapp();
+    return wa.ok ? wa : deliverSms(to, message, deps);
   }
   const sms = await deliverSms(to, message, deps);
-  if (sms.ok || !SMS_CANNOT_REACH.has(sms.error ?? "")) return sms;
-  const wa = await deliverWhatsappCode(to, code, deps);
-  if (wa.ok) return wa;
-  console.error("whatsapp_failed", wa.error);
-  return sms;
+  if (sms.ok ? !(login && first) : !(first || SMS_CANNOT_REACH.has(sms.error ?? ""))) return sms;
+  const wa = await whatsapp();
+  return wa.ok && !login ? wa : sms;
 }

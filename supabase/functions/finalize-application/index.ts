@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
   );
   const received = applicationReceived({ owner: app.owner_full_name, business: app.business_name, ref: app.reference_no });
   await sendMail(app.email, received.subject, emailHtml(received.email));
-  try { await sendSms(app.phone, received.sms); } catch (_) {}
+  try { await sendSms(app.phone, received.sms, { kind: "reference", value: app.reference_no }); } catch (_) {}
 
   const token = randomToken();
   const expiresAt = nowPlus(REMEMBER_MINUTES);

@@ -14,7 +14,7 @@ export type Db = any;
 export type Deps = {
   db: Db;
   anon: Db;
-  sms: (to: string, message: string, code?: string) => Promise<boolean>;
+  sms: (to: string, message: string, also?: string | import("./providers.ts").WhatsappNotice) => Promise<boolean>;
   email: (to: string, subject: string, html: string) => Promise<boolean>;
   code: () => string;
   salt: string;

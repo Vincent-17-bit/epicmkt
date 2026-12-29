@@ -4,7 +4,7 @@ import { json } from "./http.ts";
 import { emailHtml } from "./emailTemplate.ts";
 import { requireAdmin } from "./admin.ts";
 import { isHttpError } from "./errors.ts";
-import { deliverEmail, deliverSms, isMockMode } from "./providers.ts";
+import { deliverEmail, deliverMessage, isMockMode, type WhatsappNotice } from "./providers.ts";
 import { adminRateKey, hitRateLimit } from "./ratelimit.ts";
 import type { AdminRole } from "./roles.ts";
 import type { Db } from "./seller.ts";
@@ -21,7 +21,7 @@ export type OutboundDeps = {
   // the dispatcher records messages as 'simulated' with provider_id 'dev'.
   dev: boolean;
   now: () => Date;
-  sendSms: (to: string, message: string) => Promise<SendResult>;
+  sendSms: (to: string, message: string, messageId?: string) => Promise<SendResult>;
   sendEmail: (to: string, subject: string, body: string) => Promise<SendResult>;
 };
 
@@ -33,7 +33,7 @@ export function realOutboundDeps(): OutboundDeps {
     cronSecret: Deno.env.get("CRON_SECRET") || undefined,
     dev: isMockMode(),
     now: () => new Date(),
-    sendSms,
+    sendSms: async (to, message, messageId) => sendSms(to, message, messageId ? await queuedNotice(createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } }), messageId) : undefined),
     sendEmail,
   };
 }
@@ -96,8 +96,20 @@ export async function limitAdmin(d: OutboundDeps, actor: Actor, action: keyof ty
 const toResult = (d: { ok: boolean; providerId?: string; costKes?: number; error?: string }, fallback: string): SendResult =>
   d.ok ? { ok: true, providerId: d.providerId ?? fallback, cost: d.costKes } : { ok: false, error: d.error ?? "send_failed" };
 
-export async function sendSms(to: string, message: string): Promise<SendResult> {
-  return toResult(await deliverSms(to, message), "at");
+export async function sendSms(to: string, message: string, notice?: WhatsappNotice): Promise<SendResult> {
+  return toResult(await deliverMessage(to, message, notice), "at");
+}
+
+/** Which WhatsApp template stands for a queued message. None for marketing, or when the row cannot be read. */
+export async function queuedNotice(db: Db, messageId: string): Promise<WhatsappNotice | undefined> {
+  try {
+    const { data } = await db.from("messages").select("transactional, business_id, application_id").eq("id", messageId).maybeSingle();
+    if (data?.transactional !== true) return undefined;
+    if (data.business_id) return { kind: "seller_update" };
+    return data.application_id ? { kind: "application_update" } : undefined;
+  } catch (_) {
+    return undefined;
+  }
 }
 
 export async function sendEmail(to: string, subject: string, body: string): Promise<SendResult> {

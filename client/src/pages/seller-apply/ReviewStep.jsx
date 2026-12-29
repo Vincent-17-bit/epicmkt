@@ -129,6 +129,7 @@ export default function ReviewStep({ category, docs, legal, read, onRead, goTo, 
 
       <section className={styles.section} aria-labelledby="declare-title">
         <h3 id="declare-title">Declaration</h3>
+        {import.meta.env.VITE_WHATSAPP_CODES === 'on' && <p>We send updates about your application by SMS and email. If an SMS cannot reach you, we may send them on WhatsApp.</p>}
         {legalCheck("terms", "agreeTerms", "Seller Terms and Rules", "Seller Terms and Rules")}
         {legalCheck("privacy", "agreePrivacy", "Privacy Notice", "Privacy Notice")}
         <label className={form.checkRow} data-invalid={errs.authorised ? "true" : undefined}>

@@ -29,8 +29,10 @@ async function attempt(send: () => Promise<unknown>, password: string): Promise<
 }
 
 export async function deliverLogin(d: AdminDeps, t: Target): Promise<LoginDelivery> {
+  // WhatsApp can tell them their Seller ID (never the password): "Forgot password" then gets them in.
+  const sellerId = t.msg.sms.match(/\bES\d{6}\b/)?.[0];
   const [smsError, emailError] = await Promise.all([
-    attempt(() => d.sms(t.phone, t.msg.sms), t.password),
+    attempt(() => d.sms(t.phone, t.msg.sms, sellerId ? { kind: "seller_login", value: sellerId } : undefined), t.password),
     attempt(() => d.mail(t.email, t.msg.subject, emailHtml(t.msg.email)), t.password),
   ]);
   const now = d.now().toISOString();

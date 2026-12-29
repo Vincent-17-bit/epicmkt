@@ -12,6 +12,8 @@ import WhatsappNumber from "../../components/WhatsappNumber.jsx";
 import ui from "../../styles/ui.module.css";
 import styles from "./account.module.css";
 
+const WHATSAPP = import.meta.env.VITE_WHATSAPP_CODES === "on";
+
 const STATUS_LABEL = { pending: "Pending", live: "Live", paused: "Paused (unlisted)", suspended: "Suspended", expired: "Expired", deleted: "Deleted" };
 
 // Used by both cards. Refreshes the seller's saved details so every screen sees the change.
@@ -159,7 +161,7 @@ function PasswordCard({ business }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const emailOk = business.loginEmailVerified;
-  const way = channel === "email" ? "email" : "SMS";
+  const way = channel === "email" ? "email" : WHATSAPP ? "SMS or WhatsApp" : "SMS";
 
   const sendCode = async () => {
     setError("");
@@ -209,7 +211,7 @@ function PasswordCard({ business }) {
             <legend className={ui.label}>Send my code by</legend>
             <label className={styles.radio}>
               <input type="radio" name="otp-channel" value="sms" checked={channel === "sms"} onChange={() => setChannel("sms")} />
-              <span>SMS to the phone number on your listing</span>
+              <span>{WHATSAPP ? "SMS to the phone number on your listing (WhatsApp if SMS cannot reach you)" : "SMS to the phone number on your listing"}</span>
             </label>
             <label className={styles.radio} data-disabled={!emailOk}>
               <input type="radio" name="otp-channel" value="email" checked={channel === "email"} onChange={() => setChannel("email")} disabled={!emailOk} />
