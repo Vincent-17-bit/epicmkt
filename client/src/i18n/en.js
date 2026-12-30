@@ -259,7 +259,7 @@ export default {
   "item.storeSelective": "Store Selective",
   "item.seeAll": "See all in store",
   "item.similar": "Similar products",
-  "recent.title": "Recently viewed",
+  "recent.title": "Inspired by your recent views",
   "item.alsoViewed": "Customers also viewed",
   "recent.clear": "Clear",
   "reco.pageOf": "Page {page} of {pages}",
