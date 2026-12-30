@@ -56,8 +56,8 @@ export default function ItemView({
         {fill(gallery, { item, t }, ItemGallery)}
       </div>
       <div className={styles.content}>
-        <div className={styles.details} data-zoom-fit="">
-          <div className={styles.main}>
+        <div className={styles.details}>
+          <div className={styles.main} data-zoom-fit="">
             {flash}
 
             <div className={styles.info}>
