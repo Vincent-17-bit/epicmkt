@@ -79,10 +79,12 @@ export default function HomeProducts() {
   };
 
   // The grid's columns follow these breakpoints (HomeProducts.module.css); a page holds a whole number of rows of them.
-  const wide = useMediaQuery("(min-width: 78rem)");
-  const tablet = useMediaQuery("(min-width: 46rem)");
+  const huge = useMediaQuery("(min-width: 150rem)");
+  const extraWide = useMediaQuery("(min-width: 110rem)");
+  const wide = useMediaQuery("(min-width: 80rem)");
+  const laptop = useMediaQuery("(min-width: 64rem)");
   const small = useMediaQuery("(min-width: 34rem)");
-  const pageSize = pageSizeFor(wide ? 6 : tablet ? 4 : small ? 3 : 2);
+  const pageSize = pageSizeFor(huge ? 8 : extraWide ? 6 : wide ? 5 : laptop ? 4 : small ? 3 : 2);
 
   const filters = useMemo(() => parseFilters(params), [params]);
   const serialized = writeFilters(new URLSearchParams(), filters).toString();

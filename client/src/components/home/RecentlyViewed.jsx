@@ -1,5 +1,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faClockRotateLeft, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { items } from "../../api/index.js";
 import { t } from "../../i18n/index.js";
 import { useNearViewport } from "../../hooks/useNearViewport.js";
@@ -32,8 +34,12 @@ export default function RecentlyViewed({ excludeId = "", id = "recently-viewed",
       title={t("recent.title")}
       rows={rows}
       loading={isPending}
-      className={flat ? styles.flat : ""}
-      action={<button type="button" className={styles.clear} onClick={clearViewed}>{t("recent.clear")}</button>}
+      icon={faClockRotateLeft}
+      className={flat ? `${styles.panel} ${styles.flat}` : styles.panel}
+      action={<button type="button" className={styles.clear} onClick={clearViewed}>
+          <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+          {t("recent.clear")}
+        </button>}
     />
   );
 }

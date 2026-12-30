@@ -15,7 +15,7 @@ import styles from "./RecoCarousel.module.css";
  *
  * The row only moves when the visitor moves it: no autoplay, no reshuffling while it is on screen.
  */
-export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null }) {
+export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null, icon = null }) {
   const track = useRef(null);
   const [pos, setPos] = useState({ page: 1, pages: 1, start: true, end: true });
 
@@ -48,7 +48,10 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
     <section id={id} className={`${styles.section} ${className}`} aria-labelledby={titleId} aria-busy={loading || undefined} {...dataAttr}>
       <div className={styles.head}>
         <div className={styles.headText}>
-          <h3 id={titleId} className={styles.title}>{title}</h3>
+          <h3 id={titleId} className={styles.title}>
+            {icon && <FontAwesomeIcon icon={icon} className={styles.titleIcon} aria-hidden="true" />}
+            {title}
+          </h3>
           {note && <p className={styles.note}>{note}</p>}
         </div>
         {!loading && pos.pages > 1 && (

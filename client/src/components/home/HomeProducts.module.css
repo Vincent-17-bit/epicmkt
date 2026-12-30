@@ -11,7 +11,7 @@
   letter-spacing: -0.01em;
 }
 
-/* Every product, listed down the page: 2 across on phones, 3 on small tablets, 4 on tablets and laptops, 6 on wide screens.
+/* Every product, listed down the page: 2 across on phones, 3 on tablets, 4 and 5 on laptops, 6 and 8 on very large screens.
    The cards size their own type from their width, so a smaller card is still easy to read. */
 .grid {
   display: grid;
@@ -123,7 +123,9 @@
   }
 }
 
-@media (min-width: 46rem) {
+/* Medium screens stay 3 across, so the cards are wide; from 64rem 4, then 5, 6 and 8 as the screen grows.
+   lib/productQuery.js GRID_PAGE_SIZES gives each column count a page that fills its rows. */
+@media (min-width: 64rem) {
   .grid {
     --cols: 4;
   }
@@ -133,16 +135,19 @@
   }
 }
 
-/* No 5-across band: a page is 24 cards, and 24 (and 72, after the automatic pages) leave a half-empty last row in 5 columns.
-   2, 3, 4 and 6 all divide 24, so every row is full at every width. */
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
+  .grid {
+    --cols: 5;
+  }
+}
+
+@media (min-width: 110rem) {
   .grid {
     --cols: 6;
   }
 }
 
-/* Very large screens: 8 across keeps each card about the size it is on a laptop, instead of growing with the screen. 8 divides 24. */
-@media (min-width: 110rem) {
+@media (min-width: 150rem) {
   .grid {
     --cols: 8;
   }
