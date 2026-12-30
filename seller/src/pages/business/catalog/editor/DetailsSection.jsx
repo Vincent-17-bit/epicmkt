@@ -127,7 +127,7 @@ export default function DetailsSection({ form, patch, errors, focusOn, type, mor
           </div>
 
           {(type?.worksWith || (page.worksWith && (page.worksWith.partner || page.worksWith.fits?.length > 0))) && (
-            <WorksWithEditor value={page.worksWith} onChange={(v) => setPage("worksWith", v)} partners={type?.worksWith?.partners ?? []} errors={errors.worksWith} focusOn={focusOn} />
+            <WorksWithEditor value={page.worksWith} onChange={(v) => setPage("worksWith", v)} partners={type?.worksWith?.partners ?? []} errors={errors.worksWith} focusOn={focusOn} picture={media?.imageUrls?.[0] ?? null} />
           )}
 
           <NoticesEditor notices={page.notices} onChange={(v) => setPage("notices", v)} errors={errors.notices} focusOn={focusOn} />

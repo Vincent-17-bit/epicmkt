@@ -29,7 +29,7 @@ function CountdownTiles({ endsAt, variant = "card", className = "" }) {
   if (variant === "chip" || variant === "inline") {
     return (
       <span className={`${styles[variant]} ${className}`} data-urgency={urgency} aria-hidden="true">
-        <Digits text={clockText(parts)} ready={ready.current} />
+        <Digits text={clockText(parts)} ready={false} />
       </span>
     );
   }
@@ -53,7 +53,7 @@ function CountdownTiles({ endsAt, variant = "card", className = "" }) {
         <span key={label} className={styles.group}>
           {index > 0 && <span className={styles.colon}>:</span>}
           <span className={styles.tile}>
-            <Digits text={pad2(value)} ready={ready.current} />
+            <Digits text={pad2(value)} ready={ready.current && variant === "banner"} />
             <span className={styles.unit}>{label}</span>
           </span>
         </span>

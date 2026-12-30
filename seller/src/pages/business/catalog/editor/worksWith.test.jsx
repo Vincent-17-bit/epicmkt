@@ -33,4 +33,15 @@ describe("WorksWithEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ fits: ["Fielder", "Axio"] }));
   });
+
+  it("moves the heading name with the quick pick, but keeps one the seller typed", () => {
+    const onChange = vi.fn();
+    const props = { onChange, partners: ["Alexa device", "Google Home"], focusOn: () => {} };
+    const { rerender } = render(<WorksWithEditor {...props} value={{ ...worksWithForm(null), partner: "Alexa device", label: "Alexa" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Google Home" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ partner: "Google Home", label: "Google Home" }));
+    rerender(<WorksWithEditor {...props} value={{ ...worksWithForm(null), partner: "Alexa device", label: "Voice" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Google Home" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ label: "Voice" }));
+  });
 });

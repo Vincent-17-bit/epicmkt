@@ -2,14 +2,14 @@
 .root[data-flush] { padding: 0; }
 .title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 700; color: var(--text); }
 .list { display: grid; gap: var(--space-1); margin: 0; }
-.row { display: grid; grid-template-columns: 1.25rem 8.75rem minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
-.icon { width: 1.25rem; align-self: center; color: var(--primary-pressed); }
+.row { display: grid; grid-template-columns: 1.25rem 8.75rem minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
+.icon { width: 1.25rem; align-self: start; margin-top: 0.15em; color: var(--primary-pressed); }
 .row[data-row="delivery"] .icon { color: var(--go); }
 .row[data-row="overseas"] .icon { color: var(--ship); }
 .row[data-row="pickup"] .icon { color: var(--primary-pressed); }
 .ring { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.125rem; height: 1.125rem; margin: 0.125rem 0.0625rem 0; border: 2px solid currentColor; border-radius: 50%; font-size: 0.5625rem; }
 .row[data-none] .icon { color: var(--text-muted); }
-.label { margin: 0; font-size: var(--text-sm); line-height: 1.2; color: var(--text-muted); }
+.label { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--text-muted); }
 .value { margin: 0; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
 .row[data-none] .value { color: var(--text-muted); }
 .sub { display: block; font-size: var(--text-sm); color: var(--text-muted); }
@@ -23,7 +23,13 @@
 .foot a[class] { min-height: 34px; }
 .place { flex: 1 1 10rem; min-width: 0; margin: 0; font-size: var(--text-sm); color: var(--text); }
 @media (max-width: 47.99rem) { .map { padding-bottom: 42%; } }
-@media (max-width: 20rem) { .row { grid-template-columns: 1.25rem 6.5rem minmax(0, 1fr); } }
+/* Small phones: the label sits above its value, so neither is squeezed and the icon stays beside its own label. */
+@media (max-width: 25.99rem) {
+  .row { grid-template-columns: 1.25rem minmax(0, 1fr); margin-bottom: var(--space-1); }
+  .icon { grid-row: 1; }
+  .label { grid-column: 2; }
+  .value { grid-column: 2; }
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-sm); font-weight: 600; }

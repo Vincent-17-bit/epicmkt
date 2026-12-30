@@ -31,6 +31,14 @@ export function describeMs(ms) {
 
 export const showsDays = (parts) => parts.d > 0 || parts.ms >= DAY;
 
+// A ticking clock is shown on cards only in the last hours of a deal; before that, one quiet "Ends in 1d 6h".
+export const LIVE_CLOCK_MS = 6 * HOUR;
+
+export function leftText(ms) {
+  const hours = Math.floor(ms / HOUR);
+  return hours >= 24 ? `${Math.floor(hours / 24)}d ${hours % 24}h` : `${hours}h`;
+}
+
 export const pad2 = (n) => String(n).padStart(2, "0");
 
 export function clockText(parts) {

@@ -144,8 +144,8 @@
   color: var(--flash-tile-urgent-text);
 }
 
-.tiles[data-urgency="urgent"] .tile::after,
-.tiles[data-urgency="critical"] .tile::after {
+.tiles.banner[data-urgency="urgent"] .tile::after,
+.tiles.banner[data-urgency="critical"] .tile::after {
   animation: ring 1.5s ease-in-out infinite;
 }
 

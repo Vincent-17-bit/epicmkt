@@ -40,3 +40,11 @@ test("stored values round trip and title reads well", () => {
   assert.equal(worksWithTitle(stored), "Works with Alexa");
   assert.equal(worksWithTitle({ fits: ["A"] }), "Compatibility");
 });
+
+test("a one-line note can explain a compatible list on its own, but a result still needs the other product", () => {
+  const ok = checkWorksWith({ fits: ["iPhone 15"], note: "Snap-fit, all buttons covered" });
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.value, { note: "Snap-fit, all buttons covered", fits: ["iPhone 15"] });
+  assert.equal(checkWorksWith({ note: "Alone" }).errors.partner, "required");
+  assert.equal(checkWorksWith({ fits: ["A"], result: "Does things" }).errors.partner, "required");
+});

@@ -53,4 +53,10 @@ describe("FlashSaleCard", () => {
     expect(screen.getByText("KES 150 OFF")).toBeInTheDocument();
     expect(screen.queryByText("View deal")).toBeNull();
   });
+
+  it("shows the time left in words, with no ticking clock, until the last six hours", () => {
+    view({ entry: entry({ endsAt: new Date(Date.now() + 29 * 3600000 + 60000).toISOString() }) });
+    expect(screen.getByText("Ends in 1d 5h")).toBeInTheDocument();
+    expect(screen.queryByText("Min")).toBeNull();
+  });
 });

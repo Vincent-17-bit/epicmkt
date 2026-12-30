@@ -25,18 +25,26 @@
   overflow-wrap: anywhere;
 }
 
+/* A quiet link straight under the text. The tap area stays 44px tall; the negative margin keeps it close to the words. */
 .toggle {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
+  margin-block: calc(-1 * var(--space-3)) calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-pressed);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 700;
   cursor: pointer;
+}
+
+.toggle:hover {
+  text-decoration: underline;
 }
 
 .toggle:focus-visible {
@@ -44,13 +52,20 @@
   outline-offset: 2px;
 }
 
-/* Phones: show about six lines and fade the rest out. From 768 px the whole text is shown. */
-@media (max-width: 47.99rem) {
+/* Clamped: about five lines on a phone, ten from 768 px, with the last line fading out. */
+.body[data-open="false"] {
+  max-height: calc(1.6em * 5 + var(--space-3));
+  overflow: hidden;
+}
+
+.faded[data-open="false"] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.8em), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 1.8em), transparent);
+}
+
+@media (min-width: 48rem) {
   .body[data-open="false"] {
-    max-height: calc(1.6em * 6 + var(--space-3));
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
-    mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
+    max-height: calc(1.6em * 10 + var(--space-3) * 2);
   }
 }
 
