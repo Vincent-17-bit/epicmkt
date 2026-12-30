@@ -686,3 +686,6 @@
 /* A long subject shortens in the "Sending to" list instead of pushing the composer off the screen. */
 .msg-composer, .msg-composer__top, .msg-composer__target { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .msg-composer__target select { flex: 1 1 0; min-width: 0; max-width: 100%; }
+
+.msg-edited { color: var(--text-muted); font-size: var(--fs-xs); font-style: italic; }
+.msg-composer__editing { margin: 0; flex: 1; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }

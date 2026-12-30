@@ -152,6 +152,8 @@ const MESSAGES = {
   reply_not_allowed: "EpicMKT has not asked for a reply to this message.",
   reply_too_short: "Write a reply or attach a file.",
   reply_too_long: "Keep your reply to 2000 characters.",
+  edit_window_closed: "Messages can only be edited for 5 minutes after sending.",
+  not_your_message: "Only the person who wrote a message can edit it.",
   file_not_found: "We could not open that file.",
   unsupported_type: "Use a JPG, PNG or WebP image.",
   too_large: "Each image must be 10 MB or smaller.",

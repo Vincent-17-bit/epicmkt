@@ -8,7 +8,7 @@ import { OTHER_TYPE_ID } from "@epicmkt/shared";
 import * as api from "../../../api/index.js";
 import TypePicker from "./editor/steps/TypePicker.jsx";
 import { useProductTypes } from "./editor/steps/useProductTypes.js";
-import { pickerAvailable, recentTypeIds, requestType } from "./AddItem.data.js";
+import { pickerAvailable, recentTypeIds } from "./AddItem.data.js";
 import ToFinish from "./ToFinish.jsx";
 import styles from "./AddItem.module.css";
 
@@ -56,7 +56,7 @@ export default function AddItem() {
   // ranking reads as no type evidence. A new item always carries a type, so "no type" is not a way through any more.
   const go = (state) => navigate(`${CATALOG}/new`, { state: { from, ...state } });
   const pick = (t) => go({ productTypeId: t.id });
-  const other = ({ name }) => go({ productTypeId: OTHER_TYPE_ID, ...(name ? { typeRequestName: name } : {}) });
+  const other = () => go({ productTypeId: OTHER_TYPE_ID });
 
   const choose = (id) => {
     if (id === "many") navigate(`${CATALOG}/add/table`, { state: { from } });
@@ -109,13 +109,13 @@ export default function AddItem() {
           <p>We could not load the list of types.</p>
           <div className={styles.row}>
             <button type="button" className={styles.primary} onClick={retry}>Try again</button>
-            <button type="button" className={styles.ghost} onClick={() => other({})}>Add item as Other</button>
+            <button type="button" className={styles.ghost} onClick={other}>Add item as Other</button>
           </div>
         </div>
       ) : (
         <TypePicker
           autoFocus types={types} departments={departments} categoryId={categoryId} recentIds={recentTypeIds(catalog.data?.items)}
-          onPick={pick} onRequestType={requestType} onOther={other}
+          onPick={pick} onOther={other}
         />
       )}
     </main>

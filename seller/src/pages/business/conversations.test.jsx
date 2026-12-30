@@ -95,3 +95,21 @@ describe("strikes and suspension", () => {
     await waitFor(() => expect(M.state.messages.some((x) => x.sender === "seller")).toBe(true));
   });
 });
+
+describe("correcting a sent reply", () => {
+  it("puts the text back in the box, updates the same message and marks it edited", async () => {
+    const user = userEvent.setup();
+    await signedInApp("/business/questions", () => { M.adminSend({ subject: "Your contact details", body: "Please send your contact number.", needsReply: true }); });
+    const convo = await screen.findByTestId("conversation");
+    await user.type(within(convo).getByLabelText("Your reply"), "0712 345 67");
+    await user.click(within(convo).getByRole("button", { name: "Send reply" }));
+    await user.click(await within(convo).findByRole("button", { name: "Edit" }));
+    const box = within(convo).getByLabelText("Editing your message");
+    expect(box).toHaveValue("0712 345 67");
+    await user.type(box, "8");
+    await user.click(within(convo).getByRole("button", { name: "Save change" }));
+    await waitFor(() => expect(within(convo).getByText("edited")).toBeInTheDocument());
+    expect(within(convo).getAllByTestId("thread-message")).toHaveLength(2);
+    expect(M.state.messages.filter((x) => x.sender === "seller").map((x) => x.body)).toEqual(["0712 345 678"]);
+  });
+});

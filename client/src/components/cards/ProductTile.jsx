@@ -33,7 +33,7 @@ export default function ProductTile({ item, href, save = true, ...extra }) {
   const officialShops = useOfficialStores();
   const shopId = item.business?.id ?? item.businessId;
   const shown = useMemo(
-    () => (item.business && isOfficialItem(officialShops, shopId, item.brand) ? { ...item, business: { ...item.business, official: true } } : item),
+    () => (item.business && isOfficialItem(officialShops, shopId, item.brand, item.id) ? { ...item, business: { ...item.business, official: true } } : item),
     [item, shopId, officialShops]
   );
   return (

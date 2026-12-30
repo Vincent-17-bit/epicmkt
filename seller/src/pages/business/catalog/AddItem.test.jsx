@@ -24,9 +24,8 @@ const show = (categoryId, props = {}) => {
   const data = fixtureProductTypes({ categoryId });
   const onPick = vi.fn();
   const onOther = vi.fn();
-  const onRequestType = vi.fn(async () => ({ ok: true }));
-  const view = render(<TypePicker types={data.types} departments={data.departments} categoryId={categoryId} onPick={onPick} onOther={onOther} onRequestType={onRequestType} {...props} />);
-  return { ...view, onPick, onOther, onRequestType, user: userEvent.setup() };
+  const view = render(<TypePicker types={data.types} departments={data.departments} categoryId={categoryId} onPick={onPick} onOther={onOther} {...props} />);
+  return { ...view, onPick, onOther, user: userEvent.setup() };
 };
 const search = (u) => u.type(screen.getByRole("searchbox", { name: "Search for what you sell" }), "");
 const typeInto = async (u, text) => { await u.click(screen.getByRole("searchbox")); await u.keyboard(text); };
@@ -180,50 +179,15 @@ describe("picker", () => {
   });
 
   describe("Can't find it?", () => {
-    it("sends the request, then goes on as Other goods", async () => {
-      const { user, onRequestType, onOther } = show(BOUTIQUE);
-      await typeInto(user, "hair dryer");
-      await user.click(screen.getByRole("button", { name: /Can.t find it/ }));
-      const name = screen.getByLabelText("What do you sell?");
-      expect(name).toHaveValue("hair dryer");
-      expect(name).toHaveFocus();
-      await user.type(screen.getByLabelText(/Anything else/), "for salons");
-      await user.click(screen.getByRole("button", { name: "Send and add as Other goods" }));
-      await waitFor(() => expect(onOther).toHaveBeenCalledWith({ name: "hair dryer", note: "for salons", requested: true }));
-      expect(onRequestType).toHaveBeenCalledWith({ name: "hair dryer", note: "for salons" });
-    });
-
-    it("offers Other goods directly without opening the request form", async () => {
-      const { user, onRequestType, onOther } = show(BOUTIQUE);
+    it("goes on as Other goods", async () => {
+      const { user, onOther } = show(BOUTIQUE);
       await user.click(screen.getByRole("button", { name: "Add as Other goods" }));
-      expect(onOther).toHaveBeenCalledWith({ name: "", note: "", requested: false });
-      expect(onRequestType).not.toHaveBeenCalled();
-    });
-
-    it("asks for a name before sending", async () => {
-      const { user, onRequestType } = show(BOUTIQUE);
-      await user.click(screen.getByRole("button", { name: /Can.t find it/ }));
-      await user.click(screen.getByRole("button", { name: "Send and add as Other goods" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent("Tell us in a few words");
-      expect(screen.getByLabelText("What do you sell?")).toHaveAttribute("aria-invalid", "true");
-      expect(onRequestType).not.toHaveBeenCalled();
-    });
-
-    it("still lets the seller add the item as Other goods when sending fails or is skipped", async () => {
-      const failing = vi.fn(async () => { throw new Error("offline"); });
-      const { user, onOther } = show(BOUTIQUE, { onRequestType: failing });
-      await user.click(screen.getByRole("button", { name: /Can.t find it/ }));
-      await user.type(screen.getByLabelText("What do you sell?"), "wigs");
-      await user.click(screen.getByRole("button", { name: "Send and add as Other goods" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent("You can still add your item as Other goods");
-      expect(onOther).not.toHaveBeenCalled();
-      await user.click(screen.getByRole("button", { name: "Add as Other goods without sending" }));
-      expect(onOther).toHaveBeenCalledWith({ name: "wigs", note: "", requested: false });
+      expect(onOther).toHaveBeenCalledWith();
     });
   });
 
   describe("accessibility (axe)", () => {
-    it("has no serious violations when empty, searching, with no match, and with the request form open", async () => {
+    it("has no serious violations when empty, searching, and with no match", async () => {
       const { container, user } = show(BOUTIQUE);
       await noSeriousViolations(container);
       await user.click(screen.getByRole("button", { name: /Stationery/ }));
@@ -232,8 +196,6 @@ describe("picker", () => {
       await noSeriousViolations(container);
       await user.clear(screen.getByRole("searchbox"));
       await user.type(screen.getByRole("searchbox"), "qqq");
-      await noSeriousViolations(container);
-      await user.click(screen.getByRole("button", { name: /Can.t find it/ }));
       await noSeriousViolations(container);
     });
   });
@@ -260,9 +222,7 @@ describe("Add item page and Type step", () => {
     viewport(1000);
     const user = userEvent.setup();
     await signedInApp("/business/catalog/add");
-    await user.click(await screen.findByRole("button", { name: /Can.t find it/ }));
-    await user.type(screen.getByLabelText("What do you sell?"), "Hair dryer");
-    await user.click(screen.getByRole("button", { name: "Add as Other goods without sending" }));
+    await user.click(await screen.findByRole("button", { name: "Add as Other goods" }));
     await screen.findByRole("heading", { level: 1, name: "Add item" });
     expect(within(document.getElementById("sec-type")).getByText("Other goods")).toBeInTheDocument();
   });

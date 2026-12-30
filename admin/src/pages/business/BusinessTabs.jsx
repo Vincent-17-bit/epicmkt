@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/index.js";
 import Button from "../../components/Button.jsx";
 import ConfirmDialog from "../../components/ConfirmDialog.jsx";
+import GraceDialog from "../../components/GraceDialog.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
 import { auditLabel, friendlyError } from "../../lib/businessDetail.js";
@@ -41,27 +42,9 @@ export function OverviewTab({ detail }) {
   const s = detail.stats;
   const left = b.paid_until ? daysLeft(b.paid_until) : null;
   const { can } = usePermissions();
-  const client = useQueryClient();
-  const toast = useToast();
   const [graceOpen, setGraceOpen] = useState(false);
-  const [graceInput, setGraceInput] = useState("");
-  const [graceError, setGraceError] = useState("");
   const overridden = b.grace_days !== null && b.grace_days !== undefined;
   const graceNow = b.grace_days ?? b.grace_default ?? 1;
-  const graceValid = graceInput === "" || (/^\d+$/.test(graceInput) && Number(graceInput) <= 90);
-
-  const changeGrace = useMutation({
-    mutationFn: ({ days, reason }) => api.setBusinessGrace({ id: b.id, days, reason }),
-    onSuccess: () => {
-      setGraceOpen(false);
-      toast.push({ message: "Grace period updated." });
-      client.invalidateQueries({ queryKey: ["admin-business", b.id] });
-      client.invalidateQueries({ queryKey: ["admin-business-activity", b.id] });
-      client.invalidateQueries({ queryKey: ["business-table"] });
-      client.invalidateQueries({ queryKey: ["admin-counts"] });
-    },
-    onError: (failure) => setGraceError(failure?.message && failure.message !== failure.code ? failure.message : friendlyError(failure)),
-  });
 
   return (
     <div className="biz-overview">
@@ -104,13 +87,7 @@ export function OverviewTab({ detail }) {
               {can("businesses.extend") && !b.deleted_at ? (
                 <>
                   {" "}
-                  <button
-                    type="button"
-                    className="admin-bell__markall"
-                    onClick={() => { setGraceInput(overridden ? String(b.grace_days) : ""); setGraceError(""); setGraceOpen(true); }}
-                  >
-                    Change
-                  </button>
+                  <Button size="sm" onClick={() => setGraceOpen(true)}>Change grace</Button>
                 </>
               ) : null}
             </Field>
@@ -130,24 +107,7 @@ export function OverviewTab({ detail }) {
         </section>
       </div>
       {b.tagline || b.description ? <p className="muted">{b.tagline} {b.description}</p> : null}
-      {graceOpen ? (
-        <ConfirmDialog
-          title={`Grace period for ${b.name}`}
-          summary="After the paid date the shop stays visible for this many days. Then it is hidden from customers until a payment is confirmed."
-          confirmLabel="Save grace period"
-          valid={graceValid}
-          busy={changeGrace.isPending}
-          error={graceError}
-          onCancel={() => setGraceOpen(false)}
-          onConfirm={(reason) => { setGraceError(""); changeGrace.mutate({ days: graceInput === "" ? null : Number(graceInput), reason }); }}
-        >
-          <label className="field">
-            Days of grace (0 to 90)
-            <input type="number" min="0" max="90" step="1" inputMode="numeric" value={graceInput} onChange={(event) => setGraceInput(event.target.value)} />
-          </label>
-          <p className="muted">Leave empty to use the default of {b.grace_default ?? 1} day{(b.grace_default ?? 1) === 1 ? "" : "s"}.</p>
-        </ConfirmDialog>
-      ) : null}
+      {graceOpen ? <GraceDialog business={b} onClose={() => setGraceOpen(false)} /> : null}
     </div>
   );
 }

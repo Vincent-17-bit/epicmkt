@@ -1,3 +1,4 @@
+import { EDIT_WINDOW_MS } from "@epicmkt/shared";
 import { businessStore } from "./mockBusinesses.js";
 import { ApiError } from "./errors.js";
 import { countConversations, filterConversations } from "../lib/conversations.js";
@@ -39,6 +40,7 @@ export function addMessage({ business, parentId = null, subject, body, needsRepl
     id, businessId: business.id, businessName: business.name, sellerId: business.sellerId, sender, kind: "general",
     subject: parent ? `Re: ${String(parent.subject).replace(/^(Re: )+/, "")}` : subject || "Message from EpicMKT", body, needsReply,
     threadId: parent ? parent.threadId : id, parentId, createdAt: nowIso(), readAt: null, deliveredAt: null, adminDeliveredAt: null, adminReadAt: null,
+    editedAt: null, editable: true,
     attachments: attachments.map((a, i) => ({ id: `${id}-f${i}`, name: a.name, mime: a.mime, size: a.size, path: a.path })),
   };
   store.messages.unshift(message);
@@ -95,6 +97,18 @@ export async function sendMessage({ parentId = null, businessId = null, subject 
   const attachments = await uploadMessageFiles(files);
   const message = addMessage({ business, parentId, subject, body: text || "Sent you a file.", needsReply, attachments });
   return { sent: 1, skipped: 0, ids: [message.id] };
+}
+
+export async function editMessage({ id, body }) {
+  seed();
+  await latency();
+  const message = store.messages.find((m) => m.id === id && m.sender === "admin");
+  if (!message) throw new ApiError("message_not_found", "That message no longer exists.");
+  if (Date.now() - Date.parse(message.createdAt) >= EDIT_WINDOW_MS) throw new ApiError("edit_window_closed", "Messages can only be edited for 5 minutes after sending.");
+  const text = String(body).trim();
+  if (!text) throw new ApiError("body_required", "Write a message or attach a file.");
+  if (text !== message.body) Object.assign(message, { body: text, editedAt: nowIso() });
+  return copy(message);
 }
 
 export async function markMessagesRead({ businessId = null, ids = null } = {}) {

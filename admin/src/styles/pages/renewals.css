@@ -1,0 +1,27 @@
+/* Renewals: totals, filter chips, then one card per listing. */
+.renewals__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
+.renewals__stats div { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+.renewals__stats dt { color: var(--text-muted); font-size: var(--fs-xs); }
+.renewals__stats dd { margin: 0; font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.renewals__filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.renewals__chip { min-height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.renewals__chip[aria-pressed="true"] { border-color: currentColor; font-weight: var(--fw-semibold); }
+.renewals__chip span { color: var(--text-muted); }
+.renewals__group { margin-top: var(--space-4); }
+.renewals__group h3 { display: flex; gap: var(--space-2); align-items: center; margin: 0; }
+.renewals__group > p { margin: 0 0 var(--space-2); }
+.renewals__group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.renewals__card { display: grid; gap: var(--space-2); align-content: start; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius-sm); padding: var(--space-3); min-width: 0; }
+.renewals__group--expired .renewals__card { border-left-color: var(--danger); }
+.renewals__group--grace .renewals__card, .renewals__group--today .renewals__card { border-left-color: var(--warning, var(--danger)); }
+.renewals__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.renewals__top a { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.renewals__group--expired .renewals__when { color: var(--danger); }
+.renewals__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; }
+.renewals__facts dt { color: var(--text-muted); font-size: var(--fs-xs); }
+.renewals__facts dd { margin: 0; }
+.renewals__card p { margin: 0; }
+.renewals__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.renewals__actions a { display: inline-flex; align-items: center; text-decoration: none; }
+@media (pointer: coarse) { .renewals__chip, .renewals__actions > * { min-height: 2.75rem; } }
+@media (max-width: 30rem) { .renewals__stats { grid-template-columns: 1fr; } }

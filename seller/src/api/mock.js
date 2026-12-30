@@ -1,4 +1,4 @@
-import { nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
+import { nairobiNow, safeShopZone, validateWeeklyHours, GALLERY_CAPTION_MAX, PAIR_CATEGORIES, TIMETABLE_CATEGORIES, limitsFor, validateSlotDraft, validateStaffDraft, CRITICAL_EVENTS, mergeSettings, resolveSettings, summarizeLogins, passwordProblems, enrichItems, computeStats, previewPriceChange, applyPricePreview, validateSavedViews, MAX_SAVED_VIEWS, EDIT_WINDOW_MS, statusFromCount, storedItemDetails, storedVariants, normalizePerformance, isPerformanceRange, normalizeValueKey, validateOpenValue, matchOpenValues } from "@epicmkt/shared";
 import { cleanGift, checkGift, checkItemWindow, businessDay } from "@epicmkt/shared";
 import { normalizeSocials, validateCustomSize } from "@epicmkt/shared";
 import { MEDIA3D, checkOptionIds, checkTicketRequest, hasView3d, inspectGlb, view3dIssues } from "@epicmkt/shared";
@@ -600,7 +600,6 @@ export const sellerProductTypes = async () => {
   payload.types.push({ id: OTHER_TYPE_ID, slug: OTHER_TYPE_ID, name: "Other", kind: "good", departmentId: null, categoryIds: [], quantityMode: "units", axes: [], specRows: [] });
   return payload;
 };
-export const sellerRequestType = async () => crypto.randomUUID();
 export const getMediaLimits = async () => {
   signedIn();
   await wait();
@@ -936,7 +935,7 @@ export const cancelChange = async (id) => {
 export const listChanges = async () => { signedIn(); await wait(); return copy(bill.changes); };
 
 const fillMessage = ({ dedupe, ...m }) => ({
-  sender: "system", threadId: m.id, parentId: null, needsReply: false, deliveredAt: null, adminDeliveredAt: null, adminReadAt: null, attachments: [], ...m,
+  sender: "system", threadId: m.id, parentId: null, needsReply: false, deliveredAt: null, adminDeliveredAt: null, adminReadAt: null, editedAt: null, editable: true, attachments: [], ...m,
 });
 export const listMessages = async ({ kinds = null } = {}) => {
   signedIn();
@@ -983,6 +982,19 @@ export const sendMessage = async ({ parentId, body, files = [] }) => {
   bill.messages.unshift(m);
   emit("messages", "INSERT", m);
   return copy(m);
+};
+export const editMessage = async ({ id, body }) => {
+  signedIn();
+  await wait();
+  const m = bill.messages.find((x) => x.id === id && x.sender === "seller");
+  if (!m) throw new ApiError("message_not_found");
+  if (clockNow() - Date.parse(m.createdAt) >= EDIT_WINDOW_MS) throw new ApiError("edit_window_closed");
+  const text = String(body ?? "").trim();
+  if (!text) throw new ApiError("reply_too_short");
+  if (text.length > 2000) throw new ApiError("reply_too_long");
+  if (text !== m.body) Object.assign(m, { body: text, editedAt: clockNow().toISOString() });
+  emit("messages", "UPDATE", m);
+  return copy(fillMessage(m));
 };
 export const openAttachment = async (path) => { signedIn(); return `https://files.invalid/${encodeURIComponent(path)}`; };
 export const unreadCount = async () => { signedIn(); return bill.messages.filter((m) => !m.readAt).length; };

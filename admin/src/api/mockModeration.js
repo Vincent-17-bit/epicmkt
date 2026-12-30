@@ -1,5 +1,6 @@
 // Demo data for Moderation, the catalogue, Approvals and the Expiry Radar. Local development only: production
 // builds always use live.js. It follows the same rules as the database so the screens behave the same way.
+import { businessStore } from "./mockBusinesses.js";
 import { ApiError } from "./errors.js";
 
 const latency = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -33,13 +34,15 @@ let changes = [
   { id: "c2", business_id: "b3", business_name: "Bustani Foods", field: "category_id", old_value: "bakery", new_value: "restaurant", old_label: "Bakery", new_label: "Restaurant", status: "pending", admin_note: null, created_at: at(-2 * DAY), extra_due_kes: 650, new_monthly_price: 1500, applies_from_next_renewal: true },
   { id: "c3", business_id: "b1", business_name: "Lakeside Provisions", field: "name", old_value: "Lakeside Stores", new_value: "Lakeside Provisions", status: "approved", admin_note: null, created_at: at(-20 * DAY), decided_at: at(-19 * DAY), extra_due_kes: 0, new_monthly_price: null, applies_from_next_renewal: true },
 ];
-let radar = [
+const RADAR = [
   { id: "b1", name: "Lakeside Provisions", category_id: "agrovet", plan_key: "premium", phone: "0712345678", monthly_price: 1500, paid_until: at(5 * DAY), status: "live", days_left: 5, state: "active", last_payment_at: at(-25 * DAY), last_reminder_at: null, payment_waiting: false },
   { id: "b2", name: "Fade Kings", category_id: "barber", plan_key: "standard", phone: "0733000222", monthly_price: 500, paid_until: at(0), status: "live", days_left: 0, state: "active", last_payment_at: at(-30 * DAY), last_reminder_at: at(-DAY), payment_waiting: true },
   { id: "b3", name: "Bustani Foods", category_id: "bakery", plan_key: "standard", phone: "0722111333", monthly_price: 500, paid_until: at(-DAY), status: "live", days_left: -1, state: "grace", last_payment_at: at(-31 * DAY), last_reminder_at: at(-DAY), payment_waiting: false },
   { id: "b4", name: "Pwani Pastries", category_id: "bakery", plan_key: "standard", phone: "0700123456", monthly_price: 500, paid_until: at(-4 * DAY), status: "expired", days_left: -4, state: "expired", last_payment_at: at(-34 * DAY), last_reminder_at: at(-3 * DAY), payment_waiting: false },
   { id: "b5", name: "Kisumu Fresh Grocers", category_id: "grocery", plan_key: "premium", phone: "0701999888", monthly_price: 1200, paid_until: at(18 * DAY), status: "live", days_left: 18, state: "active", last_payment_at: at(-12 * DAY), last_reminder_at: null, payment_waiting: false },
 ];
+// The rows are real demo businesses, so their links, messages and grace dialog open.
+let radar = RADAR.map((row, i) => ({ ...row, id: businessStore[i].id, name: businessStore[i].name }));
 
 export async function getModerationCounts() {
   await latency();

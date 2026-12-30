@@ -3,7 +3,7 @@ import { fixtureProductTypes } from "./AddItem.fixtures.js";
 
 // Where the picker gets product types from, and the pure rules it applies. No React in here.
 
-// The seller api wrappers sellerProductTypes and sellerRequestType are used when present; otherwise this falls back to the
+// The seller api wrapper sellerProductTypes is used when present; otherwise this falls back to the
 // fixtures in local dev and tests only (a production build refuses them).
 const wrapper = (...names) => {
   for (const n of names) {
@@ -12,7 +12,6 @@ const wrapper = (...names) => {
   return null;
 };
 const typesFn = () => wrapper("sellerProductTypes", "seller_product_types");
-const requestFn = () => wrapper("sellerRequestType", "seller_request_type");
 const isProd = () => Boolean(import.meta.env?.PROD);
 
 // True when "Add item" should open the picker first. Until the real types api exists, Add item opens the editor as it always did.
@@ -30,13 +29,6 @@ export async function loadProductTypes({ categoryId } = {}) {
   if (fn) return normalize(await fn()); // no argument: the server knows the shop from the session
   if (isProd()) throw new Error("Product types are not available yet.");
   return normalize(fixtureProductTypes({ categoryId }));
-}
-
-export async function requestType({ name, note = "" }) {
-  const fn = requestFn();
-  if (fn) return fn(name, note);
-  if (isProd()) throw new Error("Type requests are not available yet.");
-  return { ok: true };
 }
 
 export const words = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);

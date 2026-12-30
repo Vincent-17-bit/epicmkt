@@ -464,6 +464,7 @@ const toMessage = (m, files) => ({
   sender: m.sender, kind: m.kind, subject: m.subject ?? "Message", body: m.body, needsReply: !!m.needs_reply,
   threadId: m.thread_id ?? m.id, parentId: m.parent_id ?? null, createdAt: m.created_at,
   readAt: m.read_at ?? null, deliveredAt: m.delivered_at ?? null, adminDeliveredAt: m.admin_delivered_at ?? null, adminReadAt: m.admin_read_at ?? null,
+  editedAt: m.edited_at ?? null, editable: "edited_at" in m,
   attachments: files.filter((f) => f.message_id === m.id).map((f) => ({ id: f.id, name: f.original_name, mime: f.mime, size: f.size_bytes, path: f.path })),
 });
 
@@ -512,6 +513,9 @@ export async function sendMessage({ parentId = null, businessId = null, subject 
   }));
   return data;
 }
+
+// Corrects the text of a staff message within 5 minutes of sending (migration 0226). The same message is updated.
+export const editMessage = ({ id, body }) => detailRpc("admin_edit_message", { p_id: id, p_body: body });
 
 // Opening a seller's messages turns the seller's ticks blue. This device receiving them gives two green ticks.
 export async function markMessagesRead({ businessId = null, ids = null } = {}) {
@@ -787,16 +791,6 @@ export const saveZoomSettings = async (settings, reason = null) =>
 export const setBusinessGrace = ({ id, days, reason }) =>
   detailRpc("admin_set_business_grace", { p_business: id, p_days: days, p_reason: reason });
 
-// ---- Open values dictionary review (A18, migration 0090_option_values.sql) ----
-// -> { total, values: [{ id, kind, label, key, status, hex, tags, uses, mergedInto, createdAt, reviewedAt }] }
-export const listOptionValues = ({ status = null, kind = null, query = "", limit = 50, offset = 0 } = {}) =>
-  detailRpc("admin_option_values", { p_status: status, p_kind: kind, p_query: query, p_limit: limit, p_offset: offset });
-export const approveOptionValue = (id, fields = null) => detailRpc("admin_approve_option_value", { p_id: id, p_fields: fields });
-export const updateOptionValue = (id, fields) => detailRpc("admin_update_option_value", { p_id: id, p_fields: fields });
-// Rename and merge answer with the value plus `itemsUpdated` (how many items now show the new spelling).
-export const renameOptionValue = (id, label) => detailRpc("admin_rename_option_value", { p_id: id, p_label: label });
-export const mergeOptionValue = (from, into) => detailRpc("admin_merge_option_value", { p_from: from, p_into: into });
-
 // What shoppers asked for and did not find (migration 0115), across the platform. period is 7 or 30; category is optional.
 // -> { period, total, rows: [{ categoryId, productTypeId, filters, count, shops: [{ id, slug, name, count }] }] }
 export const getUnmetDemand = (period = 7, category = null) => detailRpc("admin_unmet_demand", { p_period: period, p_category: category });
@@ -810,31 +804,21 @@ export const unhideTrending = (term) => detailRpc("admin_trending_unhide", { p_t
 export const setSynonym = (variant, canonical) => detailRpc("admin_synonym_set", { p_variant: variant, p_canonical: canonical });
 export const removeSynonym = (variant) => detailRpc("admin_synonym_remove", { p_variant: variant });
 
-// Departments (migration 0118) and what sellers asked for when no product type fit (migration 0091).
+// Departments (migration 0118).
 // listDepartments -> [{ id, name, sort, active, types, items }]; saveDepartment(id, { name?, sort?, active? }) -> id
 export const listDepartments = () => detailRpc("admin_departments_list");
 
 // Official stores (migration 0222). listOfficialStores -> [{ businessId, name, town, all, brands, note, since }]
-// setOfficialStore(businessId, { all, brands, note }): all = official for every product, otherwise only for the brands listed.
+// setOfficialStore(businessId, { all, brands, items, note }): all = official for every product, otherwise for the brands listed
+// and the products chosen one by one (migration 0227). p_items is sent only when used, so the rest works without that migration.
 export const listOfficialStores = () => detailRpc("admin_official_stores_list");
-export const setOfficialStore = async (businessId, { all = false, brands = [], note = null } = {}) => {
-  await detailRpc("admin_set_official_store", { p_business: businessId, p_all: Boolean(all), p_brands: brands, p_note: note });
+export const setOfficialStore = async (businessId, { all = false, brands = [], items = [], note = null } = {}) => {
+  await detailRpc("admin_set_official_store", { p_business: businessId, p_all: Boolean(all), p_brands: brands, p_note: note, ...(items.length ? { p_items: items } : {}) });
 };
 export const removeOfficialStore = async (businessId) => {
   await detailRpc("admin_remove_official_store", { p_business: businessId });
 };
 export const saveDepartment = (id, fields) => detailRpc("admin_save_department", { p_id: id, p_fields: fields });
-// status: pending | resolved | declined | all -> [{ id, name, note, status, created_at, businessId, businessName, categoryId, alsoAskedBy, adminNote, resolvedTypeId }]
-export const listTypeRequests = (status = "pending") => detailRpc("admin_type_requests_list", { p_status: status });
-export const listRequestTypes = listProductTypes;
-// outcome: "resolved" (with the type that now covers it) or "declined" (with a note the seller sees)
-export const resolveTypeRequest = (id, outcome, typeId = null, note = null) => detailRpc("admin_resolve_type_request", { p_id: id, p_outcome: outcome, p_type_id: typeId, p_note: note });
-// Items the backfill could not give a type (migration 0190). status: pending | resolved | dismissed | all
-// -> [{ itemId, itemName, reason: no_match | several_match | needs_details, candidates: [typeId], status, created_at, typeId, businessId, businessName, categoryId }]
-export const listItemTypeReview = (status = "pending") => detailRpc("admin_item_type_review_list", { p_status: status });
-// Sets the type (the item stays live). Refused with publish_blocked when the type has required details the item does not have yet.
-export const resolveItemTypeReview = (itemId, typeId) => detailRpc("admin_resolve_item_type_review", { p_item_id: itemId, p_type_id: typeId });
-export const dismissItemTypeReview = (itemId, note = null) => detailRpc("admin_dismiss_item_type_review", { p_item_id: itemId, p_note: note });
 
 // ---- Size charts and the shoe conversion table (Sizes 1.9, migration 0093_size_chart_types_shoe_conversion.sql) ----
 // listSizeCharts -> [{ id, name, category, unit, columns, rows, active, updated_at, product_type_ids, items_using }]
