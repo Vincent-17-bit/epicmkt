@@ -254,6 +254,199 @@ const phone = {
       ]
     },
     {
+      name: "Build & extras",
+      rows: [
+        pick("ip-rating", "Water resistance (IP rating)", ["None", "IP52", "IP54", "IP65", "IP67", "IP68", "IP69"]),
+        text("os-version", "OS version"),
+        yesNo("headphone-jack", "Headphone jack"),
+        num("weight", "Weight", "grams"),
+        text("dimensions", "Dimensions"),
+        num("release-year", "Release year", "year")
+      ]
+    },
+    {
+      name: "Warranty & Support",
+      rows: [
+        pick("warranty-period", "Warranty period", ["None", "1 month", "3 months", "6 months", "1 year", "2 years"]),
+        text("in-the-box", "In the box"),
+        text("return-policy", "Return policy")
+      ]
+    }
+  ]
+};
+
+const laptop = {
+  id: "laptop",
+  name: "Laptop or computer",
+  groups: [
+    {
+      name: "Item details",
+      rows: [
+        text("brand", "Brand"),
+        text("model-name", "Model name"),
+        text("model-number", "Model number"),
+        pick("laptop-type", "Type", ["Gaming", "Business", "2-in-1", "Chromebook", "Thin and light", "Workstation", "Desktop", "All-in-one", "Mini PC"]),
+        text("color", "Colour"),
+        pick("condition", "Condition", ["New", "Refurbished", "Used", "Ex-UK", "Ex-Dubai"]),
+        text("country-of-origin", "Country of origin")
+      ]
+    },
+    {
+      name: "Performance",
+      rows: [
+        text("processor", "Processor"),
+        pick("ram", "RAM", ["4 GB", "8 GB", "12 GB", "16 GB", "32 GB", "64 GB"]),
+        pick("storage", "Storage", ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB"]),
+        pick("storage-type", "Storage type", ["SSD", "HDD", "SSD and HDD", "eMMC"]),
+        text("graphics", "Graphics card"),
+        text("operating-system", "Operating system")
+      ]
+    },
+    {
+      name: "Display",
+      rows: [
+        num("screen-size", "Screen size", "inches"),
+        pick("resolution", "Resolution", ["HD (1366 x 768)", "Full HD (1920 x 1080)", "QHD (2560 x 1440)", "4K UHD (3840 x 2160)"]),
+        pick("display-type", "Display type", ["LCD", "IPS", "OLED", "TN"]),
+        num("refresh-rate", "Refresh rate", "hertz"),
+        yesNo("touchscreen", "Touchscreen")
+      ]
+    },
+    {
+      name: "Battery, keyboard & ports",
+      rows: [
+        num("battery-life", "Battery life", "hours"),
+        yesNo("backlit-keyboard", "Backlit keyboard"),
+        yesNo("numeric-keypad", "Numeric keypad"),
+        yesNo("fingerprint-reader", "Fingerprint reader"),
+        yesNo("webcam", "Webcam"),
+        multi("ports", "Ports", ["USB-A", "USB-C", "Thunderbolt", "HDMI", "Ethernet", "SD card reader", "3.5 mm audio"]),
+        multi("connectivity-features", "Connectivity features", ["Wi-Fi 5", "Wi-Fi 6", "Wi-Fi 6E", "Bluetooth", "4G or 5G SIM"])
+      ]
+    },
+    {
+      name: "Build",
+      rows: [num("weight", "Weight", "kg"), text("dimensions", "Dimensions"), yesNo("upgradeable", "RAM or storage upgradeable")]
+    },
+    {
+      name: "Warranty & Support",
+      rows: [
+        pick("warranty-period", "Warranty period", ["None", "1 month", "3 months", "6 months", "1 year", "2 years"]),
+        text("in-the-box", "In the box"),
+        text("return-policy", "Return policy")
+      ]
+    }
+  ]
+};
+
+const tablet = {
+  id: "tablet",
+  name: "Tablet",
+  groups: [
+    {
+      name: "Item details",
+      rows: [
+        text("brand", "Brand"),
+        text("model-name", "Model name"),
+        text("model-number", "Model number"),
+        text("color", "Colour"),
+        pick("condition", "Condition", ["New", "Refurbished", "Used", "Ex-UK", "Ex-Dubai"]),
+        text("country-of-origin", "Country of origin")
+      ]
+    },
+    {
+      name: "Display",
+      rows: [
+        num("screen-size", "Screen size", "inches"),
+        text("resolution", "Resolution"),
+        pick("display-type", "Display type", ["LCD", "IPS LCD", "AMOLED", "Super AMOLED", "OLED"]),
+        num("refresh-rate", "Refresh rate", "hertz")
+      ]
+    },
+    {
+      name: "Performance",
+      rows: [
+        pick("ram", "RAM", ["2 GB", "3 GB", "4 GB", "6 GB", "8 GB", "12 GB", "16 GB"]),
+        pick("storage", "Storage", ["32 GB", "64 GB", "128 GB", "256 GB", "512 GB", "1 TB"]),
+        text("processor", "Processor"),
+        text("operating-system", "Operating system"),
+        yesNo("memory-card-slot", "Memory card slot")
+      ]
+    },
+    {
+      name: "Camera",
+      rows: [num("rear-camera", "Rear camera", "MP"), num("front-camera", "Front camera", "MP")]
+    },
+    {
+      name: "Battery",
+      rows: [num("battery-capacity", "Battery capacity", "mAh"), num("charging-power", "Charging power", "watts"), pick("charging-port", "Charging port", ["USB-C", "Micro USB", "Lightning"])]
+    },
+    {
+      name: "Connectivity",
+      rows: [
+        pick("connection", "Connection", ["Wi-Fi only", "Wi-Fi and cellular (SIM)"]),
+        multi("network", "Network", ["4G", "5G"]),
+        multi("connectivity-features", "Connectivity features", ["Wi-Fi", "Bluetooth", "GPS", "NFC"]),
+        yesNo("stylus-support", "Stylus support"),
+        yesNo("keyboard-support", "Keyboard support")
+      ]
+    },
+    {
+      name: "Build & extras",
+      rows: [pick("ip-rating", "Water resistance (IP rating)", ["None", "IP52", "IP54", "IP65", "IP67", "IP68"]), num("weight", "Weight", "grams"), text("dimensions", "Dimensions")]
+    },
+    {
+      name: "Warranty & Support",
+      rows: [
+        pick("warranty-period", "Warranty period", ["None", "1 month", "3 months", "6 months", "1 year", "2 years"]),
+        text("in-the-box", "In the box"),
+        text("return-policy", "Return policy")
+      ]
+    }
+  ]
+};
+
+const television = {
+  id: "tv",
+  name: "TV",
+  groups: [
+    {
+      name: "Item details",
+      rows: [
+        text("brand", "Brand"),
+        text("model-name", "Model name"),
+        text("model-number", "Model number"),
+        text("color", "Colour"),
+        pick("condition", "Condition", ["New", "Refurbished", "Used", "Ex-UK", "Ex-Dubai"]),
+        text("country-of-origin", "Country of origin")
+      ]
+    },
+    {
+      name: "Screen",
+      rows: [
+        num("screen-size", "Screen size", "inches"),
+        pick("resolution", "Resolution", ["HD", "Full HD", "4K UHD", "8K"]),
+        pick("display-technology", "Display technology", ["LED", "QLED", "OLED", "Mini LED", "NanoCell"]),
+        num("refresh-rate", "Refresh rate", "hertz"),
+        multi("hdr", "HDR", ["HDR10", "HDR10+", "Dolby Vision", "HLG"])
+      ]
+    },
+    {
+      name: "Smart features",
+      rows: [
+        pick("smart-platform", "Smart TV platform", ["Android TV or Google TV", "VIDAA", "webOS", "Tizen", "Roku", "Not smart"]),
+        multi("tv-features", "Features", ["Built-in digital tuner (DVB-T2)", "Satellite tuner (DVB-S2)", "Wi-Fi", "Bluetooth", "Voice remote", "Frameless", "Game mode", "Wall mount included"])
+      ]
+    },
+    {
+      name: "Sound",
+      rows: [num("speaker-output", "Speaker output", "watts"), multi("audio-tech", "Audio technology", ["Dolby Audio", "Dolby Atmos", "DTS"])]
+    },
+    {
+      name: "Ports & power",
+      rows: [num("hdmi-ports", "HDMI ports", "ports"), num("usb-ports", "USB ports", "ports"), num("power-consumption", "Power consumption", "watts"), text("dimensions", "Dimensions"), num("weight", "Weight", "kg")]
+    },
+    {
       name: "Warranty & Support",
       rows: [
         pick("warranty-period", "Warranty period", ["None", "1 month", "3 months", "6 months", "1 year", "2 years"]),
@@ -418,4 +611,4 @@ const packaged = {
   ]
 };
 
-export const INFO_TEMPLATES = Object.freeze([speaker, phone, water, printing, bakery, packaged, goods, service]);
+export const INFO_TEMPLATES = Object.freeze([speaker, phone, laptop, tablet, television, water, printing, bakery, packaged, goods, service]);
