@@ -72,6 +72,18 @@ export function variantLabel({ options, param }) {
   return String(variant.label || choiceLabel(axes, choice) || "").trim();
 }
 
+// The chosen option's own price (its sale price when lower), or null. The card under a message shows what that option costs.
+export function variantPrice({ options, param }) {
+  const axes = Array.isArray(options?.options) ? options.options : [];
+  const choice = choiceFromParam(axes, param);
+  if (axes.length === 0 || Object.keys(choice).length !== axes.length) return null;
+  const v = variantForChoice(axes, Array.isArray(options.optionVariants) ? options.optionVariants : [], choice);
+  const price = Number(v?.price);
+  if (!(price > 0)) return null;
+  const sale = Number(v.salePrice);
+  return sale > 0 && sale < price ? sale : price;
+}
+
 export function priceLine(item, currency = "KES") {
   if (!item || item.price === null || item.price === undefined) return item?.price_type === "free" ? "Free" : "";
   const money = (n) => (currency === "USD" ? `USD ${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : kes(n));

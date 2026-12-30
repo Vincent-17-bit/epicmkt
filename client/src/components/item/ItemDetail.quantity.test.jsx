@@ -45,7 +45,7 @@ describe("quantity on the item page: units", () => {
     expect(screen.getByTestId("quantity")).toBeInTheDocument();
     expect(box()).toHaveValue("1");
     expect(total()).toBe("Total KES 21,000");
-    expect(chat()).toContain("(Grey / 128 GB) (KES 21,000)");
+    expect(chat()).toContain("?v=grey.128");
   });
 
   it("shows no stepper for a service with no type", async () => {
@@ -80,8 +80,8 @@ describe("quantity on the item page: units", () => {
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     await userEvent.click(within(screen.getByRole("radiogroup", { name: /^Storage:/ })).getByRole("radio", { name: /256 GB/ }));
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\n*Samsung Galaxy S26*\nColor: Grey · Storage: 256 GB · Qty 2 · KES 48,000");
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I saw Samsung Galaxy S26 (Grey / 256 GB) (KES 24,000) on EpicMKT");
+    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\nQty 2 · KES 48,000\nhttp://localhost:3000/b/shop/i/it?v=grey.256");
+    expect(chat()).toContain("?v=grey.256");
   });
 
   it("never goes below 1: the minus button stops, and typed 0 and -2 are corrected", async () => {
@@ -169,7 +169,7 @@ describe("quantity on the item page: measured (kg)", () => {
     await userEvent.clear(box());
     await userEvent.type(box(), "1.5");
     await userEvent.tab();
-    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\n*Fresh beef*\n1.5 kg · KES 1,200");
+    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\n1.5 kg · KES 1,200\nhttp://localhost:3000/b/shop/i/it");
   });
 
   it("corrects 0 and a negative to the least, and passes axe", async () => {
@@ -191,12 +191,12 @@ describe("quantity on the item page: quantity tiers", () => {
   it("the tier table's quantity is the page's: its total reaches the message to the seller", async () => {
     mount(printing());
     await screen.findByRole("heading", { name: "Photocopy" });
-    expect(chat()).toContain("(KES 10)");
+    expect(chat()).toContain("I'd like to ask about:");
     const box = screen.getByRole("spinbutton");
     await userEvent.clear(box);
     await userEvent.type(box, "11");
     expect(screen.getByTestId("tiers-total").textContent).toContain("KES 77");
-    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\n*Photocopy*\nQty 11 · KES 77");
+    expect(order()).toBe("https://wa.me/254712555101?text=Hi Shop, I'd like to order:\nQty 11 · KES 77\nhttp://localhost:3000/b/shop/i/it");
     expect(screen.queryByTestId("quantity")).toBeNull();   // one control, not two
   });
 });

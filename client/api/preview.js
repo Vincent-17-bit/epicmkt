@@ -11,7 +11,7 @@
 
 import { categories } from "../src/data/categories.js";
 import { collageUrl, parseOrder } from "./_lib/collage.js";
-import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath, variantLabel } from "./_lib/meta.js";
+import { buildMeta, injectHead, isUuid, notFoundMeta, variantImagePath, variantLabel, variantPrice } from "./_lib/meta.js";
 import { cloudinaryCloud, configured, rest, rpc, siteOrigin, supabaseUrl } from "./_lib/supabase.js";
 
 export const config = { runtime: "edge" };
@@ -54,6 +54,8 @@ export default async function handler(req) {
     const options = item && variant ? await rpc("public_item_options", { p_item: item.id }, { timeoutMs: 2500 }).catch(() => null) : null;
     const variantPath = options ? variantImagePath({ options, param: variant, media: item.media }) : null;
     const variantName = options ? variantLabel({ options, param: variant }) : "";
+    const own = options ? variantPrice({ options, param: variant }) : null;
+    if (own !== null) item = { ...item, price: own, price_type: "fixed" };
     let meta = buildMeta({ origin, supabaseUrl: supabaseUrl(), cloudName: cloudinaryCloud(), business, item, categoryName, variantPath, variantName, variantParam: variantName ? variant : "" });
     // A whole order's link: one picture of every item's chosen photo.
     const order = item ? [] : parseOrder(url.searchParams.get("o")).filter((x) => isUuid(x.id));

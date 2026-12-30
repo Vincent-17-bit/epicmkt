@@ -284,8 +284,8 @@ describe("SavedDrawer", () => {
     const links = sends.map((a) => a.getAttribute("href"));
     const mine = links.find((h) => h.includes("254712345678"));
     const text = decodeURIComponent(mine);
-    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n1. *Lamp*\n   Qty 2 · KES 1,800");
-    expect(text.split("?text=")[1]).not.toContain("http");
+    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\nQty 2 · KES 1,800\n"); // one item: its card carries the rest
+    expect(text.split("\n").at(-1)).toMatch(/^https?:.+\/b\/.+\/i\/.+/);
     expect(text).not.toMatch(/×| each/);
     const glow = links.find((h) => h.includes("254722000111"));
     expect(decodeURIComponent(glow)).toContain("I'd like to book:");

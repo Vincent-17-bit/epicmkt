@@ -229,24 +229,29 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const madeToMeasure = current?.customSize && made.on && made.result?.ok ? made.result : null;
   const variantParam = option ? choiceToParam(option.axes, option.choice) : "";
   const itemLink = current && !preview ? `${window.location.origin}/b/${business.slug}/i/${encodeURIComponent(current.id)}${variantParam ? `?v=${encodeURIComponent(variantParam)}` : ""}` : "";
-  const message = !current ? "" : (madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : chatMessage({ item: current, variant, pricing: current.pricing, greeting: business.shopSettings?.whatsappGreeting }));
+  // The item's own address ends each message: WhatsApp draws the card (chosen option's photo, name, price, shop) from it.
+  const withLink = (text) => [text, itemLink].filter(Boolean).join("\n");
+  const storeLink = typeof window === "undefined" ? "" : `${window.location.origin}/b/${business.slug}`;
+  const hello = `Hi ${seller?.name ?? business.name}`;
+  // A sale price is written out: the card under the message may show the usual one.
+  const priced = variant ?? current?.pricing;
+  const sale = priced?.savings > 0 ? `${priced.plainSale ? "Sale" : "Flash sale"} price: ${formatKes(priced.salePrice)}` : "";
+  const lines = (...parts) => parts.filter(Boolean).join("\n");
+  const measured = madeToMeasure ? `${hello}, I'd like to order:\n${madeToMeasure.message}` : "";
+  const message = !current ? "" : withLink(measured || (business.shopSettings?.whatsappGreeting ? chatMessage({ item: current, variant, pricing: current.pricing, greeting: business.shopSettings.whatsappGreeting }) : lines(`${hello}, I'd like to ask about:`, sale)));
   // A shop with no WhatsApp number is still reachable on the phone number it gave: chat and order go to that number.
   const reach = seller?.whatsapp || seller?.phone || "";
   const chatHref = seller && reach ? whatsappLink(reach, message) : undefined;
   const orderReady = Boolean(current && order && !option?.unmatched && (!made.on || madeToMeasure));
-  const orderText = !orderReady ? "" : (madeToMeasure ? `Hi, I'd like ${madeToMeasure.message} on EpicMKT` : orderMessage({ item: current, shop: seller?.name ?? business.name, choices: choiceLines(option, variant), order: tiers ? { ...order, unit: null } : order }));
+  const orderText = !orderReady ? "" : withLink(measured || lines(orderMessage({ item: current, shop: seller?.name ?? business.name, order }), sale));
   const orderHref = orderReady && reach ? whatsappLink(reach, orderText) : undefined;
 
   // When the visit came from a search result, searchId, q and position ride along (lib/searchContext.js); otherwise nothing is added.
   const track = (name, extra) => { if (!preview) logEvent(name, { businessId: business.id, itemId, ...contactContext(itemId), ...extra }); };
-  // Order, Chat and Share all send the same thing: the card and its specs, no link. Where a browser cannot send a picture the plain links work.
-  const [sending, setSending] = useState("");
-  const onChat = (placement) => (event) => {
+  // Order and Chat are plain links: one tap opens WhatsApp on the shop's own number. Share opens the card screen.
+  const [sending, setSending] = useState(false);
+  const onChat = (placement) => () => {
     if (preview) return;
-    if (current && pictureMode()) {
-      event?.preventDefault();
-      setSending(placement.startsWith("order") ? "order" : "ask");
-    }
     logContactEvent({ businessId: business.id, itemId, type: "whatsapp" });
     track("chat_seller_click", { placement, variantId: variant?.id ?? null, flash: Boolean(current?.flash), ...(order ? { quantity: order.qty } : {}) });
   };
@@ -256,19 +261,12 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const shareUrl = `${typeof window === "undefined" ? "" : window.location.origin}${isPage ? `/b/${business.slug}/i/${encodeURIComponent(itemId)}` : `/b/${business.slug}?item=${encodeURIComponent(itemId)}`}`;
   const shareRow = () => {
     const photo = optionImageUrl(current, variantParam) || coverUrl(current);
-    const ordering = sending === "order" && orderReady && Number.isFinite(order.total);
     const unit = order && Number.isFinite(order.unit) ? order.unit : (variant ?? current.pricing)?.salePrice;
-    return {
-      name: current.name,
-      image: photo ? resizedUrl(photo, 480) : null,
-      specs: madeToMeasure && sending !== "share" ? [{ label: "Made to measure", value: madeToMeasure.message }] : choiceLines(option, variant),
-      amount: ordering ? (order.measure ? `${order.qty} ${order.unitLabel ?? ""}` : `Qty ${order.qty}`) : "",
-      price: ordering ? formatKes(order.total) : Number.isFinite(unit) ? formatKes(unit) : ""
-    };
+    return { name: current.name, image: photo ? resizedUrl(photo, 480) : null, specs: choiceLines(option, variant), amount: "", price: Number.isFinite(unit) ? formatKes(unit) : "" };
   };
   const onShare = () => {
     if (preview) return;
-    if (current && pictureMode()) setSending("share");
+    if (current && pictureMode()) setSending(true);
     else setSharing(true);
   };
 
@@ -337,7 +335,10 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
         <StickyNav ctx={ctx} />
       </section>
       <ShareSheet open={sharing} onClose={() => setSharing(false)} url={itemLink || shareUrl} title={current?.name ?? business.name} text={`${current?.name ?? business.name} on EpicMKT`} labels={shareLabels()} />
-      {sending && current && <SendSheet label={sending === "share" ? "Shared with you" : sending === "ask" ? "Question about this item" : current.kind === "service" ? "Booking request" : "New order"} heading={sending === "share" ? "Share" : sending === "ask" ? "Ask the seller" : "Send your order"} shop={seller?.name ?? business.name} whatsapp={sending === "share" ? "" : reach} rows={[shareRow()]} onClose={() => setSending("")} />}
+      {sending && current && <SendSheet label="Shared with you" heading="Share" shop={seller?.name ?? business.name} rows={[shareRow()]} footer={storeLink} caption={`See this from ${seller?.name ?? business.name} on EpicMKT:
+${itemLink || shareUrl}
+More from this shop:
+${storeLink}`} onClose={() => setSending(false)} />}
     </div>
   );
 }

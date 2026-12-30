@@ -179,7 +179,7 @@ function drawRow(c, row, at, image, y) {
 }
 
 /** PNG files, six products to a picture (or all in one with perPage: Infinity). The total goes on the last. */
-export async function drawOrderCards({ shop, rows, total = "", label = "", perPage = PER_PAGE }) {
+export async function drawOrderCards({ shop, rows, total = "", label = "", footer = "", perPage = PER_PAGE }) {
   const [logo, ...images] = await Promise.all([loadImage(logoMark), ...rows.map((r) => loadImage(r.image))]);
   const top = HEAD + (label ? BAND : 0);
   const size = Math.min(perPage, rows.length) || 1;
@@ -192,7 +192,8 @@ export async function drawOrderCards({ shop, rows, total = "", label = "", perPa
     let c = canvas.getContext("2d");
     const places = part.map((r) => layout(c, r));
     const last = page === pages - 1;
-    canvas.height = top + places.reduce((sum, p) => sum + p.height, 0) + (last && total && rows.length > 1 ? 132 : 24);
+    const foot = footer ? 88 : 0;
+    canvas.height = foot + top + places.reduce((sum, p) => sum + p.height, 0) + (last && total && rows.length > 1 ? 132 : 24);
     c = canvas.getContext("2d");
     c.fillStyle = "#fff";
     c.fillRect(0, 0, W, canvas.height);
@@ -226,6 +227,16 @@ export async function drawOrderCards({ shop, rows, total = "", label = "", perPa
       c.fillStyle = PRICE;
       c.textAlign = "right";
       c.fillText(total, W - PAD, y + 90);
+      c.textAlign = "left";
+    }
+    if (footer) {
+      // Where to find the shop stays on the picture, even where an app drops the words sent with it.
+      c.fillStyle = INK;
+      c.fillRect(0, canvas.height - foot, W, foot);
+      c.fillStyle = BLUE;
+      c.font = font(30, 700);
+      c.textAlign = "center";
+      c.fillText(wrap(`Shop now: ${footer.replace(/^https?:\/\//, "")}`, W - PAD * 2, 1, (t) => c.measureText(t).width)[0] ?? "", W / 2, canvas.height - 34);
       c.textAlign = "left";
     }
     watermark(c, canvas.height);

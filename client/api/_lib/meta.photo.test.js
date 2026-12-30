@@ -25,3 +25,13 @@ describe("the photo a chat draws", () => {
     expect(headTags(meta)).toContain('property="og:title" content="Energy drink"');
   });
 });
+
+describe("the price under the photo", () => {
+  it("is the chosen option's own, or its sale price", async () => {
+    const { variantPrice } = await import("./meta.js");
+    const data = { options: options.options.slice(0, 1), optionVariants: [{ choice: { type: "free" }, price: 250, salePrice: 220 }, { choice: { type: "classic" }, price: 200, salePrice: null }] };
+    expect(variantPrice({ options: data, param: "free" })).toBe(220);
+    expect(variantPrice({ options: data, param: "classic" })).toBe(200);
+    expect(variantPrice({ options: data, param: "" })).toBeNull();
+  });
+});

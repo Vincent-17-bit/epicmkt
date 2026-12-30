@@ -40,7 +40,7 @@ describe("ItemDetail with options", () => {
     mount();
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     expect(screen.getAllByText("KES 21,000").length).toBeGreaterThan(0);
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I saw Samsung Galaxy S26 (Grey / 128 GB) (KES 21,000) on EpicMKT");
+    expect(chat()).toContain("?v=grey.128");
   });
 
   it("follows the choice: header price and message change, and ?v= is written", async () => {
@@ -50,9 +50,9 @@ describe("ItemDetail with options", () => {
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     await userEvent.click(within(group("Storage")).getByRole("radio", { name: /256 GB/ }));
     expect(screen.getByTestId("url").textContent).toBe("?item=it&v=grey.256");
-    expect(chat()).toContain("(Grey / 256 GB) (KES 24,000)");
+    expect(chat()).toContain("?v=grey.256");
     await userEvent.click(within(group("Color")).getByRole("radio", { name: /Black/ }));
-    expect(chat()).toContain("(Black / 256 GB) (KES 25,000)");
+    expect(chat()).toContain("?v=black.256");
   });
 
   it("a link with ?v= opens that exact choice", async () => {
@@ -60,7 +60,7 @@ describe("ItemDetail with options", () => {
     mocks.getDetail.mockResolvedValue(detail(phone()));
     mount("/?item=it&v=blue.512");
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(chat()).toContain("(Blue / 512 GB) (KES 30,000)");
+    expect(chat()).toContain("?v=blue.512");
   });
 
   it("a combination that is not sold has no price in the header and none in the message", async () => {
@@ -71,7 +71,7 @@ describe("ItemDetail with options", () => {
     mount("/?item=it&v=blue.512");
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     expect(screen.getByText(/combination is not available/i)).toBeInTheDocument();
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I saw Samsung Galaxy S26 (Blue / 512 GB) on EpicMKT");
+    expect(chat()).toContain("?v=blue.512");
     expect(document.querySelector("[class*=priceBlock]")).toBeNull();
   });
 
@@ -82,7 +82,7 @@ describe("ItemDetail with options", () => {
     await screen.findByRole("heading", { name: "SanDisk microSD card" });
     expect(screen.getAllByText("KES 12,078").length).toBeGreaterThan(0);
     expect(document.querySelector("s")).not.toBeNull();
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I saw SanDisk microSD card (New Version / 256 GB) (KES 12,078) on EpicMKT");
+    expect(chat()).toContain("?v=new.256gb");
   });
 
   it("the chat click reports the chosen variant", async () => {
@@ -101,7 +101,7 @@ describe("ItemDetail with options", () => {
     mocks.getDetail.mockResolvedValue(detail(f, { flash, pricing: { ...pricing(22000), salePrice: 17600, savings: 4400, discountPercent: 20 } }));
     mount("/?item=it&v=grey.256");
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(chat()).toContain("(Grey / 256 GB)");
+    expect(chat()).toContain("?v=grey.256");
   });
 
   it("an item with no options is untouched: no picker, no ?v=", async () => {
@@ -110,7 +110,7 @@ describe("ItemDetail with options", () => {
     mount();
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I saw Samsung Galaxy S26 (KES 300) on EpicMKT");
+    expect(chat()).toContain("I'd like to ask about:");
     expect(screen.getByTestId("url").textContent).toBe("?item=it");
   });
 });

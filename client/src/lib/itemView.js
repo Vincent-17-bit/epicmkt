@@ -91,12 +91,12 @@ const countText = (qty, word) => {
 
 const plain = (text) => String(text ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 
-export function orderMessage({ item, shop = "", choices = [], order }) {
+// The greeting names the shop and what the buyer wants. The product itself is on the card WhatsApp draws from the link after it, so only what
+// that card cannot know (how many, how much in all) is written.
+export function orderMessage({ item, shop = "", order }) {
   const verb = item.kind === "service" ? "book" : "order";
-  const picked = choices.map((c) => `${plain(c.label)}: ${plain(c.value)}`);
-  const amount = order.measure ? amountText(order.qty, order.unitLabel) : order.qty > 1 ? `Qty ${order.qty}` : null;
-  const detail = [...picked, amount, formatKes(order.total)].filter(Boolean).join(" · ");
-  return [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, `*${plain(item.name)}*`, detail].join("\n");
+  const amount = order?.measure ? amountText(order.qty, order.unitLabel) : order?.qty > 1 ? `Qty ${order.qty}` : null;
+  return [`Hi${shop ? ` ${plain(shop)}` : ""}, I'd like to ${verb}:`, amount ? `${amount} · ${formatKes(order.total)}` : ""].filter(Boolean).join("\n");
 }
 
 export function chatMessage({ item, variant, pricing, greeting }) {

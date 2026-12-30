@@ -216,6 +216,8 @@ export default function Business() {
         <SendSheet
           heading="Share this store"
           label="Shop shared with you"
+          footer={`${window.location.origin}/b/${data.slug}`}
+          caption={`Shop at ${data.name} on EpicMKT:\n${window.location.origin}/b/${data.slug}`}
           shop={data.name}
           rows={(data.services ?? []).slice(0, 6).map((svc) => {
             const card = cardItemOf(svc, data);

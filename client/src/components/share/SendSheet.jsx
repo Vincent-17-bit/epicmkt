@@ -7,9 +7,8 @@ import styles from "./SendSheet.module.css";
 // The picture and its few words, before they go. A phone hands both to whichever app the buyer picks (WhatsApp, Telegram, Messages, email);
 // a computer copies the picture and opens the shop's WhatsApp chat to paste into. No link is ever sent. A browser that can do neither sends the
 // words alone.
-export default function SendSheet({ shop, rows, total = "", label = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
-  const caption = captionFor({ rows, total, label });
-  const chatHref = whatsapp ? whatsappLink(whatsapp, "") : "https://wa.me/";
+export default function SendSheet({ shop, rows, total = "", label = "", footer = "", caption: words = "", whatsapp = "", onSent, onClose, heading = "Send your order" }) {
+  const caption = words || captionFor({ rows, total, label });
   const textHref = whatsapp ? whatsappLink(whatsapp, caption) : `https://wa.me/?text=${encodeURIComponent(caption)}`;
   const ref = useRef(null);
   const [mode] = useState(pictureMode);
@@ -22,7 +21,7 @@ export default function SendSheet({ shop, rows, total = "", label = "", whatsapp
     let live = true;
     let made = [];
     // Drawn as soon as the sheet opens: share() must run straight from the tap.
-    drawOrderCards({ shop, rows, total, label, ...(mode === "copy" ? { perPage: Infinity } : {}) })
+    drawOrderCards({ shop, rows, total, label, footer, ...(mode === "copy" ? { perPage: Infinity } : {}) })
       .then((out) => {
         if (!live) return;
         made = out.map((f) => URL.createObjectURL(f));
@@ -38,7 +37,7 @@ export default function SendSheet({ shop, rows, total = "", label = "", whatsapp
 
   const share = async () => {
     try {
-      await navigator.share({ files }); // the card alone: everything is written on it
+      await navigator.share(words ? { files, text: words } : { files }); // a share also names the shop and where to find it
       onSent?.();
       onClose();
     } catch (error) {
@@ -65,7 +64,7 @@ export default function SendSheet({ shop, rows, total = "", label = "", whatsapp
       {note && <p className={styles.note} role="status">{note}</p>}
       {mode === "share" && !note && <button type="button" className={styles.send} disabled={!files} onClick={share}>Send</button>}
       {mode === "copy" && files && !note && (
-        <a className={styles.send} href={chatHref} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open WhatsApp</a>
+        <a className={styles.send} href={textHref} target="_blank" rel="noopener noreferrer" onClick={copy}>Copy picture and open WhatsApp</a>
       )}
       {mode !== "share" && urls.length > 0 && <a className={styles.text} href={urls[0]} download="order.png">Download picture</a>}
       {(!mode || note) && (

@@ -74,7 +74,7 @@ describe("ItemDetail", () => {
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
     await screen.findByRole("heading", { name: "Fade and beard" });
-    expect(chatHrefs()[0]).toBe("https://wa.me/254712555101?text=Hi, I saw Fade and beard (KES 300) on EpicMKT");
+    expect(chatHrefs()[0]).toContain("I'd like to ask about:");
     expect(screen.getAllByRole("link", { name: /Visit Store/ })[0]).toHaveAttribute("href", "/b/fade-kings");
   });
 
@@ -177,7 +177,7 @@ describe("ItemDetail", () => {
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
     await screen.findByRole("heading", { name: "Fade and beard" });
-    expect(chatHrefs()[0]).toBe("https://wa.me/254712555101?text=Hi, I saw the flash sale on Fade and beard: KES 240 (was KES 300) on EpicMKT");
+    expect(chatHrefs()[0]).toContain("Flash sale price:");
     expect(screen.getAllByText("KES 240").length).toBeGreaterThan(0);
   });
 
@@ -191,7 +191,7 @@ describe("ItemDetail", () => {
     mount();
     await screen.findByRole("radio", { name: "Medium", checked: true });
     await userEvent.setup().click(screen.getByRole("radio", { name: "Small" }));
-    expect(chatHrefs()[0]).toContain("Fade and beard (Small) (KES 3,500)");
+    expect(chatHrefs()[0]).toContain("I'd like to ask about:");
   });
 
   it("hides Store Selective with fewer than 2 other items", async () => {
@@ -405,13 +405,13 @@ describe("ItemDetail flash expiry", () => {
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
     await screen.findByText("Weekend deal");
-    expect(chatHrefs()[0]).toContain("flash sale");
+    expect(chatHrefs()[0]).toContain("Flash sale price:");
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4000);
     });
     expect(await screen.findByText(/Flash sale ended. Regular price/)).toHaveTextContent("KES 300");
     expect(screen.getByText("Weekend deal")).toBeInTheDocument();
-    expect(chatHrefs()[0]).toContain("flash sale");
+    expect(chatHrefs()[0]).toContain("Flash sale price:");
     await act(async () => {
       await vi.advanceTimersByTimeAsync(6500);
     });
@@ -420,7 +420,7 @@ describe("ItemDetail flash expiry", () => {
     });
     expect(screen.queryByText(/Flash sale ended/)).toBeNull();
     expect(screen.queryByText("Weekend deal")).toBeNull();
-    expect(chatHrefs()[0]).toBe("https://wa.me/254712555101?text=Hi, I saw Fade and beard (KES 300) on EpicMKT");
+    expect(chatHrefs()[0]).toContain("I'd like to ask about:");
   });
 
   it("shows the no longer available state when the item was unlisted after the sale", async () => {

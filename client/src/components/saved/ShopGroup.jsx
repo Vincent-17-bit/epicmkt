@@ -6,7 +6,7 @@ import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { directionsLink, formatDate, formatDistance, formatKes, formatTime, distanceKm, telLink, whatsappLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
 import { logContactEvent, logEvent } from "../../api/index.js";
-import { listMessage } from "../../lib/itemView.js";
+import { listMessage, orderMessage } from "../../lib/itemView.js";
 import DeliveryBox from "./DeliveryBox.jsx";
 import ShipBox from "./ShipBox.jsx";
 import { savedList } from "../../lib/savedList.js";
@@ -29,6 +29,15 @@ const sentText = (at) => {
   return same ? fill("saved.sentAt", { time: formatTime(at) }) : fill("saved.sentOn", { date: formatDate(at, { year: undefined }) });
 };
 
+// A UUID in 22 characters instead of 36 (the preview endpoint reads both).
+const shortId = (id) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return id;
+  const bytes = id.replace(/-/g, "").match(/../g).map((h) => String.fromCharCode(parseInt(h, 16)));
+  return btoa(bytes.join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
+const pageLink = (href) => (href && typeof window !== "undefined" ? new URL(href, window.location.origin).href : null);
+
 export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const uid = useId();
   const { removeLines } = useSaveActions();
@@ -45,8 +54,15 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
   const lines = sendable(group);
   const delivery = groupDelivery(lines, shop);
   const whatsapp = shop?.whatsapp || shop?.phone; // a shop with no WhatsApp number is reached on its phone number
-  const messageLines = lines.map((l) => ({ name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
-  const href = whatsapp && lines.length ? whatsappLink(whatsapp, listMessage({ business: shop, lines: messageLines })) : null;
+  const messageLines = lines.map((l) => ({ link: pageLink(l.href), name: l.name, optionLabel: l.optionLabel, qty: l.qty, measure: l.mode === "measure", unitLabel: l.unitLabel ?? l.entry.snap?.measure?.unit ?? null, counted: Boolean(l.rules), countWord: l.priceUnit, total: l.total, service: l.service, status: l.status }));
+  const storeLink = shop?.slug ? `${window.location.origin}/b/${shop.slug}` : "";
+  // Several items share one link, whose preview is a grid of every item's photo. One item needs only the greeting and its own card.
+  const orderLink = lines.length > 1 && storeLink ? `${storeLink}?o=${lines.map((l) => [shortId(l.entry.itemId), l.entry.optionParam].filter(Boolean).join("~")).map(encodeURIComponent).join(",")}` : "";
+  const only = lines.length === 1 && lines[0].status === "ok" ? messageLines[0] : null;
+  const text = only
+    ? [orderMessage({ item: { kind: lines[0].service ? "service" : "product" }, shop: group.name, order: { qty: only.qty, measure: only.measure, unitLabel: only.unitLabel, total: only.total } }), only.link].filter(Boolean).join("\n")
+    : listMessage({ business: shop, lines: messageLines, link: orderLink });
+  const href = whatsapp && lines.length ? whatsappLink(whatsapp, text) : null;
 
   const [picture, setPicture] = useState(false);
   const onSend = () => {
@@ -111,8 +127,11 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
       {picture && (
         <SendSheet
           shop={group.name}
-          label={lines.every((l) => l.service) ? "Booking request from my wishlist" : "Order from my wishlist"}
-          whatsapp={whatsapp}
+          heading="Share my list"
+          label="My wishlist"
+          footer={storeLink}
+          caption={`My wishlist from ${group.name} on EpicMKT:
+${storeLink}`}
           total={group.priced > 0 ? formatKes(group.subtotal) : ""}
           rows={lines.map((l) => ({
             name: l.name,
@@ -121,9 +140,12 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             amount: l.mode === "measure" ? `${l.qty} ${l.unitLabel ?? ""}` : `Qty ${l.qty}`,
             price: l.total !== null ? formatKes(l.total) : "Ask price"
           }))}
-          onSent={onSend}
           onClose={() => setPicture(false)}
         />
+      )}
+
+      {pictureMode() && lines.length > 0 && (
+        <button type="button" className={styles.photos} onClick={() => setPicture(true)}>Share with others</button>
       )}
 
       <footer className={styles.foot}>
@@ -152,11 +174,7 @@ export default function ShopGroup({ group, index = 0, loading, goTo }) {
             </a>
           )}
           {href ? (
-            <a href={href} {...external} className={styles.send} onClick={(e) => {
-              if (!pictureMode()) return onSend();
-              e.preventDefault();
-              setPicture(true);
-            }} data-testid="saved-send" aria-label={t("saved.sendLong")}>
+            <a href={href} {...external} className={styles.send} onClick={onSend} data-testid="saved-send" aria-label={t("saved.sendLong")}>
               <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
               <span>{t("saved.send")}</span>
             </a>
