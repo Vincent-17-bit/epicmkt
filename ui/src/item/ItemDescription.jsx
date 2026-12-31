@@ -1,8 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { paragraphs } from "../lib/media.js";
 import { itemT } from "./labels.js";
+import ExpandButton from "./ExpandButton.jsx";
 import styles from "./ItemDescription.module.css";
 
 // The full description. Paragraph breaks are kept. A long one is clamped (fewer lines on a phone) with a small Read more / Read less
@@ -10,6 +9,7 @@ import styles from "./ItemDescription.module.css";
 export default function ItemDescription({ text, t = itemT, dataHl }) {
   const id = useId();
   const bodyRef = useRef(null);
+  const sectionRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const parts = paragraphs(text);
@@ -32,7 +32,7 @@ export default function ItemDescription({ text, t = itemT, dataHl }) {
 
   if (!parts.length) return null;
   return (
-    <section className={styles.section} aria-labelledby={`${id}-title`} data-description="" data-hl={dataHl}>
+    <section ref={sectionRef} className={styles.section} aria-labelledby={`${id}-title`} data-description="" data-hl={dataHl}>
       <h3 id={`${id}-title`} className={styles.title}>
         {t("item.description")}
       </h3>
@@ -44,10 +44,9 @@ export default function ItemDescription({ text, t = itemT, dataHl }) {
         ))}
       </div>
       {(overflows || open) && (
-        <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((v) => !v)}>
+        <ExpandButton className={styles.toggle} expanded={open} onToggle={setOpen} controls={`${id}-body`} anchor={sectionRef}>
           {open ? t("item.readLess") : t("item.readMore")}
-          <FontAwesomeIcon icon={open ? faChevronUp : faChevronDown} aria-hidden="true" />
-        </button>
+        </ExpandButton>
       )}
     </section>
   );

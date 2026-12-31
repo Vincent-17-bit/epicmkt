@@ -140,33 +140,10 @@
 .checks[data-photos] .tick { inline-size: 3.5rem; flex: none; }
 .includePhoto { flex: none; inline-size: 3.5rem; block-size: 3.5rem; object-fit: cover; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border); background: var(--surface-2); }
 
-.more {
-  display: inline-flex;
-  align-items: center;
+.moreRow {
+  display: flex;
   justify-content: center;
-  gap: var(--space-2);
-  justify-self: center;
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--link-underline);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.more:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.moreIcon {
-  transition: transform var(--dur) ease;
+  padding-top: var(--space-1);
 }
 
 @container (min-width: 32rem) {

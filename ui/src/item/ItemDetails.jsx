@@ -1,18 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dedupeDescription } from "../lib/media.js";
 import ItemDescription from "./ItemDescription.jsx";
 import ItemNotices from "./ItemNotices.jsx";
 import ItemWorksWith from "./ItemWorksWith.jsx";
 import { cleanNotices, cleanWorksWith } from "@epicmkt/shared";
 import { HIGHLIGHT_LIMIT, normalizeHighlights } from "./itemView.js";
+import ExpandButton from "./ExpandButton.jsx";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
 
 function Highlights({ items, onMore, t, dataHl }) {
   const [all, setAll] = useState(false);
+  const box = useRef(null);
   const shown = all ? items : items.slice(0, HIGHLIGHT_LIMIT);
   return (
-    <section className={styles.about} aria-labelledby="item-about" data-hl={dataHl}>
+    <section ref={box} className={styles.about} aria-labelledby="item-about" data-hl={dataHl}>
       <h3 id="item-about" className={styles.aboutTitle}>
         {t("item.highlights")}
       </h3>
@@ -27,9 +29,9 @@ function Highlights({ items, onMore, t, dataHl }) {
       </ul>
       <div className={styles.aboutActions}>
         {items.length > HIGHLIGHT_LIMIT && (
-          <button type="button" className={styles.more} aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          <ExpandButton expanded={all} onToggle={setAll} anchor={box}>
             {all ? t("item.showLess") : t("item.showAll")}
-          </button>
+          </ExpandButton>
         )}
         {onMore && (
           <button type="button" className={styles.moreLink} onClick={onMore}>
