@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { buildSpecGroups } from "./itemView.js";
 import { itemT } from "./labels.js";
+import ExpandButton from "./ExpandButton.jsx";
 import styles from "./ItemSpecs.module.css";
 
 // The nearest ancestor that scrolls (the sheet's body, or null when the whole page scrolls).
@@ -58,10 +59,11 @@ const PREVIEW_ROWS = 6;
 
 function SpecRows({ rows, t }) {
   const [all, setAll] = useState(false);
+  const box = useRef(null);
   const shown = all ? rows : rows.slice(0, PREVIEW_ROWS);
   return (
     <>
-      <dl className={styles.table}>
+      <dl className={styles.table} ref={box}>
         {shown.map((row) => (
           <div key={row.label} className={styles.row}>
             <dt className={styles.label}>{row.label}</dt>
@@ -70,10 +72,11 @@ function SpecRows({ rows, t }) {
         ))}
       </dl>
       {rows.length > PREVIEW_ROWS && (
-        <button type="button" className={styles.more} aria-expanded={all} onClick={() => setAll((v) => !v)}>
-          {all ? t("item.showLess") : t("item.showAll")}
-          <FontAwesomeIcon icon={faChevronDown} className={`${styles.moreIcon} ${all ? styles.turned : ""}`} aria-hidden="true" />
-        </button>
+        <div className={styles.moreRow}>
+          <ExpandButton expanded={all} onToggle={setAll} anchor={box}>
+            {all ? t("item.showLess") : t("item.showAll")}
+          </ExpandButton>
+        </div>
       )}
     </>
   );

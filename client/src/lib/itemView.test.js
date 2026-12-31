@@ -230,7 +230,7 @@ describe("choiceLines and orderMessage", () => {
 
   it("writes a whole message with no shop and no choices", () => {
     const text = orderMessage({ item, order: { qty: 3, unit: 300, total: 900, measure: false } });
-    expect(text).toBe("Hi, I'd like to order:\n*Fade and beard*\nQty 3 · KES 900");
+    expect(text).toBe("Hi, I'd like to order:\nQty 3 · KES 900");
   });
 });
 

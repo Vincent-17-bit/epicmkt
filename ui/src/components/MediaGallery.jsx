@@ -246,18 +246,27 @@ export default function MediaGallery({ media, images, videos, name = "", labels,
     if (Number.isFinite(seconds) && seconds > 0) setDurations((prev) => (prev[id] === seconds ? prev : { ...prev, [id]: seconds }));
   }, []);
 
+  // The slide an arrow is gliding to. While it moves, the scroll position must not pull the highlight back.
+  const heading = useRef(null);
+
   const onScroll = () => {
     const track = trackRef.current;
     if (!track || !track.clientWidth) return;
+    if (heading.current !== null) {
+      if (Math.abs(track.scrollLeft - heading.current * track.clientWidth) < 2) heading.current = null;
+      return;
+    }
     setActive(Math.round(track.scrollLeft / track.clientWidth));
   };
 
-  // Jump straight to the chosen slide. A smooth scroll would slide past every slide in between and the highlight
-  // would follow along, which looks like "going through all images".
+  // One step (an arrow or an arrow key) glides. A farther slide is jumped to: gliding would slide past every slide in
+  // between and the highlight would follow along, which looks like "going through all images".
   const goTo = (next, focusTab = false) => {
     const target = Math.min(Math.max(next, 0), count - 1);
     const track = trackRef.current;
-    track?.scrollTo?.({ left: target * track.clientWidth, behavior: "instant" });
+    const glide = Math.abs(target - index) === 1 && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    heading.current = glide ? target : null;
+    track?.scrollTo?.({ left: target * track.clientWidth, behavior: glide ? "smooth" : "instant" });
     setActive(target);
     if (focusTab) tabs.current[target]?.focus();
   };
@@ -324,7 +333,7 @@ export default function MediaGallery({ media, images, videos, name = "", labels,
     <>
       <div className={`${styles.root} ${className}`} role="region" aria-roledescription={text.carousel} aria-label={name || text.gallery} onKeyDown={onKeyDown}>
         <div className={styles.stage}>
-          <div ref={trackRef} className={styles.track} onScroll={onScroll}>
+          <div ref={trackRef} className={styles.track} onScroll={onScroll} onPointerDown={() => (heading.current = null)} onWheel={() => (heading.current = null)}>
             {list.map((entry, n) => {
               const isActive = n === index;
               const photoIndex = photos.indexOf(entry);

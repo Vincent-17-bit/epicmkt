@@ -47,14 +47,14 @@ describe("made to measure on the item page", () => {
     const sw = screen.getByRole("switch", { name: "Made to measure" });
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByLabelText(/Bust/)).toBeNull();
-    expect(chat()).toContain("(KES 21,000)");
+    expect(chat()).toContain("I'd like to ask about:");
     await userEvent.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "true");
     await userEvent.type(screen.getByLabelText(/Bust/), "92");
-    expect(chat()).toContain("(KES 21,000)");
+    expect(chat()).toContain("I'd like to ask about:");
     await userEvent.type(screen.getByLabelText(/Waist/), "74");
     expect(screen.getAllByText("KES 4,500").length).toBeGreaterThan(0);
-    expect(chat()).toBe("https://wa.me/254712555101?text=Hi, I'd like Samsung Galaxy S26, Made to measure: Bust 92 cm, Waist 74 cm, KES 4,500 on EpicMKT");
+    expect(chat()).toContain("Made to measure: Bust 92 cm, Waist 74 cm, KES 4,500");
   });
 
   it("switching it off goes back to the plain message", async () => {
@@ -66,7 +66,7 @@ describe("made to measure on the item page", () => {
     await userEvent.type(screen.getByLabelText(/Waist/), "74");
     await userEvent.click(sw);
     expect(screen.queryByLabelText(/Bust/)).toBeNull();
-    expect(chat()).toContain("(KES 21,000)");
+    expect(chat()).toContain("I'd like to ask about:");
   });
 
   it("has no serious accessibility problems with the form open", async () => {

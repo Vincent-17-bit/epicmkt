@@ -82,8 +82,7 @@ describe("SavedDrawer", () => {
     expect(within(shops[1]).getByText(sub("KES 8,500"))).toBeInTheDocument();
     expect(within(shops[0]).getByText("Service")).toBeInTheDocument();
     expect(screen.getByText("2 items · 2 shops")).toBeInTheDocument();
-    expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 11,500");
-    expect(screen.getByText("Shops confirm final prices.")).toBeInTheDocument();
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
     expect(mocks.getSaved).toHaveBeenCalledWith(["braids", "table"], { shopIds: ["bA", "bB"] });
   });
 
@@ -112,7 +111,7 @@ describe("SavedDrawer", () => {
     expect(section).toHaveTextContent("1");
     await userEvent.click(within(section).getByRole("button", { name: /^Unavailable/ }));
     expect(within(section).getByRole("link", { name: "Find similar" }).getAttribute("href")).toBe("/products?q=gone");
-    expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 900 · 2 items without a price");
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
   });
 
   it("changing a quantity in the drawer updates the stored line and the line total", async () => {
@@ -272,7 +271,7 @@ describe("SavedDrawer", () => {
     mount();
     expect(screen.getByText("Offline. Showing prices from when you saved.")).toBeInTheDocument();
     expect(await screen.findByText("Lamp")).toBeInTheDocument();
-    expect(screen.getByTestId("saved-total")).toHaveTextContent("Estimated total KES 1,800 · may have changed");
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
   });
 
   it("sends one WhatsApp message per shop, notes when, and removes nothing", async () => {
@@ -284,8 +283,8 @@ describe("SavedDrawer", () => {
     const links = sends.map((a) => a.getAttribute("href"));
     const mine = links.find((h) => h.includes("254712345678"));
     const text = decodeURIComponent(mine);
-    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\n1. *Lamp*\n   Qty 2 · KES 1,800");
-    expect(text.split("?text=")[1]).not.toContain("http");
+    expect(text).toContain("Hi Nyumbani Home Store, I'd like to order:\nQty 2 · KES 1,800\n"); // one item: its card carries the rest
+    expect(text.split("\n").at(-1)).toMatch(/^https?:.+\/b\/.+\/i\/.+/);
     expect(text).not.toMatch(/×| each/);
     const glow = links.find((h) => h.includes("254722000111"));
     expect(decodeURIComponent(glow)).toContain("I'd like to book:");
@@ -298,20 +297,20 @@ describe("SavedDrawer", () => {
     expect(screen.getAllByText(/Sent \d/)).toHaveLength(1);
   });
 
-  it("never says 'Estimated total KES 0': with nothing to buy the footer says so, and with only unpriced lines it says there is no total yet", async () => {
+  it("shows no total bar under the list, whatever can be bought", async () => {
     seed([entry("a", shopA)]);
     mocks.getSaved.mockResolvedValue({ items: { a: null }, redirects: {}, shops: {}, now: 1, fetchedAt: 1 });
     const { unmount } = mount();
     expect(await screen.findByTestId("saved-unavailable")).toBeInTheDocument();
-    expect(screen.getByTestId("saved-total")).toHaveTextContent("Nothing here can be ordered right now");
-    expect(screen.getByTestId("saved-total")).not.toHaveTextContent("KES 0");
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
     unmount();
 
     seed([entry("c", shopA)]);
     mocks.getSaved.mockResolvedValue(answer([product("c", "Sofa", 1, shopA, { pricing: pricing(24000), options: phone().options, optionVariants: phone().optionVariants })]));
     mount();
     await screen.findByText("Sofa");
-    expect(screen.getByTestId("saved-total")).toHaveTextContent("No total yet · 1 item without a price");
+    expect(screen.queryByTestId("saved-total")).toBeNull(); // no total bar under the list
   });
 
   it("a shop that is no longer live keeps its lines, open in the Unavailable section when nothing else is left, and nothing is removed by itself", async () => {

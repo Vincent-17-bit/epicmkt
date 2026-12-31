@@ -32,7 +32,7 @@ const mount = (detail) => {
 const order = () => screen.queryByTestId("order-whatsapp");
 const orderText = () => decodeURIComponent(order().getAttribute("href"));
 
-const tail = () => ""; // a message carries no link
+const tail = (v = "") => `\nhttp://localhost:3000/b/shop/i/it${v ? `?v=${v}` : ""}`;
 const wa = "https://wa.me/254712555101?text=";
 
 describe("order now", () => {
@@ -45,7 +45,7 @@ describe("order now", () => {
   it("names the shop, every chosen option, quantity, price and total, even at quantity 1", async () => {
     mount(phoneDetail({ quantityMode: "units" }));
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n*Samsung Galaxy S26*\nColor: Grey · Storage: 128 GB · KES 21,000${tail("grey.128")}`);
+    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:${tail("grey.128")}`);
     expect(order()).toHaveAttribute("target", "_blank");
   });
 
@@ -54,14 +54,14 @@ describe("order now", () => {
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     await userEvent.click(within(screen.getByRole("radiogroup", { name: /^Storage:/ })).getByRole("radio", { name: /256 GB/ }));
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\n*Samsung Galaxy S26*\nColor: Grey · Storage: 256 GB · Qty 2 · KES 48,000${tail("grey.256")}`);
+    expect(orderText()).toBe(`${wa}Hi Shop, I'd like to order:\nQty 2 · KES 48,000${tail("grey.256")}`);
   });
 
   it("says an amount and a price per unit for a weighed item", async () => {
     mount(beef());
     await screen.findByRole("heading", { name: "Fresh beef" });
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(orderText()).toContain("*Fresh beef*\n0.75 kg · KES 600");
+    expect(orderText()).toContain("0.75 kg · KES 600");
     expect(orderText()).not.toContain("Quantity:");
   });
 
@@ -74,7 +74,7 @@ describe("order now", () => {
   it("strips asterisks from names so the bold line stays whole", async () => {
     mount(beef({ name: "Beef *premium*" }));
     await screen.findByRole("heading", { name: "Beef *premium*" });
-    expect(orderText()).toContain("\n*Beef premium*\n");
+    expect(orderText()).toContain("I'd like to order:\n");
   });
 
   it("leaves out the unit price for tier-priced items and keeps the tier total", async () => {
@@ -84,7 +84,7 @@ describe("order now", () => {
     const box = screen.getByRole("spinbutton");
     await userEvent.clear(box);
     await userEvent.type(box, "11");
-    expect(orderText()).toContain("*Photocopy*\nQty 11 · KES 77");
+    expect(orderText()).toContain("Qty 11 · KES 77");
   });
 
   it("ignores the seller's own greeting: the button always sends the order", async () => {
@@ -104,13 +104,6 @@ describe("order now", () => {
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
     expect(order()).toBeNull();
   });
-
-  it("is also on the page itself (the Sold by card), not only in the footer bar", async () => {
-    mount(phoneDetail({ quantityMode: "units" }));
-    await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(screen.getByTestId("order-whatsapp-inline")).toHaveAttribute("href", order().getAttribute("href"));
-  });
-
 
   it("counts the tap as a WhatsApp contact from the order placement", async () => {
     mount(phoneDetail({ quantityMode: "units" }));

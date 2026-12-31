@@ -324,3 +324,15 @@ describe("MediaGallery: pop out, enlarge, next video", () => {
     expect(screen.getByRole("button", { name: "Play video" })).toBeInTheDocument();
   });
 });
+
+describe("MediaGallery: arrows", () => {
+  it("glides one step, and keeps the highlight on the target while it moves", () => {
+    const { container } = render(<MediaGallery media={mixed} name="Shoe" />);
+    fireEvent.click(container.querySelector('button[aria-label="Next"]'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 400, behavior: "smooth" });
+    const track = container.querySelector("[data-kind]").parentElement;
+    track.scrollLeft = 100;
+    fireEvent.scroll(track);
+    expect(tabs()[1]).toHaveAttribute("aria-selected", "true");
+  });
+});

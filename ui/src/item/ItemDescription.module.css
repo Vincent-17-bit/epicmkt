@@ -25,31 +25,8 @@
   overflow-wrap: anywhere;
 }
 
-/* A quiet link straight under the text. The tap area stays 44px tall; the negative margin keeps it close to the words. */
 .toggle {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--tap);
-  margin-block: calc(-1 * var(--space-3)) calc(-1 * var(--space-2));
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--primary-pressed);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.toggle:hover {
-  text-decoration: underline;
-}
-
-.toggle:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
+  justify-self: center;
 }
 
 /* Clamped: about five lines on a phone, ten from 768 px, with the last line fading out. */

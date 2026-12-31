@@ -1,0 +1,67 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.chip {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--link-hover-bg);
+  transition: background-color var(--dur) ease, transform var(--dur) ease;
+}
+
+.link {
+  padding: 0 var(--space-2);
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.icon {
+  font-size: 0.75em;
+  transition: transform var(--dur) ease;
+}
+
+.button[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--primary-tint);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .icon {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
+  }
+}
