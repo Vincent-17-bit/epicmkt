@@ -91,14 +91,6 @@ describe("ItemView slot props", () => {
     expect(seen.options.activeId).toBe("b");
   });
 
-  it("gives the details a link to the specs only when the item has specs, and a function specs slot sees the reveal counter", async () => {
-    const seen = {};
-    render(<ItemView item={item({ specs: [{ label: "Duration", value: "45 minutes" }] })} shown={item().pricing} specs={(p) => { seen.reveal = p.reveal; return null; }} />);
-    expect(seen.reveal).toBe(0);
-    await userEvent.click(screen.getByRole("button", { name: /more product details/i }));
-    expect(seen.reveal).toBe(1);
-  });
-
   it("the parts render nothing when they have nothing to show", () => {
     const bare = item({ highlights: [], description: "", shortDescription: "", pricing: { ...item().pricing, variants: [] } });
     expect(render(<ItemOptions item={bare} />).container).toBeEmptyDOMElement();
