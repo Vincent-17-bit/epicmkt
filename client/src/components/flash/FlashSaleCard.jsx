@@ -6,13 +6,12 @@ import { formatDistance, getDisplayCurrency } from "@epicmkt/shared";
 import { LazyImage, SaveButton } from "@epicmkt/ui";
 import { useCardLife } from "../../hooks/useCardLife.js";
 import { useLiveStatus } from "../../hooks/useLiveStatus.js";
-import { useCountdownLabel, useUrgency } from "../../hooks/useCountdown.js";
+import { useCountdownLabel, useLeftText, useUrgency } from "../../hooks/useCountdown.js";
 import { URGENCY, discountBadge, kes, saleHref, urgencyLabel } from "../../lib/flash.js";
 import { t } from "../../i18n/index.js";
 import { useSaveAction } from "../saved/useSave.js";
 import CountdownTiles from "./CountdownTiles.jsx";
 import FuseBar from "./FuseBar.jsx";
-import Starburst from "./Starburst.jsx";
 import styles from "./FlashSaleCard.module.css";
 
 // A store logo is a 32 px circle: 96 px covers 3x screens, 160 px anything beyond. The default 240-1600 px list would send a 480 px file.
@@ -43,6 +42,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
   const { sale, item, pricing, business } = entry;
   const urgency = useUrgency(sale.endsAt);
   const remaining = useCountdownLabel(sale.endsAt);
+  const left = useLeftText(sale.endsAt);
   const badge = discountBadge(sale.discount);
   const hero = size === "hero";
   const compact = size === "compact";
@@ -70,24 +70,15 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
       <span className={styles.media}>
         <LazyImage fill src={item.imageUrl} className={styles.img} priority={priority} />
         <span className={styles.vignette} aria-hidden="true" />
-        {compact ? (
-          <span className={styles.ribbon}>{badge.text}</span>
-        ) : (
-          <>
-            <Starburst discount={sale.discount} className={styles.burst} />
-            <span className={styles.boltChip} aria-hidden="true">
-              <FontAwesomeIcon icon={faBolt} />
-            </span>
-          </>
-        )}
+        <span className={styles.ribbon}>{badge.text}</span>
         {compact && (
           <span className={styles.timer}>
-            <CountdownTiles endsAt={sale.endsAt} variant="chip" />
+            {left ? <span className={styles.leftChip}>{t("flash.endsIn")} {left}</span> : <CountdownTiles endsAt={sale.endsAt} variant="chip" />}
           </span>
         )}
       </span>
 
-      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} animate={animate} className={styles.fuse} />}
+      {!compact && <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} spark={false} className={styles.fuse} />}
 
       {!compact && (
         <span className={styles.band} aria-hidden="true">
@@ -97,7 +88,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
               {urgencyLabel(urgency)}
             </span>
           )}
-          <CountdownTiles endsAt={sale.endsAt} variant="card" />
+          {left ? <span className={styles.left}>{t("flash.endsIn")} {left}</span> : <CountdownTiles endsAt={sale.endsAt} variant="card" />}
         </span>
       )}
 

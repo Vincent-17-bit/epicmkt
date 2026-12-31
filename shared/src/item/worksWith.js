@@ -41,7 +41,8 @@ export function checkWorksWith(form) {
   if (result.length > L.result) errors.result = "too_long";
   if (fits.length > L.fits) errors.fits = "too_many";
   else if (fits.some((x) => x.length > L.fit)) errors.fits = "too_long";
-  if (!partner && (label || note || result)) errors.partner = errors.partner ?? "required";
+  // A heading name or a "together" line needs the other product. A one-line note may also explain a compatible list on its own.
+  if (!partner && (label || result || (note && !fits.length))) errors.partner = errors.partner ?? "required";
   if (!partner && !fits.length) return Object.keys(errors).length ? { ok: false, value: null, errors } : { ok: true, value: null, errors };
   const value = {
     ...(label ? { label } : {}),

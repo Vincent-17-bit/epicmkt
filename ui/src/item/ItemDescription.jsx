@@ -1,10 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import { paragraphs } from "../lib/media.js";
 import { itemT } from "./labels.js";
 import styles from "./ItemDescription.module.css";
 
-// The full description. Paragraph breaks are kept. Below 768 px it is clamped to a few lines with a Read more / Read less
-// toggle (the clamp is CSS, so wide screens show everything); the button only appears when the text really overflows.
+// The full description. Paragraph breaks are kept. A long one is clamped (fewer lines on a phone) with a small Read more / Read less
+// link under it (the clamp is CSS); the button only appears when the text really overflows.
 export default function ItemDescription({ text, t = itemT, dataHl }) {
   const id = useId();
   const bodyRef = useRef(null);
@@ -34,7 +36,7 @@ export default function ItemDescription({ text, t = itemT, dataHl }) {
       <h3 id={`${id}-title`} className={styles.title}>
         {t("item.description")}
       </h3>
-      <div ref={bodyRef} id={`${id}-body`} className={styles.body} data-open={open ? "true" : "false"}>
+      <div ref={bodyRef} id={`${id}-body`} className={overflows ? `${styles.body} ${styles.faded}` : styles.body} data-open={open ? "true" : "false"}>
         {parts.map((part, index) => (
           <p key={index} className={styles.paragraph}>
             {part}
@@ -44,6 +46,7 @@ export default function ItemDescription({ text, t = itemT, dataHl }) {
       {(overflows || open) && (
         <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((v) => !v)}>
           {open ? t("item.readLess") : t("item.readMore")}
+          <FontAwesomeIcon icon={open ? faChevronUp : faChevronDown} aria-hidden="true" />
         </button>
       )}
     </section>

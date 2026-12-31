@@ -12,8 +12,9 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-size: var(--text-sm); }
 .chip button { width: 1.75rem; height: 1.75rem; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: inherit; cursor: pointer; }
-.seen { margin: 0; font-size: var(--text-sm); }
-.seen span { font-weight: 700; }
+.seen { min-width: 0; }
+.seenLead { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.seen > section { margin-block: var(--space-2) 0; }
 .help { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-sm); }
 .help summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .help summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

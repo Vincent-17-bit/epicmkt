@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { WORKS_WITH_LIMITS as L, checkWorksWith, worksWithTitle } from "@epicmkt/shared";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { ItemWorksWith } from "@epicmkt/ui";
+import { WORKS_WITH_LIMITS as L, checkWorksWith } from "@epicmkt/shared";
 import { Field } from "./parts.jsx";
 import editorStyles from "./editor.module.css";
 import styles from "./WorksWithEditor.module.css";
@@ -9,11 +12,14 @@ const EXAMPLES = [
   { title: "Phone case", rows: [["Compatible with", "iPhone 15, iPhone 15 Pro, Samsung S24"], ["One line", "Snap-fit, all buttons covered"]] }
 ];
 
-export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn }) {
+export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn, picture = null }) {
   const [draft, setDraft] = useState("");
   const set = (patch) => onChange({ ...value, ...patch });
   const preview = checkWorksWith(value).value;
   const fits = value.fits ?? [];
+  // The heading name a quick pick suggests, "Alexa device" -> "Alexa". A name the seller typed themselves is kept.
+  const nameFor = (p) => String(p ?? "").replace(/\s+(device|devices)$/i, "");
+  const pick = (p) => set({ partner: p, label: !value.label || value.label === nameFor(value.partner) ? nameFor(p) : value.label });
   const addFit = (raw) => {
     const parts = String(raw).split(/[,\n]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
     if (!parts.length) return;
@@ -53,7 +59,7 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
       {partners.length > 0 && (
         <div className={styles.quick} role="group" aria-label="Quick picks">
           {partners.map((p) => (
-            <button key={p} type="button" className={styles.pick} data-on={value.partner === p ? "" : undefined} onClick={() => set({ partner: p, label: value.label || p.replace(/\s+(device|devices)$/i, "") })}>
+            <button key={p} type="button" className={styles.pick} data-on={value.partner === p ? "" : undefined} aria-pressed={value.partner === p} onClick={() => pick(p)}>
               {p}
             </button>
           ))}
@@ -71,7 +77,7 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
       <div className={styles.fits}>
         <label htmlFor="ww-fit" className={editorStyles.hint}>Compatible with: type a model, brand or vehicle and press Add (up to {L.fits})</label>
         <div className={styles.fitRow}>
-          <input id="ww-fit" data-focus="ww-fits" className={styles.fitInput} value={draft} maxLength={L.fit * 4} placeholder="Toyota Fielder 2012, iPhone 15" onChange={(e) => setDraft(e.target.value)}
+          <input id="ww-fit" data-focus="ww-fits" className={styles.fitInput} value={draft} maxLength={L.fits * (L.fit + 2)} placeholder="Toyota Fielder 2012, iPhone 15" onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addFit(draft); } }} />
           <button type="button" className={styles.add} onClick={() => addFit(draft)} disabled={!draft.trim() || fits.length >= L.fits}>Add</button>
         </div>
@@ -81,13 +87,18 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
             {fits.map((f) => (
               <li key={f} className={styles.chip}>
                 <span>{f}</span>
-                <button type="button" aria-label={`Remove ${f}`} onClick={() => set({ fits: fits.filter((x) => x !== f) })}>×</button>
+                <button type="button" aria-label={`Remove ${f}`} onClick={() => set({ fits: fits.filter((x) => x !== f) })}><FontAwesomeIcon icon={faXmark} aria-hidden="true" /></button>
               </li>
             ))}
           </ul>
         )}
       </div>
-      {preview && <p className={styles.seen} role="status"><span>Buyers see:</span> {worksWithTitle(preview)}{preview.partner ? `, ${preview.partner.required ? "needs" : "optional"} ${preview.partner.name}` : ""}{preview.fits?.length ? `, fits ${preview.fits.length}` : ""}.</p>}
+      {preview && (
+        <div className={styles.seen}>
+          <p className={styles.seenLead}>What buyers see on the item page. Your first photo is shown whole, whatever its shape.</p>
+          <ItemWorksWith worksWith={preview} picture={picture} />
+        </div>
+      )}
     </div>
   );
 }

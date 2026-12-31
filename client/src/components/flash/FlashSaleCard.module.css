@@ -71,27 +71,6 @@
   pointer-events: none;
 }
 
-.burst {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-}
-
-.boltChip {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--flash-gradient);
-  color: var(--flash-band-text);
-  font-size: var(--text-xs);
-}
-
 .card .fuse {
   border-radius: 0;
 }
@@ -317,6 +296,7 @@
 }
 
 .ribbon {
+  z-index: 2; /* above the picture, which LazyImage lifts to 1 */
   position: absolute;
   top: var(--space-2);
   left: 0;
@@ -328,7 +308,25 @@
   font-weight: 800;
 }
 
+.left {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.leftChip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--flash-tile-bg);
+  color: var(--flash-tile-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
 .timer {
+  z-index: 2;
   position: absolute;
   bottom: var(--space-2);
   left: var(--space-2);

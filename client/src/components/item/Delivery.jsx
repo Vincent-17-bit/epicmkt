@@ -76,7 +76,7 @@ export default function Delivery({ ctx, flush = false }) {
       {!flush && <h2 id="delivery-title" className={styles.title}>{t("delivery.title")}</h2>}
       <dl className={styles.list}>
         {rows.map((r) => (
-          <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined}>
+          <div key={r.key} className={styles.row} data-row={r.key} data-none={r.none ? "" : undefined} data-list={r.countries ? "" : undefined}>
             {r.ring ? (
 
               <span className={`${styles.icon} ${styles.ring}`} aria-hidden="true"><FontAwesomeIcon icon={r.ring} /></span>

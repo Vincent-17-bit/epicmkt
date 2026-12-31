@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateSnapshot } from "../api/flash/snapshot.js";
 import { getSnapshot, isSynced, subscribe, syncServerTime } from "../lib/clock.js";
-import { describeMs, endsInLabel, urgencyOf } from "../lib/flash.js";
+import { LIVE_CLOCK_MS, describeMs, endsInLabel, leftText, urgencyOf } from "../lib/flash.js";
 import { invalidateFlash } from "../lib/flashSync.js";
 
 const MINUTE = 60000;
@@ -33,6 +33,16 @@ export function useCountdownLabel(endsAtIso) {
   const read = () => Math.ceil((end - getSnapshot()) / MINUTE);
   const minutes = useSyncExternalStore(subscribe, read, read);
   return useMemo(() => endsInLabel(minutes * MINUTE), [minutes]);
+}
+
+// "" while the live clock should run (the last hours), otherwise the time left in days and hours. Re-renders only when that changes.
+export function useLeftText(endsAtIso) {
+  const end = Date.parse(endsAtIso);
+  const read = () => {
+    const ms = end - getSnapshot();
+    return ms > LIVE_CLOCK_MS ? leftText(ms) : "";
+  };
+  return useSyncExternalStore(subscribe, read, read);
 }
 
 export function useLiveSales(entries) {
