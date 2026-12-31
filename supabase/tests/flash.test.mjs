@@ -394,6 +394,15 @@ test("an admin ends any sale with a reason: audited and the seller is told", asy
   assert.equal(all.length, 1);
 });
 
+test("removing a sale's record: only an admin, never a seller, a stranger or a visitor", async () => {
+  const s = await make(asA, ids.bizA, await item(ids.bizA));
+  await rejects(c, anon, `delete from flash_sales where id = $1`, [s.id], /permission denied/);
+  await tx(c, asB, (k) => sql(k, `delete from flash_sales where id = $1`, [s.id]), { commit: true });
+  assert.ok(await row(s.id), "another shop's seller deletes nothing");
+  await tx(c, asAdmin, (k) => sql(k, `delete from flash_sales where id = $1`, [s.id]), { commit: true });
+  assert.equal(await row(s.id), undefined);
+});
+
 test("deleting an item removes its sales and tells the clients", async () => {
   const it = await item(ids.bizB);
   const s = await make(asB, ids.bizB, it);
