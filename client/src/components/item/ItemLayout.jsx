@@ -1,5 +1,5 @@
 import { buildFaqs, buildInfoGroups } from "@epicmkt/shared";
-import { ItemView } from "@epicmkt/ui";
+import { ItemDescription, ItemView, dedupeDescription } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { kesText } from "../../lib/flash.js";
 import Delivery from "./Delivery.jsx";
@@ -24,6 +24,8 @@ import styles from "./ItemDetail.module.css";
 // A slot with nothing to show renders null, so an empty slot adds no markup. The slot map is in README.md.
 export default function ItemLayout({ ctx }) {
   const { item, shown, activeId, selectVariant, layout, business, track, Heading, titleRef, selective } = ctx;
+  const split = layout === "page" && !item.productType;
+  const description = split ? dedupeDescription(item.shortDescription, item.description) : "";
   const hasInfo = buildInfoGroups(item.specs).length > 0 || buildFaqs(item.specs).length > 0;
   return (
     <>
@@ -45,7 +47,7 @@ export default function ItemLayout({ ctx }) {
         gallery={(slot) => <div id="item-overview"><Gallery ctx={ctx} slot={slot} /></div>}
         header={(slot) => <Header ctx={ctx} slot={slot} />}
         options={(slot) => <Options ctx={ctx} slot={slot} />}
-        details={(slot) => <div id="item-details"><Details ctx={ctx} slot={slot} />{hasInfo && !(item.highlights?.length > 0) && <ProductInfoLink />}</div>}
+        details={(slot) => <div id="item-details"><Details ctx={ctx} slot={split ? { ...slot, item: { ...slot.item, description: "", shortDescription: "" } } : slot} />{hasInfo && !(item.highlights?.length > 0) && <ProductInfoLink />}</div>}
         specs={(slot) => <div id="item-specs"><Specs key={`specs-${slot.item.id}`} ctx={ctx} slot={slot} /></div>}
         flash={<Flash ctx={ctx} />}
         offers={
@@ -67,6 +69,11 @@ export default function ItemLayout({ ctx }) {
           questions, the brand, and the comparison. */}
       <RecommendSection key={`recommend-${item.id}`} ctx={ctx} />
       <Recommend key={`similar-${item.id}`} ctx={ctx} />
+      {description && (
+        <section id="item-description" className={styles.descPanel}>
+          <ItemDescription key={`description-${item.id}`} text={description} t={t} />
+        </section>
+      )}
       <AlsoViewed key={`also-${item.id}`} itemId={item.id} businessId={business.id} />
       <ItemIncluded key={`included-${item.id}`} item={item} />
       <ItemImages key={`images-${item.id}`} item={item} />

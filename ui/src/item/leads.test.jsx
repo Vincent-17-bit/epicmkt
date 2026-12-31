@@ -1,4 +1,3 @@
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { buildSpecGroups, cleanLead, normalizeHighlights } from "./itemView.js";
@@ -12,13 +11,11 @@ describe("About this item: bold leads in brackets", () => {
     expect(normalizeHighlights([{ title: "• Perfectly Sliced:", text: ": Evenly sliced." }])).toEqual([{ title: "Perfectly Sliced", text: "Evenly sliced." }]);
   });
 
-  it("draws the lead once, bold and in brackets, then a colon and the text", async () => {
+  it("draws the lead once, bold and in brackets, then a colon and the text", () => {
     render(<ItemDetails item={{ highlights: [{ title: "【Epic Cinema Audio】", text: "80W output." }, { text: "No lead here." }] }} />);
     const lead = screen.getByText("【Epic Cinema Audio】");
     expect(lead.tagName).toBe("STRONG");
     expect(lead.closest("li").textContent).toBe("【Epic Cinema Audio】: 80W output.");
-    expect(screen.queryByText("No lead here.")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Read more" }));
     expect(screen.getByText("No lead here.").textContent).toBe("No lead here.");
   });
 });

@@ -333,7 +333,7 @@ describe("ItemDetail", () => {
 describe("ItemDetail details", () => {
   const hl = (n) => Array.from({ length: n }, (_, i) => ({ title: i === 0 ? "Lead" : undefined, text: `Point ${i + 1}` }));
 
-  it("renders brand and highlights, the first only, with Read more, before the panels", async () => {
+  it("renders brand and highlights, the first three, with Read more, before the panels", async () => {
     mocks.getDetail.mockResolvedValue({ ...base, brand: "Thermos", highlights: hl(7), pricing: pricing(300, 300) });
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
@@ -342,7 +342,7 @@ describe("ItemDetail details", () => {
     expect(screen.getByRole("heading", { name: "About this item" })).toBeInTheDocument();
     // The bold lead is drawn in brackets, like 【Lead】: text.
     expect(screen.getByText("【Lead】").tagName).toBe("STRONG");
-    expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(1);
+    expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(3);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Read more" }));
     expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(7);

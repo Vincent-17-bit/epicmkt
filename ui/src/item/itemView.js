@@ -3,7 +3,7 @@ import { formatValue, isInfoGroup, visibleFields } from "@epicmkt/shared";
 const SCALARS = ["text", "number", "price", "boolean", "select", "multiselect"];
 
 export const SPEC_GROUPS = ["Features & Specs", "Measurements", "Additional details", "User guide", "Item details"];
-export const HIGHLIGHT_LIMIT = 1;
+export const HIGHLIGHT_LIMIT = 3;
 
 const [DEFAULT_GROUP, , , , DETAILS_GROUP] = SPEC_GROUPS;
 
