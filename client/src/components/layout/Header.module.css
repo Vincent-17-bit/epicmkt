@@ -90,3 +90,26 @@
     gap: 0.5rem;
   }
 }
+
+/* Folded and very small phones (under about 300 px wide): everything closes up so the menu button stays on the screen.
+   Buttons keep their full 44 px tap size. */
+@media (max-width: 19.5rem) {
+  .bar {
+    gap: 2px;
+    padding-inline: var(--space-1);
+  }
+
+  .tools {
+    gap: 0;
+  }
+
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .brand > span {
+    gap: 0.25rem;
+    font-size: var(--text-md);
+  }
+}

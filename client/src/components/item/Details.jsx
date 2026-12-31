@@ -12,7 +12,6 @@ const typed = (item) => Boolean(item?.productType);
 function TypedDetails({ ctx, slot }) {
   const { item, t = clientT, marks } = slot;
   const [active, setActive] = useState("description");
-  const [reveal, setReveal] = useState(0);
   const category = ctx?.business?.category;
   const attributes = ctx?.business?.attributes;
   const overrides = variantOverrides(ctx?.option?.variant);
@@ -24,10 +23,9 @@ function TypedDetails({ ctx, slot }) {
   const specItem = overrides ? { ...item, specs: groups.flatMap((g) => g.rows.map((r) => ({ group: g.name, label: r.label, value: r.value }))) } : item;
   const bullets = { ...item, description: "", shortDescription: "" };
   const prose = { ...item, highlights: [] };
-  const more = slot.onMoreInfo ?? (hasSpecs ? () => { setActive("specs"); setReveal((n) => n + 1); } : undefined);
   const tabs = [
     { id: "description", label: t("item.description"), content: <ItemDetails item={prose} t={t} marks={marks} /> },
-    hasSpecs && { id: "specs", label: t("item.specs"), content: <ClientItemSpecs item={specItem} category={category} attributes={attributes} reveal={reveal} onExpand={(panel) => ctx?.track?.("spec_expand", { panel })} /> },
+    hasSpecs && { id: "specs", label: t("item.specs"), content: <ClientItemSpecs item={specItem} category={category} attributes={attributes} onExpand={(panel) => ctx?.track?.("spec_expand", { panel })} /> },
     ctx?.item && { id: "recommend", label: "Goes well with", content: <RecommendList ctx={ctx} /> }
   ].filter(Boolean);
   const hasProse = Boolean(item.description || item.shortDescription);
@@ -49,7 +47,7 @@ function TypedDetails({ ctx, slot }) {
           </dl>
         </section>
       )}
-      <ItemDetails item={bullets} t={t} marks={marks} onMoreSpecs={more} />
+      <ItemDetails item={bullets} t={t} marks={marks} />
       {shown.length > 1 && <DetailsTabs tabs={shown} active={current} onChange={setActive} label={t("item.detailsTabs")} />}
       {shown.length === 1 && shown[0].content}
     </>

@@ -83,15 +83,11 @@ describe("view slots", () => {
       const it = item({ highlights: [], description: "", shortDescription: "" });
       expect(render(<Details ctx={ctx} slot={slotOf(it)} />).container).toBeEmptyDOMElement();
     });
-    it("Details shows the highlights and the description, and the link to the specs only when asked", async () => {
-      const onMoreSpecs = vi.fn();
-      const { rerender } = render(<Details ctx={ctx} slot={slotOf(item())} />);
+    it("Details shows the highlights and the description", () => {
+      render(<Details ctx={ctx} slot={slotOf(item())} />);
       expect(screen.getByText("Done in 30 minutes")).toBeInTheDocument();
       expect(screen.getByText(/longer story/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /more product details/i })).toBeNull();
-      rerender(<Details ctx={ctx} slot={slotOf(item(), { onMoreSpecs })} />);
-      await userEvent.click(screen.getByRole("button", { name: /more product details/i }));
-      expect(onMoreSpecs).toHaveBeenCalledTimes(1);
     });
     it("Specs shows the item's specs table", () => {
       render(<Specs ctx={ctx} slot={{ ...slotOf(item()), reveal: 0, onExpand: vi.fn() }} />);
@@ -113,9 +109,7 @@ describe("view slots", () => {
       );
       expect(screen.getByTestId("mine")).toBeInTheDocument();
       expect(seen.options.item.id).toBe("i1");
-      expect(seen.specs.reveal).toBe(0);
-      await userEvent.click(screen.getByRole("button", { name: /more product details/i }));
-      expect(seen.specs.reveal).toBe(1);
+      expect(seen.specs.item.id).toBe("i1");
     });
   });
 });

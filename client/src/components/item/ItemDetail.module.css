@@ -801,6 +801,10 @@
   margin-bottom: var(--space-2);
 }
 
+.descPanel > section {
+  border-top: 0;
+}
+
 .root[data-variant="page"] .body .similar {
   max-width: 48rem;
   margin: var(--space-2) auto var(--space-3);

@@ -31,7 +31,7 @@
 
 /* Clamped: about five lines on a phone, ten from 768 px, with the last line fading out. */
 .body[data-open="false"] {
-  max-height: calc(1.6em * 5 + var(--space-3));
+  max-height: calc(1.6em * 4 + var(--space-3));
   overflow: hidden;
 }
 
@@ -42,7 +42,7 @@
 
 @media (min-width: 48rem) {
   .body[data-open="false"] {
-    max-height: calc(1.6em * 10 + var(--space-3) * 2);
+    max-height: calc(1.6em * 6 + var(--space-3) * 2);
   }
 }
 

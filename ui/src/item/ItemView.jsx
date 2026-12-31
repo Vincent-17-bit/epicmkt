@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { formatKes } from "@epicmkt/shared";
 import StockTag from "../components/StockTag.jsx";
 import ItemDetails from "./ItemDetails.jsx";
@@ -6,15 +5,13 @@ import ItemGallery from "./ItemGallery.jsx";
 import ItemHeader from "./ItemHeader.jsx";
 import ItemOptions from "./ItemOptions.jsx";
 import ItemSpecs from "./ItemSpecs.jsx";
-import { buildSpecGroups } from "./itemView.js";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
 
 // The item page body. Each part is its own component (ItemGallery, ItemHeader, ItemOptions, ItemDetails, ItemSpecs) and ItemView
 // puts them where they go. A caller can replace a part with the slot props `gallery`, `header`, `options`, `details` and `specs`:
 // leave a prop out (undefined) for today's markup, pass any node (null and false included) to draw that part itself, or pass a
-// function that gets the props the default part would have received and returns the node (the specs table needs `reveal`, and the
-// details need `onMoreSpecs`, which ItemView owns). The wrappers that place a part in the layout stay, so a replaced part cannot
+// function that gets the props the default part would have received and returns the node. The wrappers that place a part in the layout stay, so a replaced part cannot
 // break the layout.
 // Props flash, offers, seller and after are the older slots for what sits around those parts.
 
@@ -46,9 +43,6 @@ export default function ItemView({
   className = "",
   marks
 }) {
-  const hasSpecs = buildSpecGroups({ item, category, attributes }).length > 0;
-  const [pinged, setPinged] = useState(0);
-  const reveal = pinged;
   const mark = (part) => marks?.(part);
   return (
     <div className={`${styles.layout} ${className}`} data-variant={layout}>
@@ -87,14 +81,14 @@ export default function ItemView({
           </div>
 
           <div className={styles.rest}>
-            {fill(details, { item, t, marks, onMoreSpecs: hasSpecs ? () => setPinged((n) => n + 1) : undefined }, ItemDetails)}
+            {fill(details, { item, t, marks }, ItemDetails)}
 
             {after}
           </div>
         </div>
 
         <div className={styles.panels} data-hl={mark("specs")}>
-          {fill(specs, { item, category, attributes, reveal, onExpand: onExpandSpec, t }, ItemSpecs, `specs-${item.id}`)}
+          {fill(specs, { item, category, attributes, onExpand: onExpandSpec, t }, ItemSpecs, `specs-${item.id}`)}
         </div>
       </div>
     </div>
