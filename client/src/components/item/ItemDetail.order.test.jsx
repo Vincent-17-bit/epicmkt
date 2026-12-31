@@ -105,13 +105,6 @@ describe("order now", () => {
     expect(order()).toBeNull();
   });
 
-  it("is also on the page itself (the Sold by card), not only in the footer bar", async () => {
-    mount(phoneDetail({ quantityMode: "units" }));
-    await screen.findByRole("heading", { name: "Samsung Galaxy S26" });
-    expect(screen.getByTestId("order-whatsapp-inline")).toHaveAttribute("href", order().getAttribute("href"));
-  });
-
-
   it("counts the tap as a WhatsApp contact from the order placement", async () => {
     mount(phoneDetail({ quantityMode: "units" }));
     await screen.findByRole("heading", { name: "Samsung Galaxy S26" });

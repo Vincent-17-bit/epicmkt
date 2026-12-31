@@ -2,17 +2,26 @@
 
 .picker {
   container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
   padding-block: 0;
 }
 
+.picker > * {
+  grid-column: 1 / -1;
+}
+
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--space-2);
   min-width: 0;
+}
+
+.group > * {
+  grid-column: 1 / -1;
 }
 
 /* "Flavour: Original" on the left, the size chart link on the right. */
@@ -104,16 +113,19 @@
 }
 
 @container (min-width: 26rem) {
-  .group:not(:has(.rail)) {
-    display: grid;
-    grid-template-columns: minmax(4.5rem, 7rem) minmax(0, 1fr);
-    align-items: start;
-    column-gap: var(--space-3);
-  }
-
   .group:not(:has(.rail)) > .headLine {
+    grid-column: 1;
     display: block;
     min-height: 0;
-    padding-top: 0.4rem;
+    padding-top: 0.625rem;
+    white-space: nowrap;
+  }
+
+  .group:not(:has(.rail)) > .cards {
+    grid-column: 2;
+  }
+
+  .group:not(:has(.rail)) .value {
+    display: none;
   }
 }
