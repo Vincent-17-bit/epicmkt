@@ -1,10 +1,12 @@
+/* One column that may shrink: without it the widest field sets the width and a very narrow phone cuts the section off. */
+.block { grid-template-columns: minmax(0, 1fr); }
 .quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pick { min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .pick[data-on] { border-color: var(--primary-pressed); background: var(--primary-tint); font-weight: 700; }
 .pick:focus-visible, .add:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .req { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: 0; padding: 0; border: 0; }
 .req label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
-.fits { display: grid; gap: var(--space-2); }
+.fits { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .fitRow { display: flex; gap: var(--space-2); }
 .fitInput { flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid var(--input-border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
 .add { flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 700; cursor: pointer; }
@@ -25,12 +27,15 @@
 .examples dt { font-weight: 700; }
 .examples dd { margin: 0; }
 
-.photo { display: flex; gap: var(--space-3); align-items: flex-start; }
-.photoTile { flex: none; display: grid; place-items: center; inline-size: 5rem; block-size: 5rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: 1.5rem; }
-.photoTile img { inline-size: 100%; block-size: 100%; object-fit: contain; }
-.photoSide { min-inline-size: 0; display: grid; gap: var(--space-1); }
-.photoButtons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.photoPick { position: relative; overflow: hidden; }
-.photoPick, .photoRemove { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.photoPick:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.photoPick[data-off] { opacity: 0.55; cursor: default; }
+.photo { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
+.photoTitle { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.photoBox { position: relative; display: block; inline-size: min(100%, 12rem); aspect-ratio: 1; overflow: hidden; border: 2px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.photoBox[data-has] { border-style: solid; border-width: 1px; }
+/* Taken out of the flow so the picture's own shape never stretches the box: it is shown whole, never cut. */
+.photoBox img { position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; padding: var(--space-1); object-fit: contain; }
+.photoEmpty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-weight: 700; }
+.photoBox:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.photoBox[data-off] { opacity: 0.55; cursor: default; }
+.photoButtons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.photoChange { color: var(--text-muted); font-size: var(--text-xs); }
+.photoRemove { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding-inline: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-size: var(--text-sm); cursor: pointer; }
