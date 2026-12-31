@@ -10,7 +10,7 @@ function backToTop(anchor) {
     if (el.getBoundingClientRect().top >= header) return;
     el.style.scrollMarginTop = `${header + 56}px`;
     const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    el.scrollIntoView?.({ block: "start", behavior: calm ? "auto" : "smooth" });
   });
 }
 
