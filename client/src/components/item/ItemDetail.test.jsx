@@ -333,7 +333,7 @@ describe("ItemDetail", () => {
 describe("ItemDetail details", () => {
   const hl = (n) => Array.from({ length: n }, (_, i) => ({ title: i === 0 ? "Lead" : undefined, text: `Point ${i + 1}` }));
 
-  it("renders brand and highlights, five at first with Show all, in order before the panels", async () => {
+  it("renders brand and highlights, the first only, with Read more, before the panels", async () => {
     mocks.getDetail.mockResolvedValue({ ...base, brand: "Thermos", highlights: hl(7), pricing: pricing(300, 300) });
     mocks.getStoreSelective.mockResolvedValue([]);
     mount();
@@ -342,30 +342,14 @@ describe("ItemDetail details", () => {
     expect(screen.getByRole("heading", { name: "About this item" })).toBeInTheDocument();
     // The bold lead is drawn in brackets, like 【Lead】: text.
     expect(screen.getByText("【Lead】").tagName).toBe("STRONG");
-    expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(5);
+    expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(1);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
+    await user.click(screen.getByRole("button", { name: "Read more" }));
     expect(screen.getAllByRole("listitem").filter((li) => /^Point|^【Lead】: /.test(li.textContent))).toHaveLength(7);
-    await user.click(screen.getByRole("button", { name: "Show fewer" }));
+    await user.click(screen.getByRole("button", { name: "Read less" }));
     const about = screen.getByRole("heading", { name: "About this item" });
     const specs = screen.getByRole("button", { name: "Features & Specs" });
     expect(about.compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("opens and scrolls to the spec panels from See more product details", async () => {
-    const scroll = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scroll;
-    mocks.getDetail.mockResolvedValue({ ...base, highlights: hl(2), pricing: pricing(300, 300) });
-    mocks.getStoreSelective.mockResolvedValue([]);
-    mount();
-    await screen.findByRole("heading", { name: "Fade and beard" });
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Features & Specs" }));
-    await user.click(screen.getByRole("button", { name: "See more product details" }));
-    expect(screen.getByRole("button", { name: "Features & Specs" })).toHaveAttribute("aria-expanded", "true");
-    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ block: "start" }));
-    Element.prototype.scrollIntoView = original;
   });
 
   it("renders nothing extra without brand or highlights", async () => {

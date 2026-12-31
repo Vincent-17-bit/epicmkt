@@ -75,13 +75,6 @@ describe("typed item details", () => {
     expect(desc).toHaveAttribute("aria-controls");
   });
 
-  it("the See more product details link opens the Specifications tab", async () => {
-    view(item(), ctxOf(), slotOf(item()));
-    await userEvent.click(screen.getByRole("button", { name: "See more product details" }));
-    expect(screen.getByRole("tab", { name: "Specifications" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "Specifications" })).toBeVisible();
-  });
-
   it("has no reviews, ratings, badges, coupon or return policy blocks", () => {
     const { container } = view();
     expect(container.textContent).not.toMatch(/review|rating|best seller|amazon|choice|coupon|return policy|stars?/i);

@@ -9,7 +9,7 @@ import ExpandButton from "./ExpandButton.jsx";
 import { itemT } from "./labels.js";
 import styles from "./ItemView.module.css";
 
-function Highlights({ items, onMore, t, dataHl }) {
+function Highlights({ items, t, dataHl }) {
   const [all, setAll] = useState(false);
   const box = useRef(null);
   const shown = all ? items : items.slice(0, HIGHLIGHT_LIMIT);
@@ -27,25 +27,20 @@ function Highlights({ items, onMore, t, dataHl }) {
           </li>
         ))}
       </ul>
-      <div className={styles.aboutActions}>
-        {items.length > HIGHLIGHT_LIMIT && (
+      {items.length > HIGHLIGHT_LIMIT && (
+        <div className={styles.aboutActions}>
           <ExpandButton expanded={all} onToggle={setAll} anchor={box}>
-            {all ? t("item.showLess") : t("item.showAll")}
+            {all ? t("item.readLess") : t("item.readMore")}
           </ExpandButton>
-        )}
-        {onMore && (
-          <button type="button" className={styles.moreLink} onClick={onMore}>
-            {t("item.moreDetails")}
-          </button>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
 
-// The Details slot: the highlights and the description. `onMoreSpecs` (when the item has a specs table) adds the "More details" link
-// that opens it; the table itself is the separate specs slot, which sits in its own column. Renders nothing when there is neither.
-export default function ItemDetails({ item, t = itemT, onMoreSpecs, marks }) {
+// The Details slot: the first highlight with Read more for the rest, and the description. The specs table is the separate specs slot.
+// Renders nothing when there is nothing to show.
+export default function ItemDetails({ item, t = itemT, marks }) {
   const mark = (part) => marks?.(part);
   const highlights = normalizeHighlights(item.highlights);
   const fullDescription = dedupeDescription(item.shortDescription, item.description);
@@ -55,7 +50,7 @@ export default function ItemDetails({ item, t = itemT, onMoreSpecs, marks }) {
   if (highlights.length === 0 && !fullDescription && notices.length === 0 && !works) return null;
   return (
     <>
-      {highlights.length > 0 && <Highlights key={`highlights-${item.id}`} dataHl={mark("highlights")} items={highlights} onMore={onMoreSpecs} t={t} />}
+      {highlights.length > 0 && <Highlights key={`highlights-${item.id}`} dataHl={mark("highlights")} items={highlights} t={t} />}
       {notices.length > 0 && <ItemNotices notices={notices} />}
       {works && <ItemWorksWith worksWith={works} picture={item.imageUrl} />}
       {fullDescription && <ItemDescription key={`description-${item.id}`} text={fullDescription} t={t} dataHl={mark("description")} />}

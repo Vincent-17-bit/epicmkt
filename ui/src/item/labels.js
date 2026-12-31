@@ -17,7 +17,6 @@ export const ITEM_LABELS = {
   "item.showAll": "Show all",
   "item.showLess": "Show fewer",
   "item.highlights": "About this item",
-  "item.moreDetails": "See more product details",
   "item.group.features": "Features & Specs",
   "item.group.measurements": "Measurements",
   "item.group.additional": "Additional details",
