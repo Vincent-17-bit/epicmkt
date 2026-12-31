@@ -1,5 +1,5 @@
 .frame {
-  --cell: clamp(13.75rem, 64vw, 17.5rem);
+  --cell: var(--strip-cell, clamp(13.75rem, 64vw, 17.5rem));   /* a strip with smaller cards sets --strip-cell */
   position: relative;
   min-width: 0;
 }

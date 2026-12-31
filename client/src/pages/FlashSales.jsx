@@ -135,7 +135,7 @@ export default function FlashSales() {
       online={online}
       offlineText={t("flash.offline")}
       pending={
-        <CardGrid aria-busy="true">
+        <CardGrid className={styles.cards} aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
             <li key={i}>
               <FlashSkeleton />
@@ -144,7 +144,7 @@ export default function FlashSales() {
         </CardGrid>
       }
       list={
-        <CardGrid>
+        <CardGrid className={styles.cards}>
           {entries.map((entry) => (
             <li key={entry.sale.id}>
               <FlashSaleCard entry={entry} />

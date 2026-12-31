@@ -83,3 +83,9 @@
     padding-inline: 0;
   }
 }
+
+/* Deal cards are four fifths of the usual strip card. */
+.deals {
+  --strip-cell: clamp(11rem, 51.2vw, 14rem);
+  min-width: 0;
+}

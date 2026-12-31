@@ -85,7 +85,7 @@ function FlashSaleCard({ entry, size = "standard", priority = false }) {
           {urgency !== URGENCY.URGENT && (
             <span className={styles.bandLabel}>
               <FontAwesomeIcon icon={faBolt} aria-hidden="true" />
-              {urgencyLabel(urgency)}
+              <span className={styles.bandText}>{urgencyLabel(urgency)}</span>
             </span>
           )}
           {left ? <span className={styles.left}>{t("flash.endsIn")} {left}</span> : <CountdownTiles endsAt={sale.endsAt} variant="card" />}

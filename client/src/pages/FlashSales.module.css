@@ -60,3 +60,25 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
+
+/* Deal cards: four fifths of a phone's width, then as many small cards to a row as fit. */
+.cards.cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.cards > li {
+  width: 80%;
+  justify-self: center;
+}
+
+@media (min-width: 30rem) {
+  .cards.cards {
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  }
+
+  .cards > li {
+    width: auto;
+    justify-self: stretch;
+  }
+}
