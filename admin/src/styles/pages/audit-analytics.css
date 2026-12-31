@@ -6,6 +6,10 @@
 .stat { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); }
 .stat strong { font-size: var(--fs-xl); line-height: var(--lh-xl); letter-spacing: var(--ls-xl); }
 .chart { margin: 0 0 var(--space-5); }
-.chart svg { width: 100%; height: 8.571rem; fill: var(--chart-fill); display: block; }
+.chart svg { flex: 1; min-width: 0; height: 8.571rem; fill: var(--chart-fill); display: block; border-bottom: 1px solid var(--border-strong); background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat, linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat; }
+.chart__summary { margin: 0 0 var(--space-2); font-size: var(--fs-sm); }
+.chart__plot { display: flex; gap: var(--space-2); }
+.chart__scale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1; white-space: nowrap; }
+.chart__dates { display: flex; justify-content: space-between; margin-top: var(--space-1); font-size: var(--fs-xs); }
 .funnel td { padding: var(--space-1) var(--space-5) var(--space-1) 0; }
 

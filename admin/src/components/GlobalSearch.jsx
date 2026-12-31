@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBoxOpen, faCircleQuestion, faCreditCard, faFileSignature, faMagnifyingGlass, faSpinner, faStore, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { api } from "../api/index.js";
 import { useDismiss } from "../hooks/useDismiss.js";
+import { useMediaQuery } from "../lib/useMediaQuery.js";
 import { MIN_QUERY, flatResults, moveActive, toResultGroups } from "../lib/globalSearch.js";
 import { describeError } from "../lib/systemStatus.js";
 
@@ -30,6 +31,7 @@ export default function GlobalSearch() {
   const [active, setActive] = useState(-1);
   const boxRef = useRef(null);
   const inputRef = useRef(null);
+  const narrow = useMediaQuery("(max-width: 47.99rem)");
   const listId = useId();
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export default function GlobalSearch() {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          placeholder="Search everything"
+          placeholder={narrow ? "Search" : "Search everything"}
           autoComplete="off"
           value={text}
           onChange={(event) => {

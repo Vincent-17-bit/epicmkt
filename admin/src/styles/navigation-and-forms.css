@@ -144,8 +144,9 @@
 .fold__body > p { margin: 0; }
 .fold .sc-card .sc-card { border: 0; padding: 0; }
 
-/* Status filters wrap on wide screens instead of scrolling off the edge. */
-@media (min-width: 64rem) { .tabs { flex-wrap: wrap; } }
+/* Tabs and filter chips wrap instead of scrolling off the edge; phones get a dropdown for long sets (Tabs.jsx). */
+.tabs, .pay-chips, .sc-tabs { flex-wrap: wrap; }
+.tabs-select { width: 100%; flex: none; }
 
 /* A wrong field says why, right under it. */
 .field-error { display: block; margin-top: var(--space-1); color: var(--danger); font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: var(--lh-sm); }

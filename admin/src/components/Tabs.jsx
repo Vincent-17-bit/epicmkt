@@ -1,7 +1,10 @@
 import { useRef } from "react";
+import { useMediaQuery } from "../lib/useMediaQuery.js";
 
 export default function Tabs({ tabs, value, onChange, counts, label, idPrefix }) {
   const refs = useRef({});
+  // On a phone a long row of tabs runs off the screen, so it becomes one dropdown that lists them all.
+  const compact = useMediaQuery("(max-width: 47.99rem)") && tabs.length > 3;
 
   const onKeyDown = (event, index) => {
     const moves = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
@@ -11,6 +14,14 @@ export default function Tabs({ tabs, value, onChange, counts, label, idPrefix })
     onChange(next.id);
     refs.current[next.id]?.focus();
   };
+
+  if (compact) {
+    return (
+      <select className="tabs-select" id={`${idPrefix}-tab-${value}`} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        {tabs.map((tab) => <option key={tab.id} value={tab.id}>{counts ? `${tab.label} (${counts[tab.id] ?? "–"})` : tab.label}</option>)}
+      </select>
+    );
+  }
 
   return (
     <div className="tabs" role="tablist" aria-label={label}>
