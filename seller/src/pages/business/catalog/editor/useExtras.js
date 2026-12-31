@@ -86,7 +86,7 @@ export function useExtras(item) {
         if (!problems.length) problems.push(`${errorText(err)}`);
       }
     }
-    if (failed) problems.unshift(`${failed} ${failed === 1 ? "picture" : "pictures"} for What's included, Images or From the brand did not upload.`);
+    if (failed) problems.unshift(`${failed} ${failed === 1 ? "picture" : "pictures"} for What's included, Works with, Images or From the brand did not upload.`);
     if (Object.keys(ids).length) await qc.invalidateQueries({ queryKey: extrasKey(itemId) });
     return { ids, problems };
   }, [qc]);

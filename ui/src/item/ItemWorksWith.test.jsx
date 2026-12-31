@@ -28,3 +28,18 @@ describe("ItemWorksWith", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("ItemWorksWith partner picture", () => {
+  const withPicture = { partner: { name: "Hub", required: true, image: "/hub.png" } };
+
+  it("shows the other product's picture in place of the plug, and the plug again if it will not load", () => {
+    const { container } = render(<ItemWorksWith worksWith={withPicture} picture="/a.jpg" />);
+    const shot = container.querySelector('img[src="/hub.png"]');
+    expect(shot).not.toBeNull();
+    expect(container.querySelector('[data-icon="plug"]')).toBeNull();
+    fireEvent.error(shot);
+    expect(container.querySelector('img[src="/hub.png"]')).toBeNull();
+    expect(container.querySelector('[data-icon="plug"]')).not.toBeNull();
+    expect(screen.getByText("Hub")).toBeInTheDocument();
+  });
+});

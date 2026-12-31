@@ -5,11 +5,17 @@ import { brandPayload, checkItemDelivery, checkNotices, checkWorksWith, delivery
 // see useExtras.js. "What's included" photos stay in `includeMedia` (one per line) and may be either as well, or { tile } (a photo still
 // uploading among the item's photos).
 
+// The other product's picture is held like every page picture, as `photo`: { mediaId } or { pending: key }.
+const worksForm = (stored) => {
+  const { image, ...form } = worksWithForm(stored);
+  return image ? { ...form, photo: { mediaId: image } } : form;
+};
+
 export const emptyPage = () => ({ delivery: deliveryForm(null), notices: [], gallery: [], brand: { banner: null, cards: [] }, worksWith: emptyWorksWith() });
 
 export const pageOf = (item) => ({
   delivery: deliveryForm(item?.delivery ?? null),
-  worksWith: worksWithForm(item?.worksWith ?? null),
+  worksWith: worksForm(item?.worksWith ?? null),
   notices: (item?.notices ?? []).map((n) => ({ tone: n.tone ?? "info", title: n.title ?? "", text: n.text ?? "" })),
   gallery: (item?.gallery ?? []).map((g) => ({ mediaId: g.id, label: g.label ?? "", caption: g.caption ?? "" })),
   brand: {
@@ -25,6 +31,7 @@ export const pendingKeys = (form) => {
     ...(form.includeMedia ?? []).map((x) => x?.pending),
     ...p.gallery.map((g) => g?.pending),
     p.brand?.banner?.pending,
+    p.worksWith?.partner?.trim() ? p.worksWith.photo?.pending : null,
     ...(p.brand?.cards ?? []).map((c) => c?.pending)
   ].filter(Boolean);
 };
@@ -42,7 +49,7 @@ export function pagePayload(form, ids = {}, { includes = false } = {}) {
   const out = {
     delivery: delivery.ok ? delivery.value : null,
     notices: notices.value,
-    worksWith: checkWorksWith(p.worksWith ?? emptyWorksWith()).value,
+    worksWith: checkWorksWith({ ...(p.worksWith ?? emptyWorksWith()), image: resolve(p.worksWith?.photo, ids) }).value,
     gallery: galleryPayload(p.gallery.map((g) => ({ ...g, mediaId: resolve(g, ids) }))),
     brand: brandPayload({
       banner: p.brand?.banner ? { mediaId: resolve(p.brand.banner, ids) } : null,

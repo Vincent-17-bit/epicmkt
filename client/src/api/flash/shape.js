@@ -142,6 +142,14 @@ const brandPageOf = (b, toUrl) => {
   return banner || cards.length ? { banner, cards } : null;
 };
 const pathUrl = (p) => mediaUrl(p?.path);
+// The other product's picture in Works with arrives as a stored path (or, in the seller's preview, a picture like any section's).
+const partnerPictureOf = (w, toUrl) => {
+  const given = w?.partner?.image;
+  if (!given) return w;
+  const { image: _stored, ...partner } = w.partner;
+  const url = toUrl(typeof given === "string" ? { path: given } : given);
+  return { ...w, partner: url ? { ...partner, image: url } : partner };
+};
 
 export const itemOf = ({ id, businessId, businessSlug, name, description, shortDescription, brand, highlights, specs, includes, includeMedia, terms, packSize, price, priceType, unit, measureMin, measureStep, localOnly, blockedCountries, section, availability, stockLeft, variants, imagePaths, videoPaths, mediaPaths, createdAt, hasOptions, optionCount, priceRange, delivery, notices, gallery, brandPage, worksWith, pictureUrl = pathUrl }) => {
   // A photo's id is its database id when the card carries one (`media` entries have it). An option value points at a photo by that id
@@ -180,7 +188,7 @@ export const itemOf = ({ id, businessId, businessSlug, name, description, shortD
     notices: cleanNotices(notices),
     galleryImages: sectionGalleryOf(gallery, pictureUrl),
     brandPage: brandPageOf(brandPage, pictureUrl),
-    worksWith: cleanWorksWith(worksWith),
+    worksWith: cleanWorksWith(partnerPictureOf(worksWith, pictureUrl)),
     duration: null,
     term: null,
     packSize: textOf(packSize) || null,

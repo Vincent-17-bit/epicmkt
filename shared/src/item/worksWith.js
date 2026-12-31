@@ -8,6 +8,8 @@ export const worksWithForm = (stored) => {
     label: w.label ?? "",
     note: w.note ?? "",
     partner: w.partner?.name ?? "",
+    // The other product's picture: an extra picture's id in storage (migration 0228), its path or URL where buyers see it.
+    ...(typeof w.partner?.image === "string" && w.partner.image ? { image: w.partner.image } : {}),
     required: w.partner ? w.partner.required !== false : true,
     result: w.result ?? "",
     fits: Array.isArray(w.fits) ? [...w.fits] : []
@@ -33,6 +35,7 @@ export function checkWorksWith(form) {
   const note = text(f.note);
   const partner = text(f.partner);
   const result = text(f.result);
+  const image = typeof f.image === "string" ? f.image.trim() : "";
   const fits = uniq((Array.isArray(f.fits) ? f.fits : []).map(text));
   const errors = {};
   if (label.length > L.label) errors.label = "too_long";
@@ -47,7 +50,7 @@ export function checkWorksWith(form) {
   const value = {
     ...(label ? { label } : {}),
     ...(note ? { note } : {}),
-    ...(partner ? { partner: { name: partner, required: f.required !== false } } : {}),
+    ...(partner ? { partner: { name: partner, required: f.required !== false, ...(image ? { image } : {}) } } : {}),
     ...(result ? { result } : {}),
     ...(fits.length ? { fits } : {})
   };

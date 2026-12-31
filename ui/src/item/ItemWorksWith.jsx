@@ -10,8 +10,11 @@ export default function ItemWorksWith({ worksWith, picture }) {
   const w = cleanWorksWith(worksWith);
   const [all, setAll] = useState(false);
   const [broken, setBroken] = useState("");
+  const [brokenPartner, setBrokenPartner] = useState("");
   if (!w) return null;
   const fits = w.fits ?? [];
+  // The other product's own picture; the plug icon stands in when there is none or it will not load.
+  const photo = w.partner?.image && w.partner.image !== brokenPartner ? w.partner.image : null;
   const visible = all ? fits : fits.slice(0, SHOWN);
   return (
     <section className={styles.block} aria-labelledby="works-with-title">
@@ -30,8 +33,12 @@ export default function ItemWorksWith({ worksWith, picture }) {
           </div>
           <span className={styles.op} aria-hidden="true"><FontAwesomeIcon icon={faPlus} /></span>
           <div className={styles.part}>
-            <span className={styles.partner}>
-              <FontAwesomeIcon icon={faPlug} className={styles.partnerIcon} aria-hidden="true" />
+            <span className={styles.partner} data-photo={photo ? "" : undefined}>
+              {photo ? (
+                <span className={styles.partnerShot}><img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBrokenPartner(photo)} /></span>
+              ) : (
+                <FontAwesomeIcon icon={faPlug} className={styles.partnerIcon} aria-hidden="true" />
+              )}
               <span>{w.partner.name}</span>
             </span>
             <span className={styles.cap} data-required={w.partner.required ? "" : undefined}>{w.partner.required ? "Required" : "Optional"}</span>
