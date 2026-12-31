@@ -400,3 +400,21 @@ test("a suspended seller can still see what to pay, pay, and read their payments
   assert.ok(paid[0].n >= 0);
   await sql(c, `update public.businesses set status = 'live', status_reason = null where id = '${ids.bizA}'`);
 });
+
+test("only the writer can correct a message, and only for five minutes", async () => {
+  const edit = (who, fn, id, body) => call(who, `select (public.${fn}($1::uuid, $2)).body as body`, [id, body]);
+  const [m] = (await send(asAdmin, { subject: "Typo", body: "Pleese pay", needsReply: true })).ids;
+  assert.equal((await edit(asAdmin, "admin_edit_message", m, "Please pay")).body, "Please pay");
+  assert.ok((await rowOf(m)).edited_at);
+  await rejects(asA, `select public.admin_edit_message('${m}', 'x')`, [], /forbidden/);
+  await rejects(asSupport, `select public.admin_edit_message('${m}', 'x')`, [], /not_your_message/);
+  await rejects(asA, `select public.seller_edit_message('${m}', 'x')`, [], /message_not_found/);
+
+  const reply = await call(asA, `select (public.seller_send_message($1::uuid, $2)).id as id`, [m, "Payed today"]);
+  assert.equal((await edit(asA, "seller_edit_message", reply.id, "Paid today")).body, "Paid today");
+  await rejects(asB, `select public.seller_edit_message('${reply.id}', 'x')`, [], /message_not_found/);
+
+  await sql(c, `update public.messages set created_at = now() - interval '6 minutes' where id in ($1, $2)`, [m, reply.id]);
+  await rejects(asAdmin, `select public.admin_edit_message('${m}', 'late')`, [], /edit_window_closed/);
+  await rejects(asA, `select public.seller_edit_message('${reply.id}', 'late')`, [], /edit_window_closed/);
+});

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("../../api/officialStores.js", async (importActual) => {
   const actual = await importActual();
-  return { ...actual, loadOfficialStores: async () => actual.officialFrom([{ business_id: "b-official", brand: null }, { business_id: "b-brands", brand: "Nike" }]) };
+  return { ...actual, loadOfficialStores: async () => actual.officialFrom([{ business_id: "b-official", brand: null }, { business_id: "b-brands", brand: "Nike" }, { business_id: "b-items", item_id: "i-chosen" }]) };
 });
 
 import ProductTile from "./ProductTile.jsx";
@@ -29,6 +29,10 @@ describe("ProductTile official label", () => {
   });
   it("labels a listed brand of a shop official for some brands, ignoring case and spaces", async () => {
     show(<ProductTile item={item("b-brands", " nike ")} save={false} />);
+    expect(await screen.findByText("Official store")).toBeInTheDocument();
+  });
+  it("labels a chosen product even when the card carries no brand", async () => {
+    show(<ProductTile item={{ ...item("b-items", undefined), id: "i-chosen" }} save={false} />);
     expect(await screen.findByText("Official store")).toBeInTheDocument();
   });
   it("does not label other brands, or products with no brand, of that shop", async () => {

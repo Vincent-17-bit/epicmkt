@@ -100,3 +100,7 @@
 @media (min-width: 40rem) {
   .send { flex: none; padding: 0 var(--space-6, 2rem); }
 }
+
+.edited { font-style: italic; opacity: 0.75; }
+.edit { border: 0; background: none; padding: 0 var(--space-2); min-height: 1.75rem; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+@media (pointer: coarse) { .edit { min-height: var(--tap); } }

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faPaperclip, faPaperPlane, faPlus, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faPaperclip, faPaperPlane, faPen, faPlus, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { usePermissions } from "../hooks/usePermissions.js";
-import { PROOF_ACCEPT, PROOF_MAX_FILES, checkProofBatch, groupThreads, receiptOf } from "@epicmkt/shared";
+import { PROOF_ACCEPT, PROOF_MAX_FILES, canEditMessage, checkProofBatch, groupThreads, receiptOf } from "@epicmkt/shared";
 import { api } from "../api/index.js";
 import Button from "../components/Button.jsx";
 import Modal from "../components/Modal.jsx";
@@ -14,6 +14,7 @@ import { useToast } from "../components/Toast.jsx";
 import { stamp, stampClock } from "../lib/time.js";
 import { CONVERSATION_FILTERS } from "../lib/conversations.js";
 import NewConversation from "./messages/NewConversation.jsx";
+import { useNow } from "@epicmkt/ui";
 import { setReadOnOpen, useReadOnOpen } from "../lib/readOnOpen.js";
 
 
@@ -50,15 +51,24 @@ function Files({ files }) {
   );
 }
 
-function Composer({ threads, busy, onSend }) {
+function Composer({ threads, busy, onSend, editing, onSaveEdit, onCancelEdit, initialText = "" }) {
   const { can, why } = usePermissions();
   const [target, setTarget] = useState("");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialText);
   const [needsReply, setNeedsReply] = useState(false);
   const [files, setFiles] = useState([]);
   const [error, setError] = useState("");
   const picker = useRef(null);
   const area = useRef(null);
+
+  // Editing puts the sent text back in the box; Send then updates that message.
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (editing || wasEditing.current) setBody(editing?.body ?? "");
+    wasEditing.current = Boolean(editing);
+    setError("");
+    if (editing) area.current?.focus();
+  }, [editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lastId = threads[0]?.id ?? "";
   const valid = target === "new" || threads.some((t) => t.id === target);
@@ -83,9 +93,13 @@ function Composer({ threads, busy, onSend }) {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!body.trim() && !files.length) return setError("Write a message or attach a file.");
+    if (!body.trim() && (editing || !files.length)) return setError("Write a message or attach a file.");
     setError("");
     try {
+      if (editing) {
+        await onSaveEdit({ id: editing.id, body: body.trim() });
+        return setBody("");
+      }
       await onSend({ thread, body: body.trim(), needsReply, files });
       setBody("");
       setFiles([]);
@@ -103,20 +117,27 @@ function Composer({ threads, busy, onSend }) {
 
   return (
     <form className="msg-composer" onSubmit={submit} noValidate>
-      <div className="msg-composer__top">
-        <label className="msg-composer__target">
-          <span>Sending to</span>
-          <select value={active} onChange={(event) => setTarget(event.target.value)}>
-            {threads.map((t) => <option key={t.id} value={t.id}>Reply: {t.subject}</option>)}
-            <option value="new">New message</option>
-          </select>
-        </label>
-        <label className="msg-composer__check">
-          <input type="checkbox" checked={needsReply} onChange={(event) => setNeedsReply(event.target.checked)} />
-          Ask the seller to reply
-        </label>
-      </div>
-      {files.length ? (
+      {editing ? (
+        <div className="msg-composer__top">
+          <p className="msg-composer__editing" role="status">Editing your message. Send saves the change.</p>
+          <Button size="sm" onClick={onCancelEdit}>Cancel edit</Button>
+        </div>
+      ) : (
+        <div className="msg-composer__top">
+          <label className="msg-composer__target">
+            <span>Sending to</span>
+            <select value={active} onChange={(event) => setTarget(event.target.value)}>
+              {threads.map((t) => <option key={t.id} value={t.id}>Reply: {t.subject}</option>)}
+              <option value="new">New message</option>
+            </select>
+          </label>
+          <label className="msg-composer__check">
+            <input type="checkbox" checked={needsReply} onChange={(event) => setNeedsReply(event.target.checked)} />
+            Ask the seller to reply
+          </label>
+        </div>
+      )}
+      {files.length && !editing ? (
         <div className="msg-composer__files">
           {files.map((f, index) => (
             <span key={`${f.name}-${index}`} className="msg-chip">
@@ -130,11 +151,11 @@ function Composer({ threads, busy, onSend }) {
       ) : null}
       <div className="msg-composer__row">
         <input ref={picker} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} aria-label="Attach files" />
-        <button type="button" className="msg-composer__attach" onClick={() => picker.current?.click()} disabled={busy || files.length >= PROOF_MAX_FILES} aria-label="Attach a file" title="Attach a file">
+        <button type="button" className="msg-composer__attach" onClick={() => picker.current?.click()} disabled={busy || Boolean(editing) || files.length >= PROOF_MAX_FILES} aria-label="Attach a file" title="Attach a file">
           <FontAwesomeIcon icon={faPaperclip} />
         </button>
         <textarea ref={area} className="msg-composer__input" value={body} rows={1} maxLength={4000} placeholder="Write a message" aria-label={thread ? "Reply" : "Message"} onChange={(event) => setBody(event.target.value)} onKeyDown={onKey} />
-        <button type="submit" className="msg-composer__send" disabled={busy}>
+        <button type="submit" className="msg-composer__send" disabled={busy} aria-label={busy ? "Sending" : "Send"}>
           <FontAwesomeIcon icon={faPaperPlane} />
           <span>{busy ? "Sending" : "Send"}</span>
         </button>
@@ -144,7 +165,7 @@ function Composer({ threads, busy, onSend }) {
   );
 }
 
-function Bubble({ m, onDelete, canDelete, focused, arrival, onRead }) {
+function Bubble({ m, onDelete, canDelete, onEdit, canEdit, focused, arrival, onRead }) {
   const mine = m.sender === "admin";
   const unread = m.sender === "seller" && !m.adminReadAt;
   const ref = useRef(null);
@@ -159,9 +180,15 @@ function Bubble({ m, onDelete, canDelete, focused, arrival, onRead }) {
       <div className="msg-bubble__who">
         <strong>{mine ? "EpicMKT" : m.businessName}</strong>
         <time dateTime={m.createdAt} title={stamp(m.createdAt)}>{clock(m.createdAt)}</time>
+        {m.editedAt ? <span className="msg-edited" title={stamp(m.editedAt)}>edited</span> : null}
         {mine ? <Ticks state={receiptOf(m)} /> : unread ? <span className="status-pill">New</span> : null}
         {unread ? <button type="button" className="msg-read" onClick={() => onRead(m)}>Mark as read</button> : null}
         {mine && m.needsReply ? <span className="status-pill">Reply requested</span> : null}
+        {canEdit ? (
+          <button type="button" className="msg-icon" onClick={() => onEdit(m)} aria-label="Edit message" title="Edit message (within 5 minutes of sending)">
+            <FontAwesomeIcon icon={faPen} />
+          </button>
+        ) : null}
         {canDelete ? (
           <button type="button" className="msg-icon msg-icon--danger" onClick={() => onDelete(m)} aria-label="Delete message" title="Delete message">
             <FontAwesomeIcon icon={faTrash} />
@@ -203,6 +230,8 @@ export default function MessagesPage() {
   const [search, setSearch] = useState("");
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const now = useNow(); // hides the Edit button once the 5 minutes are over
   const streamEnd = useRef(null);
   const canDelete = can("messages.delete");
   const canSend = can("messages.send");
@@ -246,7 +275,16 @@ export default function MessagesPage() {
       last: threads[0]?.last, waiting: threads.some((t) => t.needsReply && t.last.sender === "admin"),
     };
   }, [selected, data]);
-  const current = started ?? (draft && draft.id === selected ? { ...draft, messages: [], threads: [], unread: 0, last: null, waiting: false } : null);
+  // A link from another page (Renewals, Demand) can open a business that has no messages yet, so its name is looked up.
+  const picked = draft && draft.id === selected ? draft : null;
+  const unwritten = useQuery({
+    queryKey: ["admin-business", selected],
+    queryFn: () => api.getBusinessDetail(selected),
+    enabled: Boolean(selected) && !picked && thread.isSuccess && data.length === 0,
+    retry: false,
+  });
+  const fresh = picked ?? (unwritten.data ? { id: selected, name: unwritten.data.business.name, sellerId: unwritten.data.business.seller_id } : null);
+  const current = started ?? (fresh ? { ...fresh, messages: [], threads: [], unread: 0, last: null, waiting: false } : null);
   const isResolved = !!current && resolved.has(current.id);
   const flow = useMemo(() => (current ? [...current.threads].reverse() : []), [current]);
 
@@ -261,7 +299,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (readOnOpen && current && unreadHere) api.markMessagesRead({ businessId: current.id }).then(refresh).catch(() => {});
   }, [readOnOpen, current?.id, unreadHere]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!focusId) streamEnd.current?.scrollIntoView({ block: "end" }); }, [current?.id, data.length, focusId]);
+  useEffect(() => { if (!focusId) streamEnd.current?.scrollIntoView?.({ block: "end" }); }, [current?.id, data.length, focusId]);
 
   const markRead = useMutation({
     mutationFn: (what) => api.markMessagesRead(what),
@@ -274,6 +312,11 @@ export default function MessagesPage() {
     onSuccess: () => { toast.push({ message: "Sent" }); refresh(); },
   });
 
+  const edit = useMutation({
+    mutationFn: (input) => api.editMessage(input),
+    onSuccess: () => { setEditing(null); toast.push({ message: "Message updated" }); refresh(); },
+  });
+
   const resolve = useMutation({
     mutationFn: ({ businessId, resolved: next }) => api.setConversationResolved({ businessId, resolved: next }),
     onSuccess: (_, { resolved: next }) => {
@@ -282,6 +325,8 @@ export default function MessagesPage() {
     },
     onError: (failure) => toast.push({ message: failure.message, tone: "error" }),
   });
+
+  useEffect(() => setEditing(null), [selected]);
 
   const pick = (business) => {
     setPicking(false);
@@ -393,15 +438,19 @@ export default function MessagesPage() {
               {flow.map((t) => (
                 <article key={t.id} className="msg-topic" data-testid="thread">
                   <h3 className="msg-topic__title heading-flow">{t.subject}</h3>
-                  <ul className="msg-bubbles">{t.messages.map((m) => <Bubble key={m.id} m={m} canDelete={canDelete} onDelete={askMessage} focused={m.id === focusId} arrival={arrival} onRead={(msg) => markRead.mutate({ ids: [msg.id] })} />)}</ul>
+                  <ul className="msg-bubbles">{t.messages.map((m) => <Bubble key={m.id} m={m} canDelete={canDelete} onDelete={askMessage} focused={m.id === focusId} arrival={arrival} onRead={(msg) => markRead.mutate({ ids: [msg.id] })} canEdit={canSend && canEditMessage(m, "admin", now)} onEdit={setEditing} />)}</ul>
                 </article>
               ))}
               <div ref={streamEnd} />
             </div>
             <Composer
               key={current.id}
+              initialText={params.get("draft") ?? ""}
               threads={current.threads}
-              busy={send.isPending}
+              busy={send.isPending || edit.isPending}
+              editing={editing}
+              onSaveEdit={(input) => edit.mutateAsync(input)}
+              onCancelEdit={() => setEditing(null)}
               onSend={({ thread, ...input }) => (thread
                 ? send.mutateAsync({ parentId: thread.last.id, ...input })
                 : send.mutateAsync({ businessId: current.id, subject: null, ...input }))}

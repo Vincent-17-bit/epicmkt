@@ -6,7 +6,7 @@ import * as api from "../../../api/index.js";
 import { errorText } from "../../../lib/errors.js";
 import TypePicker from "./editor/steps/TypePicker.jsx";
 import { useProductTypes } from "./editor/steps/useProductTypes.js";
-import { pickerAvailable, recentTypeIds, requestType } from "./AddItem.data.js";
+import { pickerAvailable, recentTypeIds } from "./AddItem.data.js";
 import { MAX_ROWS, MAX_ROW_PHOTOS, ROW_PHOTO_TYPES, addRowPhotos, blankRow, cellOf, columnsFor, isBlank, parsePaste, pasteInto, rowFields, rowProblems, withCell } from "./tableAdd.js";
 import styles from "./TableAdd.module.css";
 
@@ -33,7 +33,7 @@ export default function TableAdd() {
       ) : (
         <>
           <p className={styles.lead}>Pick the kind of item. The table gets a column for each detail it needs.</p>
-          <TypePicker autoFocus types={types} departments={departments} categoryId={categoryId} recentIds={[]} onPick={setType} onRequestType={requestType} onOther={() => navigate(`${CATALOG}/new`)} />
+          <TypePicker autoFocus types={types} departments={departments} categoryId={categoryId} recentIds={[]} onPick={setType} onOther={() => navigate(`${CATALOG}/new`)} />
         </>
       )}
     </main>

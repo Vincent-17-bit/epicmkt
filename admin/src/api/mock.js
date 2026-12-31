@@ -17,10 +17,8 @@ export { listTypeSettings, saveTypeSettings, saveTypeDraft, discardTypeDraft, pu
 export { getUnmetDemand } from "./mockDemand.js";   // A22
 export { getTrendingOverview, hideTrending, unhideTrending, setSynonym, removeSynonym } from "./mockTrending.js";   // 0146
 export { deleteRelation, listRelations, saveRelation } from "./mockRelations.js";   // C26
-export { listDepartments, listRequestTypes, listTypeRequests, resolveTypeRequest, saveDepartment } from "./mockDepartments.js";   // B28
+export { listDepartments, saveDepartment } from "./mockDepartments.js";   // B28
 export { listOfficialStores, removeOfficialStore, resetOfficialStoresMock, setOfficialStore } from "./mockOfficialStores.js";   // 0222
-export { listItemTypeReview, resolveItemTypeReview, dismissItemTypeReview } from "./mockItemTypeReview.js";   // 0190
-export { approveOptionValue, listOptionValues, mergeOptionValue, renameOptionValue, updateOptionValue } from "./mockValues.js";   // A18
 export {
   cancelBroadcast, rescheduleBroadcast, deleteTemplate, getAutomationStatus, getMessageDetail, getMessageSummary, getMessagingMode, listMessageLog, listPendingBroadcasts, listTemplates, retryFailedMessages, retryMessage,
   runJob, saveTemplate, sendBroadcast, setJobActive, setTemplateEnabled,
@@ -32,7 +30,7 @@ export {
   raiseFlag, setModerationFlag, setReportStatus,
 } from "./mockModeration.js";
 export {
-  ackMessagesDelivered, deleteConversation, deleteMessage, getUnreadMessages, listConversations, listMessages, listResolvedConversations, markMessagesRead, openMessageFile, sendMessage,
+  ackMessagesDelivered, deleteConversation, deleteMessage, editMessage, getUnreadMessages, listConversations, listMessages, listResolvedConversations, markMessagesRead, openMessageFile, sendMessage,
   setConversationResolved, uploadMessageFiles,
 } from "./mockMessages.js";
 
@@ -246,7 +244,7 @@ const demoOf = (row) => {
   if (!demoState.has(row.id)) {
     const names = ["Chocolate cake 1kg", "Birthday cake 2kg", "White bread loaf", "Blueberry muffin", "Croissant", "Mandazi (6 pack)", "Cupcakes (6)", "Meat pie"];
     const items = names.slice(0, Math.min(8, Math.max(2, row.items))).map((name, i) => ({
-      id: `${row.id}-i${i}`, name, section: i < 4 ? "Cakes" : "Snacks", price: 60 + i * 140, price_type: "fixed", sale_price: null,
+      id: `${row.id}-i${i}`, name, brand: ["Broadways", "Festive", ""][i % 3], section: i < 4 ? "Cakes" : "Snacks", price: 60 + i * 140, price_type: "fixed", sale_price: null,
       availability: "in_stock", visible: true, draft: false, hidden_by_admin: false, admin_hide_reason: null, created_at: row.createdAt,
     }));
     const flags = Array.from({ length: row.openFlags }, (_, i) => ({

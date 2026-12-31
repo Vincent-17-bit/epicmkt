@@ -25,6 +25,8 @@ const api = {
   listChangeRequests: vi.fn(),
   decideChangeRequest: vi.fn(async () => true),
   getExpiryRadar: vi.fn(),
+  getBusinessDetail: vi.fn(),
+  setBusinessGrace: vi.fn(),
 };
 vi.mock("../api/index.js", () => ({ api, default: api }));
 
@@ -185,5 +187,24 @@ describe("Expiry Radar", () => {
     await screen.findByRole("link", { name: "Lakeside Provisions" });
     fireEvent.change(screen.getByLabelText("Look ahead"), { target: { value: "7" } });
     await waitFor(() => expect(api.getExpiryRadar).toHaveBeenCalledWith({ days: 7 }));
+  });
+
+  it("filters to one group", async () => {
+    renderPage(<ExpiryRadarPage />);
+    await screen.findByRole("link", { name: "Lakeside Provisions" });
+    fireEvent.click(screen.getByRole("button", { name: /^Lapsed/ }));
+    expect(screen.queryByRole("link", { name: "Lakeside Provisions" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Pwani Pastries" })).toBeInTheDocument();
+  });
+
+  it("changes a business's grace period from its card", async () => {
+    api.getBusinessDetail.mockResolvedValue({ business: { id: "b1", name: "Lakeside Provisions", grace_days: null, grace_default: 1 } });
+    api.setBusinessGrace.mockResolvedValue({});
+    renderPage(<ExpiryRadarPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change grace for Lakeside Provisions" }));
+    fireEvent.change(await screen.findByLabelText(/Days of grace/), { target: { value: "7" } });
+    fireEvent.change(screen.getByLabelText("Reason (required)"), { target: { value: "Asked for more time" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save grace period" }));
+    await waitFor(() => expect(api.setBusinessGrace).toHaveBeenCalledWith({ id: "b1", days: 7, reason: "Asked for more time" }));
   });
 });

@@ -934,3 +934,15 @@
 .footer[data-order][data-save] .iconBtn[aria-pressed="true"] {
   border-color: var(--saved);
 }
+
+.official {
+  justify-self: start;
+  width: fit-content;
+  margin: var(--space-1) 0 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--verified);
+  border-radius: var(--radius-pill);
+  color: var(--verified);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

@@ -308,7 +308,6 @@ export const listItemMedia = async (itemId) => (await getItemMedia(itemId)).medi
 export const getItemMediaLimits = async (itemId) => (await getItemMedia(itemId)).limits;
 // What the plan allows per item, in the same shape as getItemMedia().limits, for an item that does not exist yet.
 export const sellerProductTypes = () => rpc("seller_product_types");
-export const sellerRequestType = (name, note) => rpc("seller_request_type", { p_name: name, p_note: note || null });
 export const getMediaLimits = async () => {
   const sub = await getSubscription();
   const l = sub.limits[sub.business.planKey] ?? {};
@@ -482,6 +481,8 @@ export const sendMessage = async ({ parentId, body, files = [] }) => {
   return shape.message(await rpc("seller_send_message", { p_parent: parentId, p_body: body ?? "", p_attachments: attachments }));
 };
 // Files are private. A short lived link is made for each click.
+// Corrects the seller's own reply within 5 minutes of sending (migration 0226). The same message is updated.
+export const editMessage = async ({ id, body }) => shape.message(await rpc("seller_edit_message", { p_id: id, p_body: body }));
 export const openAttachment = async (path) => {
   const { data, error } = await need().storage.from(BUCKET).createSignedUrl(path, 300);
   if (error) throw new ApiError("file_not_found");

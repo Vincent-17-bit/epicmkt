@@ -49,3 +49,9 @@ export function groupThreads(messages) {
     })
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
 }
+
+/** How long after sending a message its writer may correct it. The database enforces the same limit. */
+export const EDIT_WINDOW_MS = 5 * 60 * 1000;
+
+/** May this side ("admin" or "seller") still correct this message? `editable` is false until the database supports editing. */
+export const canEditMessage = (m, sender, now = Date.now()) => Boolean(m?.editable) && m.sender === sender && now - Date.parse(m.createdAt) < EDIT_WINDOW_MS;

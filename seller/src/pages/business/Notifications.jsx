@@ -74,6 +74,7 @@ export default function Notifications() {
               <div className={styles.meta}>
                 <span className={`${ui.pill} ${ui[`tone_${KIND_TONE[m.kind] ?? "info"}`]}`}>{KIND_LABEL[m.kind] ?? m.kind}</span>
                 <time dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
+                {m.editedAt && <span className={ui.muted}>edited</span>}
                 {!m.readAt && <span className="sr-only">Unread</span>}
                 {!m.readAt && <button type="button" className={styles.markRead} disabled={mark.isPending} onClick={(e) => { e.stopPropagation(); mark.mutate([m.id]); }} aria-label={`Mark "${m.subject}" as read`} title="Mark read"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /></button>}
               </div>

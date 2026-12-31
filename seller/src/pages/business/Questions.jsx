@@ -3,12 +3,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPaperclip } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PROOF_ACCEPT, PROOF_MAX_FILES, REPLY_MAX, REPLY_MIN, checkProofBatch, checkReply, groupThreads, receiptOf } from "@epicmkt/shared";
+import { PROOF_ACCEPT, PROOF_MAX_FILES, REPLY_MAX, REPLY_MIN, canEditMessage, checkProofBatch, checkReply, groupThreads, receiptOf } from "@epicmkt/shared";
 import { formatDateTime } from "@epicmkt/shared/billing";
 import * as api from "../../api/index.js";
 import { MessageBubble, ReplyBox } from "../../components/MessageParts.jsx";
 import { BELL_KEY } from "../../components/Layout.jsx";
 import { now } from "../../lib/clock.js";
+import { useNow } from "@epicmkt/ui";
 import { errorText } from "../../lib/errors.js";
 import useMarkRead from "../../lib/useMarkRead.js";
 import { useRealtime } from "../../lib/useRealtime.js";
@@ -103,6 +104,8 @@ export function ReplyForm({ q, onDone }) {
 // A conversation staff started and asked you to answer. Replies to replies stay in the same thread.
 function Conversation({ thread, onSent }) {
   const last = thread.last;
+  const [editing, setEditing] = useState(null);
+  const now = useNow(); // hides Edit once the 5 minutes are over
   return (
     <li id={`thread-${thread.id}`} className={styles.q} data-testid="conversation" data-needs-reply={thread.needsReply}>
       <div className={styles.meta}>
@@ -110,9 +113,13 @@ function Conversation({ thread, onSent }) {
       </div>
       <h2>{thread.subject}</h2>
       <ul className={styles.thread} aria-label="Messages in this conversation">
-        {thread.messages.map((m) => <MessageBubble key={m.id} m={m} receipt={receiptOf(m)} />)}
+        {thread.messages.map((m) => <MessageBubble key={m.id} m={m} receipt={receiptOf(m)} onEdit={canEditMessage(m, "seller", now) ? setEditing : undefined} />)}
       </ul>
-      <ReplyBox id={thread.id} onSend={async ({ body, files }) => { await api.sendMessage({ parentId: last.id, body, files }); await onSent(); }} />
+      <ReplyBox id={thread.id} onSend={async ({ body, files }) => { await api.sendMessage({ parentId: last.id, body, files }); await onSent(); }}
+        editing={editing}
+        onCancelEdit={() => setEditing(null)}
+        onSaveEdit={async (input) => { await api.editMessage(input); setEditing(null); await onSent(); }}
+      />
     </li>
   );
 }

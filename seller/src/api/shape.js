@@ -49,7 +49,7 @@ export const messageFile = (a) => ({ id: a.id, messageId: a.message_id, name: a.
 export const message = (m, attachments = []) => ({
   id: m.id, kind: m.kind, subject: m.subject, body: m.body, data: m.data ?? {}, readAt: m.read_at ?? null, createdAt: m.created_at,
   sender: m.sender ?? "system", threadId: m.thread_id ?? m.id, parentId: m.parent_id ?? null, needsReply: !!m.needs_reply,
-  deliveredAt: m.delivered_at ?? null, adminDeliveredAt: m.admin_delivered_at ?? null, adminReadAt: m.admin_read_at ?? null, attachments,
+  deliveredAt: m.delivered_at ?? null, adminDeliveredAt: m.admin_delivered_at ?? null, adminReadAt: m.admin_read_at ?? null, editedAt: m.edited_at ?? null, editable: "edited_at" in m, attachments,
 });
 
 export const change = (c) => ({

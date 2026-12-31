@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPaperclip } from "@fortawesome/free-solid-svg-icons";
 import { PROOF_ACCEPT, PROOF_MAX_FILES, checkProofBatch } from "@epicmkt/shared";
@@ -40,14 +40,16 @@ export function AttachmentList({ files }) {
 }
 
 /** One message in a conversation. Replies sit further in, so nested replies stay readable. */
-export function MessageBubble({ m, receipt }) {
+export function MessageBubble({ m, receipt, onEdit }) {
   const mine = m.sender === "seller";
   return (
     <li className={styles.bubble} data-mine={mine} data-testid="thread-message" data-sender={m.sender} style={{ marginInlineStart: `${Math.min(m.depth ?? 0, 4) * 1.25}rem` }}>
       <div className={styles.who}>
         <strong>{mine ? "You" : "EpicMKT"}</strong>
         <time dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
+        {m.editedAt && <span className={styles.edited}>edited</span>}
         {mine && <Ticks state={receipt} />}
+        {onEdit && <button type="button" className={styles.edit} onClick={() => onEdit(m)}>Edit</button>}
       </div>
       <p className={styles.body}>{m.body}</p>
       <AttachmentList files={m.attachments} />
@@ -55,13 +57,19 @@ export function MessageBubble({ m, receipt }) {
   );
 }
 
-/** Reply text and up to 3 files. onSend({ body, files }) sends it. */
-export function ReplyBox({ id, onSend, label = "Your reply" }) {
+/** Reply text and up to 3 files. onSend({ body, files }) sends it. With `editing`, the sent text is put back and Send saves it. */
+export function ReplyBox({ id, onSend, label = "Your reply", editing = null, onSaveEdit, onCancelEdit }) {
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef(null);
+  const area = useRef(null);
+  useEffect(() => {
+    setText(editing?.body ?? "");
+    setError("");
+    if (editing) area.current?.focus();
+  }, [editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (e) => {
     const next = [...files, ...Array.from(e.target.files ?? [])];
@@ -74,12 +82,13 @@ export function ReplyBox({ id, onSend, label = "Your reply" }) {
   const send = async (e) => {
     e.preventDefault();
     setError("");
-    if (!text.trim() && !files.length) return setError(errorText({ code: "reply_too_short" }));
+    if (!text.trim() && (editing || !files.length)) return setError(errorText({ code: "reply_too_short" }));
     setBusy(true);
     try {
-      await onSend({ body: text.trim(), files });
+      if (editing) await onSaveEdit({ id: editing.id, body: text.trim() });
+      else await onSend({ body: text.trim(), files });
       setText("");
-      setFiles([]);
+      if (!editing) setFiles([]);
     } catch (err) {
       setError(`${errorText(err)}${err.file ? ` (${err.file})` : ""}`);
     } finally {
@@ -89,9 +98,9 @@ export function ReplyBox({ id, onSend, label = "Your reply" }) {
 
   return (
     <form onSubmit={send} noValidate className={`${ui.field} ${styles.reply}`}>
-      <label className={ui.label} htmlFor={`msg-${id}`}>{label}</label>
-      <textarea id={`msg-${id}`} className={ui.input} value={text} rows={3} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-invalid={error ? true : undefined} />
-      {files.length > 0 && (
+      <label className={ui.label} htmlFor={`msg-${id}`}>{editing ? "Editing your message" : label}</label>
+      <textarea ref={area} id={`msg-${id}`} className={ui.input} value={text} rows={3} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-invalid={error ? true : undefined} />
+      {files.length > 0 && !editing && (
         <ul className={styles.files} aria-label="Files to send">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className={styles.file}>
@@ -104,8 +113,9 @@ export function ReplyBox({ id, onSend, label = "Your reply" }) {
       {error && <p className={ui.error} role="alert">{error}</p>}
       <div className={styles.bar}>
         <input ref={input} type="file" accept={PROOF_ACCEPT} multiple hidden onChange={pick} data-testid={`msg-file-${id}`} />
-        <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={busy || files.length >= PROOF_MAX_FILES}><FontAwesomeIcon icon={faPaperclip} aria-hidden="true" /> Attach a file</button>
-        <button type="submit" className={styles.send} disabled={busy}>{busy ? "Sending" : "Send reply"}</button>
+        <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={busy || Boolean(editing) || files.length >= PROOF_MAX_FILES}><FontAwesomeIcon icon={faPaperclip} aria-hidden="true" /> Attach a file</button>
+        {editing && <button type="button" className={styles.attach} onClick={onCancelEdit} disabled={busy}>Cancel edit</button>}
+        <button type="submit" className={styles.send} disabled={busy}>{busy ? "Sending" : editing ? "Save change" : "Send reply"}</button>
       </div>
       <p className={styles.hint}>Files can be JPG, PNG, WebP or PDF, up to 8 MB each.</p>
     </form>

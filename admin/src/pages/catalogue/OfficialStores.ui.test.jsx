@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -8,57 +8,71 @@ import * as mock from "../../api/mockOfficialStores.js";
 
 const api = {
   listOfficialStores: vi.fn(mock.listOfficialStores), setOfficialStore: vi.fn(mock.setOfficialStore), removeOfficialStore: vi.fn(mock.removeOfficialStore),
-  listBusinesses: vi.fn(async () => ({ rows: [{ id: "b9", name: "Bata Shoes", town: "Kisumu" }], total: 1 }))
+  listBusinesses: vi.fn(async () => ({ rows: [{ id: "b9", name: "Bata Shoes", town: "Kisumu" }], total: 1 })),
+  getBusinessItems: vi.fn(async () => [{ id: "p1", name: "Red shoe", brand: "" }, { id: "p2", name: "Blue boot", brand: "Bata" }])
 };
 vi.mock("../../api/index.js", () => ({ api, default: api }));
 const { default: OfficialStoresPage } = await import("./OfficialStoresPage.jsx");
 const renderPage = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><OfficialStoresPage /></MemoryRouter></QueryClientProvider>);
 afterEach(() => { cleanup(); mock.resetOfficialStoresMock(); Object.values(api).forEach((f) => f.mockClear()); });
 
+const editStore = async () => fireEvent.click(await screen.findByRole("button", { name: "Edit Bonde Pharmacy" }));
+const pickBata = async () => {
+  await screen.findByText(/Adidas, Nike/);
+  fireEvent.change(screen.getByLabelText("Add a store"), { target: { value: "Bata" } });
+  fireEvent.click(await screen.findByRole("button", { name: /Bata Shoes/ }));
+};
+
 describe("Official stores", () => {
-  it("lists a store that is official for some brands", async () => {
+  it("lists a store with what its label covers", async () => {
     renderPage();
-    const input = await screen.findByLabelText("Brands of Lakeside Provisions");
-    expect(input).toHaveValue("Adidas, Nike");
+    expect(await screen.findByText("2 brands: Adidas, Nike")).toBeInTheDocument();
   });
   it("makes a found store official for all products", async () => {
     renderPage();
-    await screen.findByLabelText("Brands of Lakeside Provisions");
-    fireEvent.change(screen.getByLabelText("Find a store"), { target: { value: "Bata" } });
-    fireEvent.click(await screen.findByRole("button", { name: /Bata Shoes/ }));
+    await pickBata();
     fireEvent.click(screen.getByRole("button", { name: "Make official" }));
-    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b9", { all: true, brands: [], note: null }));
+    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b9", { all: true, brands: [], items: [], note: null }));
     expect(await screen.findByText("Store is now official.")).toBeInTheDocument();
   });
-  it("makes a store official for only some brands, and needs at least one brand", async () => {
+  it("chooses single products, and needs at least one choice", async () => {
     renderPage();
-    await screen.findByLabelText("Brands of Lakeside Provisions");
-    fireEvent.change(screen.getByLabelText("Find a store"), { target: { value: "Bata" } });
-    fireEvent.click(await screen.findByRole("button", { name: /Bata Shoes/ }));
-    fireEvent.click(screen.getByLabelText("Only some brands", { selector: 'form[aria-label="Make a store official"] input' }));
+    await pickBata();
+    fireEvent.click(screen.getByLabelText("Only some brands or products"));
     expect(screen.getByRole("button", { name: "Make official" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/Brands \(separate/), { target: { value: "Bata, Hush Puppies" } });
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Red shoe/ }));
+    expect(screen.getByText("1 of 2 products will show the label.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Make official" }));
-    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b9", { all: false, brands: ["Bata", "Hush Puppies"], note: null }));
+    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b9", { all: false, brands: [], items: ["p1"], note: null }));
+  });
+  it("chooses a brand, which covers its products", async () => {
+    renderPage();
+    await pickBata();
+    fireEvent.click(screen.getByLabelText("Only some brands or products"));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Bata" }));
+    expect(screen.getByRole("checkbox", { name: /Blue boot.*by brand/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Make official" }));
+    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b9", { all: false, brands: ["Bata"], items: [], note: null }));
   });
   it("switches a store from some brands to all products", async () => {
     renderPage();
-    const row = (await screen.findByLabelText("Brands of Lakeside Provisions")).closest("tr");
-    fireEvent.click(within(row).getByLabelText("All products"));
-    fireEvent.click(within(row).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b1", { all: true, brands: [], note: "Authorised dealer" }));
+    await editStore();
+    fireEvent.click(screen.getByLabelText("All products"));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.setOfficialStore).toHaveBeenCalledWith("b-0001", { all: true, brands: [], items: [], note: "Authorised dealer" }));
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
   });
   it("removes the label", async () => {
     renderPage();
-    const row = (await screen.findByLabelText("Brands of Lakeside Provisions")).closest("tr");
-    fireEvent.click(within(row).getByRole("button", { name: /Remove/ }));
-    await waitFor(() => expect(api.removeOfficialStore).toHaveBeenCalledWith("b1"));
-    expect(await screen.findByText("No official stores yet.")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Bonde Pharmacy" }));
+    await waitFor(() => expect(api.removeOfficialStore).toHaveBeenCalledWith("b-0001"));
+    expect(await screen.findByText(/No official stores yet/)).toBeInTheDocument();
   });
-  it("has no serious accessibility problems", async () => {
+  it("has no serious accessibility problems with a store open", async () => {
     const { container } = renderPage();
-    await screen.findByLabelText("Brands of Lakeside Provisions");
+    await editStore();
+    fireEvent.click(screen.getByLabelText("Only some brands or products"));
+    await screen.findByRole("checkbox", { name: /Red shoe/ });
     const bad = (await axe(container, { rules: { "color-contrast": { enabled: false } } })).violations.filter((v) => ["serious", "critical"].includes(v.impact));
     expect(bad).toEqual([]);
   });

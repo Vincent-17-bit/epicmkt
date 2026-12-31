@@ -5,6 +5,8 @@ import { faCircleCheck, faCommentDots, faEllipsis, faFlag, faPhone, faShareNodes
 import { formatDistance, telLink } from "@epicmkt/shared";
 import { resizedUrl } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
+import { useOfficialStores } from "../../hooks/useOfficialStores.js";
+import { isOfficialItem } from "../../api/officialStores.js";
 import { external } from "./links.js";
 import styles from "./ItemDetail.module.css";
 
@@ -49,8 +51,10 @@ function More({ onShare, onReport }) {
 
 // The "Sold by" card: who sells it, whether they are open, and the visit / chat / call actions, with share and report under "More".
 export default function SoldFrom({ ctx }) {
-  const { seller, sellerCount, distanceKm, chatHref, onVisit, onChat, onCall, onShare, onReport } = ctx;
+  const { seller, business, item, sellerCount, distanceKm, chatHref, onVisit, onChat, onCall, onShare, onReport } = ctx;
+  const officialShops = useOfficialStores();
   if (!seller) return null;
+  const official = isOfficialItem(officialShops, business?.id ?? seller.id, item?.brand, item?.id);
   return (
     <section className={styles.sold} aria-label={t("item.soldBy")} id="item-store">
       <div className={styles.seller}>
@@ -72,6 +76,7 @@ export default function SoldFrom({ ctx }) {
             {seller.townName}
             {Number.isFinite(distanceKm) && ` · ${formatDistance(distanceKm)}`}
           </p>
+          {official && <p className={styles.official}>{t("item.official")}</p>}
           {!seller.isOpen && seller.statusLine && <p className={styles.sellerMeta}>{seller.statusLine}</p>}
         </div>
         <span className={seller.isOpen ? styles.open : styles.closed}>{seller.isOpen ? t("item.open") : t("item.closed")}</span>

@@ -1,5 +1,5 @@
 import {
-  faBolt, faBoxesStacked, faBullhorn, faCartShopping, faChartLine, faComments, faCreditCard, faFileLines, faFileSignature, faGaugeHigh, faGear, faInbox, faShapes, faShieldHalved, faStore, faTableCellsLarge,
+  faBolt, faBoxesStacked, faBullhorn, faCartShopping, faChartLine, faComments, faCreditCard, faFileLines, faFileSignature, faGaugeHigh, faGear, faShapes, faShieldHalved, faStore, faTableCellsLarge,
 } from "@fortawesome/free-solid-svg-icons";
 
 // The navigation, as data. The sidebar lists the sections; a section with more than one page shows them as a
@@ -62,11 +62,6 @@ export const navSections = [
       page(faTableCellsLarge, "Categories", [
         view("Categories", "/admin/categories", "plans.view"),
         view("Readiness", "/admin/readiness", "plans.view"),
-      ]),
-      page(faInbox, "Requests", [
-        view("Type requests", "/admin/type-requests", "producttypes.view", "type requests from sellers"),
-        view("Needs a type", "/admin/needs-type", "producttypes.view", "live items with no product type"),
-        view("New values", "/admin/open-values", "values.view"),
       ]),
     ],
   },

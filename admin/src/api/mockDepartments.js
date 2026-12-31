@@ -1,4 +1,4 @@
-// Demo data for the Departments and Type requests pages (migration 0118 / 0091).
+// Demo data for the Departments page (migration 0118).
 const wait = () => new Promise((r) => setTimeout(r, 0));
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -7,16 +7,10 @@ const seedDepartments = () => [
   { id: "furniture", name: "Furniture", sort: 2, active: true, types: 4, items: 17 },
   { id: "fragrance", name: "Fragrance", sort: 3, active: false, types: 1, items: 0 }
 ];
-const seedRequests = () => [
-  { id: "r1", name: "Smart watch", note: "We sell about 30 models", status: "pending", created_at: "2026-11-10T08:00:00Z", businessId: "s1", businessName: "Mobile Hub", categoryId: "electronics", alsoAskedBy: 2, adminNote: null, resolvedTypeId: null },
-  { id: "r2", name: "Baby cot", note: null, status: "pending", created_at: "2026-11-12T08:00:00Z", businessId: "s2", businessName: "Little Ones", categoryId: "kids", alsoAskedBy: 0, adminNote: null, resolvedTypeId: null }
-];
 let departments = seedDepartments();
-let requests = seedRequests();
-const types = [{ id: "phone", name: "Phone" }, { id: "wearable", name: "Wearable" }, { id: "cot", name: "Cot" }];
 
 /** Test helper: back to the starting demo data. */
-export const resetDepartmentsMock = () => { departments = seedDepartments(); requests = seedRequests(); };
+export const resetDepartmentsMock = () => { departments = seedDepartments(); };
 
 export async function listDepartments() { await wait(); return clone(departments); }
 export async function saveDepartment(id, fields) {
@@ -32,17 +26,4 @@ export async function saveDepartment(id, fields) {
   departments = old ? departments.map((d) => (d.id === key ? next : d)) : [...departments, next];
   departments.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   return key;
-}
-export async function listTypeRequests(status = "pending") {
-  await wait();
-  return clone(requests.filter((r) => status === "all" || r.status === status));
-}
-export async function listRequestTypes() { await wait(); return clone(types); }
-export async function resolveTypeRequest(id, outcome, typeId = null, note = null) {
-  await wait();
-  const r = requests.find((x) => x.id === id);
-  if (!r || r.status !== "pending") throw Object.assign(new Error("not_pending"), { code: "not_pending" });
-  if (outcome === "resolved" && !types.some((t) => t.id === typeId)) throw Object.assign(new Error("invalid_type"), { code: "invalid_type" });
-  if (outcome === "declined" && !String(note ?? "").trim()) throw Object.assign(new Error("note_required"), { code: "note_required" });
-  r.status = outcome; r.resolvedTypeId = typeId; r.adminNote = note;
 }

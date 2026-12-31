@@ -4,7 +4,7 @@ import { SectionCard } from "../parts.jsx";
 import Modal from "../../Modal.jsx";
 import TypePicker from "./TypePicker.jsx";
 import { useProductTypes } from "./useProductTypes.js";
-import { departmentOf, requestType } from "../../AddItem.data.js";
+import { departmentOf } from "../../AddItem.data.js";
 import styles from "../editor.module.css";
 
 // The product type of the item, with a way to change it. An item with no type (an old one, an import) is asked for one: a live item needs a type.
@@ -48,7 +48,7 @@ export default function TypeStep({ form, patch, errors }) {
       {error && <p role="alert">We could not load the list of types.</p>}
 
       <Modal open={picking && next === undefined} onClose={() => { if (next === undefined) close(); }} title={untyped ? "Choose the type" : "Change the type"} labelId="type-picker-title" sheet>
-        <TypePicker autoFocus types={types} departments={departments} categoryId={categoryId} currentId={currentId} onPick={choose} onRequestType={requestType} onOther={() => choose(OTHER)} />
+        <TypePicker autoFocus types={types} departments={departments} categoryId={categoryId} currentId={currentId} onPick={choose} onOther={() => choose(OTHER)} />
       </Modal>
       <Modal
         open={picking && next !== undefined} onClose={close} title="Change the type?" labelId="type-confirm-title"

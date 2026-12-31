@@ -59,7 +59,7 @@ export function changeCost(row) {
 
 export const RADAR_BUCKETS = [
   { id: "expired", label: "Lapsed", hint: "Past grace: hidden from customers" },
-  { id: "grace", label: "In grace", hint: "Ended yesterday: visible for one more day" },
+  { id: "grace", label: "In grace", hint: "Past the paid date, still visible until the grace period ends" },
   { id: "today", label: "Ends today", hint: "Last day of the paid month" },
   { id: "week", label: "Next 7 days", hint: "Reminders are going out" },
   { id: "month", label: "Later", hint: "Further out" },

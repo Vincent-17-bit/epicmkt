@@ -29,7 +29,6 @@ const CategoriesPage = lazy(() => import("./pages/catalogue/CategoriesPage.jsx")
 const AuditPage = lazy(() => import("./pages/AuditPage.jsx"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
 const BusinessDetailPage = lazy(() => import("./pages/business/BusinessDetailPage.jsx"));
-const OpenValuesPage = lazy(() => import("./pages/catalogue/OpenValuesPage.jsx"));   // A18
 const SizeChartsPage = lazy(() => import("./pages/catalogue/SizeChartsPage.jsx"));   // Sizes 1.9
 const ProductTypesPage = lazy(() => import("./pages/catalogue/ProductTypesPage.jsx"));
 const SpecRulesPage = lazy(() => import("./pages/catalogue/SpecRulesPage.jsx"));   // Spec rules 5.11
@@ -37,8 +36,6 @@ const ReadinessPage = lazy(() => import("./pages/catalogue/ReadinessPage.jsx"));
 const RelationsPage = lazy(() => import("./pages/catalogue/RelationsPage.jsx"));   // C26
 const DepartmentsPage = lazy(() => import("./pages/catalogue/DepartmentsPage.jsx"));   // B28
 const OfficialStoresPage = lazy(() => import("./pages/catalogue/OfficialStoresPage.jsx"));   // 0222
-const TypeRequestsPage = lazy(() => import("./pages/catalogue/TypeRequestsPage.jsx"));   // B28
-const NeedsTypePage = lazy(() => import("./pages/catalogue/NeedsTypePage.jsx"));   // 0190
 const DemandPage = lazy(() => import("./pages/catalogue/DemandPage.jsx"));   // C30
 const TrendingPage = lazy(() => import("./pages/catalogue/TrendingPage.jsx"));   // 0146
 
@@ -65,7 +62,6 @@ export default function App() {
           <Route path="expiry-radar" element={<RoleGuard permission="expiry.view"><ExpiryRadarPage /></RoleGuard>} />
           <Route path="plans" element={<RoleGuard permission="plans.view"><PlansPage /></RoleGuard>} />
           <Route path="categories" element={<RoleGuard permission="plans.view"><CategoriesPage /></RoleGuard>} />
-          <Route path="open-values" element={<RoleGuard permission="values.view"><OpenValuesPage /></RoleGuard>} />
           <Route path="size-charts" element={<RoleGuard permission="sizecharts.view"><SizeChartsPage /></RoleGuard>} />
           <Route path="product-types" element={<RoleGuard permission="producttypes.view"><ProductTypesPage /></RoleGuard>} />
           <Route path="spec-rules" element={<RoleGuard permission="specrules.view"><SpecRulesPage /></RoleGuard>} />
@@ -73,8 +69,6 @@ export default function App() {
           <Route path="departments" element={<RoleGuard permission="producttypes.view"><DepartmentsPage /></RoleGuard>} />
           <Route path="official-stores" element={<RoleGuard permission="producttypes.view"><OfficialStoresPage /></RoleGuard>} />
           <Route path="relations" element={<RoleGuard permission="producttypes.view"><RelationsPage /></RoleGuard>} />
-          <Route path="needs-type" element={<RoleGuard permission="producttypes.view"><NeedsTypePage /></RoleGuard>} />
-          <Route path="type-requests" element={<RoleGuard permission="producttypes.view"><TypeRequestsPage /></RoleGuard>} />
           <Route path="demand" element={<RoleGuard permission="plans.view"><DemandPage /></RoleGuard>} />
           <Route path="trending" element={<RoleGuard permission="trending.view"><TrendingPage /></RoleGuard>} />
           <Route path="analytics" element={<RoleGuard permission="analytics.view"><AnalyticsPage /></RoleGuard>} />
