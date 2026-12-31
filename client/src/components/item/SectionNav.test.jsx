@@ -35,7 +35,25 @@ describe("section bar (C10)", () => {
     expect(links).toEqual(["Overview", "From the store", "Details", "Similar products"]);
   });
 
-  it("slides in when scrolling down past the top, and hides at once when scrolling up", async () => {
+  it("on a wide screen stays visible once past the top, even when scrolling up", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    render(<Page />);
+    await flush();
+    const bar = document.querySelector('nav[aria-label="Sections of this item"]');
+    expect(bar).toHaveAttribute("aria-hidden", "true");
+    await scrollTo(900);
+    expect(bar).toHaveAttribute("data-visible");
+    await scrollTo(700);
+    expect(bar).toHaveAttribute("data-visible");
+    await scrollTo(100);
+    expect(bar).toHaveAttribute("aria-hidden", "true");
+    window.matchMedia = original;
+  });
+
+  it("on a narrow screen slides in when scrolling down past the top, and hides at once when scrolling up", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
     render(<Page />);
     await flush();
     const bar = document.querySelector('nav[aria-label="Sections of this item"]');
@@ -46,6 +64,7 @@ describe("section bar (C10)", () => {
     expect(bar).toHaveAttribute("data-visible");
     await scrollTo(700);
     expect(bar).toHaveAttribute("aria-hidden", "true");
+    window.matchMedia = original;
   });
 
   it("a link takes the buyer into that section and marks it current", async () => {

@@ -85,9 +85,18 @@
 /* ---- swatch ---- */
 
 .card[data-kind="swatch"] {
-  flex-direction: row;
-  gap: var(--space-2);
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-2);
+  row-gap: 0;
+  text-align: left;
   padding: 4px var(--space-3);
+}
+
+.card[data-kind="swatch"] .swatch {
+  grid-row: 1 / span 2;
 }
 
 .swatch {
