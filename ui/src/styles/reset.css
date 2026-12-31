@@ -5,6 +5,7 @@
 }
 
 html {
+  font-size: 100%;
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -125,4 +126,10 @@ main[tabindex="-1"]:focus,
 section[tabindex="-1"]:focus {
   outline: none;
   box-shadow: none !important;
+}
+
+@media (min-width: 48rem) {
+  html {
+    font-size: 93.75%;
+  }
 }

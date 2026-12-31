@@ -238,7 +238,7 @@
    step here scales it all. The breakpoints above stay keyed to the browser's own 16px, not to this step. */
 @media (min-width: 110rem) {
   :root {
-    font-size: 112.5%;
+    font-size: 100%;
     --bar-h: 4rem;
     --tap: 2.75rem;
   }
@@ -246,7 +246,7 @@
 
 @media (min-width: 150rem) {
   :root {
-    font-size: 137.5%;
+    font-size: 118.75%;
   }
 }
 
