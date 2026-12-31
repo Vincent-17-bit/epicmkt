@@ -1,6 +1,7 @@
 /* The option groups of an item. Rhythm: 20px between groups, 10px between a group's heading and its choices, 8px between choices. */
 
 .picker {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -100,4 +101,19 @@
 /* The chart link keeps its 44px tap height but sits tight against the heading line. */
 .chartSlot > * {
   margin-block: calc((44px - 1.75rem) / -2);
+}
+
+@container (min-width: 26rem) {
+  .group:not(:has(.rail)) {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 7rem) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--space-3);
+  }
+
+  .group:not(:has(.rail)) > .headLine {
+    display: block;
+    min-height: 0;
+    padding-top: 0.4rem;
+  }
 }

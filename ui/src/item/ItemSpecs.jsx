@@ -54,6 +54,31 @@ function Panel({ id, title, open, onToggle, panelRef, children }) {
   );
 }
 
+const PREVIEW_ROWS = 6;
+
+function SpecRows({ rows, t }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? rows : rows.slice(0, PREVIEW_ROWS);
+  return (
+    <>
+      <dl className={styles.table}>
+        {shown.map((row) => (
+          <div key={row.label} className={styles.row}>
+            <dt className={styles.label}>{row.label}</dt>
+            <dd className={styles.value}>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {rows.length > PREVIEW_ROWS && (
+        <button type="button" className={styles.more} aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? t("item.showLess") : t("item.showAll")}
+          <FontAwesomeIcon icon={faChevronDown} className={`${styles.moreIcon} ${all ? styles.turned : ""}`} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+}
+
 export default function ItemSpecs({ item, category, attributes, onExpand, reveal = 0, t = itemT }) {
   const uid = useId();
   const groups = buildSpecGroups({ item, category, attributes });
@@ -93,16 +118,7 @@ export default function ItemSpecs({ item, category, attributes, onExpand, reveal
       return {
         key,
         title: t(title),
-        body: (
-          <dl className={styles.table}>
-            {group.rows.map((row) => (
-              <div key={row.label} className={styles.row}>
-                <dt className={styles.label}>{row.label}</dt>
-                <dd className={styles.value}>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )
+        body: <SpecRows rows={group.rows} t={t} />
       };
     }),
     item.terms && { key: "terms", title: t("item.terms"), body: <p className={styles.text}>{item.terms}</p> }
