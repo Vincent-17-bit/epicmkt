@@ -19,7 +19,6 @@ import TemplateDetails from "../components/item/TemplateDetails.jsx";
 import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import Pagination from "../components/browse/Pagination.jsx";
 import Delivery, { FulfilmentChips } from "../components/item/Delivery.jsx";
-import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import FlashStrip from "../components/flash/FlashStrip.jsx";
 import QrCode from "../components/info/QrCode.jsx";
 import StoreItemCard from "../components/cards/StoreItemCard.jsx";
@@ -186,7 +185,6 @@ export default function Business() {
       highlights={<FulfilmentChips ctx={{ seller: data, store: true }} />}
       flash={
         <>
-          <SeasonPicks businessId={data.id} wrap={false} />
           <FlashStrip id="business-flash-title" businessId={data.id} businessSlug={data.slug} heat={false} />
         </>
       }

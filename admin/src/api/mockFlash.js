@@ -1,3 +1,5 @@
+import { FLASH_MAX_MS } from "@epicmkt/shared";
+
 const HOUR = 3600000;
 const latency = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
 const at = (offset) => new Date(Date.now() + offset).toISOString();
@@ -36,5 +38,25 @@ export async function endFlashSale({ id, reason }) {
   if (!["live", "scheduled"].includes(row.status)) throw new Error("This flash sale has already ended.");
   if (String(reason ?? "").trim().length < 3) throw new Error("Give a reason.");
   rows = rows.map((r) => (r.id === id ? { ...r, status: r.status === "scheduled" ? "cancelled" : "ended", endedReason: "admin", adminReason: reason.trim() } : r));
+  return { ok: true };
+}
+
+export async function extendFlashSale({ id, endsAt }) {
+  await latency();
+  settle();
+  const row = rows.find((r) => r.id === id);
+  if (!row) throw new Error("This flash sale no longer exists.");
+  if (!["live", "scheduled"].includes(row.status)) throw new Error("This flash sale has already ended.");
+  if (!(Date.parse(endsAt) > Date.parse(row.endsAt))) throw new Error("Pick an end time later than the current one.");
+  if (Date.parse(endsAt) - Date.parse(row.startsAt) > FLASH_MAX_MS) throw new Error("A flash sale can run for 14 days at most, counted from its start.");
+  rows = rows.map((r) => (r.id === id ? { ...r, endsAt } : r));
+  return { ok: true };
+}
+
+export async function deleteFlashSale({ id }) {
+  await latency();
+  settle();
+  if (!rows.some((r) => r.id === id && ["ended", "cancelled"].includes(r.status))) throw new Error("Nothing was deleted. The sale may be running again or already gone.");
+  rows = rows.filter((r) => r.id !== id);
   return { ok: true };
 }

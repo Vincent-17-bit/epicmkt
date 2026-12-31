@@ -20,10 +20,10 @@
 @import "./pages/size-charts.css";
 @import "./pages/spec-rules.css";
 @import "./pages/audit-analytics.css";
+@import "./pages/flash-sales.css";
 @import "./components/theme-toggle.css";
 @import "./components/live-activity.css";
 @import "./components/zoom-settings.css";
-@import "./components/seasons-settings.css";
 @import "./components/currency-chip.css";
 @import "./navigation-and-forms.css";
 @import "./layout-responsive.css";

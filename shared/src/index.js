@@ -101,7 +101,6 @@ export * from "./catalog/browse.js";   // A23
 export * from "./search/index.js";
 export * from "./productInfo/index.js";
 export * from "./images/zoomSettings.js";
-export * from "./catalog/seasons.js";
 export * from "./productType/registry.js";
 export * from "./links/shareLinks.js";
 export * from "./item/worksWith.js";

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { listScales } from "@epicmkt/shared";
 import { api } from "../../api/index.js";
@@ -8,6 +8,7 @@ import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
 import * as M from "../../lib/productTypes.js";
 import { formatDateTime } from "../../lib/time.js";
+import TypeList from "./TypeList.jsx";
 
 const KEY = "admin-product-types";
 const NEW = "__new";
@@ -100,7 +101,7 @@ function Status({ type, isNew }) {
   );
 }
 
-function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, busy, error, onDraft, onPublish, onDiscardDraft }) {
+function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, busy, error, onDirty, onDraft, onPublish, onDiscardDraft }) {
   const uid = useId();
   const [draft, setDraft] = useState(() => M.toDraft(type));
   const [note, setNote] = useState("");
@@ -108,6 +109,13 @@ function Editor({ type, isNew, departments, categories, sizeCharts, canEdit, bus
   const dirty = isNew ? true : M.isDirty(draft, type);
   const publishable = isNew || dirty || Boolean(type?.draft) || M.differsFromLive(draft, type);
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
+
+  // The page asks before another type replaces edits that were not saved.
+  const unsaved = isNew ? Boolean(draft.name.trim() || draft.axes.length) : dirty;
+  useEffect(() => {
+    onDirty(unsaved);
+    return () => onDirty(false);
+  }, [unsaved, onDirty]);
 
   useEffect(() => {
     if (!dirty || isNew) return undefined;
@@ -246,6 +254,10 @@ export default function ProductTypesPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState("");
+  // Phones show the list or the editor, not both.
+  const [editing, setEditing] = useState(false);
+  const unsaved = useRef(false);
+  const onDirty = useMemo(() => (value) => { unsaved.current = value; }, []);
   const data = useQuery({ queryKey: [KEY], queryFn: () => api.listTypeSettings() });
   // A new type saved as a draft only is listed too, so the admin can come back and publish it.
   const pending = (data.data?.newDrafts ?? []).map((d) => ({ id: d.id, name: d.draft.name, unpublished: true, version: null, draft: d.draft, draftUpdatedAt: d.draftUpdatedAt, items: 0, axes: [], categoryIds: [] }));
@@ -285,6 +297,13 @@ export default function ProductTypesPage() {
   const busy = draftSave.isPending ? "draft" : publish.isPending ? "publish" : discard.isPending ? "discard" : null;
   const failed = [draftSave, publish, discard].find((m) => m.isError);
   const reset = () => [draftSave, publish, discard].forEach((m) => m.reset());
+  const open = (id) => {
+    const current = adding ? NEW : type?.id;
+    if (id !== current && unsaved.current && !window.confirm("Leave without saving? Your changes to this type will be lost.")) return;
+    reset();
+    setPicked(id);
+    setEditing(true);
+  };
 
   return (
     <div className="page-shell">
@@ -295,31 +314,31 @@ export default function ProductTypesPage() {
         {data.isPending && <p className="muted">Loading</p>}
         {data.data && (
           <>
-            <div className="sc-row">
-              <label className="field">Product type
-                <select value={adding ? NEW : type?.id ?? ""} onChange={(e) => { reset(); setPicked(e.target.value); }}>
-                  {list.map((t) => <option key={t.id} value={t.id}>{t.name}{t.unpublished ? " (draft, not published)" : ""}{t.active === false ? " (hidden)" : ""}{!t.unpublished && t.draft ? " (draft waiting)" : ""}</option>)}
-                  {canEdit && <option value={NEW}>New type</option>}
-                </select>
-              </label>
-              {type && <p className="muted">{type.items} {type.items === 1 ? "item uses" : "items use"} this type.</p>}
+            <div className={`pt-layout${editing ? " pt-layout--editing" : ""}`}>
+              <TypeList types={list} departments={data.data.departments} pickedId={adding ? NEW : type?.id} onPick={open} onNew={canEdit ? () => open(NEW) : null} />
+              <div className="pt-pane">
+                <Button size="sm" className="pt-back" onClick={() => setEditing(false)}>Back to the list</Button>
+                <h3 className="pt-title">{adding ? "New product type" : type?.name}</h3>
+                {type && <p className="muted">{type.items} {type.items === 1 ? "item uses" : "items use"} this type.</p>}
+                {(adding || type) && (
+                  <Editor
+                    key={adding ? NEW : `${type.id}:${JSON.stringify(type)}`}
+                    type={adding ? null : type}
+                    isNew={adding}
+                    departments={data.data.departments}
+                    categories={data.data.categories}
+                    sizeCharts={data.data.sizeCharts ?? []}
+                    canEdit={canEdit}
+                    busy={busy}
+                    error={failed ? M.saveError(failed.error) : null}
+                    onDirty={onDirty}
+                    onDraft={(id, input) => draftSave.mutate({ id, input })}
+                    onPublish={(id, input, note) => publish.mutate({ id, input, note })}
+                    onDiscardDraft={(id) => discard.mutate(id)}
+                  />
+                )}
+              </div>
             </div>
-            {(adding || type) && (
-              <Editor
-                key={adding ? NEW : `${type.id}:${JSON.stringify(type)}`}
-                type={adding ? null : type}
-                isNew={adding}
-                departments={data.data.departments}
-                categories={data.data.categories}
-                sizeCharts={data.data.sizeCharts ?? []}
-                canEdit={canEdit}
-                busy={busy}
-                error={failed ? M.saveError(failed.error) : null}
-                onDraft={(id, input) => draftSave.mutate({ id, input })}
-                onPublish={(id, input, note) => publish.mutate({ id, input, note })}
-                onDiscardDraft={(id) => discard.mutate(id)}
-              />
-            )}
           </>
         )}
       </section>

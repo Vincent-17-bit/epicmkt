@@ -18,7 +18,6 @@ import Recommend, { RecommendSection } from "./Recommend.jsx";
 import RecentlyViewed from "../home/RecentlyViewed.jsx";
 import AlsoViewed from "./AlsoViewed.jsx";
 import SoldFrom from "./SoldFrom.jsx";
-import SeasonDeal from "../season/SeasonDeal.jsx";
 import styles from "./ItemDetail.module.css";
 
 // Where each slot goes. ItemView (from @epicmkt/ui) owns the page frame and hands each part its props: the gallery, header, options,
@@ -53,7 +52,6 @@ export default function ItemLayout({ ctx }) {
         offers={
           <>
             <Offers key={item.id} ctx={ctx} />
-            <SeasonDeal itemId={item.id} />
             <Quantity ctx={ctx} slot={{ item }} />
             <OrderNow ctx={ctx} />
           </>

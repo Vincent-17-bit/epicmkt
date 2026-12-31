@@ -1,5 +1,4 @@
 import { SHIPPING_EMPTY } from "./ItemShipping.jsx";
-import { SEASON_EMPTY } from "./ItemSeason.jsx";
 import { usePlanFeatures } from "../../../../lib/usePlanFeatures.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -230,13 +229,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const shipBase = { ...SHIPPING_EMPTY, ...(shipSaved.data ?? {}) };
   const shipValue = shipDraft ?? shipBase;
   const shipChanged = shipDraft !== null && JSON.stringify(shipDraft) !== JSON.stringify(shipBase);
-  const seasonLive = useQuery({ queryKey: ["season-live"], queryFn: api.getLiveSeason, staleTime: 30000, refetchInterval: 60000, refetchOnWindowFocus: "always" });
-  const seasonSaved = useQuery({ queryKey: ["item-season", item?.id ?? null], queryFn: () => api.getItemSeason(item.id), enabled: Boolean(item?.id && seasonLive.data), staleTime: 30000 });
-  const [seasonDraft, setSeasonDraft] = useState(null);
-  const seasonBase = { ...SEASON_EMPTY, ...(seasonSaved.data ? { tagged: Boolean(seasonSaved.data.tagged), giftTitle: seasonSaved.data.giftTitle ?? "", giftNote: seasonSaved.data.giftNote ?? "", from: seasonSaved.data.from ?? "", until: seasonSaved.data.until ?? "" } : {}) };
-  const seasonValue = seasonDraft ?? seasonBase;
-  const seasonChanged = seasonDraft !== null && JSON.stringify(seasonDraft) !== JSON.stringify(seasonBase);
-  const formDirty = JSON.stringify(form) !== baseRef.current || shipChanged || seasonChanged;
+  const formDirty = JSON.stringify(form) !== baseRef.current || shipChanged;
   const dirty = formDirty || media.hasQueued;
   const { blocker, allow } = useUnsavedGuard(dirty);
 
@@ -429,15 +422,6 @@ function EditorForm({ item, sections, category, business, shop = null }) {
           problems.push(`Where this item may be shipped was not saved: ${errorText(err)}`);
         }
       }
-      if (seasonChanged) {
-        try {
-          await api.setItemSeason(id, seasonDraft);
-          await qc.invalidateQueries({ queryKey: ["item-season"] });
-          setSeasonDraft(null);
-        } catch (err) {
-          problems.push(`The season tick was not saved: ${errorText(err)}`);
-        }
-      }
       if (customProblem) problems.push(customProblem);
       // Photos chosen for a size or type before the item existed (or while still uploading) have their ids only now: link them.
       // The re-read of the options further down then shows what was really stored.
@@ -529,7 +513,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [form, type, live, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults, shipChanged, shipDraft, seasonChanged, seasonDraft]);
+  }, [form, type, live, item, media, extras, draftId, qc, isNew, allow, navigate, backTo, location.state, step, goTo, catalogDefaults, shipChanged, shipDraft]);
 
   // A save from the new-item route lands on the edit route; show what happened there.
   useEffect(() => {
@@ -591,8 +575,7 @@ function EditorForm({ item, sections, category, business, shop = null }) {
   const colourPhotos = colourPhotoStatus(form.options, media.tiles.filter((t) => t.kind === "image" && t.status === "saved" && t.id).map((t) => t.id));
   const askGuide = () => { setGuideAsked(true); setTimeout(() => goTo("sizeguide"), 0); };
   const shipping = { value: shipValue, onChange: setShipDraft, shop: shipShop.data };
-  const season = { live: seasonLive.data ?? null, state: seasonLive.isPending ? "loading" : seasonLive.isError ? "failed" : "ready", retry: seasonLive.refetch, value: seasonValue, onChange: setSeasonDraft };
-  const stepProps = { shipping, season, type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
+  const stepProps = { shipping, type, itemId: item?.id ?? null, askGuide, guideShown: steps.some((x) => x.id === "sizeguide"), form, patch, errors, category, sections, focusOn, media, extras, busy, checks, isNew, goTo, grandfathered, onPublish, sizeChart, colourPhotos, mediaIssues };
   const renderSection = (st) => <st.component key={st.id} {...stepProps} />;
 
   const stepButtons = (variant) => (

@@ -44,6 +44,9 @@ export const ACTIONS = {
   "analytics.view": { label: "see analytics", roles: ANY },
   "flash.view": { label: "see flash sales", roles: ["reviewer", "support"] },
   "flash.end": { label: "end a flash sale", roles: ["reviewer", "support"] },
+  // extend_flash_sale() takes the same roles. Deleting removes the record itself, so it is kept to the owner.
+  "flash.extend": { label: "extend a flash sale", roles: ["reviewer", "support"] },
+  "flash.delete": { label: "delete a finished flash sale", roles: [] },
   // Trending (migration 0146). Mirrors has_role(array['reviewer', 'support']) in admin_trending_overview(), admin_trending_hide/unhide() and
   // admin_synonym_set/remove(); the owner is implied. (Pinning was removed in 0153: the ranking is the system's alone.)
   "trending.view": { label: "see what is trending", roles: ["reviewer", "support"] },

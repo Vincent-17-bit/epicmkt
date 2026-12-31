@@ -10,6 +10,7 @@ export default function ConfirmDialog({
   summary,
   confirmLabel = "Confirm",
   danger = false,
+  askReason = true,
   confirmWord,
   valid = true,
   busy = false,
@@ -20,7 +21,7 @@ export default function ConfirmDialog({
 }) {
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
-  const ready = valid && !busy && reason.trim().length >= MIN_REASON && (!confirmWord || typed.trim().toUpperCase() === confirmWord);
+  const ready = valid && !busy && (!askReason || reason.trim().length >= MIN_REASON) && (!confirmWord || typed.trim().toUpperCase() === confirmWord);
 
   const submit = (event) => {
     event.preventDefault();
@@ -32,10 +33,12 @@ export default function ConfirmDialog({
       <form className="modal__form" onSubmit={submit}>
         {summary ? <p className="modal__summary">{summary}</p> : null}
         {children}
-        <label className="field">
-          Reason (required)
-          <textarea value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} />
-        </label>
+        {askReason ? (
+          <label className="field">
+            Reason (required)
+            <textarea value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} />
+          </label>
+        ) : null}
         {confirmWord ? (
           <label className="field">
             Type {confirmWord} to confirm

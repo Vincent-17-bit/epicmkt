@@ -1,4 +1,3 @@
-import SeasonPicks from "../components/season/SeasonPicks.jsx";
 import MoneyBox from "../components/flash/MoneyBox.jsx";
 import { useShownCurrency } from "../lib/priceUnits.js";
 import { useMemo } from "react";
@@ -77,7 +76,6 @@ export default function FlashSales() {
 
   return (
     <>
-    <SeasonPicks />
     <ListingPage
       tone="flash"
       icon={faBolt}

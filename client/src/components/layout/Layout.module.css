@@ -44,5 +44,3 @@
   transform: translateY(0);
 }
 
-.neonHold { height: 3.4rem; }
-@media (max-width: 47.99rem) { .neonHold { height: 2.9rem; } }

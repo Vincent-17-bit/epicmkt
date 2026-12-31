@@ -85,7 +85,7 @@ describe("ProductTypesPage", () => {
   it("creates a new type with an id made from its name", async () => {
     renderPage();
     await screen.findByRole("group", { name: /Option 1/ });
-    fireEvent.change(screen.getByLabelText("Product type"), { target: { value: "__new" } });
+    fireEvent.click(screen.getByRole("button", { name: "New type" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Hard drives" } });
     fireEvent.click(screen.getByRole("button", { name: "Add option" }));
     fireEvent.change(screen.getByLabelText("Name", { selector: "fieldset input" }), { target: { value: "Capacity" } });
@@ -111,7 +111,23 @@ describe("ProductTypesPage", () => {
     expect(screen.getByRole("button", { name: "Save draft" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Publish version 3" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Add option" })).toBeDisabled();
-    expect(screen.queryByRole("option", { name: "New type" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New type" })).toBeNull();
+  });
+
+  it("finds a type by name and asks before dropping unsaved changes", async () => {
+    renderPage();
+    await screen.findByRole("group", { name: /Option 1/ });
+    const list = screen.getByRole("list", { name: "Product types" });
+    fireEvent.change(screen.getByLabelText("Find a product type"), { target: { value: "sho" } });
+    expect(within(list).queryByRole("button", { name: /Phone/ })).toBeNull();
+    fireEvent.change(screen.getAllByLabelText("Name")[0], { target: { value: "Phones" } });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+    fireEvent.click(within(list).getByRole("button", { name: /Shoes/ }));
+    expect(screen.getAllByLabelText("Name")[0]).toHaveValue("Phones");
+    fireEvent.click(within(list).getByRole("button", { name: /Shoes/ }));
+    expect(screen.getAllByLabelText("Name")[0]).toHaveValue("Shoes");
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
   });
 
   it("has no serious accessibility problems", async () => {

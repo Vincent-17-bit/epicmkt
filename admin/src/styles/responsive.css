@@ -148,8 +148,11 @@
     clip: rect(0, 0, 0, 0);
   }
 
+  /* Each row is a compact card: the first cell is its title, the rest sit two to a line with a small label above. */
   table[data-cards] tr {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
     margin-top: var(--space-2);
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
@@ -158,32 +161,30 @@
   }
 
   table[data-cards] td {
-    position: relative;
     display: block;
-    padding: var(--space-2) 0 var(--space-2) 38%;
+    min-width: 0;
+    padding: var(--space-1) 0;
     border: 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     overflow-wrap: anywhere;
+  }
+
+  table[data-cards] td:first-child,
+  table[data-cards] td[data-label=""],
+  table[data-cards] td:not([data-label]) {
+    grid-column: 1 / -1;
   }
 
   table[data-cards] td::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    top: 0.55rem;
-    width: 34%;
+    display: block;
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
     line-height: var(--lh-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--text-muted);
   }
 
-  table[data-cards] td[data-label=""],
-  table[data-cards] td:not([data-label]) {
-    padding-left: 0;
-  }
-
+  table[data-cards] td:first-child::before,
   table[data-cards] td[data-label=""]::before,
   table[data-cards] td:not([data-label])::before {
     content: none;
@@ -365,10 +366,6 @@
   .admin-content {
     padding: var(--space-2);
   }
-
-  table[data-cards] td {
-    padding-left: 40%;
-  }
 }
 
 @media (max-width: 17rem) {
@@ -452,15 +449,8 @@
     display: none;
   }
 
-  table[data-cards] td {
-    padding-left: 0;
-  }
-
-  table[data-cards] td::before {
-    position: static;
-    display: block;
-    width: auto;
-    margin-bottom: var(--space-1);
+  table[data-cards] tr {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .modal-backdrop {

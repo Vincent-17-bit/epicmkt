@@ -608,6 +608,33 @@ export async function endFlashSale({ id, reason }) {
   return { ok: true };
 }
 
+const FLASH_EXTEND_TEXT = {
+  not_found: "This flash sale no longer exists.",
+  flash_closed: "This flash sale has already ended.",
+  invalid_window: "Pick an end time later than the current one.",
+  duration_too_long: "A flash sale can run for 14 days at most, counted from its start.",
+  forbidden: "Your role is not allowed to extend flash sales.",
+};
+
+// extend_flash_sale (migration 0154) moves the end later, up to 14 days from the start, and writes the audit entry.
+export async function extendFlashSale({ id, endsAt }) {
+  const { error } = await client().rpc("extend_flash_sale", { p_id: id, p_ends_at: endsAt });
+  if (error) {
+    const known = FLASH_EXTEND_TEXT[String(error.message ?? "").trim()] ?? (error.code === "42501" ? FLASH_EXTEND_TEXT.forbidden : null);
+    if (known) throw new ApiError("flash_extend_failed", known);
+    throw toApiError(error);
+  }
+  return { ok: true };
+}
+
+// Removes a finished sale's record (policy "admin all flash_sales"). A running sale is never deleted: it is ended
+// first, so customers get the normal price back and the seller is told.
+export async function deleteFlashSale({ id }) {
+  const { data } = check(await client().from("flash_sales").delete().eq("id", id).in("status", ["ended", "cancelled"]).select("id"));
+  if (!data?.length) throw new ApiError("flash_delete_failed", "Nothing was deleted. The sale may be running again or already gone.");
+  return { ok: true };
+}
+
 // ---- Header search (admin_search, migration 0008_admin.sql) ------------------------------------------------------
 
 // Searches businesses, items, applications, payments and FAQs in one call. Under 2 characters returns nothing.
@@ -877,8 +904,3 @@ export const deleteSiteFaq = ({ id, reason }) => detailRpc("admin_faq_delete", {
 export const getSupportConfig = () => detailRpc("admin_support_get", {});
 export const saveSupportConfig = ({ value, reason }) => detailRpc("admin_support_save", { p_value: value, p_reason: reason });
 
-// Seasons (Christmas, Black Friday, Easter, Ramadhan): migration 0182_seasons.sql. Owner only.
-export const getSeasons = async () => check(await client().rpc("admin_seasons")).data;
-export const saveSeason = async (s, reason) =>
-  check(await client().rpc("admin_season_save", { p_id: s.id, p_name: s.name, p_headline: s.headline, p_subline: s.subline, p_starts_on: s.startsOn, p_ends_on: s.endsOn, p_enabled: s.enabled, p_reason: reason })).data;
-export const seasonsDefault = async (reason) => check(await client().rpc("admin_season_default", { p_reason: reason })).data;

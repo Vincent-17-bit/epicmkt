@@ -21,8 +21,8 @@ test("an unknown error keeps a short readable detail and drops bare codes", () =
 });
 
 test("a function missing from the database says which migration to run", () => {
-  const out = describeLoadError({ code: "server_error", cause: { code: "PGRST202", message: "Could not find the function public.admin_seasons without parameters in the schema cache" } });
+  const out = describeLoadError({ code: "server_error", cause: { code: "PGRST202", message: "Could not find the function public.admin_settings_get without parameters in the schema cache" } });
   assert.match(out.problem, /not set up yet/);
-  assert.match(out.fix, /0182_seasons\.sql/);
+  assert.match(out.fix, /newest migration/);
   assert.equal(out.detail, "");
 });

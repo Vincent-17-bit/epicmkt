@@ -12,10 +12,6 @@ import { useOpenSearch } from "../hooks/useOpenSearch.js";
 import { Container, Button, Skeleton, StateCard } from "@epicmkt/ui";
 import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import FlashStrip from "../components/flash/FlashStrip.jsx";
-import SeasonBand from "../components/season/SeasonBand.jsx";
-import SeasonPicks from "../components/season/SeasonPicks.jsx";
-import { useSeason } from "../api/seasons.js";
-import SeasonHeroArt from "../components/season/Art.jsx";
 import PageBanner from "../components/layout/PageBanner.jsx";
 import BrowseResults from "../components/browse/BrowseResults.jsx";
 import Deferred from "../components/layout/Deferred.jsx";
@@ -48,7 +44,6 @@ export default function Home() {
   const location = useLocation();
   // The search bar opens search on its own: never the menu behind it.
   const openSearch = useOpenSearch();
-  const season = useSeason();
   const query = (params.get("q") ?? "").trim();
   const isSearch = location.pathname === "/search";
   const isNewest = isSearch && !query && params.get("sort") === "newest";
@@ -129,8 +124,7 @@ export default function Home() {
 
   return (
     <>
-      <section className={styles.hero} data-season={season?.theme}>
-        {season ? <SeasonHeroArt theme={season.theme} /> : null}
+      <section className={styles.hero}>
         <Container className={styles.heroInner}>
           <h1 className={styles.title}>Find trusted local businesses near you</h1>
           <p className={styles.lead}>
@@ -147,8 +141,6 @@ export default function Home() {
         </Container>
       </section>
 
-      <SeasonBand />
-      <SeasonPicks />
 
       <Container>
         <FlashStrip id="home-flash-title" />

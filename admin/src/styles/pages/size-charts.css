@@ -83,3 +83,25 @@
 .pt-check input[type="checkbox"] { inline-size: 1.1rem; block-size: 1.1rem; margin: 0; flex: none; }
 /* On a phone the actions sit at the end of the form instead of covering a third of the screen. */
 @media (max-width: 40rem) { .pt-footer { position: static; } }
+
+/* Product types: a searchable list beside the editor; phones show one at a time. */
+.pt-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pt-list, .pt-pane { display: grid; gap: var(--space-2); min-width: 0; align-content: start; }
+.pt-list__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.pt-list__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.pt-list__items { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pt-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-2); width: 100%; min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pt-item:hover { border-color: var(--primary); }
+.pt-item[aria-current="true"] { border-color: var(--primary); background: var(--primary-tint); }
+.pt-item__name { font-size: var(--fs-sm); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.pt-item__meta { grid-column: 1; color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.pt-item__flags { grid-column: 2; grid-row: 1 / 3; display: flex; gap: var(--space-1); }
+.pt-title { margin: 0; font-size: var(--fs-md); line-height: var(--lh-md); }
+@media (max-width: 63.99rem) { .pt-layout:not(.pt-layout--editing) .pt-pane, .pt-layout--editing .pt-list { display: none; } }
+.pt-back { justify-self: start; }
+@media (min-width: 64rem) {
+  .pt-layout { grid-template-columns: 17rem minmax(0, 1fr); }
+  .pt-list { position: sticky; top: var(--space-4); max-height: calc(100dvh - 8rem); grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .pt-list__items { overflow-y: auto; align-content: start; }
+  .pt-back { display: none; }
+}

@@ -4,7 +4,6 @@ import { join } from "node:path";
 
 const dirs = ["src", "../ui/src"];
 const COMPOSITED = new Set(["transform", "opacity", "translate", "scale", "rotate"]);
-const SVG_ONLY = new Set(["shimmer"]);
 
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".css") ? [join(dir, e.name)] : []));
@@ -22,12 +21,11 @@ const keyframes = (css) => {
 };
 
 describe("animations run on the compositor", () => {
-  it("only move transform and opacity, apart from the SVG stroke shimmer", () => {
+  it("only move transform and opacity", () => {
     const bad = [];
     for (const dir of dirs) {
       for (const file of walk(dir)) {
         for (const [name, body] of keyframes(readFileSync(file, "utf8"))) {
-          if (SVG_ONLY.has(name)) continue;
           const props = [...body.matchAll(/([\w-]+)\s*:/g)].map((m) => m[1]).filter((p) => !COMPOSITED.has(p) && p !== "animation-timing-function");
           if (props.length) bad.push(`${file}:${name}:${[...new Set(props)].join(",")}`);
         }

@@ -20,7 +20,8 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 15_000,
       refetchOnWindowFocus: true,
-      retry: 1,
+      // A dropped or slow mobile connection gets two more tries before a page says it could not load. Refusals are final.
+      retry: (failures, error) => failures < 3 && !["unauthorized", "forbidden"].includes(error?.code),
     },
   },
 });

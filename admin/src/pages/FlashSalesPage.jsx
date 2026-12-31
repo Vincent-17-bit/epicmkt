@@ -7,17 +7,19 @@ import { useToast } from "../components/Toast.jsx";
 import { usePermissions } from "../hooks/usePermissions.js";
 import { describeError } from "../lib/systemStatus.js";
 import { stamp } from "../lib/time.js";
+import ExtendSaleDialog from "./ExtendSaleDialog.jsx";
 
 const STATUSES = [["", "All"], ["live", "Live"], ["scheduled", "Scheduled"], ["ended", "Ended"]];
 const REASONS = { time: "Ended on time", seller: "Ended by seller", admin: "Stopped by admin", item_removed: "Item removed", subscription: "Listing not active" };
-
+const RUNNING = ["live", "scheduled"];
 
 export default function FlashSalesPage() {
   const { can, why } = usePermissions();
   const queryClient = useQueryClient();
   const toast = useToast();
   const [status, setStatus] = useState("");
-  const [target, setTarget] = useState(null);
+  // { kind: "end" | "extend" | "delete", sale }
+  const [open, setOpen] = useState(null);
   const [error, setError] = useState("");
 
   const { data = [], isLoading, isError, error: loadError, refetch } = useQuery({
@@ -26,23 +28,29 @@ export default function FlashSalesPage() {
     refetchInterval: 30_000,
   });
 
-  const end = useMutation({
-    mutationFn: ({ id, reason }) => api.endFlashSale({ id, reason }),
+  const act = (kind, sale) => { setError(""); setOpen({ kind, sale }); };
+  const close = () => setOpen(null);
+  const handlers = (message) => ({
     onSuccess: () => {
-      setTarget(null);
-      setError("");
-      toast.push({ message: "Flash sale ended. The seller has been notified." });
+      close();
+      toast.push({ message });
       queryClient.invalidateQueries({ queryKey: ["admin-flash-sales"] });
     },
     onError: (failure) => setError(failure.message),
   });
+
+  const end = useMutation({ mutationFn: api.endFlashSale, ...handlers("Flash sale ended. The seller has been notified.") });
+  const extend = useMutation({ mutationFn: api.extendFlashSale, ...handlers("Flash sale extended.") });
+  const remove = useMutation({ mutationFn: api.deleteFlashSale, ...handlers("Flash sale deleted.") });
+
+  const sale = open?.sale;
 
   return (
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header">
           <h2 className="heading-sm sr-only">Flash sales</h2>
-          <label className="field">
+          <label className="field flash-filter">
             Status
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
               {STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -55,61 +63,65 @@ export default function FlashSalesPage() {
             <p>We could not load flash sales. <Button onClick={() => refetch()}>Try again</Button></p>
             <p><strong>{describeError(loadError).title}.</strong> {describeError(loadError).cause}</p>
           </div>
+        ) : isLoading ? (
+          <ul className="flash-grid" aria-busy="true">
+            {Array.from({ length: 4 }).map((_, index) => <li key={index} className="flash-card"><span className="skeleton" /><span className="skeleton" /></li>)}
+          </ul>
+        ) : data.length === 0 ? (
+          <p>No flash sales.</p>
         ) : (
-          <div className="table-shell">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Business</th>
-                  <th scope="col">Item</th>
-                  <th scope="col">Discount</th>
-                  <th scope="col">Ends</th>
-                  <th scope="col">Status</th>
-                  <th scope="col"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading ? (
-                  Array.from({ length: 4 }).map((_, index) => (
-                    <tr key={index}>{Array.from({ length: 6 }).map((__, cell) => <td key={cell}><span className="skeleton" /></td>)}</tr>
-                  ))
-                ) : data.length === 0 ? (
-                  <tr><td colSpan={6}>No flash sales.</td></tr>
-                ) : (
-                  data.map((row) => (
-                    <tr key={row.id}>
-                      <td>{row.businessName}</td>
-                      <td>{row.itemName}</td>
-                      <td>{row.discount}</td>
-                      <td>{stamp(row.endsAt)}</td>
-                      <td>
-                        <span className={`status-pill ${row.status === "live" ? "status-pill--live" : "status-pill--neutral"}`}>{row.status}</span>
-                        {row.endedReason ? ` ${REASONS[row.endedReason] ?? ""}` : ""}
-                      </td>
-                      <td>
-                        {["live", "scheduled"].includes(row.status) && (
-                          <Button size="sm" disabled={!can("flash.end")} title={why("flash.end")} onClick={() => { setError(""); setTarget(row); }} aria-label={`End sale: ${row.itemName}`}>End sale</Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <ul className="flash-grid">
+            {data.map((row) => (
+              <li key={row.id} className="flash-card">
+                <div className="flash-card__head">
+                  <h3 className="flash-card__item">{row.itemName}</h3>
+                  <span className={`status-pill ${row.status === "live" ? "status-pill--live" : "status-pill--neutral"}`}>{row.status}</span>
+                </div>
+                <p className="flash-card__meta">{row.businessName}</p>
+                <p className="flash-card__meta"><strong>{row.discount}</strong> · {RUNNING.includes(row.status) ? "Ends" : "Ended"} {stamp(row.endsAt)}</p>
+                {row.endedReason && REASONS[row.endedReason] ? <p className="flash-card__meta">{REASONS[row.endedReason]}</p> : null}
+                <div className="flash-card__actions">
+                  {RUNNING.includes(row.status) ? (
+                    <>
+                      <Button size="sm" disabled={!can("flash.extend")} title={why("flash.extend")} onClick={() => act("extend", row)} aria-label={`Extend sale: ${row.itemName}`}>Extend</Button>
+                      <Button size="sm" disabled={!can("flash.end")} title={why("flash.end")} onClick={() => act("end", row)} aria-label={`End sale: ${row.itemName}`}>End sale</Button>
+                    </>
+                  ) : (
+                    <Button size="sm" className="admin-button--danger" disabled={!can("flash.delete")} title={why("flash.delete")} onClick={() => act("delete", row)} aria-label={`Delete sale: ${row.itemName}`}>Delete</Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
-      {target && (
+      {open?.kind === "end" && (
         <ConfirmDialog
           title="End flash sale"
-          summary={`${target.itemName} at ${target.businessName}. Customers see the normal price straight away and the seller is notified.`}
+          summary={`${sale.itemName} at ${sale.businessName}. Customers see the normal price straight away and the seller is notified.`}
           confirmLabel="End sale"
           danger
           busy={end.isPending}
           error={error}
-          onConfirm={(reason) => end.mutate({ id: target.id, reason })}
-          onCancel={() => setTarget(null)}
+          onConfirm={(reason) => end.mutate({ id: sale.id, reason })}
+          onCancel={close}
+        />
+      )}
+      {open?.kind === "extend" && (
+        <ExtendSaleDialog sale={sale} busy={extend.isPending} error={error} onExtend={(endsAt) => extend.mutate({ id: sale.id, endsAt })} onCancel={close} />
+      )}
+      {open?.kind === "delete" && (
+        <ConfirmDialog
+          title="Delete flash sale"
+          summary={`${sale.itemName} at ${sale.businessName}. The record is removed for you and the seller. This cannot be undone.`}
+          confirmLabel="Delete"
+          danger
+          askReason={false}
+          busy={remove.isPending}
+          error={error}
+          onConfirm={() => remove.mutate({ id: sale.id })}
+          onCancel={close}
         />
       )}
     </div>

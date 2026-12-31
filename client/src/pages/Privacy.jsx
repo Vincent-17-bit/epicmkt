@@ -19,12 +19,12 @@ const sections = [
       <>
         <p>
           This Privacy Policy explains how EpicMKT (&ldquo;EpicMKT&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares and protects
-          personal data when you use our website and application (the &ldquo;Service&rdquo;).
+          personal data when you use our website and application (the &ldquo;Service&rdquo;). EpicMKT serves people worldwide and is based in Kenya.
         </p>
         <p>
           EpicMKT is the <strong>data controller</strong> for the personal data described here under the data-protection laws that apply to it, which may include
           the Kenya Data Protection Act, 2019, the EU and UK General Data Protection Regulation (&ldquo;GDPR&rdquo;), and US state privacy laws such as
-          the California Consumer Privacy Act (together, &ldquo;Data Protection Law&rdquo;). EpicMKT is based in Kenya. You can reach us at any time
+          the California Consumer Privacy Act (together, &ldquo;Data Protection Law&rdquo;). You can reach us at any time
           through the{" "}<Link to="/contact">contact page</Link>.
         </p>
         <p>
@@ -42,7 +42,7 @@ const sections = [
         <ul>
           <li>
             <strong>Search and usage data.</strong> The terms you search for, filters you apply, pages and listings you view, and basic technical
-            information your browser sends automatically, such as browser and device type.
+            information your browser sends automatically, such as browser and device type and IP address.
           </li>
           <li>
             <strong>Location.</strong> Your approximate or precise location, only where you give permission in your browser, or the place you
@@ -79,6 +79,7 @@ const sections = [
           <li>to maintain, secure and improve the Service; and</li>
           <li>to comply with our legal obligations.</li>
         </ul>
+        <p>We do not make decisions about you that have legal or similarly significant effects by purely automated means.</p>
       </>
     )
   },
@@ -94,8 +95,8 @@ const sections = [
             the lawfulness of processing before withdrawal.
           </li>
           <li>
-            <strong>Legitimate interests</strong>, in running, securing and improving the Service, where these are not overridden by your rights
-            and freedoms.
+            <strong>Legitimate interests</strong>, in running, securing and improving the Service and preventing abuse, where these are not overridden
+            by your rights and freedoms.
           </li>
           <li>
             <strong>Legal obligation</strong>, where we must retain or disclose data to comply with the law.
@@ -193,7 +194,7 @@ const sections = [
           <li>request that we restrict how we use your data;</li>
           <li>receive your data in a portable format (data portability);</li>
           <li>withdraw your consent at any time where we rely on it, without affecting earlier processing; and</li>
-          <li>opt out of the sale or sharing of your personal data. We do not sell it, and we do not use it for automated decisions that have legal effects on you.</li>
+          <li>opt out of the sale or sharing of your personal data. We do not sell it or share it for advertising.</li>
         </ul>
         <p>We will not treat you differently for exercising these rights.</p>
         <p>

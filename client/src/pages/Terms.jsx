@@ -243,8 +243,8 @@ const sections = [
     title: "Personal data",
     body: (
       <p>
-        We process personal data in accordance with the data-protection laws that apply to it, and our <Link to="/privacy">Privacy Policy</Link>, which forms part
-        of these Terms.
+        We process personal data in accordance with the data-protection laws that apply to it, including, where they apply, the Kenya Data
+        Protection Act, 2019 and the EU and UK GDPR, and in line with our <Link to="/privacy">Privacy Policy</Link>, which forms part of these Terms.
       </p>
     )
   },
