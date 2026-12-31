@@ -53,6 +53,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
         {t("flash.offline")}
       </p>
     )}
+    <div className={styles.deals}>
     <HScroller leftLabel={t("flash.scrollLeft")} rightLabel={t("flash.scrollRight")} busy={isPending}>
       {isPending
         ? Array.from({ length: 4 }, (_, index) => <FlashSkeleton key={index} />)
@@ -63,6 +64,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
             ...(businessId ? [] : [<SeeAllTile key="all" to={seeAll} />])
           ]}
     </HScroller>
+    </div>
     </>
   );
 
