@@ -252,3 +252,10 @@
     transition: none;
   }
 }
+
+/* The narrowest phones: the heading keeps a full line and the "See more" button moves under it. */
+@media (max-width: 19.5rem) {
+  .head {
+    flex-wrap: wrap;
+  }
+}

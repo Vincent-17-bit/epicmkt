@@ -211,6 +211,16 @@
   line-height: 1.25;
 }
 
+/* The narrowest phones: a price is never cut to "KES 14,…". It is a little smaller and may take a second line. */
+@media (max-width: 19.5rem) {
+  .price {
+    overflow: visible;
+    font-size: 0.6875rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* "Visit store" cells: the store's own picture, with the call to action underneath, or over it when it is the hero. */
 .storeLabel {
   display: grid;
