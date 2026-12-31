@@ -81,6 +81,13 @@ export default function SectionNav({ scrollRef = null, itemId }) {
         const y = yOf();
         const delta = y - last.current;
         if (y < 320) setVisible(false);
+        else if (window.matchMedia?.(NARROW).matches === false) {
+          setVisible(true);
+          setPresent((was) => {
+            const now = onPage();
+            return now.length === was.length && now.every((s, i) => s.id === was[i].id) ? was : now;
+          });
+        }
         else if (delta > 4) {
           setVisible(true);
           // Sections that load late (Recommended, Similar items) join the bar once they are on the page.

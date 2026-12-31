@@ -270,14 +270,14 @@
   .layout[data-variant="page"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-rows: repeat(3, auto);
     align-items: start;
     gap: var(--space-3);
   }
 
   .layout[data-variant="page"] .media {
     grid-column: 1;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 3;
     position: sticky;
     top: calc(var(--header-h, 4rem) + var(--space-3));
     max-width: none;
@@ -294,9 +294,19 @@
 
   .layout[data-variant="page"] .main,
   .layout[data-variant="page"] .buy,
+  .layout[data-variant="page"] .rest {
+    grid-column: 2;
+  }
+
+  .layout[data-variant="page"] .panels {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .layout[data-variant="page"] .main,
+  .layout[data-variant="page"] .buy,
   .layout[data-variant="page"] .rest,
   .layout[data-variant="page"] .panels {
-    grid-column: 2;
     overflow: hidden;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-card);
