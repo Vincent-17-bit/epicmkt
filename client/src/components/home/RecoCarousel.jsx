@@ -101,7 +101,7 @@ export function RecoCard({ item }) {
   const place = shop.town || shop.county || "";
   return (
     <article className={styles.card}>
-      <ProductTile item={item} tag={item.fromThisShop ? t("reco.fromThisShop") : null} delivery={place ? { kind: "place", text: place } : null} />
+      <ProductTile item={item} delivery={place ? { kind: "place", text: place } : null} />
     </article>
   );
 }

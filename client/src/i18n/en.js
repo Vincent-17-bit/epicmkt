@@ -252,7 +252,6 @@ export default {
   "reco.previous": "Previous page of {what}",
   "reco.next": "Next page of {what}",
   "reco.flash": "Flash sale",
-  "reco.fromThisShop": "From this shop",
   "reco.was": "Was",
   "reco.goesWith": "Goes well with this",
   "reco.nothing": "Nothing goes with this item yet.",

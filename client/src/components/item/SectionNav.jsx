@@ -5,17 +5,17 @@ import styles from "./SectionNav.module.css";
 export const SECTIONS = [
   { id: "item-overview", label: "Overview" },
   { id: "item-delivery", label: "Delivery" },
-  { id: "item-store", label: "From the store", short: "Store" },
-  { id: "item-details", label: "Details", minor: true },
+  { id: "item-store", label: "From the store", short: "Store", minor: true },
+  { id: "item-details", label: "Details" },
   { id: "item-specs", label: "Specifications", short: "Specs" },
   { id: "item-recommend", label: "Goes well with", minor: true },
   { id: "item-similar", label: "Similar products", short: "Similar" },
-  { id: "item-included", label: "What's included", short: "Included" },
+  { id: "item-included", label: "What's included", short: "Included", minor: true },
   { id: "item-images", label: "Images", minor: true },
   { id: "item-videos", label: "Videos", minor: true },
   { id: "item-product-info", label: "Product information", minor: true },
   { id: "item-brand", label: "From the brand", minor: true },
-  { id: "item-compare", label: "Compare" }
+  { id: "item-compare", label: "Compare", minor: true }
 ];
 
 const NARROW = "(max-width: 47.99rem)";
@@ -122,7 +122,7 @@ export default function SectionNav({ scrollRef = null, itemId }) {
     return () => io.disconnect();
   }, [present, scrollRef]);
 
-  const shown = narrow ? present.filter((s) => !s.minor) : present;
+  const shown = present.filter((s) => !s.minor);
   if (shown.length < 2) return null;
 
   const go = (event, id) => {

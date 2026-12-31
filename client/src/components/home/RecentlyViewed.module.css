@@ -1,10 +1,9 @@
-/* Recently viewed stands apart from the other rows: its own tinted panel, so a returning visitor finds it at a glance. */
 .panel.panel {
   margin-block: var(--space-3);
   padding-block: var(--space-4) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--primary-tint);
+  background: transparent;
 }
 .flat.flat > div:first-child { padding-inline: var(--space-4); }
 .flat.flat > div:last-child { padding-inline: var(--space-4); }

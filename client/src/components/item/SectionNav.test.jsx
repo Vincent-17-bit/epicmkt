@@ -32,7 +32,7 @@ describe("section bar (C10)", () => {
     render(<Page />);
     await flush();
     const links = screen.getAllByRole("link", { hidden: true }).map((a) => a.textContent);
-    expect(links).toEqual(["Overview", "From the store", "Details", "Similar products"]);
+    expect(links).toEqual(["Overview", "Details", "Similar products"]);
   });
 
   it("on a wide screen stays visible once past the top, even when scrolling up", async () => {
@@ -67,16 +67,29 @@ describe("section bar (C10)", () => {
     window.matchMedia = original;
   });
 
+  it("offers at most five sections, however many are on the page", async () => {
+    const ids = ["overview", "delivery", "store", "details", "specs", "recommend", "similar", "included", "images", "videos", "product-info", "brand", "compare"];
+    render(
+      <>
+        <SectionNav itemId="x" />
+        {ids.map((id) => <div key={id} id={`item-${id}`}>{id}</div>)}
+      </>
+    );
+    await flush();
+    const links = screen.getAllByRole("link", { hidden: true }).map((a) => a.textContent);
+    expect(links).toEqual(["Overview", "Delivery", "Details", "Specifications", "Similar products"]);
+  });
+
   it("a link takes the buyer into that section and marks it current", async () => {
     render(<Page />);
     await flush();
     await scrollTo(100);
     await scrollTo(900);
-    fireEvent.click(screen.getByRole("link", { name: "From the store" }));
-    const store = document.getElementById("item-store");
+    fireEvent.click(screen.getByRole("link", { name: "Details" }));
+    const store = document.getElementById("item-details");
     expect(store.scrollIntoView).toHaveBeenCalled();
     expect(document.activeElement).toBe(store);
-    expect(screen.getByRole("link", { name: "From the store" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("aria-current", "true");
   });
 
   it("on a narrow screen offers fewer, shorter links", async () => {
@@ -86,6 +99,6 @@ describe("section bar (C10)", () => {
     await flush();
     window.matchMedia = original;
     const links = screen.getAllByRole("link", { hidden: true }).map((a) => a.textContent);
-    expect(links).toEqual(["Overview", "Store", "Similar"]);
+    expect(links).toEqual(["Overview", "Details", "Similar"]);
   });
 });

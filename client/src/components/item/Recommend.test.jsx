@@ -22,11 +22,11 @@ beforeEach(() => {
 });
 
 describe("Goes well with this (C19)", () => {
-  it("lists what goes with this item in one carousel, marks the ones from this shop, with one request per visit", async () => {
+  it("lists what goes with this item in one carousel, with one request per visit", async () => {
     mount(<RecommendSection ctx={ctx} />);
     const section = await screen.findByRole("region", { name: "Goes well with this" });
     await waitFor(() => expect(within(section).getAllByRole("listitem")).toHaveLength(14));
-    expect(within(section).getAllByText("From this shop")).toHaveLength(2);
+    expect(within(section).queryByText("From this shop")).toBeNull();
     expect(mocks.getRelated).toHaveBeenCalledTimes(1);
     expect(mocks.getRelated).toHaveBeenCalledWith("b_040-jbl", expect.objectContaining({ businessId: "b_040", page: 1, seed: expect.any(String) }));
     expect(within(section).getByRole("link", { name: /Related 3/ })).toHaveAttribute("href", "/b/shop-3/i/r3");
