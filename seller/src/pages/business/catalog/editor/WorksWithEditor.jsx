@@ -39,7 +39,7 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
   };
 
   return (
-    <div className={editorStyles.subBlock} data-area="worksWith">
+    <div className={`${editorStyles.subBlock} ${styles.block}`} data-area="worksWith">
       <h3 className={editorStyles.subTitle}>Works with and Compatible with (optional)</h3>
       <p className={editorStyles.hint}>
         Help buyers pick the right one. Use "Works with" when this item needs another product to do its job, like a light strip that needs an Alexa device for voice control. Use "Compatible with" for the models it fits, like phones, printers or cars.
@@ -69,12 +69,12 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
         </div>
       )}
       <Field name="ww-partner" label="Needs or works with (device or product)" area="worksWith" max={L.partner} value={value.partner} error={errors?.partner} placeholder="Alexa device" onChange={(e) => set({ partner: e.target.value })} />
-      {extras && <PartnerPhoto extras={extras} photo={value.photo ?? null} name={value.partner} onChange={(photo) => set({ photo })} />}
       <fieldset className={styles.req}>
         <legend className={editorStyles.hint}>Does the buyer need it?</legend>
         <label><input type="radio" name="ww-required" checked={value.required} onChange={() => set({ required: true })} /> Required</label>
         <label><input type="radio" name="ww-required" checked={!value.required} onChange={() => set({ required: false })} /> Optional</label>
       </fieldset>
+      {extras && <PartnerPhoto extras={extras} photo={value.photo ?? null} name={value.partner} onChange={(photo) => set({ photo })} />}
       <Field name="ww-label" label="Name shown in the heading, as in Works with ..." area="worksWith" max={L.label} value={value.label} error={errors?.label} placeholder="Alexa" onChange={(e) => set({ label: e.target.value })} />
       <Field name="ww-note" label="One line explaining it" area="worksWith" max={L.note} value={value.note} error={errors?.note} placeholder="Add voice control by combining with an Alexa device" onChange={(e) => set({ note: e.target.value })} />
       <Field name="ww-result" label="What the buyer gets together (example)" area="worksWith" max={L.result} value={value.result} error={errors?.result} placeholder="Alexa, turn on the living room lights." onChange={(e) => set({ result: e.target.value })} />

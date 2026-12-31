@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCamera, faPlug, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCamera, faXmark } from "@fortawesome/free-solid-svg-icons";
 import editorStyles from "./editor.module.css";
 import styles from "./WorksWithEditor.module.css";
 
@@ -17,29 +17,35 @@ export default function PartnerPhoto({ extras, photo, name, onChange }) {
     if (r.error) setProblem(r.error);
     else onChange({ pending: r.key });
   };
+  const label = photo ? "Change picture" : "Add picture";
   return (
-    <div className={styles.photo}>
-      <span className={styles.photoTile} aria-hidden={url ? undefined : "true"}>
-        {url ? <img src={url} alt={`Picture of ${name || "the other product"}`} /> : <FontAwesomeIcon icon={faPlug} />}
-      </span>
-      <div className={styles.photoSide}>
+    <div className={styles.photo} role="group" aria-labelledby="ww-photo-title">
+      <p id="ww-photo-title" className={styles.photoTitle}>Picture of the other product (optional)</p>
+      {/* The box is the button: tap it to choose a picture. The whole picture shows, as buyers will see it. */}
+      <label className={styles.photoBox} data-off={named ? undefined : ""} data-has={url ? "" : undefined}>
+        {url ? (
+          <img src={url} alt={`Picture of ${name || "the other product"}`} />
+        ) : (
+          <span className={styles.photoEmpty}>
+            <FontAwesomeIcon icon={faCamera} aria-hidden="true" />
+            <span>{label}</span>
+          </span>
+        )}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className={editorStyles.srFile} disabled={!named} aria-label={label}
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; take(f); }} />
+      </label>
+      {photo && (
         <div className={styles.photoButtons}>
-          <label className={styles.photoPick} data-off={named ? undefined : ""}>
-            <FontAwesomeIcon icon={faCamera} aria-hidden="true" /> {photo ? "Change picture" : "Add its picture"}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className={editorStyles.srFile} disabled={!named}
-              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; take(f); }} />
-          </label>
-          {photo && (
-            <button type="button" className={styles.photoRemove} onClick={() => { setProblem(""); onChange(null); }}>
-              <FontAwesomeIcon icon={faXmark} aria-hidden="true" /> Remove
-            </button>
-          )}
+          <span className={styles.photoChange} aria-hidden="true">Tap the picture to change it</span>
+          <button type="button" className={styles.photoRemove} onClick={() => { setProblem(""); onChange(null); }}>
+            <FontAwesomeIcon icon={faXmark} aria-hidden="true" /> Remove
+          </button>
         </div>
-        <p className={editorStyles.hint}>
-          {named ? "Optional. A photo of the other product, shown to buyers in place of the plug icon. JPG, PNG or WebP." : "Name the device or product first, then you can add its picture."}
-        </p>
-        {problem && <p className={editorStyles.error} role="alert">{problem}</p>}
-      </div>
+      )}
+      <p className={editorStyles.hint}>
+        {named ? "Buyers see it in place of the plug icon. JPG, PNG or WebP." : "Name the device or product above first."}
+      </p>
+      {problem && <p className={editorStyles.error} role="alert">{problem}</p>}
     </div>
   );
 }
