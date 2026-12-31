@@ -108,15 +108,6 @@ export default function SavedDrawer() {
   };
 
   const empty = view.count === 0;
-  // Never "Estimated total KES 0": when nothing in the list has a price (everything is gone, or waiting for an option) there is no total to show.
-  const anyPriced = view.groups.some((g) => g.priced > 0);
-  const totalText = !anyPriced
-    ? view.unpriced
-      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: t("saved.totalNone"), n: String(view.unpriced) })
-      : t("saved.totalNothing")
-    : view.unpriced
-      ? fill(view.unpriced === 1 ? "saved.totalNoPriceOne" : "saved.totalNoPriceMany", { total: fill("saved.total", { total: formatKes(view.total) }), n: String(view.unpriced) })
-      : fill(view.mayChange ? "saved.totalMayChange" : "saved.total", { total: formatKes(view.total) });
 
   return (
     <div className={styles.root}>
@@ -179,13 +170,6 @@ export default function SavedDrawer() {
             </div>
           )}
         </div>
-
-        {!empty && (
-          <footer className={styles.foot}>
-            <p className={styles.total} data-testid="saved-total">{totalText}</p>
-            <p className={styles.note}>{t("saved.footerNote")}</p>
-          </footer>
-        )}
 
         {confirm && (
           <div className={styles.confirmWrap}>
