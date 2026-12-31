@@ -40,6 +40,13 @@ const extraOf = (extras, ref) => {
   return pic.path ? { path: pic.path, ...size } : pic.file ? { blob: pic.file, ...size } : null;
 };
 
+// Works with as buyers get it, the other product's picture being a saved path or the seller's own file.
+const worksWithOf = (form, extras) => {
+  const value = checkWorksWith(form).value;
+  const x = value?.partner ? extraOf(extras, form.photo) : null;
+  return x ? { ...value, partner: { ...value.partner, image: x } } : value;
+};
+
 export function previewPayload({ form, item = null, business = null, shop = null, tiles = [], media3d = [], extras = null, measure = null }) {
   const price = num(form.price);
   const salePrice = num(form.salePrice);
@@ -94,7 +101,7 @@ export function previewPayload({ form, item = null, business = null, shop = null
       created_at: item?.createdAt ?? new Date().toISOString(),
       delivery: delivery.ok ? delivery.value : null,
       notices: cleanNotices(page.notices),
-      works_with: checkWorksWith(page.worksWith ?? emptyWorksWith()).value,
+      works_with: worksWithOf(page.worksWith ?? emptyWorksWith(), extras),
       gallery,
       brand_page: banner || cards.length ? { banner, cards } : null,
     },

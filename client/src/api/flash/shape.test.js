@@ -260,3 +260,14 @@ describe("list card pricing with a price range", () => {
     expect("priceRange" in legacy).toBe(false);
   });
 });
+
+describe("Works with partner picture", () => {
+  const worksWith = { partner: { name: "Hub", required: true, image: "shop/item/hub" } };
+
+  it("turns the stored path into an address, takes the preview's own, and drops one that resolves to nothing", () => {
+    expect(itemOf({ id: "i", name: "n", worksWith, pictureUrl: (p) => `https://cdn/${p.path}` }).worksWith.partner.image).toBe("https://cdn/shop/item/hub");
+    const preview = itemOf({ id: "i", name: "n", worksWith: { partner: { ...worksWith.partner, image: { blob: 1 } } }, pictureUrl: (p) => (p.blob ? "blob:x" : null) });
+    expect(preview.worksWith.partner.image).toBe("blob:x");
+    expect(itemOf({ id: "i", name: "n", worksWith, pictureUrl: () => null }).worksWith.partner).toEqual({ name: "Hub", required: true });
+  });
+});

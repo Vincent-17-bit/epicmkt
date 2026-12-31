@@ -4,6 +4,7 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { ItemWorksWith } from "@epicmkt/ui";
 import { WORKS_WITH_LIMITS as L, checkWorksWith } from "@epicmkt/shared";
 import { Field } from "./parts.jsx";
+import PartnerPhoto from "./PartnerPhoto.jsx";
 import editorStyles from "./editor.module.css";
 import styles from "./WorksWithEditor.module.css";
 
@@ -12,10 +13,12 @@ const EXAMPLES = [
   { title: "Phone case", rows: [["Compatible with", "iPhone 15, iPhone 15 Pro, Samsung S24"], ["One line", "Snap-fit, all buttons covered"]] }
 ];
 
-export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn, picture = null }) {
+export default function WorksWithEditor({ value, onChange, partners = [], errors, focusOn, picture = null, extras = null }) {
   const [draft, setDraft] = useState("");
   const set = (patch) => onChange({ ...value, ...patch });
-  const preview = checkWorksWith(value).value;
+  // The preview shows the chosen picture from this device or the saved one.
+  const photoUrl = extras?.pic?.(value.photo)?.url ?? "";
+  const preview = checkWorksWith({ ...value, image: photoUrl }).value;
   const fits = value.fits ?? [];
   // The heading name a quick pick suggests, "Alexa device" -> "Alexa". A name the seller typed themselves is kept.
   const nameFor = (p) => String(p ?? "").replace(/\s+(device|devices)$/i, "");
@@ -66,6 +69,7 @@ export default function WorksWithEditor({ value, onChange, partners = [], errors
         </div>
       )}
       <Field name="ww-partner" label="Needs or works with (device or product)" area="worksWith" max={L.partner} value={value.partner} error={errors?.partner} placeholder="Alexa device" onChange={(e) => set({ partner: e.target.value })} />
+      {extras && <PartnerPhoto extras={extras} photo={value.photo ?? null} name={value.partner} onChange={(photo) => set({ photo })} />}
       <fieldset className={styles.req}>
         <legend className={editorStyles.hint}>Does the buyer need it?</legend>
         <label><input type="radio" name="ww-required" checked={value.required} onChange={() => set({ required: true })} /> Required</label>

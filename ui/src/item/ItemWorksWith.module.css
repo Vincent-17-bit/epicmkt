@@ -12,6 +12,11 @@
 .blank { color: #6b7280; font-size: 1.5rem; }
 .partner { overflow-wrap: break-word; hyphens: auto; flex-direction: column; gap: var(--space-1); padding: var(--space-2); background: var(--primary-tint); color: var(--on-primary-tint, var(--text)); font-size: var(--text-sm); font-weight: 700; line-height: 1.2; }
 .partner > span { max-width: 100%; }
+/* With its picture: the picture on white, shown whole like the other tile, and the name under it. */
+.partner[data-photo] { justify-content: flex-start; padding: 0; gap: 0; }
+.partner[data-photo] > span:last-child { padding: var(--space-1) var(--space-2); }
+.partnerShot { flex: 1; display: flex; align-items: center; justify-content: center; align-self: stretch; padding: var(--space-1); background: #fff; }
+.partnerShot img { display: block; max-width: 100%; height: auto; max-height: 9rem; object-fit: contain; }
 .partnerIcon { flex: none; color: var(--primary-pressed); }
 .cap { font-size: var(--text-xs); font-weight: 700; }
 .cap[data-required] { color: var(--status-bad-fg); }

@@ -24,3 +24,13 @@
 .examples dl div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .examples dt { font-weight: 700; }
 .examples dd { margin: 0; }
+
+.photo { display: flex; gap: var(--space-3); align-items: flex-start; }
+.photoTile { flex: none; display: grid; place-items: center; inline-size: 5rem; block-size: 5rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: 1.5rem; }
+.photoTile img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.photoSide { min-inline-size: 0; display: grid; gap: var(--space-1); }
+.photoButtons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.photoPick { position: relative; overflow: hidden; }
+.photoPick, .photoRemove { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; padding-inline: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.photoPick:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.photoPick[data-off] { opacity: 0.55; cursor: default; }

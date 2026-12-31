@@ -121,3 +121,61 @@ test("every type in the shared map is switched on with its own suggestions", asy
   const v = await sql(c, `select type_id, body -> 'extras' -> 'worksWith' as w from product_type_versions where type_id = any($1)`, [Object.keys(WORKS_WITH_TYPES)]);
   for (const r of v) assert.deepEqual(r.w, { enabled: true, partners: WORKS_WITH_TYPES[r.type_id] }, r.type_id);
 });
+
+// ---- the other product's picture (migration 0228) ----
+const extraPicture = async (itemId) => {
+  const path = `${ids.bizA}/${itemId}/${crypto.randomUUID()}`;
+  const [r] = await mine({ role: "service_role" }, `select attach_item_media3d($1, 'extra-image', $2, 'image/jpeg', 800, 800, 1000) as id`, [itemId, path]);
+  return { id: r.id, path };
+};
+const mediaCount = async (id) => (await sql(c, `select count(*)::int as n from item_media where id = $1`, [id]))[0].n;
+const withPicture = (image) => ({ ...ww, partner: { ...ww.partner, image } });
+const shown = async (id) => (await sql(c, `select works_with from public_items where id = $1`, [id]))[0].works_with;
+
+test("the other product's picture: stored as this item's own media id, shown to buyers as its path, deleted when unused", async () => {
+  await saveType("ww-photo", { worksWith: { enabled: true, partners: [] } });
+  const id = await item("ww-photo");
+  const first = await extraPicture(id);
+  assert.equal((await page(id, { worksWith: withPicture(first.id) })).worksWith.partner.image, first.id);
+  assert.deepEqual(await shown(id), withPicture(first.path));
+  assert.equal(await mediaCount(first.id), 1, "a picture in use is kept");
+  await page(id, { notices: [] });
+  assert.equal(await mediaCount(first.id), 1, "saving another section keeps it");
+
+  const second = await extraPicture(id);
+  await page(id, { worksWith: withPicture(second.id) });
+  assert.equal(await mediaCount(first.id), 0, "the replaced picture is deleted");
+  await page(id, { worksWith: ww });
+  assert.equal(await mediaCount(second.id), 0, "a removed picture is deleted");
+  assert.deepEqual(await shown(id), ww);
+});
+
+test("the picture of another item, an address or a missing id is refused, and a lost file shows the plain block", async () => {
+  await saveType("ww-photo2", { worksWith: { enabled: true, partners: [] } });
+  const mineId = await item("ww-photo2");
+  const otherId = await item("ww-photo2");
+  const theirs = await extraPicture(otherId);
+  for (const image of [theirs.id, crypto.randomUUID(), "https://evil.example/x.png", `${ids.bizB}/x`, "", 5, null]) {
+    await rejects(c, asA, `select seller_set_item_page($1, $2::jsonb)`, [mineId, JSON.stringify({ worksWith: withPicture(image) })], /invalid_works_with/);
+  }
+  const own = await extraPicture(mineId);
+  await page(mineId, { worksWith: withPicture(own.id) });
+  await sql(c, `delete from item_media where id = $1`, [own.id]);
+  assert.deepEqual(await shown(mineId), ww);
+});
+
+test("clearing Works with as staff deletes its picture", async () => {
+  await saveType("ww-photo3", { worksWith: { enabled: true, partners: [] } });
+  const id = await item("ww-photo3");
+  const pic = await extraPicture(id);
+  await page(id, { worksWith: withPicture(pic.id) });
+  await mine(asAdmin, `select admin_clear_item_works_with($1, 'Misleading picture')`, [id]);
+  assert.equal(await mediaCount(pic.id), 0);
+  assert.equal((await sql(c, `select count(*)::int as n from media_gc where public_id = $1`, [pic.path]))[0].n, 1);
+});
+
+test("migration 0228 can be run a second time", async () => {
+  const { readFileSync } = await import("node:fs");
+  await c.query(readFileSync(new URL("../migrations/0228_works_with_photo.sql", import.meta.url), "utf8"));
+  assert.equal(await valid(withPicture(crypto.randomUUID())), true);
+});

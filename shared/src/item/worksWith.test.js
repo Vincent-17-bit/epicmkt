@@ -48,3 +48,11 @@ test("a one-line note can explain a compatible list on its own, but a result sti
   assert.equal(checkWorksWith({ note: "Alone" }).errors.partner, "required");
   assert.equal(checkWorksWith({ fits: ["A"], result: "Does things" }).errors.partner, "required");
 });
+
+test("the other product's picture rides along with the partner, and never without one", () => {
+  const stored = { partner: { name: "Echo", required: true, image: "8c1f0c1e-0000-4000-8000-000000000001" } };
+  assert.deepEqual(cleanWorksWith(stored), stored);
+  assert.equal(worksWithForm(stored).image, stored.partner.image);
+  assert.equal(checkWorksWith({ fits: ["A"], image: "x" }).value.partner, undefined);
+  assert.equal("image" in checkWorksWith({ partner: "Echo", image: 5 }).value.partner, false);
+});

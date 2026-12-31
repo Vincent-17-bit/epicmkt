@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faChevronLeft, faCircle, faCircleCheck } from "@fortawesome/free-solid-svg-icons";
-import { saveWithScaleFallback } from "./saveFallback.js";
+import { savePage, saveWithScaleFallback } from "./saveFallback.js";
 import { CUSTOM_SIZE_STORED, colourPhotoStatus, wantsGuide, checkGuide, checkOptions, attachPhotos, pendingPhotoTiles, guideFromServer, guidePayload, customSizePayload, emptyItemForm, formFromItem, formatDateTime, optionsFromServer, optionsPayload, rowTiersFromStored, comboKey, validateCustomSize, validateItemForm } from "@epicmkt/shared";
 import * as api from "../../../../api/index.js";
 import { errorText } from "../../../../lib/errors.js";
@@ -408,7 +408,8 @@ function EditorForm({ item, sections, category, business, shop = null }) {
       problems.push(...up.problems);
       try {
         const sendIncludes = form.includeMedia !== undefined || (item?.includeMedia ?? []).some(Boolean);
-        await api.saveItemPage(id, pagePayload(form, { extra: up.ids, tile: ids }, { includes: sendIncludes }));
+        const saved = await savePage((page) => api.saveItemPage(id, page), pagePayload(form, { extra: up.ids, tile: ids }, { includes: sendIncludes }));
+        if (saved.droppedPartnerImage) problems.push("The picture for Works with could not be saved yet. Everything else on the page was saved.");
         extras.settle(up.ids);
       } catch (err) {
         problems.push(`Delivery, notes, Images, From the brand and the What's included photos were not saved: ${blockedText(err) ?? saveErrorText(err)}`);

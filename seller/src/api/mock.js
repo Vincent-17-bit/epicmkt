@@ -1363,6 +1363,7 @@ export const saveItemPage = async (id, page) => {
     const r = checkWorksWith(worksWithForm(page.worksWith));
     if (!r.ok) throw new ApiError("invalid_works_with");
     if (r.value && !WORKS_WITH_TYPES[item.productTypeId]) throw new ApiError("feature_off");
+    if (r.value?.partner?.image && !extras.has(r.value.partner.image)) throw new ApiError("invalid_works_with");
     item.worksWith = r.value;
   }
   if ("gallery" in page) {
@@ -1385,7 +1386,7 @@ export const saveItemPage = async (id, page) => {
     if (!Array.isArray(list) || list.length > 50 || list.some((x) => x !== null && !extras.has(x) && !photos.has(x))) throw new ApiError("invalid_details");
     item.includeMedia = list.some(Boolean) ? [...list] : [];
   }
-  const used = new Set([...(item.includeMedia ?? []), ...(item.gallery ?? []).map((g) => g.id), item.brandPage?.banner, ...(item.brandPage?.cards ?? []).map((c) => c.id)].filter(Boolean));
+  const used = new Set([...(item.includeMedia ?? []), ...(item.gallery ?? []).map((g) => g.id), item.brandPage?.banner, ...(item.brandPage?.cards ?? []).map((c) => c.id), item.worksWith?.partner?.image].filter(Boolean));
   const before = extrasOf(id);
   demoExtras.set(id, before.filter((x) => used.has(x.id)));
   return { delivery: copy(item.delivery ?? null), notices: copy(item.notices ?? []), worksWith: copy(item.worksWith ?? null), gallery: copy(item.gallery ?? []), brand: copy(item.brandPage ?? null), includeMedia: copy(item.includeMedia ?? []), removed: before.length - extrasOf(id).length };
