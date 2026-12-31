@@ -265,6 +265,13 @@
   min-height: 0;
   object-fit: contain;
   transition: transform 0.2s ease, transform-origin 0.12s ease-out;
+  animation: photo-in 0.28s ease-out;
+}
+/* The arrows change the photo: it fades in instead of cutting. */
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
 }
 .zoomHint {
   position: absolute;
@@ -480,6 +487,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zoomBox img {
+    animation: none;
     transition: none;
   }
 }

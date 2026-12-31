@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUpFromBracket, faChevronLeft, faChevronRight, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { resizedUrl, srcSetFor } from "../lib/imageUrl.js";
+import { preloadImage } from "../lib/preloadImage.js";
 import { formatDuration, normalizeMedia } from "../lib/media.js";
 import HoverZoom from "./HoverZoom.jsx";
 import InlineVideo from "./InlineVideo.jsx";
@@ -233,6 +234,14 @@ export function MediaViewer({ name, variantLabel, photos, clips, start, text, on
   const panelRef = useRef(null);
   const [tab, setTab] = useState(start.tab === "videos" && clips.length ? "videos" : photos.length ? "images" : "videos");
   const [photo, setPhoto] = useState(start.tab === "images" ? Math.min(start.index, photos.length - 1) : 0);
+  // Fetch the pictures either side ahead of time, so an arrow fades straight to a loaded photo.
+  useEffect(() => {
+    if (typeof Image === "undefined" || photos.length < 2) return;
+    [1, photos.length - 1].forEach((d) => {
+      const near = photos[(photo + d) % photos.length];
+      if (near) preloadImage({ src: resizedUrl(near.url, 1200) });
+    });
+  }, [photo, photos]);
   const [clip, setClip] = useState(start.tab === "videos" ? Math.min(start.index, clips.length - 1) : 0);
   const [zoom, setZoom] = useState(null);
   const close = () => onClose(tab === "images" ? photo : undefined);
