@@ -29,7 +29,7 @@ function Highlights({ items, t, dataHl }) {
       </ul>
       {items.length > HIGHLIGHT_LIMIT && (
         <div className={styles.aboutActions}>
-          <ExpandButton expanded={all} onToggle={setAll} anchor={box}>
+          <ExpandButton variant="link" className={styles.aboutMore} expanded={all} onToggle={setAll} anchor={box}>
             {all ? t("item.readLess") : t("item.readMore")}
           </ExpandButton>
         </div>
