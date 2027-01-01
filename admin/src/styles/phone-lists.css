@@ -36,6 +36,9 @@
   .tabs .tabs__tab { padding-inline: var(--space-2); }
 
   .dt--mobile .dt__row { row-gap: 0; }
+  /* In a narrow column a price or a late badge goes under its value instead of running into the next one. */
+  table[data-cards].list-three td .muted { display: block; }
+  table[data-cards].list-three td .chip { display: table; margin-left: 0; white-space: nowrap; }
   .dt--mobile .dt__cell[data-label="Status"]::before,
   .dt--mobile .dt__cell[data-label="Plan"]::before { content: none; }
   .dt--mobile .dt__cell:has(.dt__none) { display: none; }
@@ -45,7 +48,15 @@
 
 @media (min-width: 22rem) and (max-width: 47.99rem) {
   table[data-cards].list-three tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* In a third of the screen a price or a late badge goes under its value instead of running into the next one. */
-  table[data-cards].list-three td .muted { display: block; }
-  table[data-cards].list-three td .chip { display: table; margin-left: 0; white-space: nowrap; }
+}
+
+/* The narrowest phones: two to a line, so phone numbers and status pills are not cut. */
+@media (max-width: 22rem) {
+  .dt.dt--mobile .dt__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A payment and the list of shops to give it to read as one block. */
+tr:has(+ tr .pay-assign), tr:has(.pay-assign) { background: var(--primary-tint); }
+@media (max-width: 71.99rem) {
+  table[data-cards] tr:has(.pay-assign) { margin-top: 0; }
 }

@@ -689,3 +689,4 @@
 
 .msg-edited { color: var(--text-muted); font-size: var(--fs-xs); font-style: italic; }
 .msg-composer__editing { margin: 0; flex: 1; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.msg-bubble__ask { justify-self: start; }

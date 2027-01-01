@@ -10,6 +10,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import ErrorCard from "../components/ErrorCard.jsx";
 import { faCircleCheck, faCreditCard } from "@fortawesome/free-solid-svg-icons";
 import { formatKes } from "@epicmkt/shared";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 
 // Payments arrive by themselves: Safaricom tells the pay-callback function, which records the M-Pesa code, the amount
 // and the account the payer typed. Nobody types a code here. Three things can need a person:
@@ -249,6 +250,7 @@ export default function PaymentsPage() {
   const [notice, setNotice] = useState(null);
   const [filter, setFilter] = useState("action");
   const [assigning, setAssigning] = useState(null);
+  const [toConfirm, setToConfirm] = useState(null);
 
   const { data = [], isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["admin-payments"],
@@ -298,6 +300,17 @@ export default function PaymentsPage() {
 
   return (
     <div className="page-shell">
+      {toConfirm ? (
+        <ConfirmDialog
+          title="Confirm this payment?"
+          summary={`${formatKes(toConfirm.credit || toConfirm.amount)} from ${toConfirm.businessName}, M-Pesa code ${toConfirm.appPaymentCode ?? toConfirm.mpesaCode}. Their account is switched on and they are sent their sign-in details.`}
+          confirmLabel="Confirm payment"
+          askReason={false}
+          busy={confirm.isPending}
+          onCancel={() => setToConfirm(null)}
+          onConfirm={() => confirm.mutate(toConfirm, { onSettled: () => setToConfirm(null) })}
+        />
+      ) : null}
       <section className="panel">
         <div className="panel__header">
           <h2 className="heading-sm sr-only">Payments</h2>
@@ -393,7 +406,7 @@ export default function PaymentsPage() {
                         <td>{when(row.at)}</td>
                         <td>
                           {row.status === "awaiting_confirmation" && row.applicationId ? (
-                            <button type="button" className="secondary-button" disabled={confirm.isPending || !canPay} title={whyPay} onClick={() => { setNotice(null); confirm.mutate(row); }}>
+                            <button type="button" className="secondary-button" disabled={confirm.isPending || !canPay} title={whyPay} onClick={() => { setNotice(null); setToConfirm(row); }}>
                               Confirm payment
                             </button>
                           ) : null}

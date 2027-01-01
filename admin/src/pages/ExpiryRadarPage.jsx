@@ -52,15 +52,17 @@ export default function ExpiryRadarPage() {
               ))}
             </div>
             {shown.length === 0 ? <p className="muted">{data.length === 0 ? "Nothing needs renewing in this window." : "No listing in this group."}</p> : null}
-            {shown.map((group) => (
-              <section key={group.id} className={`renewals__group renewals__group--${group.id}`} aria-labelledby={`radar-${group.id}`}>
-                <h3 className="heading-flow" id={`radar-${group.id}`}>{group.label} <span className="tabs__count">{group.rows.length}</span></h3>
-                <p className="muted">{group.hint}</p>
-                <ul>
-                  {group.rows.map((row) => <Renewal key={row.id} row={row} onGrace={() => setGraceFor(row.id)} />)}
-                </ul>
-              </section>
-            ))}
+            <div className="renewals__groups">
+              {shown.map((group) => (
+                <section key={group.id} className={`renewals__group renewals__group--${group.id}`} aria-labelledby={`radar-${group.id}`} style={{ flexGrow: group.rows.length }}>
+                  <h3 className="heading-flow" id={`radar-${group.id}`}>{group.label} <span className="tabs__count">{group.rows.length}</span></h3>
+                  <p className="muted">{group.hint}</p>
+                  <ul>
+                    {group.rows.map((row) => <Renewal key={row.id} row={row} onGrace={() => setGraceFor(row.id)} />)}
+                  </ul>
+                </section>
+              ))}
+            </div>
           </>
         )}
       </section>

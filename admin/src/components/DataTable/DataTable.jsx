@@ -45,6 +45,7 @@ export default function DataTable({
   selectable = false,
   renderBulk,
   toolbar,
+  toolbarPanel,
   csv = true,
   onRowOpen,
   exportName = "export",
@@ -302,6 +303,7 @@ export default function DataTable({
           ) : null}
         </div>
       </div>
+      {toolbarPanel}
 
       {selected.size ? (
         <div className="dt__selection" role="status">

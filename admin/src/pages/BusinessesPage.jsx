@@ -60,8 +60,6 @@ export default function BusinessesPage() {
     <div className="page-shell">
       <Tabs tabs={TABS} value={tab} onChange={setTab} counts={counts.data} label="Business status" idPrefix={ID_PREFIX} />
 
-      {filtersOpen && options.data ? <Filters value={filters} onChange={setFilters} options={options.data} /> : null}
-
       <div id={`${ID_PREFIX}-panel`} role="tabpanel" aria-labelledby={`${ID_PREFIX}-tab-${tab}`}>
         <DataTable
           columns={columns}
@@ -93,6 +91,7 @@ export default function BusinessesPage() {
           }
           selectable
           csv={false}
+          toolbarPanel={filtersOpen && options.data ? <Filters value={filters} onChange={setFilters} options={options.data} /> : null}
           toolbar={(fetchShown) => (
             <>
               <Button size="sm" icon={faFilter} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>

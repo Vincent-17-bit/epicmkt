@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 let mockRole = "finance";
 vi.mock("../auth/AuthContext.jsx", () => ({ useAuth: () => ({ admin: { role: mockRole } }) }));
-const api = { getPayments: vi.fn(), getUnprocessedCallbacks: vi.fn(), getStkRequests: vi.fn(), resolveStkRequest: vi.fn() };
+const api = { getPayments: vi.fn(), getUnprocessedCallbacks: vi.fn(), getStkRequests: vi.fn(), resolveStkRequest: vi.fn(), confirmPayment: vi.fn() };
 vi.mock("../api/index.js", () => ({ api, default: api }));
 
 const { default: PaymentsPage } = await import("./PaymentsPage.jsx");
@@ -60,5 +60,19 @@ describe("Payments: phone prompts (Pay now)", () => {
     mockRole = "support";
     mount();
     expect(await screen.findByRole("button", { name: "Check and resolve" })).toBeDisabled();
+  });
+});
+
+describe("Payments: confirming a Paybill payment", () => {
+  it("asks first, and confirms only after the second press", async () => {
+    api.getPayments.mockResolvedValue([{ key: "t1", txId: "t1", status: "awaiting_confirmation", applicationId: "a1", businessName: "Lakeside Provisions", mpesaCode: "SGH4K9L2QW", amount: 1500, credit: 1500, expected: 500, suggestedMonths: 3, at: "2026-10-18T08:40:00Z" }]);
+    api.confirmPayment.mockResolvedValue({ sellerId: "ES100999", temporaryPassword: "x", smsSent: true });
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm payment" }));
+    const dialog = screen.getByRole("dialog", { name: "Confirm this payment?" });
+    expect(dialog).toHaveTextContent("SGH4K9L2QW");
+    expect(api.confirmPayment).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm payment" }));
+    await waitFor(() => expect(api.confirmPayment).toHaveBeenCalledWith({ applicationId: "a1", mpesaCode: "SGH4K9L2QW", amount: 1500, months: 3 }));
   });
 });

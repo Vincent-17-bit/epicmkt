@@ -128,68 +128,6 @@
     height: 2.5rem;
   }
 
-  .table-shell {
-    overflow: visible;
-    border: 0;
-  }
-
-  table[data-cards],
-  table[data-cards] tbody {
-    display: block;
-    width: 100%;
-    min-width: 0;
-  }
-
-  table[data-cards] thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-
-  /* Each row is a compact card: the first cell is its title, the rest sit two to a line with a small label above. */
-  table[data-cards] tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-3);
-    margin-top: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-
-  table[data-cards] td {
-    display: block;
-    min-width: 0;
-    padding: var(--space-1) 0;
-    border: 0;
-    font-size: var(--fs-sm);
-    line-height: var(--lh-sm);
-    overflow-wrap: anywhere;
-  }
-
-  table[data-cards] td:first-child,
-  table[data-cards] td[data-label=""],
-  table[data-cards] td:not([data-label]) {
-    grid-column: 1 / -1;
-  }
-
-  table[data-cards] td::before {
-    content: attr(data-label);
-    display: block;
-    font-size: var(--fs-xs);
-    line-height: var(--lh-xs);
-    color: var(--text-muted);
-  }
-
-  table[data-cards] td:first-child::before,
-  table[data-cards] td[data-label=""]::before,
-  table[data-cards] td:not([data-label])::before {
-    content: none;
-  }
-
   .funnel,
   .funnel tbody {
     min-width: 0;
@@ -360,6 +298,75 @@
 }
 
 /* Phones from 23rem up: the search box shares the top row with the icons, and its results use the whole width. */
+/* Phones and tablets: a table with labelled cells becomes cards, so no column or button is off the screen. */
+@media (max-width: 71.99rem) {
+  .table-shell:has(> table[data-cards]) {
+    overflow: visible;
+    border: 0;
+  }
+
+  table[data-cards],
+  table[data-cards] tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  table[data-cards] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  /* Each row is a compact card: the first cell is its title, the rest sit two to a line with a small label above. */
+  table[data-cards] tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  table[data-cards] td {
+    display: block;
+    min-width: 0;
+    padding: var(--space-1) 0;
+    border: 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    overflow-wrap: anywhere;
+  }
+
+  table[data-cards] td:first-child,
+  table[data-cards] td[data-label=""],
+  table[data-cards] td:not([data-label]) {
+    grid-column: 1 / -1;
+  }
+
+  table[data-cards] td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    color: var(--text-muted);
+  }
+
+  table[data-cards] td:first-child::before,
+  table[data-cards] td[data-label=""]::before,
+  table[data-cards] td:not([data-label])::before {
+    content: none;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 71.99rem) {
+  table[data-cards] tr { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+}
+
 @media (min-width: 23rem) and (max-width: 47.99rem) {
   .admin-header { flex-wrap: nowrap; gap: var(--space-1); }
   .admin-brand { margin-right: 0; }

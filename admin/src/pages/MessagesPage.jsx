@@ -183,7 +183,6 @@ function Bubble({ m, onDelete, canDelete, onEdit, canEdit, focused, arrival, onR
         {m.editedAt ? <span className="msg-edited" title={stamp(m.editedAt)}>edited</span> : null}
         {mine ? <Ticks state={receiptOf(m)} /> : unread ? <span className="status-pill">New</span> : null}
         {unread ? <button type="button" className="msg-read" onClick={() => onRead(m)}>Mark as read</button> : null}
-        {mine && m.needsReply ? <span className="status-pill">Reply requested</span> : null}
         {canEdit ? (
           <button type="button" className="msg-icon" onClick={() => onEdit(m)} aria-label="Edit message" title="Edit message (within 5 minutes of sending)">
             <FontAwesomeIcon icon={faPen} />
@@ -197,6 +196,7 @@ function Bubble({ m, onDelete, canDelete, onEdit, canEdit, focused, arrival, onR
       </div>
       <p className="msg-bubble__body">{m.body}</p>
       <Files files={m.attachments} />
+      {mine && m.needsReply ? <span className="status-pill msg-bubble__ask">Reply requested</span> : null}
     </li>
   );
 }
