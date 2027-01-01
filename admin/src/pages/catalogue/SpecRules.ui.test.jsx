@@ -95,7 +95,7 @@ describe("SpecRulesPage", () => {
   it("switching type shows its own rows", async () => {
     renderPage();
     await screen.findByRole("group", { name: /Row 1: Material/ });
-    fireEvent.change(screen.getByLabelText("Product type"), { target: { value: "empty" } });
+    fireEvent.click(within(screen.getByRole("list", { name: "Product types" })).getByRole("button", { name: /Empty/i }));
     expect(await screen.findByText(/no rows yet/)).toBeInTheDocument();
   });
 });

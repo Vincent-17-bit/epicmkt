@@ -63,7 +63,7 @@ export default function AutomationPage() {
                     return (
                       <tr key={name}>
                         <td data-label="Job"><strong>{info.label}</strong><div className="muted">{info.what}</div></td>
-                        <td data-label="Runs">{info.every}{job ? <div className="muted">{job.schedule} UTC</div> : null}</td>
+                        <td data-label="Runs">{info.every || "–"}</td>
                         <td data-label="State">{!job ? <span className="status-pill status-pill--down">Not scheduled</span> : job.active ? <span className="status-pill status-pill--healthy">Active</span> : <span className="status-pill status-pill--degraded">Paused</span>}</td>
                         <td data-label="Last run">
                           {job?.last_run ? <>{ago(job.last_run.started_at)}<div className={job.last_run.status === "failed" ? "text-danger" : "muted"}>{job.last_run.status}{job.last_run.message ? `: ${job.last_run.message}` : ""}</div></> : "Never"}

@@ -8,6 +8,7 @@ import { usePermissions } from "../../hooks/usePermissions.js";
 import * as M from "../../lib/specRules.js";
 import ConditionEditor from "./specRules/ConditionEditor.jsx";
 import FormPreview from "./specRules/FormPreview.jsx";
+import TypeList from "./TypeList.jsx";
 
 const KEY = "admin-spec-rules";
 
@@ -115,6 +116,7 @@ export default function SpecRulesPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [picked, setPicked] = useState("");
+  const [editing, setEditing] = useState(false);
   const types = useQuery({ queryKey: [KEY], queryFn: () => api.listSpecTypes() });
   const list = types.data ?? [];
   const type = list.find((t) => t.id === picked) ?? list[0] ?? null;
@@ -133,14 +135,14 @@ export default function SpecRulesPage() {
         {types.isError && <LoadError what="the product types" error={types.error} onRetry={() => types.refetch()} />}
         {types.isPending && <p className="muted">Loading</p>}
         {type && (
-          <>
-            <label className="field">Product type
-              <select value={type.id} onChange={(e) => { save.reset(); setPicked(e.target.value); }}>
-                {list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
-            </label>
-            <Editor key={`${type.id}:${JSON.stringify(type.specRows)}`} type={type} canEdit={canEdit} saving={save.isPending} error={save.isError ? M.saveError(save.error) : null} onSave={(rows) => save.mutate(rows)} />
-          </>
+          <div className={`pt-layout${editing ? " pt-layout--editing" : ""}`}>
+            <TypeList types={list} pickedId={type.id} describe={(t) => `${t.specRows.length} ${t.specRows.length === 1 ? "row" : "rows"}`} onPick={(id) => { save.reset(); setPicked(id); setEditing(true); }} />
+            <div className="pt-pane">
+              <Button size="sm" className="pt-back" onClick={() => setEditing(false)}>Back to the list</Button>
+              <h3 className="pt-title">{type.name}</h3>
+              <Editor key={`${type.id}:${JSON.stringify(type.specRows)}`} type={type} canEdit={canEdit} saving={save.isPending} error={save.isError ? M.saveError(save.error) : null} onSave={(rows) => save.mutate(rows)} />
+            </div>
+          </div>
         )}
       </section>
     </div>

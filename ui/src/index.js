@@ -72,3 +72,5 @@ export { useNow } from "./hooks/useNow.js";
 export { default as ShareSheet, SHARE_LABELS } from "./components/ShareSheet.jsx";
 export { recoverFromStaleBuild } from "./lib/staleBuild.js";
 export { default as Guard } from "./components/Guard.jsx";
+export { default as MarkdownBlocks } from "./components/MarkdownBlocks.jsx";
+export { isSafeLink, keyPointOf, parseBlocks, parseInline, splitSections } from "./lib/markdownLite.js";

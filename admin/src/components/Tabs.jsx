@@ -44,7 +44,7 @@ export default function Tabs({ tabs, value, onChange, counts, label, idPrefix })
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             {tab.label}
-            {counts ? <span className="tabs__count">{counts[tab.id] ?? "–"}</span> : null}
+            {counts && counts[tab.id] !== "" ? <span className="tabs__count">{counts[tab.id] ?? "–"}</span> : null}
           </button>
         );
       })}

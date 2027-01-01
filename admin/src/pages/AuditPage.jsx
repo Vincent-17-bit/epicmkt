@@ -8,6 +8,7 @@ import LoadError from "../components/LoadError.jsx";
 import Pager from "../components/Pager.jsx";
 import { actionLabel, diffRows } from "../lib/audit.js";
 import { stamp } from "../lib/time.js";
+import { useMediaQuery } from "../lib/useMediaQuery.js";
 
 const PAGE_SIZE = 30;
 
@@ -26,6 +27,10 @@ export default function AuditPage() {
     placeholderData: (previous) => previous,
   });
   const rows = data?.rows ?? [];
+  // On a phone only the search shows; the other filters open from a button, so entries are on the first screen.
+  const narrow = useMediaQuery("(max-width: 47.99rem)");
+  const [showFilters, setShowFilters] = useState(false);
+  const used = [filters.action, filters.actor, filters.from, filters.to].filter(Boolean).length;
   const dirty = JSON.stringify(filters) !== JSON.stringify(blank);
 
   return (
@@ -35,21 +40,26 @@ export default function AuditPage() {
         <p className="muted">Every change an admin makes, and what it was before. Entries cannot be edited or deleted.</p>
         <div className="toolbar">
           <label className="field">Search<input type="search" value={filters.search} placeholder="Action, id, reason, business" onChange={(e) => set({ search: e.target.value })} /></label>
-          <label className="field">What
-            <select value={filters.action} onChange={(e) => set({ action: e.target.value })}>
-              <option value="">Everything</option>
-              {groups.map((g) => <option key={g.group} value={g.group}>{actionLabel(`${g.group}.`).split(":")[0]} ({g.n})</option>)}
-            </select>
-          </label>
-          <label className="field">Who<input value={filters.actor} placeholder="Email" onChange={(e) => set({ actor: e.target.value })} /></label>
-          <label className="field">From<DateInput value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-          <label className="field">To<DateInput value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+          {narrow && <Button size="sm" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>{used ? `Filters (${used})` : "Filters"}</Button>}
+          {(!narrow || showFilters) && (
+            <>
+              <label className="field">What
+                <select value={filters.action} onChange={(e) => set({ action: e.target.value })}>
+                  <option value="">Everything</option>
+                  {groups.map((g) => <option key={g.group} value={g.group}>{actionLabel(`${g.group}.`).split(":")[0]} ({g.n})</option>)}
+                </select>
+              </label>
+              <label className="field">Who<input value={filters.actor} placeholder="Email" onChange={(e) => set({ actor: e.target.value })} /></label>
+              <label className="field">From<DateInput value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
+              <label className="field">To<DateInput value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+            </>
+          )}
           {dirty && <Button size="sm" onClick={() => set(blank)}>Clear filters</Button>}
         </div>
 
         {isError ? <LoadError what="the audit log" error={error} onRetry={refetch} /> : (
           <div className="table-shell">
-            <table>
+            <table className="list-audit">
               <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Business</th><th scope="col">Reason</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {isLoading ? Array.from({ length: 5 }).map((_, i) => <tr key={i}>{Array.from({ length: 6 }).map((__, c) => <td key={c}><span className="skeleton" /></td>)}</tr>)
@@ -63,8 +73,8 @@ export default function AuditPage() {
                           <td>{stamp(row.created_at)}</td>
                           <td>{row.actor_email ?? row.actor_role}</td>
                           <td><strong>{actionLabel(row.action)}</strong><div className="muted">{row.action}{row.target_id ? ` · ${row.target_id}` : ""}</div></td>
-                          <td>{row.business_id ? <Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link> : "–"}</td>
-                          <td>{row.reason ?? "–"}</td>
+                          <td className={row.business_id ? undefined : "is-empty"}>{row.business_id ? <Link to={`/admin/businesses/${row.business_id}`}>{row.business_name}</Link> : "–"}</td>
+                          <td className={row.reason ? undefined : "is-empty"}>{row.reason ?? "–"}</td>
                           <td>{changes.length > 0 && <Button size="sm" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : row.id)} aria-label={`${isOpen ? "Hide" : "Show"} changes for ${actionLabel(row.action)}`}>{isOpen ? "Hide" : "Changes"}</Button>}</td>
                         </tr>
                         {isOpen && (

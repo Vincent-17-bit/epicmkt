@@ -9,6 +9,7 @@ import { usePermissions } from "../../hooks/usePermissions.js";
 import * as M from "../../lib/productTypes.js";
 import { formatDateTime } from "../../lib/time.js";
 import TypeList from "./TypeList.jsx";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const KEY = "admin-product-types";
 const NEW = "__new";
@@ -309,7 +310,7 @@ export default function ProductTypesPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header"><h2 className="heading-sm sr-only">Product types</h2></div>
-        <p className="muted">A type decides where an item is listed, which options sellers can price (such as Colour and Storage), how buyers pick a quantity and which size chart they see. Edits are saved as a draft; live items change only when you publish a version. Spec rows are edited under Spec rules.{!canEdit && ` ${why("producttypes.edit") ?? ""}`}</p>
+        <HowItWorks><p>A type decides where an item is listed, which options sellers can price (such as Colour and Storage), how buyers pick a quantity and which size chart they see. Edits are saved as a draft; live items change only when you publish a version. Spec rows are edited under Spec rules.{!canEdit && ` ${why("producttypes.edit") ?? ""}`}</p></HowItWorks>
         {data.isError && <LoadError what="the product types" error={data.error} onRetry={() => data.refetch()} />}
         {data.isPending && <p className="muted">Loading</p>}
         {data.data && (

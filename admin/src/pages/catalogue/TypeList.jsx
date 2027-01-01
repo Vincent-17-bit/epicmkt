@@ -15,18 +15,21 @@ export function filterTypes(types, { search = "", department = "", show = "all" 
   return types.filter((t) => (!term || t.name.toLowerCase().includes(term) || t.id.includes(term)) && (!department || t.departmentId === department) && keep(t));
 }
 
-export default function TypeList({ types, departments, pickedId, onPick, onNew }) {
+const itemCount = (t) => `${t.items} ${t.items === 1 ? "item" : "items"}`;
+
+// Product types pass departments, which adds the two filters. Spec rules only needs the search, and says what each row counts.
+export default function TypeList({ types, departments, pickedId, onPick, onNew, describe = itemCount }) {
   const [filters, setFilters] = useState({ search: "", department: "", show: "all" });
   const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
   const shown = filterTypes(types, filters);
-  const names = new Map(departments.map((d) => [d.id, d.name]));
+  const names = new Map((departments ?? []).map((d) => [d.id, d.name]));
 
   return (
     <div className="pt-list">
       <label className="field">Find a product type
         <input type="search" value={filters.search} placeholder="Phone, shoes, bread" onChange={(e) => set({ search: e.target.value })} />
       </label>
-      <div className="pt-list__filters">
+      {departments && <div className="pt-list__filters">
         <label className="field">Department
           <select value={filters.department} onChange={(e) => set({ department: e.target.value })}>
             <option value="">All</option>
@@ -38,7 +41,7 @@ export default function TypeList({ types, departments, pickedId, onPick, onNew }
             {SHOW.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
           </select>
         </label>
-      </div>
+      </div>}
       <div className="pt-list__head">
         <span className="muted" aria-live="polite">{shown.length} of {types.length}</span>
         {onNew ? <Button size="sm" variant="primary" onClick={onNew}>New type</Button> : null}
@@ -49,7 +52,7 @@ export default function TypeList({ types, departments, pickedId, onPick, onNew }
             <li key={t.id}>
               <button type="button" className="pt-item" aria-current={t.id === pickedId ? "true" : undefined} onClick={() => onPick(t.id)}>
                 <span className="pt-item__name">{t.name}</span>
-                <span className="pt-item__meta">{[names.get(t.departmentId), `${t.items} ${t.items === 1 ? "item" : "items"}`].filter(Boolean).join(" · ")}</span>
+                <span className="pt-item__meta">{[names.get(t.departmentId), describe(t)].filter(Boolean).join(" · ")}</span>
                 <span className="pt-item__flags">
                   {t.unpublished ? <span className="status-pill status-pill--neutral">New</span> : t.draft ? <span className="status-pill status-pill--degraded">Draft</span> : null}
                   {t.active === false ? <span className="status-pill status-pill--neutral">Hidden</span> : null}

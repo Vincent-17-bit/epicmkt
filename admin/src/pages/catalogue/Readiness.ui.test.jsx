@@ -31,7 +31,7 @@ describe("Category readiness", () => {
     renderPage();
     const bakery = await article("Bakery");
     expect(bakery.getByText("Ready")).toBeInTheDocument();
-    for (const label of ["Plans priced", "Product types defined", "Spec rules valid", "Conformance suite", "Preview item"]) expect(bakery.getByText(label)).toBeInTheDocument();
+    for (const label of ["Plans priced", "Product types defined", "Spec rules valid", "Automatic item tests", "Preview item"]) expect(bakery.getByText(label)).toBeInTheDocument();
     expect(bakery.getAllByText(/: Passed\./).length).toBe(5);
     expect(bakery.getByText(/Preview: Sample Bread/)).toBeInTheDocument();
   });
@@ -42,8 +42,8 @@ describe("Category readiness", () => {
     expect(shop.getByText(/Not ready: plans priced/)).toBeInTheDocument();
     expect(shop.getByText(/1 of 2 plans have a price/)).toBeInTheDocument();
     const fresh = await article("Brand new");
-    expect(fresh.getByText(/Not ready: conformance suite/)).toBeInTheDocument();
-    expect(fresh.getByText(/not in the stored result/)).toBeInTheDocument();
+    expect(fresh.getByText(/Not ready: automatic item tests/)).toBeInTheDocument();
+    expect(fresh.getByText(/have not been run for this category/)).toBeInTheDocument();
   });
 
   it("counts the ready ones and filters", async () => {

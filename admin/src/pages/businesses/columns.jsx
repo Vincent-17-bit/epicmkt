@@ -94,7 +94,7 @@ export const columns = [
     key: "flags",
     header: "Flags",
     min: 96,
-    render: (row) => (row.openFlags ? <FlagChip count={row.openFlags} /> : "None"),
+    render: (row) => (row.openFlags ? <FlagChip count={row.openFlags} /> : <span className="dt__none">None</span>),
     csv: (row) => row.openFlags,
   },
   {

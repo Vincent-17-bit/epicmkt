@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
+import { MarkdownBlocks, keyPointOf, splitSections } from "@epicmkt/ui";
 import LegalPage from "../components/info/LegalPage.jsx";
-import MarkdownBlocks from "../components/info/MarkdownBlocks.jsx";
 import { useLegalDoc } from "../hooks/useContent.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
-import { keyPointOf, splitSections } from "../lib/markdownLite.js";
 
 const highlights = [
   { title: "A directory, not a shop", text: "EpicMKT helps you find and contact businesses. Your dealings are with the business." },
@@ -312,7 +311,7 @@ const sections = [
 function fromDocument(doc) {
   return {
     highlights: (doc.key_points ?? []).map(keyPointOf),
-    sections: splitSections(doc.body).map((s) => ({ id: s.id, title: s.title || doc.title, body: <MarkdownBlocks blocks={s.blocks} /> })),
+    sections: splitSections(doc.body).map((s) => ({ id: s.id, title: s.title || doc.title, body: <MarkdownBlocks LinkComponent={Link} blocks={s.blocks} /> })),
   };
 }
 

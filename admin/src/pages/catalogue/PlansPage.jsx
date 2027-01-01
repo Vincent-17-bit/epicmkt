@@ -12,6 +12,7 @@ import { BADGES, groupPlans, planImpact, planProblems } from "../../lib/catalogu
 import { stampDayYear } from "../../lib/time.js";
 import { faPrint } from "@fortawesome/free-solid-svg-icons";
 import { formatKes } from "@epicmkt/shared";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const day = stampDayYear;
 
@@ -117,7 +118,7 @@ export default function PlansPage() {
           <h2 className="heading-sm">Plans and pricing</h2>
           <Button icon={faPrint} disabled={isLoading || isError || groups.length === 0} onClick={print}>Print plans PDF</Button>
         </div>
-        <p className="muted">These prices are what every site shows and charges: the application form and pricing page on the client site, and the renewal, plan choice and category list on the seller site. A change reaches them straight away. Sellers already live pay the new price from their next payment; time they have already paid for is not changed. Sellers choose Standard or Premium when they renew, so both plans of a category need a price.</p>
+        <HowItWorks><p>These prices are what every site shows and charges: the application form and pricing page on the client site, and the renewal, plan choice and category list on the seller site. A change reaches them straight away. Sellers already live pay the new price from their next payment; time they have already paid for is not changed. Sellers choose Standard or Premium when they renew, so both plans of a category need a price.</p></HowItWorks>
         {isError ? <LoadError what="plans" error={error} onRetry={refetch} /> : (
           <div className="table-shell">
             <table>

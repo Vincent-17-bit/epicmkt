@@ -176,7 +176,7 @@ function PhonePrompts({ q, canPay, whyPay, onNotice }) {
     <section className="panel" aria-labelledby="stk-title">
       <div className="panel__header">
         <h2 className="heading-sm" id="stk-title">Phone prompts (Pay now)</h2>
-        <p className="muted">{needs.length ? `${needs.length} need checking.` : "Every M-Pesa prompt sellers and applicants started, and what Safaricom answered."}</p>
+        <p className="muted">{needs.length ? `${needs.length} ${needs.length === 1 ? "needs" : "need"} checking.` : "Every M-Pesa prompt sellers and applicants started, and what Safaricom answered."}</p>
       </div>
       {list.error ? <ErrorCard what="phone prompts" error={list.error} onRetry={() => list.refetch()} retrying={list.isFetching} /> : null}
       <div className="table-shell">
@@ -318,7 +318,7 @@ export default function PaymentsPage() {
         </div>
 
         <p className="muted">
-          {ready ? `${ready} ready to confirm. ` : ""}{unassigned ? `${unassigned} need assigning. ` : ""}
+          {ready ? `${ready} ready to confirm. ` : ""}{unassigned ? `${unassigned} ${unassigned === 1 ? "needs" : "need"} assigning. ` : ""}
           {!ready && !unassigned ? "Nothing is waiting for you." : ""}
         </p>
 
@@ -327,7 +327,7 @@ export default function PaymentsPage() {
 
         {stuck.length ? (
           <div className="banner banner--error" role="alert">
-            <strong>{stuck.length} callback{stuck.length === 1 ? "" : "s"} from Safaricom could not be processed.</strong> They are saved; nothing is lost.
+            <strong>{stuck.length} callback{stuck.length === 1 ? "" : "s"} from Safaricom could not be processed.</strong> {stuck.length === 1 ? "It is" : "They are"} saved; nothing is lost.
             <ul className="pay-targets">
               {stuck.map((c) => (
                 <li key={c.id}>
@@ -346,7 +346,7 @@ export default function PaymentsPage() {
         ) : null}
 
         <div className="table-shell">
-          <table>
+          <table className="list-three">
             <thead>
               <tr>
                 <th scope="col">Business</th>

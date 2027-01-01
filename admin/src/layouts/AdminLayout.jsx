@@ -207,32 +207,35 @@ export default function AdminLayout() {
             <MessagingModeBanner />
           </div>
 
-          {current && current.pages.length > 1 ? (
-            <nav className="admin-subnav" aria-label={`${current.label} pages`}>
-              {current.pages.map((page) => {
-                const text = badgeText(page.count);
-                return (
-                  <Link key={page.label} to={page.to} className={`admin-subnav__link ${page.active ? "is-active" : ""}`} aria-current={page.active ? "page" : undefined}>
-                    {page.label}
-                    {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : null}
-
-          {currentPage && currentPage.views.length > 1 ? (
-            <nav className="admin-views" aria-label={`${currentPage.label} views`}>
-              {currentPage.views.map((item) => {
-                const text = badgeText(badges[item.to]);
-                return (
-                  <NavLink key={item.to} to={item.to} className={({ isActive }) => `admin-views__link ${isActive ? "is-active" : ""}`}>
-                    {item.label}
-                    {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {item.hint}</span></span> : null}
-                  </NavLink>
-                );
-              })}
-            </nav>
+          {(current && current.pages.length > 1) || (currentPage && currentPage.views.length > 1) ? (
+            <div className="admin-navrow">
+              {current && current.pages.length > 1 ? (
+                <nav className="admin-subnav" aria-label={`${current.label} pages`}>
+                  {current.pages.map((page) => {
+                    const text = badgeText(page.count);
+                    return (
+                      <Link key={page.label} to={page.to} className={`admin-subnav__link ${page.active ? "is-active" : ""}`} aria-current={page.active ? "page" : undefined}>
+                        {page.label}
+                        {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {page.hint}</span></span> : null}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              ) : null}
+              {currentPage && currentPage.views.length > 1 ? (
+                <nav className="admin-views" aria-label={`${currentPage.label} views`}>
+                  {currentPage.views.map((item) => {
+                    const text = badgeText(badges[item.to]);
+                    return (
+                      <NavLink key={item.to} to={item.to} className={({ isActive }) => `admin-views__link ${isActive ? "is-active" : ""}`}>
+                        {item.label}
+                        {text ? <span className="admin-subnav__count">{text}<span className="sr-only"> {item.hint}</span></span> : null}
+                      </NavLink>
+                    );
+                  })}
+                </nav>
+              ) : null}
+            </div>
           ) : null}
 
           <main className="admin-content" id="admin-content" tabIndex={-1} ref={contentRef} onInputCapture={() => { typed.current = true; }}>

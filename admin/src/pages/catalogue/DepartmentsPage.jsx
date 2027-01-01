@@ -56,7 +56,7 @@ export default function DepartmentsPage() {
       {q.isPending ? <p className="muted" role="status">Loading…</p> : null}
       {q.data ? (
         <div className="table-shell">
-          <table>
+          <table className="list-departments">
             <caption className="sr-only">Departments</caption>
             <thead><tr><th scope="col">Name</th><th scope="col">Order</th><th scope="col">Types</th><th scope="col">Items</th><th scope="col">Shown</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { MarkdownBlocks, keyPointOf, parseBlocks } from "@epicmkt/ui";
 import { api } from "../../api/index.js";
 import Button from "../../components/Button.jsx";
 import { useToast } from "../../components/Toast.jsx";
@@ -16,6 +18,7 @@ export default function LegalTab({ config }) {
   const [form, setForm] = useState({ title: "", body: "", points: "" });
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
+  const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
   const list = useQuery({ queryKey: ["admin-legal", key], queryFn: () => api.listLegalVersions({ key }), retry: false });
   const versions = list.data ?? [];
@@ -49,7 +52,7 @@ export default function LegalTab({ config }) {
 
   const set = (field) => (event) => setForm({ ...form, [field]: event.target.value });
   return (
-    <div>
+    <div className="content-editor">
       <div className="settings-grid">
         <div className="setting-group">
           <label htmlFor="legal-key">Document</label>
@@ -58,19 +61,33 @@ export default function LegalTab({ config }) {
       </div>
       <LocalePicker config={config} locale={where.locale} region={where.region} onChange={setWhere} idPrefix="legal" />
       {note ? <p className="muted" role="status">{note}</p> : null}
-      <div className="setting-group">
-        <label htmlFor="legal-title">Title</label>
-        <input id="legal-title" value={form.title} maxLength={120} onChange={set("title")} />
+      <div className="content-view" role="group" aria-label="Editor view">
+        <Button size="sm" variant={preview ? "secondary" : "primary"} aria-pressed={!preview} onClick={() => setPreview(false)}>Write</Button>
+        <Button size="sm" variant={preview ? "primary" : "secondary"} aria-pressed={preview} onClick={() => setPreview(true)}>Preview</Button>
       </div>
-      <div className="setting-group">
-        <label htmlFor="legal-points">Key points (one per line, shown above the text)</label>
-        <textarea id="legal-points" rows={4} value={form.points} onChange={set("points")} />
-      </div>
-      <div className="setting-group">
-        <label htmlFor="legal-body">Text</label>
-        <textarea id="legal-body" rows={16} value={form.body} onChange={set("body")} />
-        <span className="muted">Use ## for a section heading, - for a list, **bold**, and [label](/page) for a link.</span>
-      </div>
+      {preview ? (
+        <article className="content-preview" aria-label="Preview">
+          <h3>{form.title}</h3>
+          <ul>{linesToList(form.points).map((line) => { const p = keyPointOf(line); return <li key={line}><strong>{p.title}</strong> {p.text}</li>; })}</ul>
+          <MarkdownBlocks LinkComponent={Link} blocks={parseBlocks(form.body)} />
+        </article>
+      ) : (
+        <>
+          <div className="setting-group">
+            <label htmlFor="legal-title">Title</label>
+            <input id="legal-title" value={form.title} maxLength={120} onChange={set("title")} />
+          </div>
+          <div className="setting-group">
+            <label htmlFor="legal-points">Key points (one per line, shown above the text)</label>
+            <textarea id="legal-points" rows={4} value={form.points} onChange={set("points")} />
+          </div>
+          <div className="setting-group">
+            <label htmlFor="legal-body">Text</label>
+            <textarea id="legal-body" rows={16} value={form.body} onChange={set("body")} />
+            <span className="muted">Use ## for a section heading, - for a list, **bold**, and [label](/page) for a link.</span>
+          </div>
+        </>
+      )}
       <div className="setting-group">
         <label htmlFor="legal-reason">Reason for this change</label>
         <input id="legal-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Goes in the audit log" />

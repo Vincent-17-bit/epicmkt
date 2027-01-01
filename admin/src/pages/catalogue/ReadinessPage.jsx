@@ -5,6 +5,7 @@ import LoadError from "../../components/LoadError.jsx";
 import { readinessSummary } from "../../lib/readiness.js";
 import ReadinessSandbox from "./ReadinessSandbox.jsx";
 import { useReadiness } from "./useReadiness.js";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const MARK = { pass: "✓", fail: "✕", warn: "!" };
 const WORD = { pass: "Passed", fail: "Failed", warn: "Note" };
@@ -46,7 +47,7 @@ export default function ReadinessPage() {
     <div className="page-shell">
       <section className="panel">
         <div className="panel__header"><h2 className="heading-sm">Category readiness</h2></div>
-        <p className="muted">A category can be switched on only when its plans are priced, its spec rules are valid, the conformance suite passes for it and a sample item builds. Having no product type does not block: those shops sell plain items. The conformance result is the stored output of <code>npm run test:conformance</code>; refresh it with <code>npm run conformance:write</code>. <Link to="/admin/categories">Switch categories on or off</Link>.</p>
+        <HowItWorks><p>A category can be switched on only when its plans are priced, its spec rules are valid, the automatic item tests pass for it and a sample item builds. Having no product type does not block: those shops sell plain items. <Link to="/admin/categories">Switch categories on or off</Link>.</p></HowItWorks>
         {typesUnavailable ? <p className="readiness-note" role="status">Product types or spec rules could not be loaded for your role, so those two checks are incomplete.</p> : null}
         {categories.isError ? <LoadError what="categories" error={categories.error} onRetry={categories.refetch} /> : (
           <>

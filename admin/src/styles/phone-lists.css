@@ -1,0 +1,51 @@
+/* Phones: shorter rows for the long lists, and the folded "How this works" note. Loaded after responsive.css. */
+.how > summary { display: inline-flex; align-items: center; min-height: 2rem; color: var(--primary-text); font-size: var(--fs-sm); font-weight: var(--fw-medium); cursor: pointer; }
+.how__body { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.how__body > p { margin: var(--space-1) 0 0; }
+@media (pointer: coarse) { .how > summary { min-height: 2.75rem; } }
+
+@media (max-width: 47.99rem) {
+  table[data-cards].list-trending tr { grid-template-columns: 1.5rem minmax(0, 1fr) auto; grid-template-areas: "rank word act" "rank kind act" "rank people act"; align-items: center; }
+  table[data-cards].list-trending td { grid-column: auto; padding: 0; }
+  table[data-cards].list-trending td::before { content: none; }
+  table[data-cards].list-trending td:nth-child(1) { grid-area: rank; align-self: start; color: var(--text-muted); }
+  table[data-cards].list-trending td:nth-child(2) { grid-area: word; font-weight: var(--fw-semibold); }
+  table[data-cards].list-trending td:nth-child(3) { grid-area: kind; font-size: var(--fs-xs); }
+  table[data-cards].list-trending td:nth-child(4) { grid-area: people; font-size: var(--fs-xs); color: var(--text-muted); }
+  table[data-cards].list-trending td:nth-child(4)::before { content: attr(data-label) ": "; display: inline; }
+  table[data-cards].list-trending td:nth-child(5) { grid-area: act; }
+
+  table[data-cards].list-audit tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+  table[data-cards].list-audit td { padding: 0; }
+  table[data-cards].list-audit td::before { content: none; }
+  table[data-cards].list-audit td:nth-child(1) { flex: 1 1 100%; color: var(--text-muted); font-size: var(--fs-xs); }
+  table[data-cards].list-audit td:nth-child(3) { order: -1; flex: 1 1 100%; }
+  table[data-cards].list-audit td:nth-child(6) { margin-left: auto; }
+  table[data-cards].list-audit td.is-empty { display: none; }
+  table[data-cards].list-audit .audit-diff { display: block; }
+  table[data-cards].list-audit .audit-diff > td { display: block; }
+
+  table[data-cards].list-departments tr { grid-template-columns: 5rem repeat(2, minmax(0, 1fr)) auto; align-items: end; }
+  table[data-cards].list-departments td { grid-column: auto; }
+  table[data-cards].list-departments td:nth-child(1) { grid-column: 1 / 4; }
+  table[data-cards].list-departments td:nth-child(1)::before,
+  table[data-cards].list-departments td:nth-child(5)::before { content: none; }
+  table[data-cards].list-departments td:nth-child(6) { grid-column: 4; grid-row: 1; justify-self: end; }
+  table[data-cards].list-departments td input[type="number"] { width: 100% !important; }
+
+  .tabs .tabs__tab { padding-inline: var(--space-2); }
+
+  .dt--mobile .dt__row { row-gap: 0; }
+  .dt--mobile .dt__cell[data-label="Status"]::before,
+  .dt--mobile .dt__cell[data-label="Plan"]::before { content: none; }
+  .dt--mobile .dt__cell:has(.dt__none) { display: none; }
+  .dt--mobile .dt__cell[data-label="Paid until"] { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: var(--space-2); }
+  .dt--mobile .dt__cell[data-label="Paid until"] .dt__stack { flex-direction: row; gap: var(--space-2); }
+}
+
+@media (min-width: 22rem) and (max-width: 47.99rem) {
+  table[data-cards].list-three tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* In a third of the screen a price or a late badge goes under its value instead of running into the next one. */
+  table[data-cards].list-three td .muted { display: block; }
+  table[data-cards].list-three td .chip { display: table; margin-left: 0; white-space: nowrap; }
+}

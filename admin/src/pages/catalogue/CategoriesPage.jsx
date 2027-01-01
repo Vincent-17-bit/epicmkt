@@ -12,6 +12,7 @@ import { activationBlock } from "../../lib/readiness.js";
 import { DocsEditor, QuestionsEditor } from "./TemplateBuilder.jsx";
 import { useReadiness } from "./useReadiness.js";
 import { formatKes } from "@epicmkt/shared";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const blank = { isNew: true, id: "", name: "", grp: "", icon: "store", tier: "B", sort: 100, active: false, template: [], extra_docs: [] };
 
@@ -93,7 +94,7 @@ export default function CategoriesPage() {
           <h2 className="heading-sm sr-only">Categories</h2>
           <Button variant="primary" disabled={!canEdit} title={why("catalogue.edit")} onClick={() => setEditing(blank)}>New category</Button>
         </div>
-        <p className="muted">The client and seller sites list exactly the categories that are On here, in this order and these groups. Categories are switched off, never deleted: sellers already in one keep it and can still renew. A new category stays off until both its plans have a price.</p>
+        <HowItWorks><p>The client and seller sites list exactly the categories that are On here, in this order and these groups. Categories are switched off, never deleted: sellers already in one keep it and can still renew. A new category stays off until both its plans have a price.</p></HowItWorks>
         {isError ? <LoadError what="categories" error={error} onRetry={refetch} /> : (
           <div className="table-shell">
             <table>

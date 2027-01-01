@@ -16,7 +16,7 @@ export const CHECKS = [
   { key: "plans", label: "Plans priced", blocks: true },
   { key: "types", label: "Product types defined", blocks: false },
   { key: "specRules", label: "Spec rules valid", blocks: true },
-  { key: "conformance", label: "Conformance suite", blocks: true },
+  { key: "conformance", label: "Automatic item tests", blocks: true },
   { key: "preview", label: "Preview item", blocks: true }
 ];
 
@@ -58,9 +58,9 @@ export function readinessOf({ category, types = [], specTypes = [], conformance 
   results.specRules = problems.length ? fail(problems.slice(0, 3).join(" ") + (problems.length > 3 ? ` And ${problems.length - 3} more.` : "")) : pass(mine.length ? "Every spec row is valid." : "Nothing to check; the generic goods rules apply.");
 
   const stored = conformance?.categories?.[category.id];
-  results.conformance = !conformance ? fail("No stored result. Run npm run conformance:write.")
-    : !stored ? fail("This category is not in the stored result. Add it to the category data, then run npm run conformance:write.")
-      : stored.ok ? pass("Passed parse, save, price, publish gate and list payload.")
+  results.conformance = !conformance ? fail("The automatic item tests have not been run yet. Ask your developer to run them.")
+    : !stored ? fail("The automatic item tests have not been run for this category. Ask your developer to run them.")
+      : stored.ok ? pass("A sample item can be saved, priced, published and listed.")
         : fail(`${stored.failures.length} ${stored.failures.length === 1 ? "failure" : "failures"}: ${stored.failures.slice(0, 2).join(" ")}`);
 
   const preview = previewItem(category, mine);

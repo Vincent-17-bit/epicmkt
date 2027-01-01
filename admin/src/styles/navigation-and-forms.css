@@ -5,16 +5,19 @@
 .admin-sidebar .admin-health:focus-visible { outline-color: var(--primary-text); }
 .admin-nav-item { min-height: 2.5rem; }
 
-/* Level 2 navigation: the pages of the current section. */
-.admin-subnav {
+/* The pages of the current section and the views of the current page share one row. */
+.admin-navrow {
   flex: none;
   display: flex;
-  gap: var(--space-5);
-  overflow-x: auto;
-  padding: 0 var(--space-4);
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  scrollbar-width: none;
+}
+.admin-subnav {
+  display: flex;
+  gap: var(--space-5);
 }
 .admin-subnav__link {
   display: inline-flex;
@@ -42,20 +45,14 @@
   text-align: center;
 }
 
-/* The narrowest phones: keep every page of a section on screen. */
-@media (max-width: 22rem) {
-  .admin-subnav { gap: var(--space-2); justify-content: space-between; padding: 0 var(--space-3); }
-  .admin-subnav__link { gap: var(--space-1); }
-}
-
-/* The views of one page: pills that wrap, so none is ever hidden off the side of a phone. */
+/* The views of one page, as pills beside the pages. */
 .admin-views {
-  flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) 0;
+  padding: var(--space-1) 0;
 }
+.admin-subnav + .admin-views { padding-left: var(--space-4); border-left: 1px solid var(--border); }
 .admin-views__link {
   display: inline-flex;
   align-items: center;
@@ -73,11 +70,6 @@
 .admin-views__link:hover { color: var(--text); border-color: var(--border-strong); }
 .admin-views__link.is-active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: var(--fw-semibold); }
 @media (pointer: coarse) { .admin-views__link { min-height: 2.75rem; } }
-/* Phones: equal buttons in even rows that fill the width. */
-@media (max-width: 40rem) {
-  .admin-views { gap: var(--space-1); padding: var(--space-2) var(--space-3) 0; }
-  .admin-views__link { flex: 1 1 30%; justify-content: center; padding: 0 var(--space-2); font-size: var(--fs-xs); white-space: nowrap; }
-}
 
 /* Level 3: filters inside a page are a quiet segmented control, so they never look like navigation. */
 .tabs {
@@ -98,7 +90,7 @@
 .admin-main { --content-max: 80rem; }
 .admin-content > * { width: 100%; max-width: var(--content-max); margin-inline: auto; }
 /* The title and menus line up with the content on very wide screens. */
-.admin-pagehead, .admin-subnav, .admin-views { padding-inline: max(var(--space-4), (100% - var(--content-max)) / 2); }
+.admin-pagehead, .admin-navrow { padding-inline: max(var(--space-4), (100% - var(--content-max)) / 2); }
 .admin-content { display: flex; flex-direction: column; gap: var(--space-3); }
 .admin-content > * { flex: none; }
 .admin-content > .page-shell { flex: 1 0 auto; }

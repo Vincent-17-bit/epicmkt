@@ -49,7 +49,7 @@ export default function FaqTab({ config }) {
   const set = (field) => (event) => setForm({ ...form, [field]: event.target.type === "checkbox" ? event.target.checked : event.target.value });
 
   return (
-    <div>
+    <div className="content-editor">
       <LocalePicker config={config} locale={where.locale} region={where.region} onChange={(w) => { setWhere(w); setForm(null); }} idPrefix="faq" />
       <div className="setting-group">
         <label htmlFor="faq-reason">Reason for changes</label>
@@ -76,7 +76,7 @@ export default function FaqTab({ config }) {
         ))}
       </ol>
       {form ? (
-        <form onSubmit={(e) => { e.preventDefault(); saveForm(); }} aria-label={form.id ? "Edit question" : "New question"}>
+        <form className="content-editor" onSubmit={(e) => { e.preventDefault(); saveForm(); }} aria-label={form.id ? "Edit question" : "New question"}>
           <div className="setting-group">
             <label htmlFor="faq-group">Group</label>
             <select id="faq-group" value={form.groupKey} onChange={(e) => setForm({ ...form, groupKey: e.target.value, groupTitle: groups.find(([k]) => k === e.target.value)?.[1] ?? "" })}>

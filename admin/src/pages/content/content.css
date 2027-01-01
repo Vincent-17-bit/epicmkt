@@ -6,3 +6,8 @@
 .content-list__meta { color: var(--text-muted); font-size: var(--fs-xs); }
 .content-list__actions { display: flex; gap: var(--space-1); }
 .content-list__actions button { min-width: 2.5rem; }
+.content-editor { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-3); }
+.content-editor > :is(button, .admin-button) { align-self: flex-start; }
+.content-editor textarea { line-height: var(--lh-md); }
+.content-view { display: flex; gap: var(--space-2); }
+.content-preview { max-width: 45rem; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); line-height: var(--lh-md); overflow-wrap: anywhere; }

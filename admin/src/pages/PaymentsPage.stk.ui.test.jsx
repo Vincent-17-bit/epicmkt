@@ -41,7 +41,7 @@ describe("Payments: phone prompts (Pay now)", () => {
     expect(within(panel).getByText("0712 345 678")).toBeInTheDocument();
     expect(within(panel).getByText("Request cancelled by user")).toBeInTheDocument();
     expect(within(panel).getByText("Callback said KES 5,000")).toBeInTheDocument();
-    expect(within(panel).getByText("1 need checking.")).toBeInTheDocument();
+    expect(within(panel).getByText("1 needs checking.")).toBeInTheDocument();
   });
 
   it("finance credits a disputed prompt from the statement, with a receipt and a reason", async () => {

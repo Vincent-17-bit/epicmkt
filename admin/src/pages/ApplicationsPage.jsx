@@ -89,7 +89,7 @@ export default function ApplicationsPage() {
         {list.isError ? <ErrorCard what="applications" error={list.error} onRetry={() => list.refetch()} retrying={list.isFetching} /> : null}
 
         <div className="table-shell">
-          <table className="applications__table">
+          <table className="applications__table list-three">
             <thead>
               <tr>
                 <th scope="col">Reference</th>

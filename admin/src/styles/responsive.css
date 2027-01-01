@@ -498,8 +498,7 @@ table[data-cards] td :is(input, select, textarea) { max-width: 100%; min-width: 
 
 /* Phones: one menu to move around a section, instead of two rows of links. */
 @media (max-width: 47.99rem) {
-  .admin-subnav,
-  .admin-views,
+  .admin-navrow,
   .admin-pagehead .admin-crumbs {
     display: none;
   }

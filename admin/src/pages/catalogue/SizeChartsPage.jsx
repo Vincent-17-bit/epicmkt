@@ -12,6 +12,7 @@ import { SCHEMA_HELP, chartError, isSchemaMissing, itemsUsingText, rowsText, typ
 import ChartEditor from "./sizeCharts/ChartEditor.jsx";
 import ShoeTab from "./sizeCharts/ShoeTab.jsx";
 import * as M from "./sizeCharts/model.js";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const KEY = "admin-size-charts";
 
@@ -117,7 +118,7 @@ export default function SizeChartsPage() {
           <h2 className="heading-sm sr-only">Size charts</h2>
           {tab === "charts" && <Button variant="primary" onClick={create} disabled={!canEdit} title={why("sizecharts.edit")}>New chart</Button>}
         </div>
-        <p className="muted">A size chart is the table buyers open from the &ldquo;Size chart&rdquo; link on an item. Give a chart to the product types it fits. The shoe table converts EU, UK, US and foot length everywhere.</p>
+        <HowItWorks><p>A size chart is the table buyers open from the &ldquo;Size chart&rdquo; link on an item. Give a chart to the product types it fits. The shoe table converts EU, UK, US and foot length everywhere.</p></HowItWorks>
         <Tabs tabs={TABS} value={tab} onChange={setTab} label="Size charts sections" idPrefix={panelId} />
         <div id={`${panelId}-panel`} role="tabpanel" aria-labelledby={`${panelId}-tab-${tab}`}>
           {tab === "charts" ? (

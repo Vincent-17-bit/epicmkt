@@ -139,9 +139,9 @@ export function automationHealth(status, now = Date.now()) {
     for (const name of status.expected ?? []) {
       const job = (status.jobs ?? []).find((j) => j.name === name);
       const label = JOB_INFO[name]?.label ?? name;
-      if (!job) { add("down", name, `"${label}" is not scheduled.`, "Run supabase/cron/schedule.sql in the SQL editor."); continue; }
+      if (!job) { add("down", name, `"${label}" is not scheduled.`, "It will not run until it is set up. In Supabase, open the SQL editor and run the file supabase/cron/schedule.sql once."); continue; }
       if (!job.active) add("down", name, `"${label}" is paused.`, "Resume it below.");
-      if (job.last_run?.status === "failed") add("degraded", name, `The last run of "${label}" failed${job.last_run.message ? `: ${job.last_run.message}` : "."}`, "Check the CRON_SECRET and project_url secrets match, then run it once.");
+      if (job.last_run?.status === "failed") add("degraded", name, `The last run of "${label}" failed${job.last_run.message ? `: ${job.last_run.message}` : "."}`, "Press Run now. If it fails again, the job's password in Supabase may not match (CRON_SECRET and project_url).");
       // Jobs that run on a clock (not the every-minute sender, which has its own queue check below) must have run lately.
       const stale = JOB_INFO[name]?.staleAfter;
       if (stale && job.active) {

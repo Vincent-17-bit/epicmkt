@@ -6,6 +6,7 @@ import Button from "../../components/Button.jsx";
 import LoadError from "../../components/LoadError.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { usePermissions } from "../../hooks/usePermissions.js";
+import HowItWorks from "../../components/HowItWorks.jsx";
 
 const KEY = "admin-trending";
 const KINDS = { store: "Store", flash: "Flash sale", category: "Category", product: "Product" };
@@ -49,7 +50,7 @@ export default function TrendingPage() {
 
   const table = (rows, { rising = false } = {}) => (
     <div className="table-shell">
-      <table>
+      <table className="list-trending">
         <caption className="sr-only">{rising ? "Rising now" : "Popular this week"}</caption>
         <thead>
           <tr>
@@ -83,10 +84,10 @@ export default function TrendingPage() {
   return (
     <section className="panel" aria-labelledby={`${uid}-t`}>
       <div className="panel__header"><h2 className="heading-sm" id={`${uid}-t`}>Trending</h2></div>
-      <p className="muted">
+      <HowItWorks><p>
         What shoppers search for, whatever it is: a store, a product, a flash sale or a category, ranked together. Counted as different people.
         Rebuilt every hour. Only words a shopper can actually reach right now are shown.
-      </p>
+      </p></HowItWorks>
 
       {q.isError ? <LoadError onRetry={() => q.refetch()} /> : null}
       {q.isPending ? <p className="muted" role="status">Loading…</p> : null}
