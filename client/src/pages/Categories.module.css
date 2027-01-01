@@ -134,7 +134,6 @@
   .card:hover {
     border-color: var(--text);
     box-shadow: var(--shadow-md, var(--shadow-sm));
-    transform: translateY(-2px);
   }
 
   .card:hover .arrow {

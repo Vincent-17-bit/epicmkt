@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { categories } from "../../data/categories.js";
 import { TILES } from "../../data/trendingTiles.js";
-import TrendingTiles from "./TrendingTiles.jsx";
+import TrendingTiles, { tileHref } from "./TrendingTiles.jsx";
 
 describe("TrendingTiles", () => {
   it("always shows every tile, each opening its category", () => {
@@ -34,5 +34,12 @@ describe("TrendingTiles", () => {
     expect(first).toHaveAttribute("src", TILES[0].photo);
     fireEvent.error(first);
     expect(first).toHaveAttribute("src", `/trending/${TILES[0].image}`);
+  });
+
+  it("searches instead when the site does not have that category", () => {
+    const tile = TILES[0];
+    expect(tileHref(tile, undefined)).toBe(`/c/${tile.id}`);
+    expect(tileHref(tile, [{ id: tile.id }])).toBe(`/c/${tile.id}`);
+    expect(tileHref(tile, [{ id: "bakery" }])).toBe("/search?q=Phones");
   });
 });
