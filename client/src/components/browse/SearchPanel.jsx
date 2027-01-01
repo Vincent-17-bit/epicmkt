@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -82,7 +82,8 @@ function Rows({ count }) {
   ));
 }
 
-export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRef }) {
+export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRef, anchorRef }) {
+  const [anchor, setAnchor] = useState(null);
   const listId = useId();
   const [term, setTerm] = useState("");
   const [typed, setTyped] = useState("");
@@ -107,6 +108,16 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   };
   const [debounced, setDebounced] = useState("");
   const [recent, setRecent] = useState(getRecent);
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const measure = () => {
+      const box = window.matchMedia?.("(min-width: 48rem)").matches ? anchorRef?.current?.getBoundingClientRect() : null;
+      setAnchor(box && box.width ? { left: box.left, width: box.width } : null);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, anchorRef]);
   const normalized = normalizeTerm(typed);
   const key = suggestKey(normalized);
   const typing = key.length >= 2;
@@ -246,6 +257,8 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
         aria-label="Search"
         tabIndex={-1}
         data-open={open}
+        data-anchored={anchor ? "" : undefined}
+        style={anchor ? { "--sx": `${anchor.left}px`, "--sw": `${anchor.width}px` } : undefined}
         inert={open ? undefined : ""}
         aria-hidden={open ? undefined : true}
         className={styles.panel}
