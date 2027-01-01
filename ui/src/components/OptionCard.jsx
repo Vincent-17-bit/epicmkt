@@ -24,6 +24,7 @@ const OptionCard = forwardRef(function OptionCard(
       role="radio"
       aria-checked={selected}
       tabIndex={tabIndex}
+      title={label}
       className={`${styles.card} ${className}`}
       data-kind={kind}
       data-selected={selected ? "" : undefined}

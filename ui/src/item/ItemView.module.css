@@ -179,6 +179,10 @@
   margin-top: calc(var(--space-1) * -1);
 }
 
+.about:has(+ :global([data-notices])) {
+  padding-bottom: var(--space-2);
+}
+
 .aboutActions:empty {
   display: none;
 }
