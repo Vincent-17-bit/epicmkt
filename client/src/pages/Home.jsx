@@ -1,15 +1,13 @@
 import { lazy } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faArrowDown, faClock, faRotateRight, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faRotateRight, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { getCategories } from "../api/index.js";
 import { categoryIcon } from "../lib/categoryIcons.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { usePageMeta } from "../hooks/usePageMeta.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
-import { useOpenSearch } from "../hooks/useOpenSearch.js";
-import { Container, Button, Skeleton, StateCard } from "@epicmkt/ui";
+import { Container, Button } from "@epicmkt/ui";
 import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import FlashStrip from "../components/flash/FlashStrip.jsx";
 import TrendingTiles from "../components/home/TrendingTiles.jsx";
@@ -26,25 +24,10 @@ const HomeProducts = lazy(() => import("../components/home/HomeProducts.jsx"));
 const RecentlyViewed = lazy(() => import("../components/home/RecentlyViewed.jsx"));
 const ListBusinessBanner = lazy(() => import("../components/home/ListBusinessBanner.jsx"));
 
-function CategorySkeleton() {
-  return (
-    <div className={styles.card} aria-hidden="true">
-      <Skeleton width="36px" height="36px" radius="999px" />
-      <span className={styles.body}>
-        <Skeleton width="70%" height="0.9rem" />
-        <Skeleton width="45%" height="0.75rem" />
-      </span>
-    </div>
-  );
-}
-
-
 export default function Home() {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const location = useLocation();
-  // The search bar opens search on its own: never the menu behind it.
-  const openSearch = useOpenSearch();
   const query = (params.get("q") ?? "").trim();
   const isSearch = location.pathname === "/search";
   const isNewest = isSearch && !query && params.get("sort") === "newest";
@@ -92,7 +75,7 @@ export default function Home() {
         <section className={styles.section}>
           <Container>
             <FlashStrip id="category-flash-title" categoryId={slug} />
-            <BrowseResults categoryId={slug} />
+            <BrowseResults categoryId={slug} query={query} />
           </Container>
         </section>
       </>
@@ -125,23 +108,7 @@ export default function Home() {
 
   return (
     <>
-      <section className={styles.hero}>
-        <Container className={styles.heroInner}>
-          <h1 className={styles.title}>Find trusted local businesses near you</h1>
-          <p className={styles.lead}>
-            Barbershops, water refill points, chemists, agrovets, gyms and more. Call, WhatsApp or get directions in one tap.
-          </p>
-          <button type="button" className={styles.searchEntry} onClick={openSearch} aria-haspopup="dialog" aria-controls="site-search">
-            <FontAwesomeIcon icon={faMagnifyingGlass} className={styles.searchIcon} />
-            <span className={styles.searchText}>Search products, stores, categories…</span>
-            <span className={styles.searchGo}>Search</span>
-          </button>
-          <Button as={Link} to="/#categories" variant="dark" size="sm" iconRight={faArrowDown}>
-            Browse categories
-          </Button>
-        </Container>
-      </section>
-
+      <h1 className="sr-only">Find trusted local businesses near you</h1>
 
       <Container>
         <TrendingTiles />
@@ -161,48 +128,6 @@ export default function Home() {
           <RecentlyViewed flat />
         </Container>
       </Deferred>
-
-      <section id="categories" className={styles.section} aria-labelledby="categories-title">
-        <Container>
-          <h2 id="categories-title" className={styles.heading}>
-            Browse by category
-          </h2>
-
-          {isError ? (
-            <StateCard role="alert" size="snug" message="We could not load the categories.">
-              <Button icon={faRotateRight} onClick={() => refetch()}>
-                Try again
-              </Button>
-            </StateCard>
-          ) : (
-            <ul className={styles.categoryGrid} aria-busy={isPending}>
-              {isPending
-                ? Array.from({ length: 10 }, (_, i) => (
-                    <li key={i}>
-                      <CategorySkeleton />
-                    </li>
-                  ))
-                : data.map((item) => (
-                    <li key={item.id}>
-                      <Link to={`/c/${item.id}`} className={styles.card}>
-                        <span className={styles.icon}>
-                          <FontAwesomeIcon icon={categoryIcon(item.icon)} />
-                        </span>
-                        <span className={styles.body}>
-                          <span className={styles.name}>{item.name}</span>
-                          {item.blurb ? <span className={styles.blurb}>{item.blurb}</span> : null}
-                          <span className={styles.count}>
-                            {item.count} {item.count === 1 ? "listing" : "listings"}
-                          </span>
-                        </span>
-                        <FontAwesomeIcon icon={faArrowRight} className={styles.arrow} />
-                      </Link>
-                    </li>
-                  ))}
-            </ul>
-          )}
-        </Container>
-      </section>
 
       <Deferred height="30rem">
         <RecentlyAdded />

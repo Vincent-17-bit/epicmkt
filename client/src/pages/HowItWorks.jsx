@@ -19,7 +19,7 @@ const sections = [
       <>
         <ol>
           <li>
-            <strong>Search.</strong> Look for a type of business or a name, or <Link to="/#categories">browse the categories</Link>.
+            <strong>Search.</strong> Look for a type of business or a name, or <Link to="/categories">browse the categories</Link>.
           </li>
           <li>
             <strong>Open a listing.</strong> See the opening hours, items and prices, and any offers.

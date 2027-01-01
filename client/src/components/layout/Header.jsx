@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { faBars, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
+import CategoryMenu from "../browse/CategoryMenu.jsx";
+import RotatingHint from "../browse/RotatingHint.jsx";
+import { useRouteCategory } from "../../hooks/useRouteCategory.js";
 import { useOpenSearch } from "../../hooks/useOpenSearch.js";
 import { useUiStore } from "../../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../../hooks/useFocusTrap.js";
@@ -31,6 +34,11 @@ export default function Header() {
   const searchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
   const fieldRef = useRef(null);
+  const routeCategory = useRouteCategory();
+  const pickCategory = (id) => {
+    if (id) navigate(`/c/${id}`);
+    else if (routeCategory) navigate("/search");
+  };
   const openAlone = useOpenSearch();
   const wasMenu = useRef(false);
   const wasSearch = useRef(false);
@@ -153,11 +161,15 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
-            <button ref={fieldRef} type="button" className={styles.field} onClick={openAlone} aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen} inert={searchOpen ? "" : undefined}>
-              <FontAwesomeIcon icon={faMagnifyingGlass} className={styles.fieldLens} aria-hidden="true" />
-              <span className={styles.fieldText}>Search products, stores, categories…</span>
-              <span className={styles.fieldGo} aria-hidden="true">Search</span>
-            </button>
+            <div ref={fieldRef} className={styles.field} inert={searchOpen ? "" : undefined}>
+              <CategoryMenu value={routeCategory} onChange={pickCategory} />
+              <button type="button" className={styles.fieldText} onClick={openAlone} aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen}>
+                <RotatingHint />
+              </button>
+              <button type="button" className={styles.fieldGo} onClick={openAlone} aria-label="Search">
+                <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
+              </button>
+            </div>
             <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.extras} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>

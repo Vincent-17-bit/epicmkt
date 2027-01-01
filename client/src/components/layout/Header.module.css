@@ -50,47 +50,49 @@
     max-width: 44rem;
     height: 2.5rem;
     margin-inline: auto;
-    padding: 3px 3px 3px 0.875rem;
+    padding: 3px;
     border: 2px solid var(--text);
     border-radius: var(--radius-pill);
     background: var(--surface);
     color: var(--text-muted);
-    font: inherit;
-    font-size: 1rem;
-    text-align: left;
-    cursor: text;
-  }
-
-  .fieldLens {
-    flex: none;
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
   }
 
   .fieldText {
+    display: flex;
     flex: 1;
+    align-items: center;
+    align-self: stretch;
     min-width: 0;
-    padding-inline: 0.25rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: text;
   }
 
   .fieldGo {
     display: inline-flex;
     flex: none;
     align-items: center;
-    height: 100%;
-    padding: 0 1rem;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 0;
     border-radius: var(--radius-pill);
     background: var(--text);
     color: var(--text-inverse);
-    font-size: var(--text-sm);
-    font-weight: 700;
+    font-size: 0.8125rem;
+    cursor: pointer;
   }
 
-  .field:focus-visible {
+  .fieldText:focus-visible,
+  .fieldGo:focus-visible {
     outline: 3px solid var(--primary);
-    outline-offset: 2px;
+    outline-offset: 1px;
+    border-radius: var(--radius-pill);
   }
 }
 

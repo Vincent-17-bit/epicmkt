@@ -80,8 +80,14 @@ function Rows({ count }) {
   ));
 }
 
+import CategoryMenu from "./CategoryMenu.jsx";
+import RotatingHint from "./RotatingHint.jsx";
+import { useRouteCategory } from "../../hooks/useRouteCategory.js";
+
 export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRef, anchorRef }) {
   const [anchor, setAnchor] = useState(null);
+  const routeCategory = useRouteCategory();
+  const [cat, setCat] = useState(null);
   const listId = useId();
   const [term, setTerm] = useState("");
   const [typed, setTyped] = useState("");
@@ -126,6 +132,10 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   }, [key]);
 
   useEffect(() => {
+    if (open) setCat(routeCategory);
+  }, [open, routeCategory]);
+
+  useEffect(() => {
     if (open) setRecent(getRecent());
     else {
       setTerm("");
@@ -154,7 +164,9 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     if (!clean) return;
     addRecent(clean);
     if (!fromTrending) logSearch(clean);
-    onSelect(to ?? (scope === "products" ? `/products?q=${encodeURIComponent(clean)}` : `/search?q=${encodeURIComponent(clean)}`));
+    const q = encodeURIComponent(clean);
+    const inCat = cat ? encodeURIComponent(cat) : null;
+    onSelect(to ?? (scope === "products" ? `/products?q=${q}${inCat ? `&cat=${inCat}` : ""}` : inCat ? `/c/${inCat}?q=${q}` : `/search?q=${q}`));
   };
 
   const logTyped = () => {
@@ -258,10 +270,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
         <Container className={styles.inner}>
           <form role="search" className={styles.bar} onSubmit={submit}>
             <div className={styles.search}>
-              <FontAwesomeIcon icon={faMagnifyingGlass} className={styles.lens} aria-hidden="true" />
+              <CategoryMenu value={cat} onChange={(id) => { setCat(id); inputRef.current?.focus(); }} />
               <label htmlFor="search-input" className="sr-only">
                 {scope === "products" ? "Search products, stores and categories" : "Search stores"}
               </label>
+              <div className={styles.field}>
               <input
                 id="search-input"
                 ref={inputRef}
@@ -282,10 +295,12 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                 onKeyDown={onKeyDown}
                 className={styles.input}
               />
+              {!term && <RotatingHint className={styles.hint} />}
+              </div>
               {term && <IconButton icon={faCircleXmark} label="Clear search" onClick={clear} className={styles.clear} />}
               {scope === "products" && <IconButton icon={faCamera} label="Search by image" onClick={() => setPicking((on) => !on)} className={styles.clear} />}
-              <button type="submit" className={styles.go}>
-                Search
+              <button type="submit" className={styles.go} aria-label="Search">
+                <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
               </button>
             </div>
             <button type="button" className={styles.cancel} onClick={onClose}>

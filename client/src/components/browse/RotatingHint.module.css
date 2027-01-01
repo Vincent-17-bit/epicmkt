@@ -1,0 +1,49 @@
+.hint {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.slot {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.5;
+  vertical-align: bottom;
+}
+
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: hint 3.2s ease both;
+}
+
+@keyframes hint {
+  0% {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+  }
+}

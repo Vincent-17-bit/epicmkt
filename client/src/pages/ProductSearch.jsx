@@ -6,7 +6,7 @@ import { faChevronDown, faChevronUp, faMagnifyingGlass, faSliders, faTableCellsL
 import { EMPTY_SEARCH, SEARCH_SORTS, parseSearch, writeSearch } from "@epicmkt/shared";
 import { Container, Skeleton } from "@epicmkt/ui";
 import { searchCatalog } from "../api/products/search.js";
-import { logEvent } from "../api/index.js";
+import { getCategories, logEvent } from "../api/index.js";
 import { newSearchId, openPayload, rememberOpen, searchPayload } from "../lib/searchContext.js";
 import { usePageTitle } from "../hooks/usePageTitle.js";
 import { useNoindex } from "../hooks/useRouteSeo.js";
@@ -33,7 +33,7 @@ const NEAR = "900px 0px";
 const FIELD_OF = { brand: "brands", colour: "colours", condition: "conditions", deals: "deals", shop: "shops", town: "towns", county: "counties", country: "countries", store: "store", avail: "avail" };
 
 const activeCount = (s) =>
-  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.countries.length + s.store.length + s.avail.length +
+  (s.kind ? 1 : 0) + s.brands.length + s.colours.length + s.conditions.length + s.deals.length + s.shops.length + s.towns.length + s.counties.length + s.categories.length + s.countries.length + s.store.length + s.avail.length +
   (s.delivery ? 1 : 0) + (s.price || s.min !== null || s.max !== null ? 1 : 0) +
   Object.values(s.facets).reduce((n, v) => n + v.length, 0) + Object.values(s.ranges).filter(Boolean).length;
 
@@ -209,7 +209,9 @@ export default function ProductSearch() {
     () => (data?.facets ?? []).map((f) => (f.type === "price" ? { ...f, values: f.values.map((v) => ({ ...v, label: rangeLabel(v.min, v.max) })) } : f)),
     [data, shownCode] // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const categoryList = useQuery({ queryKey: ["categories"], queryFn: getCategories, staleTime: 60_000, enabled: search.categories.length > 0 });
   const chips = data ? chipsOf(facets, search) : [];
+  for (const id of search.categories) chips.unshift({ key: `cat-${id}`, label: `In ${categoryList.data?.find((c) => c.id === id)?.name ?? "category"}`, remove: (h, move) => move({ categories: [] }) });
   const quick = (data?.quick ?? []).map((id) => facets.find((f) => f.id === id)).filter(Boolean);
   const panelFacet = panel ? facets.find((f) => f.id === panel) : null;
 
@@ -391,7 +393,7 @@ export default function ProductSearch() {
                         <button type="button" className={styles.cta} onClick={openSearch}>
                           <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" /> Search again
                         </button>
-                        <Link className={styles.cta} to="/#categories">
+                        <Link className={styles.cta} to="/categories">
                           <FontAwesomeIcon icon={faTableCellsLarge} aria-hidden="true" /> Categories
                         </Link>
                       </div>

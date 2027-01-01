@@ -76,7 +76,7 @@ export default function BusinessResults({ query = "", categoryId = null, filters
             Clear filters
           </Button>
         ) : (
-          <Button as={Link} to="/#categories" icon={faTableCells}>
+          <Button as={Link} to="/categories" icon={faTableCells}>
             Browse categories
           </Button>
         )}

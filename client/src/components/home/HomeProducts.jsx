@@ -282,7 +282,7 @@ export default function HomeProducts() {
                   <div className={styles.endActions}>
                     <Button size="sm" icon={faMagnifyingGlass} onClick={openSearch}>Search products</Button>
                     <Button size="sm" variant="secondary" icon={faSliders} onClick={() => setOpen(true)}>Filters</Button>
-                    <Button size="sm" variant="secondary" as={Link} to="/#categories" icon={faTableCellsLarge}>Categories</Button>
+                    <Button size="sm" variant="secondary" as={Link} to="/categories" icon={faTableCellsLarge}>Categories</Button>
                   </div>
                 </div>
               )

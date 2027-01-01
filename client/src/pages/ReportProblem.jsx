@@ -21,7 +21,7 @@ const sections = [
           Open the business or item page and choose <strong>Report a problem</strong>. Pick a reason, add details if you like, and send it.
         </p>
         <p>
-          Not sure where to start? <Link to="/#categories">Browse the categories</Link> or search for the business, then open its page.
+          Not sure where to start? <Link to="/categories">Browse the categories</Link> or search for the business, then open its page.
         </p>
       </>
     )

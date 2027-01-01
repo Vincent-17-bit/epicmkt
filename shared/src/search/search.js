@@ -275,12 +275,12 @@ export function describe(p) {
 // `type` is the listing type: "" for everything, "product" or "service". `ranges` holds a shopper's own min and max for a number
 // filter ({ weight: { min: 0.5, max: 2 } }), in the filter's own unit (kg, L, GB, cc ...).
 export const EMPTY_SEARCH = Object.freeze({
-  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, shops: [], towns: [], countries: [], counties: [],
+  q: "", kind: "", type: "", brands: [], colours: [], conditions: [], deals: [], delivery: false, shops: [], towns: [], countries: [], counties: [], categories: [],
   store: [], avail: [], min: null, max: null, price: "", facets: {}, ranges: {}, sort: "featured", page: 1
 });
 export const LISTING_TYPES = ["product", "service"];
 
-const LIST_KEYS = { brands: "brand", colours: "colour", conditions: "cond", deals: "deal", shops: "shop", towns: "town", countries: "country", counties: "county", store: "store", avail: "av" };
+const LIST_KEYS = { brands: "brand", colours: "colour", conditions: "cond", deals: "deal", shops: "shop", towns: "town", countries: "country", counties: "county", categories: "cat", store: "store", avail: "av" };
 const list = (v) => (v ? String(v).split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40) : []);
 const amount = (v) => (/^\d{1,9}$/.test(String(v ?? "")) ? Number(v) : null);
 // "0.5-2", "0.5-" or "-2": a number range in the address. Anything else is ignored.
@@ -409,6 +409,7 @@ function passes(p, d, search, skip = null) {
   if (skip !== "delivery" && search.delivery && !d.delivers) return false;
   if (skip !== "avail" && search.avail.length && !search.avail.some((a) => d.avail.includes(a))) return false;
   if (skip !== "shop" && search.shops.length && !search.shops.includes(p.business?.slug)) return false;
+  if (skip !== "category" && search.categories.length && !search.categories.includes(p.business?.categoryId)) return false;
   if (skip !== "town" && search.towns.length && !search.towns.includes(normalizeText(p.business?.town))) return false;
   if (skip !== "country" && search.countries.length && !search.countries.includes(d.country)) return false;
   if (skip !== "county" && search.counties.length && !search.counties.includes(d.county)) return false;
