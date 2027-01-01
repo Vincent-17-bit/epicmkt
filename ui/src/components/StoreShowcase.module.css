@@ -265,24 +265,13 @@
     box-shadow: var(--shadow-md);
   }
 
-  .head:hover .name {
-    text-decoration: underline;
-  }
-
   .head:hover .chevron {
     color: var(--text);
     transform: translateX(3px);
   }
 
   .tile:hover .picture {
-    transform: scale(1.06);
-  }
-
-  .tile:hover .itemName {
-    text-decoration: underline;
-    text-decoration-color: var(--link-underline);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 2px;
+    transform: scale(var(--hover-zoom));
   }
 
   .storeCell:hover .visit svg {

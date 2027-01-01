@@ -12,7 +12,11 @@ function Picture({ tile }) {
   return <img src={src} alt="" width="160" height="160" decoding="async" draggable="false" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
-export default function TrendingTiles() {
+// The category's page when the site has that category; a search for it when it does not, never "Page not found".
+export const tileHref = (tile, categories) =>
+  !categories || categories.some((c) => c.id === tile.id) ? `/c/${tile.id}` : `/search?q=${encodeURIComponent(t(tile.label))}`;
+
+export default function TrendingTiles({ categories }) {
   return (
     <section className={styles.section} aria-labelledby="home-trending-title">
       <h2 id="home-trending-title" className={styles.heading}>
@@ -20,7 +24,7 @@ export default function TrendingTiles() {
       </h2>
       <HScroller className={styles.scroller} sideArrows leftLabel={t("home.trendingPrev")} rightLabel={t("home.trendingNext")}>
         {TILES.map((tile) => (
-          <Link key={tile.id} to={`/c/${tile.id}`} className={styles.tile} data-tile="" draggable="false">
+          <Link key={tile.id} to={tileHref(tile, categories)} className={styles.tile} data-tile="" draggable="false">
             <span className={styles.art}>
               <Picture tile={tile} />
             </span>
