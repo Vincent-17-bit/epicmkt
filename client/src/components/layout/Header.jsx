@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { useOpenSearch } from "../../hooks/useOpenSearch.js";
 import { useUiStore } from "../../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { Logo, Container, IconButton } from "@epicmkt/ui";
@@ -28,6 +30,8 @@ export default function Header() {
   const menuSearchRef = useRef(null);
   const searchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
+  const fieldRef = useRef(null);
+  const openAlone = useOpenSearch();
   const wasMenu = useRef(false);
   const wasSearch = useRef(false);
   // Where focus goes back to when search closes without the menu behind it (the home page search bar, say).
@@ -149,6 +153,11 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
+            <button ref={fieldRef} type="button" className={styles.field} onClick={openAlone} aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen} inert={searchOpen ? "" : undefined}>
+              <FontAwesomeIcon icon={faMagnifyingGlass} className={styles.fieldLens} aria-hidden="true" />
+              <span className={styles.fieldText}>Search products, stores, categories…</span>
+              <span className={styles.fieldGo} aria-hidden="true">Search</span>
+            </button>
             <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
@@ -173,7 +182,7 @@ export default function Header() {
           )}
         </div>
       </div>
-      {panels && <panels.Search open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} />}
+      {panels && <panels.Search open={searchOpen} onClose={closeSearch} onSelect={select} panelRef={searchPanelRef} inputRef={searchInputRef} anchorRef={fieldRef} />}
     </>
   );
 }

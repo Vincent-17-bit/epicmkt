@@ -458,3 +458,9 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+@media (min-width: 48rem) {
+  .search {
+    display: none;
+  }
+}

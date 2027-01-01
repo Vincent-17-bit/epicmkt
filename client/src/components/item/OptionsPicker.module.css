@@ -50,7 +50,7 @@
 .cards {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 /* A group of photo tiles is one swipeable row instead of three wrapped ones: the tiles stay small, the sheet stays short, and the
@@ -114,15 +114,26 @@
 
 @container (min-width: 26rem) {
   .group:not(:has(.rail)) > .headLine {
+    display: contents;
+  }
+
+  .group:not(:has(.rail)) .header {
     grid-column: 1;
-    display: block;
-    min-height: 0;
-    padding-top: 0.625rem;
+    grid-row: 1;
+    padding-top: 0.5rem;
     white-space: nowrap;
+  }
+
+  .group:not(:has(.rail)) .chartSlot {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0 0 0 calc(var(--space-2) * -1);
   }
 
   .group:not(:has(.rail)) > .cards {
     grid-column: 2;
+    grid-row: 1;
   }
 
   .group:not(:has(.rail)) .value {

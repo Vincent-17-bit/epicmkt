@@ -32,6 +32,64 @@
   display: none;
 }
 
+.field {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .field {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    max-width: 44rem;
+    height: 2.75rem;
+    margin-inline: auto;
+    padding: 3px 3px 3px 0.875rem;
+    border: 2px solid var(--text);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 1rem;
+    text-align: left;
+    cursor: text;
+  }
+
+  .fieldLens {
+    flex: none;
+    font-size: 0.95rem;
+  }
+
+  .fieldText {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fieldGo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 100%;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--text);
+    color: var(--text-inverse);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .field:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
 .tools {
   display: flex;
   align-items: center;

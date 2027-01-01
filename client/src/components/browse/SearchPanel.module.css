@@ -557,3 +557,36 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+.panel[data-anchored] {
+  left: var(--sx);
+  right: auto;
+  width: var(--sw);
+  top: calc(var(--safe-top) + (var(--bar-h) + 2.75rem) / 2 + 4px);
+  max-height: calc(100dvh - var(--header-h));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  transform: none;
+}
+
+.panel[data-anchored] .inner {
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--space-3);
+}
+
+.panel[data-anchored] .bar {
+  position: fixed;
+  top: calc(var(--safe-top) + (var(--bar-h) - 2.75rem) / 2);
+  left: var(--sx);
+  width: var(--sw);
+  height: 2.75rem;
+}
+
+.panel[data-anchored] .search {
+  height: 100%;
+}
+
+.panel[data-anchored] .cancel {
+  display: none;
+}
