@@ -14,15 +14,6 @@
   --gap: 8px;
 }
 
-/* Featured stores: the title sits closer to the left edge. */
-.wrap[data-variant="showcase"] .titles {
-  padding-left: var(--space-2);
-}
-
-.wrap[data-variant="showcase"] .titles::before {
-  width: 3px;
-}
-
 @media (min-width: 40rem) {
   .wrap {
     --cols: 3.25;
@@ -73,22 +64,8 @@
   margin-bottom: var(--space-3);
 }
 
-/* A short accent bar marks the start of a section; it grows with the title and subtitle. */
 .titles {
-  position: relative;
   min-width: 0;
-  padding-left: var(--space-3);
-}
-
-.titles::before {
-  content: "";
-  position: absolute;
-  top: 0.15em;
-  bottom: 0.15em;
-  left: 0;
-  width: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
 }
 
 /* On a phone a long title wraps to a second line rather than being cut off; from tablet width it stays on one line. */

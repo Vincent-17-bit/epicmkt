@@ -1,46 +1,26 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { items } from "../../api/index.js";
-import TrendingTiles, { tilePath } from "./TrendingTiles.jsx";
+import { describe, expect, it } from "vitest";
+import { categories } from "../../data/categories.js";
+import { TILES } from "../../data/trendingTiles.js";
+import TrendingTiles from "./TrendingTiles.jsx";
 
-vi.mock("../../api/index.js", () => ({ items: { getTrending: vi.fn() } }));
-
-const show = () =>
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+describe("TrendingTiles", () => {
+  it("always shows every tile, each opening its category", () => {
+    render(
       <MemoryRouter>
         <TrendingTiles />
       </MemoryRouter>
-    </QueryClientProvider>
-  );
-
-beforeEach(() => vi.mocked(items.getTrending).mockReset());
-
-describe("TrendingTiles", () => {
-  it("sends each kind of search to the right page", () => {
-    expect(tilePath({ kind: "product", term: "gas", slug: "shop", itemId: "i1" })).toBe("/b/shop/i/i1");
-    expect(tilePath({ kind: "store", term: "mama", slug: "mama" })).toBe("/b/mama");
-    expect(tilePath({ kind: "category", term: "barber", slug: "barbershop" })).toBe("/c/barbershop");
-    expect(tilePath({ kind: "flash", term: "red shoes" })).toBe("/search?q=red%20shoes");
+    );
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(TILES.map((tile) => `/c/${tile.id}`));
   });
 
-  it("shows the most searched first, as links", async () => {
-    vi.mocked(items.getTrending).mockResolvedValue({
-      popular: [
-        { term: "solar lamp", count: 2, kind: "product" },
-        { term: "gas", count: 9, kind: "product" }
-      ]
-    });
-    show();
-    const links = await screen.findAllByRole("link");
-    expect(links.map((a) => a.textContent)).toEqual(["Gas", "Solar lamp"]);
-  });
-
-  it("disappears when nothing is trending", async () => {
-    vi.mocked(items.getTrending).mockResolvedValue({ popular: [] });
-    const { container } = show();
-    await vi.waitFor(() => expect(container).toBeEmptyDOMElement());
+  it("only points at real categories and pictures that exist", () => {
+    for (const tile of TILES) {
+      expect(categories.some((c) => c.id === tile.id)).toBe(true);
+      expect(existsSync(resolve(process.cwd(), "public/trending", tile.image))).toBe(true);
+    }
   });
 });

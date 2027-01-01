@@ -144,7 +144,7 @@ export default function Home() {
 
 
       <Container>
-        <TrendingTiles categories={data} />
+        <TrendingTiles />
         <FlashStrip id="home-flash-title" />
       </Container>
 

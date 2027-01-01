@@ -13,12 +13,9 @@ import HeatSection from "../home/HeatSection.jsx";
 import HScroller from "../cards/HScroller.jsx";
 import styles from "./FlashStrip.module.css";
 
-const nearestOf = (entries) => entries.reduce((best, e) => (!best || Date.parse(e.sale.endsAt) < Date.parse(best) ? e.sale.endsAt : best), null);
-
 function SeeAllTile({ to }) {
   return (
     <Link to={to} className={styles.tile} data-tile="" draggable="false">
-      <FontAwesomeIcon icon={faBolt} className={styles.tileBolt} aria-hidden="true" />
       <span>{t("flash.seeAllTile")}</span>
       <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
     </Link>
@@ -54,7 +51,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
       </p>
     )}
     <div className={styles.deals}>
-    <HScroller leftLabel={t("flash.scrollLeft")} rightLabel={t("flash.scrollRight")} busy={isPending}>
+    <HScroller sideArrows leftLabel={t("flash.scrollLeft")} rightLabel={t("flash.scrollRight")} busy={isPending}>
       {isPending
         ? Array.from({ length: 4 }, (_, index) => <FlashSkeleton key={index} />)
         : [
@@ -81,7 +78,7 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
   }
 
   return (
-    <HeatSection id={id} nearestEndsAt={isPending ? null : nearestOf(entries)} seeAllTo={seeAll}>
+    <HeatSection id={id} seeAllTo={seeAll}>
       {body}
     </HeatSection>
   );
