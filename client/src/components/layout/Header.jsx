@@ -163,6 +163,7 @@ export default function Header() {
               <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />
               </div>
+              <IconButton icon={faMagnifyingGlass} label="Search" className={styles.searchIcon} onClick={openAlone} aria-haspopup="dialog" aria-expanded={searchOpen} inert={searchOpen ? "" : undefined} />
               <CurrencyButton />
               <HeaderSaved />
               <IconButton

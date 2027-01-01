@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -11,7 +10,6 @@ import {
   faTableCells,
   faStore,
   faArrowUpLong,
-  faArrowRight,
   faArrowTrendUp
 } from "@fortawesome/free-solid-svg-icons";
 import { formatKes, resizeImageUrl } from "@epicmkt/shared";
@@ -186,15 +184,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
         rows: products.map((p) => ({ kind: "product", id: `p-${p.id}`, label: p.name, image: thumb(p.image), price: price(p.price), go: () => { logTyped(); onSelect(`/b/${p.slug}/i/${encodeURIComponent(p.id)}`); } }))
       },
       { key: "stores", title: "Stores", rows: stores.map((s) => ({ kind: "store", id: `s-${s.slug}`, label: s.label, go: () => { logTyped(); onSelect(`/b/${s.slug}`); } })) },
-      { key: "categories", title: "Categories", rows: cats.slice(0, 3).map((c) => ({ kind: "category", id: `c-${c.id}`, label: c.label, go: () => { logTyped(); onSelect(`/c/${c.id}`); } })) },
-      // A corrected misspelling searches the correction ("mlik" -> all products for "milk").
-      { key: "all", title: null, rows: [{ kind: "all", id: "all", label: data.corrected ?? normalized, go: () => commit(data.corrected ?? normalized) }] }
+      { key: "categories", title: "Categories", rows: cats.slice(0, 3).map((c) => ({ kind: "category", id: `c-${c.id}`, label: c.label, go: () => { logTyped(); onSelect(`/c/${c.id}`); } })) }
     ].filter((g) => g.rows.length);
   })();
   const flat = groups.flatMap((g) => g.rows);
-  const settled = typing && debounced === key && !suggestions.isFetching;
   const loading = typing && !suggestions.data && !suggestions.isError;
-  const nothing = settled && flat.length === 1;
   const corrected = typing ? suggestions.data?.corrected ?? null : null;
 
   const optionId = (row) => `${listId}-${row.id}`.replace(/[^a-zA-Z0-9_:-]/g, "_");
@@ -243,8 +237,6 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     change("");
     inputRef.current?.focus();
   };
-
-  const suggestTo = `/contact?suggest=${encodeURIComponent(normalized)}`;
 
   return (
     <>
@@ -391,38 +383,12 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
                                 <span className={styles.rowLabel}>{row.label}</span>
                               </>
                             )}
-                            {row.kind === "all" && (
-                              <>
-                                <FontAwesomeIcon icon={faArrowRight} className={styles.rowIcon} aria-hidden="true" />
-                                <span className={styles.rowLabel}>
-                                  See all {scope === "products" ? "products" : "stores"} for <b>“{row.label}”</b>
-                                </span>
-                              </>
-                            )}
                           </li>
                         );
                       })}
                     </Fragment>
                   ))}
                 </ul>
-              )}
-              {nothing && (
-                <div className={styles.empty}>
-                  <p>
-                    No suggestions for “{normalized}”. Press Search to look through every product, or{" "}
-                    <Link
-                      to={suggestTo}
-                      className={styles.suggest}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        onSelect(suggestTo);
-                      }}
-                    >
-                      suggest a business
-                    </Link>
-                    .
-                  </p>
-                </div>
               )}
             </div>
           ) : (

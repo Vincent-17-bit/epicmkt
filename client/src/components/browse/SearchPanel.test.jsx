@@ -57,7 +57,6 @@ describe("search type-ahead", () => {
     expect(within(list).getByText("KES 65")).toBeInTheDocument();
     expect(within(list).getByText("Milele Chemist")).toBeInTheDocument();
     expect(within(list).getByText("Mini Marts")).toBeInTheDocument();
-    expect(within(list).getByText(/See all products for/)).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-expanded", "true");
   });
 
