@@ -1,8 +1,16 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { t } from "../../i18n/index.js";
 import HScroller from "../cards/HScroller.jsx";
 import styles from "./TrendingTiles.module.css";
 import { TILES } from "../../data/trendingTiles.js";
+
+// The photo, or the drawing when there is no photo or its address stops working.
+function Picture({ tile }) {
+  const [failed, setFailed] = useState(false);
+  const src = tile.photo && !failed ? tile.photo : `/trending/${tile.image}`;
+  return <img src={src} alt="" width="160" height="160" decoding="async" draggable="false" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
 
 export default function TrendingTiles() {
   return (
@@ -14,7 +22,7 @@ export default function TrendingTiles() {
         {TILES.map((tile) => (
           <Link key={tile.id} to={`/c/${tile.id}`} className={styles.tile} data-tile="" draggable="false">
             <span className={styles.art}>
-              <img src={`/trending/${tile.image}`} alt="" width="160" height="160" decoding="async" draggable="false" />
+              <Picture tile={tile} />
             </span>
             <span className={styles.name}>{t(tile.label)}</span>
           </Link>

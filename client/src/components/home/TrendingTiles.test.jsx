@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { categories } from "../../data/categories.js";
@@ -22,5 +22,17 @@ describe("TrendingTiles", () => {
       expect(categories.some((c) => c.id === tile.id)).toBe(true);
       expect(existsSync(resolve(process.cwd(), "public/trending", tile.image))).toBe(true);
     }
+  });
+
+  it("falls back to the drawing when a photo address stops working", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <TrendingTiles />
+      </MemoryRouter>
+    );
+    const first = container.querySelector("img");
+    expect(first).toHaveAttribute("src", TILES[0].photo);
+    fireEvent.error(first);
+    expect(first).toHaveAttribute("src", `/trending/${TILES[0].image}`);
   });
 });
