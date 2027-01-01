@@ -3,7 +3,7 @@
 }
 
 .heading {
-  margin: 0;
+  margin-bottom: var(--space-1);
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.2;
@@ -14,10 +14,6 @@
 .scroller {
   --strip-cell: clamp(6.5rem, 28vw, 9.5rem);
   --strip-pad: 2px;
-}
-
-.scroller button {
-  border-radius: 50%;
 }
 
 /* Desktop: all seven share the full width (six 12px gaps). */

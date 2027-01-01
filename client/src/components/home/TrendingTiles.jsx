@@ -18,16 +18,10 @@ export const TILES = [
 export default function TrendingTiles() {
   return (
     <section className={styles.section} aria-labelledby="home-trending-title">
-      <HScroller
-        className={styles.scroller}
-        header={
-          <h2 id="home-trending-title" className={styles.heading}>
-            {t("home.trending")}
-          </h2>
-        }
-        leftLabel={t("home.trendingPrev")}
-        rightLabel={t("home.trendingNext")}
-      >
+      <h2 id="home-trending-title" className={styles.heading}>
+        {t("home.trending")}
+      </h2>
+      <HScroller className={styles.scroller} sideArrows leftLabel={t("home.trendingPrev")} rightLabel={t("home.trendingNext")}>
         {TILES.map((tile) => (
           <Link key={tile.id} to={`/c/${tile.id}`} className={styles.tile} data-tile="" draggable="false">
             <span className={styles.art}>
