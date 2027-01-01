@@ -35,7 +35,7 @@ describe("TrendingTiles", () => {
     });
     show();
     const links = await screen.findAllByRole("link");
-    expect(links.map((a) => a.textContent)).toEqual(["gas", "solar lamp"]);
+    expect(links.map((a) => a.textContent)).toEqual(["Gas", "Solar lamp"]);
   });
 
   it("disappears when nothing is trending", async () => {

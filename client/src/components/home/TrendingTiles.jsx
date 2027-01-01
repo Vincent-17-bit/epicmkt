@@ -10,6 +10,9 @@ import { t } from "../../i18n/index.js";
 import HScroller from "../cards/HScroller.jsx";
 import styles from "./TrendingTiles.module.css";
 
+// Every name starts with a capital; the rest stays as the shop wrote it ("500ml", "iPhone").
+const capitalFirst = (text) => (/^[a-z][A-Z]/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1));
+
 const KIND_ICON = { store: faStore, category: faTags, flash: faBolt };
 
 // A store or product opens its own page, a category its category page, anything else the search for that word.
@@ -17,12 +20,13 @@ export const tilePath = (item) =>
   item.kind === "category" && item.slug ? `/c/${encodeURIComponent(item.slug)}` : trendPath(item, `/search?q=${encodeURIComponent(item.term)}`);
 
 function Tile({ item, place, icon }) {
+  const name = capitalFirst(trendLabel(item));
   const [failed, setFailed] = useState(null);
   const showImage = item.image && failed !== item.image;
   const rising = item.rising > 0;
   return (
     // A tap is deliberately not logged as a search: the row would otherwise keep feeding its own ranking.
-    <Link to={tilePath(item)} className={styles.tile} data-tile="" draggable="false">
+    <Link to={tilePath(item)} className={styles.tile} data-tile="" draggable="false" title={name}>
       <span className={styles.art}>
         {showImage ? (
           <img src={resizeImageUrl(item.image, 320)} alt="" width="160" height="160" loading={place < 4 ? "eager" : "lazy"} decoding="async" draggable="false" onError={() => setFailed(item.image)} />
@@ -36,7 +40,7 @@ function Tile({ item, place, icon }) {
           </span>
         )}
       </span>
-      <span className={styles.name}>{trendLabel(item)}</span>
+      <span className={styles.name}>{name}</span>
     </Link>
   );
 }
@@ -50,15 +54,22 @@ export default function TrendingTiles({ categories }) {
 
   return (
     <section className={styles.section} aria-labelledby="home-trending-title">
-      <h2 id="home-trending-title" className={styles.heading}>
-        {t("home.trending")}
-      </h2>
-      <HScroller className={styles.scroller} leftLabel={t("home.trendingPrev")} rightLabel={t("home.trendingNext")} busy={loading}>
+      <HScroller
+        className={styles.scroller}
+        header={
+          <h2 id="home-trending-title" className={styles.heading}>
+            {t("home.trending")}
+          </h2>
+        }
+        leftLabel={t("home.trendingPrev")}
+        rightLabel={t("home.trendingNext")}
+        busy={loading}
+      >
         {loading
           ? Array.from({ length: 8 }, (_, i) => (
               <span key={i} className={styles.tile} aria-hidden="true">
                 <Skeleton className={styles.art} height="auto" />
-                <Skeleton width="70%" height="0.8rem" />
+                <Skeleton className={styles.nameSkeleton} width="70%" height="0.8rem" />
               </span>
             ))
           : entries.map((item, index) => {
