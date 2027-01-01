@@ -48,6 +48,8 @@
   --mask-fade-lg-both: linear-gradient(90deg, transparent, #000 var(--space-6), #000 calc(100% - var(--space-6)), transparent);
 
   --dur: 180ms;
+  /* The one hover on cards: the picture grows very slightly; the card stays put and nothing is underlined. */
+  --hover-zoom: 1.03;
   --tap: 44px;
   --content-width: 80rem;
   /* Side gutter of every page band. Container, the carousels and the seller pages all read this one value, so rows that run to the

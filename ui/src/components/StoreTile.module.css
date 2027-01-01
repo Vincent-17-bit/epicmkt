@@ -169,14 +169,8 @@
 
 @media (hover: hover) {
   .tile:hover {
-    transform: translateY(-2px);
     border-color: var(--text);
     box-shadow: var(--shadow-md);
-  }
-
-  .tile:hover .nameLink {
-    text-decoration: underline;
-    text-decoration-color: var(--link-underline);
   }
 }
 
@@ -192,10 +186,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tile {
     transition: none;
-  }
-
-  .tile:hover {
-    transform: none;
   }
 }
 

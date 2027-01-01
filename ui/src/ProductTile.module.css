@@ -446,9 +446,12 @@
 /* ---- states ---- */
 @media (hover: hover) {
   .tile:hover {
-    transform: translateY(-2px);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-md);
+  }
+
+  .tile:hover .img {
+    transform: scale(var(--hover-zoom));
   }
 
   .tile:hover .cta {
@@ -473,7 +476,7 @@
     transition: none;
   }
 
-  .tile:hover,
+  .tile:hover .img,
   .tile:active {
     transform: none;
   }

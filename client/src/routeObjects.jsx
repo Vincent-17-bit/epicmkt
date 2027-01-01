@@ -32,6 +32,8 @@ export const routeObjects = [
           { path: "flash", lazy: async () => ({ Component: (await import("./pages/FlashSales.jsx")).default }) },
           { path: "offers", lazy: async () => ({ Component: (await import("./pages/Offers.jsx")).default }) },
           { path: "featured", lazy: async () => ({ Component: (await import("./pages/Featured.jsx")).default }) },
+          // The products behind one Trending tile on the home page.
+          { path: "shop/:tile", lazy: async () => ({ Component: (await import("./pages/TileProducts.jsx")).default }) },
           { path: "d/:department", lazy: async () => ({ Component: (await import("./pages/Department.jsx")).default }) },
           { path: "d/:department/:type", lazy: async () => ({ Component: (await import("./pages/Department.jsx")).default }) },
           { path: "b/:slug", lazy: async () => ({ Component: (await import("./pages/Business.jsx")).default }) },

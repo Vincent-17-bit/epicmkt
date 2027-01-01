@@ -63,7 +63,7 @@ export const items = {
   getSaved: (ids, hint) => savedApi.getSaved(ids, hint),
   // The home grid asks the server for one page at a time, plus the filter options and live option counts.
   getPage: (filters, opts) => products.getPage(filters, opts),
-  getFacets: () => products.getFacets(),
+  getFacets: (scope) => products.getFacets(scope),
   // Type-ahead while typing: { terms, products, stores, categories, corrected } (lib/suggest.js has the shape).
   suggest: (prefix) => products.getSuggest(prefix),
   // Trending searches for the menu, worked out on the hour: { computedAt, live, items: [{ term, count, hot, image, ... }] }.

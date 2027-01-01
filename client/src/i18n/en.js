@@ -275,6 +275,7 @@ export default {
   "home.trending": "Trending",
   "home.trendingPrev": "Scroll trending back",
   "home.trendingNext": "Scroll trending forward",
+  "home.trendEmpty": "No {name} products are listed yet. Check back soon.",
   "home.trend.phones": "Phones",
   "home.trend.computers": "Computers",
   "home.trend.motors": "Motors",

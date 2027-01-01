@@ -20,7 +20,7 @@ export default function TrendingTiles() {
       </h2>
       <HScroller className={styles.scroller} sideArrows leftLabel={t("home.trendingPrev")} rightLabel={t("home.trendingNext")}>
         {TILES.map((tile) => (
-          <Link key={tile.id} to={`/c/${tile.id}`} className={styles.tile} data-tile="" draggable="false">
+          <Link key={tile.id} to={`/shop/${tile.id}`} className={styles.tile} data-tile="" draggable="false">
             <span className={styles.art}>
               <Picture tile={tile} />
             </span>

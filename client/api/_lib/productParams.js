@@ -35,7 +35,9 @@ export function parseRequest(searchParams) {
     towns: list(get("town")),
     // Brands and colours were missing here, so in live mode the home list ignored them; they travel like the other lists now.
     brands: list(get("brand")),
-    colours: list(get("colour"), 14)
+    colours: list(get("colour"), 14),
+    types: list(get("types"), 40),
+    departments: list(get("depts"), 8)
   };
   for (const [name, key] of Object.entries(FLAGS)) filters[name] = get(key) === "1";
   // Sizes: the same two parameters as the page address (psize, prange), read by the Size filter's own parser, which drops unknown scales and
@@ -54,6 +56,8 @@ export function parseRequest(searchParams) {
 
 export function canonicalQuery(op, filters = EMPTY_FILTERS, { page = 1, pageSize = PAGE_SIZE, epoch = null, variant = 0 } = {}) {
   const pairs = [["op", op]];
+  if (filters.types?.length) pairs.push(["types", [...new Set(filters.types)].sort().join(",")]);
+  if (filters.departments?.length) pairs.push(["depts", [...new Set(filters.departments)].sort().join(",")]);
   if (op !== "facets") {
     if (String(filters.q ?? "").trim()) pairs.push(["q", String(filters.q).trim().slice(0, 80)]);
     if (filters.sort && filters.sort !== DEFAULT_SORT && op === "page") pairs.push(["sort", filters.sort]);

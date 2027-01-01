@@ -17,10 +17,10 @@ export const getPage = async (filters, opts = {}) => {
   return pageOf(await backend.getAllProducts(), filters ?? EMPTY_FILTERS, opts);
 };
 
-export const getFacets = async () => {
-  if (isLive()) return (await live()).getProductFacets();
+export const getFacets = async (scope) => {
+  if (isLive()) return (await live()).getProductFacets(scope);
   const { facetsSummary } = await query();
-  return facetsSummary(await backend.getAllProducts());
+  return facetsSummary(await backend.getAllProducts(), scope);
 };
 
 export const getCounts = async (filters) => {

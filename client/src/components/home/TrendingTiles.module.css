@@ -68,11 +68,7 @@ a.tile:focus-visible {
 
 @media (hover: hover) {
   a.tile:hover img {
-    transform: scale(1.06);
-  }
-
-  a.tile:hover .name {
-    text-decoration: underline;
+    transform: scale(var(--hover-zoom));
   }
 }
 
