@@ -10,15 +10,14 @@ describe("see-more links say where they go", () => {
   it("shows the text it is given", () => {
     render(
       <MemoryRouter>
-        <Carousel id="c" title="T" seeMoreTo="/featured" seeMoreLabel="See more featured businesses" seeMoreText="See more featured" prevLabel="p" nextLabel="n">
+        <Carousel id="c" title="T" seeMoreTo="/featured" seeMoreLabel="See more featured businesses" seeMoreText="See more" prevLabel="p" nextLabel="n">
           <div>a</div>
         </Carousel>
       </MemoryRouter>
     );
-    expect(screen.getByRole("link", { name: "See more featured businesses" }).textContent).toBe("See more featured");
+    expect(screen.getByRole("link", { name: "See more featured businesses" }).textContent).toBe("See more");
   });
-  it("the home page texts are not generic", () => {
-    expect(t("home.seeMoreFeaturedText")).not.toMatch(GENERIC);
-    expect(t("home.seeMoreRecentText")).not.toMatch(GENERIC);
+  it("keeps the spoken names specific, since the visible words are just See more", () => {
+    for (const key of ["home.seeMoreFeatured", "home.seeMoreRecent", "flash.seeAllLabel"]) expect(t(key)).toMatch(/^See more \S+/);
   });
 });

@@ -16,7 +16,6 @@ import styles from "./FlashStrip.module.css";
 function SeeAllTile({ to }) {
   return (
     <Link to={to} className={styles.tile} data-tile="" draggable="false">
-      <FontAwesomeIcon icon={faBolt} className={styles.tileBolt} aria-hidden="true" />
       <span>{t("flash.seeAllTile")}</span>
       <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
     </Link>

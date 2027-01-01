@@ -12,7 +12,10 @@ export const TILES = [
   { id: "fashion-boutiques", label: "home.trend.fashion", image: "fashion.svg" },
   { id: "furniture-carpentry", label: "home.trend.furniture", image: "furniture.svg" },
   { id: "electronics-appliances", label: "home.trend.appliances", image: "appliances.svg" },
-  { id: "cosmetics-beauty-products", label: "home.trend.beauty", image: "beauty.svg" }
+  { id: "cosmetics-beauty-products", label: "home.trend.beauty", image: "beauty.svg" },
+  { id: "shoes-cobbler", label: "home.trend.shoes", image: "shoes.svg" },
+  { id: "home-kitchen", label: "home.trend.kitchen", image: "kitchen.svg" },
+  { id: "hardware-building", label: "home.trend.hardware", image: "hardware.svg" }
 ];
 
 export default function TrendingTiles() {

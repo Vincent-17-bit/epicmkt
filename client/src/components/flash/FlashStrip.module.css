@@ -7,7 +7,7 @@
   height: 100%;
   min-height: 14rem;
   padding: var(--space-3);
-  border: 2px dashed var(--flash-price-sale);
+  border: 1px solid var(--border-strong);
   border-radius: 14px;
   color: var(--text);
   font-weight: 700;
@@ -16,14 +16,9 @@
   transition: background-color var(--dur) ease;
 }
 
-.tileBolt {
-  color: var(--flash-price-sale);
-  font-size: var(--text-xl);
-}
-
 @media (hover: hover) {
   .tile:hover {
-    background: var(--flash-save-bg);
+    border-color: var(--text);
   }
 }
 

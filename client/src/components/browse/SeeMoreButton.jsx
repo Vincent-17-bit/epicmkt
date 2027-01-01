@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import styles from "./SeeMoreButton.module.css";
 
 /**
@@ -11,10 +9,7 @@ import styles from "./SeeMoreButton.module.css";
 export default function SeeMoreButton({ to, label, children = "See more", className = "" }) {
   return (
     <Link to={to} className={`${styles.button} ${className}`.trim()} aria-label={label && label !== children ? label : undefined}>
-      <span className={styles.text}>{children}</span>
-      <span className={styles.disc} aria-hidden="true">
-        <FontAwesomeIcon icon={faArrowRight} />
-      </span>
+      {children}
     </Link>
   );
 }

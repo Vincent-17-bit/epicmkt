@@ -16,10 +16,10 @@
   --strip-pad: 2px;
 }
 
-/* Desktop: all seven share the full width (six 12px gaps). */
+/* Desktop: all ten share the full width (nine 12px gaps). */
 @media (min-width: 64rem) {
   .scroller {
-    --strip-cell: calc((100% - 72px) / 7);
+    --strip-cell: calc((100% - 108px) / 10);
   }
 }
 
