@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import Dropdown from "./Dropdown.jsx";
 import { useMediaQuery } from "../lib/useMediaQuery.js";
 
 export default function Tabs({ tabs, value, onChange, counts, label, idPrefix }) {
@@ -16,10 +17,22 @@ export default function Tabs({ tabs, value, onChange, counts, label, idPrefix })
   };
 
   if (compact) {
+    const countOf = (id) => (counts && counts[id] !== "" ? counts[id] ?? "–" : undefined);
+    const selected = tabs.find((tab) => tab.id === value) ?? tabs[0];
     return (
-      <select className="tabs-select" id={`${idPrefix}-tab-${value}`} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-        {tabs.map((tab) => <option key={tab.id} value={tab.id}>{counts ? `${tab.label} (${counts[tab.id] ?? "–"})` : tab.label}</option>)}
-      </select>
+      <Dropdown
+        className="tabs-select"
+        label={`${label}: ${selected.label}${countOf(selected.id) === undefined ? "" : ` (${countOf(selected.id)})`}`}
+        buttonProps={{ id: `${idPrefix}-tab-${value}` }}
+        groups={[{ options: tabs.map((tab) => ({ value: tab.id, label: tab.label, count: countOf(tab.id) })) }]}
+        value={value}
+        onChange={onChange}
+      >
+        <span className="dropdown__value">
+          <span>{selected.label}</span>
+          {countOf(selected.id) === undefined ? null : <span className="dropdown__count">{countOf(selected.id)}</span>}
+        </span>
+      </Dropdown>
     );
   }
 

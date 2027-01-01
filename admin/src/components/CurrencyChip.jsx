@@ -1,75 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faChevronDown, faCoins } from "@fortawesome/free-solid-svg-icons";
+import { faCoins } from "@fortawesome/free-solid-svg-icons";
 import { moneyIn } from "@epicmkt/shared";
-import { useDismiss } from "../hooks/useDismiss.js";
+import Dropdown from "./Dropdown.jsx";
 import { setAdminView, useAdminView, useKesPerUsd, useRateIsLive } from "../lib/displayCurrency.js";
 
 const CHOICES = [
-  { id: "own", label: "As each shop saved it" },
-  { id: "KES", label: "Kenya shillings (KES)" },
-  { id: "USD", label: "US dollars (USD)" }
+  { value: "own", hint: "Auto", label: "As each shop saved it" },
+  { value: "KES", hint: "KSh", label: "Kenya shillings (KES)" },
+  { value: "USD", hint: "$", label: "US dollars (USD)" }
 ];
 
 const rateText = (rate) => moneyIn(rate, "KES").replace("KES ", "1 USD = KES ");
 
 /**
  * Header menu for how the admin reads money: each shop's own currency as saved, all in KES, or all in USD. Display only.
- * Our own menu rather than a <select>, so it always opens right under the button (a native list opens wherever the device likes).
  * `confirmLeave` is asked before a switch, because a switch redraws the page and clears anything typed and not yet saved.
  */
 export default function CurrencyChip({ confirmLeave = () => true }) {
   const view = useAdminView();
   const rate = useKesPerUsd();
   const live = useRateIsLive();
-  const [open, setOpen] = useState(false);
-  const boxRef = useRef(null);
-  const buttonRef = useRef(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(boxRef, open, close, buttonRef);
-  const items = () => [...boxRef.current.querySelectorAll('[role="menuitemradio"]')];
-
-  // Focus starts on the current choice.
-  useEffect(() => {
-    if (open) boxRef.current.querySelector('[aria-checked="true"]')?.focus();
-  }, [open]);
-
-  const choose = (id) => {
-    close();
-    buttonRef.current?.focus({ preventScroll: true });
-    if (id !== view && confirmLeave()) setAdminView(id);
-  };
-  const onKey = (event) => {
-    if (event.key === "Tab") return close();
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const list = items();
-    list[(list.indexOf(document.activeElement) + step + list.length) % list.length].focus();
-  };
-
   return (
-    <div className="admin-currency" ref={boxRef} data-testid="currency-chip">
-      <button ref={buttonRef} type="button" className="admin-currency__button" aria-haspopup="menu" aria-expanded={open} aria-label={view === "own" ? "Show amounts in" : `Show amounts in: ${view}`} title="Show amounts in" onClick={() => setOpen((value) => !value)}>
-        <FontAwesomeIcon icon={faCoins} aria-hidden="true" />
-        {view === "own" ? null : <span className="admin-currency__code">{view}</span>}
-        <FontAwesomeIcon icon={faChevronDown} className="admin-currency__caret" aria-hidden="true" />
-      </button>
-      {open ? (
-        <div className="admin-currency__menu" onKeyDown={onKey}>
-          <ul role="menu" aria-label="Show amounts in">
-            {CHOICES.map((c) => (
-              <li key={c.id} role="none">
-                <button type="button" role="menuitemradio" aria-checked={view === c.id} tabIndex={-1} onClick={() => choose(c.id)}>
-                  <span>{c.label}</span>
-                  {view === c.id ? <FontAwesomeIcon icon={faCheck} aria-hidden="true" /> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="admin-currency__rate">{rateText(rate)}{live ? "" : " (estimate: today's rate could not be read)"}. Only changes how amounts are shown.</p>
-        </div>
-      ) : null}
+    <div data-testid="currency-chip">
+      <Dropdown
+        className="admin-currency"
+        label={view === "own" ? "Show amounts in" : `Show amounts in: ${view}`}
+        buttonProps={{ title: "Show amounts in" }}
+        groups={[{ options: CHOICES }]}
+        value={view}
+        onChange={(next) => { if (confirmLeave()) setAdminView(next); }}
+        footer={<p className="admin-currency__rate">{rateText(rate)}{live ? "" : " (estimate: today's rate could not be read)"}. Only changes how amounts are shown.</p>}
+      >
+        <span className="dropdown__value">
+          <FontAwesomeIcon icon={faCoins} aria-hidden="true" />
+          {view === "own" ? null : <span className="admin-currency__code">{view}</span>}
+        </span>
+      </Dropdown>
     </div>
   );
 }

@@ -25,6 +25,19 @@ const ROW_ICON = { applications: faFileSignature, payments: faCreditCard, flags:
 const KPI_ICON = { live: faStore, expiring: faHourglassHalf, revenue: faCoins };
 const today = () => formatInstant(new Date(), { weekday: "long", day: "numeric", month: "long" });
 
+/** Phones show one word of the label; the link's name stays the whole label. */
+function ActionLabel({ label, short }) {
+  const [before, after] = label.split(new RegExp(short, "i"));
+  const word = label.slice(before.length, label.length - after.length);
+  return (
+    <span>
+      {before ? <span className="cc-actions__more">{before}</span> : null}
+      <span className="cc-actions__word">{word}</span>
+      {after ? <span className="cc-actions__more">{after}</span> : null}
+    </span>
+  );
+}
+
 export default function CommandCenterPage() {
   const { admin } = useAuth();
   const { can } = usePermissions();
@@ -65,9 +78,9 @@ export default function CommandCenterPage() {
   ];
 
   const actions = [
-    can("applications.view") ? { label: "Review applications", icon: faFileSignature, to: "/admin/applications" } : null,
-    can("payments.view") ? { label: "Confirm payments", icon: faCreditCard, to: "/admin/payments" } : null,
-    can("messages.view") ? { label: "Send broadcast", icon: faBullhorn, to: "/admin/broadcasts" } : null,
+    can("applications.view") ? { label: "Review applications", short: "Review", icon: faFileSignature, to: "/admin/applications" } : null,
+    can("payments.view") ? { label: "Confirm payments", short: "Payments", icon: faCreditCard, to: "/admin/payments" } : null,
+    can("messages.view") ? { label: "Send broadcast", short: "Broadcast", icon: faBullhorn, to: "/admin/broadcasts" } : null,
   ].filter(Boolean);
 
   const name = firstName(admin);
@@ -96,9 +109,9 @@ export default function CommandCenterPage() {
         {actions.length ? (
           <div className="cc-actions">
             {actions.map((action, index) => (
-              <Link key={action.to} to={action.to} className={`admin-button ${index === 0 && total > 0 ? "primary-button" : "secondary-button"}`}>
+              <Link key={action.to} to={action.to} aria-label={action.label} className={`admin-button ${index === 0 && total > 0 ? "primary-button" : "secondary-button"}`}>
                 <FontAwesomeIcon icon={action.icon} aria-hidden="true" />
-                <span>{action.label}</span>
+                <ActionLabel label={action.label} short={action.short} />
               </Link>
             ))}
           </div>

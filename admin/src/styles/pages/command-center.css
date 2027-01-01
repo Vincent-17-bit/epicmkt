@@ -81,9 +81,11 @@ a.admin-button {
 @media (max-width: 47.99rem) {
   .cc-page { gap: var(--space-3); }
 
-  /* Three equal tiles, icon over label, so no action is cut off. */
+  /* Three small equal pills in one row: icon and one word each. */
   .cc-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
-  .cc-actions .admin-button { flex-direction: column; gap: var(--space-1); height: auto; min-height: 3.25rem; padding: var(--space-1); font-size: var(--fs-xs); line-height: var(--lh-xs); white-space: normal; text-align: center; }
+  .admin-app .cc-actions .admin-button { min-height: 2.25rem; height: 2.25rem; min-width: 0; gap: var(--space-1); padding: 0 var(--space-1); border-radius: var(--radius-pill); font-size: var(--fs-xs); white-space: nowrap; }
+  .cc-actions__more { display: none; }
+  .cc-actions__word { text-transform: capitalize; }
 
   /* Each number is one slim row: label and note on the left, value on the right. */
   .cc-kpis { grid-template-columns: minmax(0, 1fr); }

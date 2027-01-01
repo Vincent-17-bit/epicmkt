@@ -156,7 +156,7 @@
 /* Shown on phones only, in place of the two rows of page links. */
 .admin-switcher { display: none; }
 
-/* Drop-down lists: one look everywhere, with our own arrow. Phones and tablets keep their native picker when opened. */
+/* Drop-down lists: one look everywhere, with our own arrow. The open list is styled too wherever the browser allows it; elsewhere the device's own picker opens. */
 .admin-app select:not([multiple]), .modal select:not([multiple]) {
   appearance: none;
   min-height: 2.25rem;
@@ -172,27 +172,27 @@
 .admin-app select:not([multiple]):hover:not(:disabled), .modal select:not([multiple]):hover:not(:disabled) { border-color: var(--primary); }
 .admin-app select:disabled, .modal select:disabled { opacity: 0.6; cursor: default; }
 
-/* With a mouse, browsers that can style the open list show it directly under the field, in the admin's colours. */
+/* Browsers that can style the open list show it directly under the field, in the admin's colours. */
 @supports (appearance: base-select) {
-  @media (min-width: 48rem) and (pointer: fine) {
-    .admin-app select:not([multiple]), .modal select:not([multiple]),
-    .admin-app select::picker(select), .modal select::picker(select) { appearance: base-select; }
-    .admin-app select:not([multiple]), .modal select:not([multiple]) { align-items: center; }
-    .admin-app select::picker-icon, .modal select::picker-icon { display: none; }
-    .admin-app select::picker(select), .modal select::picker(select) {
-      min-width: anchor-size(width);
-      max-height: min(20rem, 60dvh);
-      margin-block: var(--space-1);
-      padding: var(--space-1);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--elevation-2);
-    }
-    .admin-app select option, .modal select option { min-height: 2rem; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); cursor: pointer; }
-    .admin-app select option::checkmark, .modal select option::checkmark { display: none; }
-    .admin-app select option:hover, .admin-app select option:focus-visible, .modal select option:hover, .modal select option:focus-visible { background: var(--primary-tint); }
-    .admin-app select option:checked, .modal select option:checked { background: var(--primary); color: var(--on-primary); }
+  .admin-app select:not([multiple]), .modal select:not([multiple]),
+  .admin-app select::picker(select), .modal select::picker(select) { appearance: base-select; }
+  .admin-app select:not([multiple]), .modal select:not([multiple]) { align-items: center; }
+  .admin-app select::picker-icon, .modal select::picker-icon { display: none; }
+  .admin-app select::picker(select), .modal select::picker(select) {
+    min-width: anchor-size(width);
+    max-height: min(20rem, 60dvh);
+    margin-block: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--elevation-2);
   }
+  .admin-app select option, .modal select option { min-height: 2rem; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); cursor: pointer; }
+  .admin-app select option::checkmark, .modal select option::checkmark { display: none; }
+  .admin-app select option:hover, .admin-app select option:focus-visible, .modal select option:hover, .modal select option:focus-visible { background: var(--primary-tint); }
+  .admin-app select option:checked, .modal select option:checked { background: var(--primary-tint); color: var(--primary-text); font-weight: var(--fw-semibold); }
+  .admin-app select option:focus-visible, .modal select option:focus-visible { outline: 2px solid var(--primary-text); outline-offset: -2px; }
+  @media (pointer: coarse) { .admin-app select option, .modal select option { min-height: 2.75rem; } }
 }

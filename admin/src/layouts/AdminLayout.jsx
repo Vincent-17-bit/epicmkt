@@ -20,6 +20,7 @@ import useSidebar from "../hooks/useSidebar.js";
 import useFieldMessages from "../hooks/useFieldMessages.js";
 import useTableLabels from "../hooks/useTableLabels.js";
 import NotificationBell from "../components/NotificationBell.jsx";
+import PageSwitcher from "../components/PageSwitcher.jsx";
 import CurrencyChip, { ConvertedNote } from "../components/CurrencyChip.jsx";
 import { refreshRate, useAdminView } from "../lib/displayCurrency.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
@@ -193,16 +194,7 @@ export default function AdminLayout() {
               <h1 className="admin-page-title">{pageTitle}</h1>
             </div>
             {current && (current.pages.length > 1 || currentPage.views.length > 1) ? (
-              <select className="admin-switcher" aria-label="Go to" value={current.pages.flatMap((page) => page.views).find((item) => item.to === pathname)?.to ?? ""} onChange={(event) => navigate(event.target.value)}>
-                <option value="" disabled>Go to…</option>
-                {current.pages.map((page) => (
-                  <optgroup key={page.label} label={page.label}>
-                    {page.views.map((item) => (
-                      <option key={item.to} value={item.to}>{badges[item.to] ? `${item.label} (${badgeText(badges[item.to])})` : item.label}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              <PageSwitcher section={current} pathname={pathname} badges={badges} onPick={navigate} />
             ) : null}
             <MessagingModeBanner />
           </div>
