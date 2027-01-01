@@ -166,22 +166,6 @@
   user-select: none;
 }
 
-.sale {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 0.625rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.sale {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
 .label {
   display: grid;
   flex: none;
@@ -190,8 +174,7 @@
   padding-inline: 1px;
 }
 
-.itemName,
-.price {
+.itemName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -201,24 +184,6 @@
   font-size: clamp(0.6875rem, 4.8cqw, 0.75rem);
   font-weight: 500;
   line-height: 1.3;
-}
-
-.price {
-  color: var(--text);
-  font-size: clamp(0.75rem, 5cqw, 0.8125rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-/* The narrowest phones: a price is never cut to "KES 14,…". It is a little smaller and may take a second line. */
-@media (max-width: 19.5rem) {
-  .price {
-    overflow: visible;
-    font-size: 0.6875rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
 }
 
 /* "Visit store" cells: the store's own picture, with the call to action underneath, or over it when it is the hero. */

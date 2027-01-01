@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import { formatKes, listedOnly } from "@epicmkt/shared";
+import { listedOnly } from "@epicmkt/shared";
 import { isPreview } from "../preview.js";
 import LazyImage from "./LazyImage.jsx";
 import { OpenStatus, VerifiedMark } from "./Marks.jsx";
@@ -112,8 +112,6 @@ export default function StoreShowcase({
               );
             }
             const { item } = cell;
-            const price = item.pricing?.salePrice;
-            const discount = item.pricing?.discountPercent;
             return (
               <li key={item.id} className={styles.cell} data-span={cell.span}>
                 <Link href={preview ? undefined : itemHref?.(item)} className={styles.tile} title={item.name}>
@@ -127,11 +125,9 @@ export default function StoreShowcase({
                       autoSize={cell.span !== "tall"}
                       className={styles.picture}
                     />
-                    {discount > 0 && <span className={styles.sale}>-{discount}%</span>}
                   </span>
                   <span className={styles.label}>
                     <span className={styles.itemName}>{item.name}</span>
-                    {Number.isFinite(price) && <span className={styles.price}>{formatKes(price)}</span>}
                   </span>
                 </Link>
               </li>
