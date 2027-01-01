@@ -464,3 +464,15 @@
     display: none;
   }
 }
+
+.here {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 48rem) {
+  .here {
+    display: none;
+  }
+}

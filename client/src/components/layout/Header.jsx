@@ -160,11 +160,11 @@ export default function Header() {
             </button>
             <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
-              <div className={styles.locate} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+              <div className={styles.extras} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
                 <LocationButton />
+                <CurrencyButton />
               </div>
               <IconButton icon={faMagnifyingGlass} label="Search" className={styles.searchIcon} onClick={openAlone} aria-haspopup="dialog" aria-expanded={searchOpen} inert={searchOpen ? "" : undefined} />
-              <CurrencyButton />
               <HeaderSaved />
               <IconButton
                 ref={toggleRef}

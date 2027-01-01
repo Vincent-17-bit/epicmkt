@@ -11,7 +11,7 @@ export function locationLabel({ status, source, town, place }) {
 }
 
 // Always in the header, so the location can be seen, changed or reset from any page in one tap.
-export default function LocationButton() {
+export default function LocationButton({ full = false }) {
   const status = useGeoStore((s) => s.status);
   const source = useGeoStore((s) => s.source);
   const town = useGeoStore((s) => s.town);
@@ -25,6 +25,7 @@ export default function LocationButton() {
       type="button"
       className={styles.btn}
       data-set={set}
+      data-full={full || undefined}
       aria-label={set ? `Location: ${label}. Change` : label}
       onClick={request}
     >

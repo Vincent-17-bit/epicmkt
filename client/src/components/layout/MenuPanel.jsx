@@ -11,6 +11,8 @@ import { categoryIcon } from "../../lib/categoryIcons.js";
 import { routes } from "../../config/routes.js";
 import { infoLinks } from "../../config/nav.js";
 import { Container, Button, IconButton, Skeleton } from "@epicmkt/ui";
+import LocationButton from "../location/LocationButton.jsx";
+import CurrencyButton from "../location/CurrencyButton.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import { useSavedCount } from "../../stores/saved.js";
 import { useSavedDrawer } from "../saved/useSavedDrawer.js";
@@ -87,6 +89,10 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
             />
             <IconButton type="submit" icon={faMagnifyingGlass} label={t("menu.searchButton")} className={styles.submit} />
           </form>
+            <div className={styles.here}>
+              <LocationButton full />
+              <CurrencyButton />
+            </div>
           </div>
 
           {(trending.isPending || real.length > 0) && (

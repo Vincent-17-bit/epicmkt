@@ -137,8 +137,14 @@
   }
 }
 
-.locate {
-  display: contents;
+.extras {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .extras {
+    display: contents;
+  }
 }
 
 /* On phones the mark is a little smaller, so the tools breathe. */

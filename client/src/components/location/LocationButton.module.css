@@ -59,6 +59,28 @@
   .label {
     display: none;
   }
+
+  .btn[data-full] {
+    justify-content: flex-start;
+    width: auto;
+    min-width: var(--tap);
+    height: auto;
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    border-width: 2px;
+  }
+
+  .btn[data-full]::after {
+    display: none;
+  }
+
+  .btn[data-full] .icon {
+    font-size: inherit;
+  }
+
+  .btn[data-full] .label {
+    display: inline;
+  }
 }
 
 @media (hover: hover) {
