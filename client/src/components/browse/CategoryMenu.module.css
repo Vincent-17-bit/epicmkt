@@ -145,7 +145,7 @@
 }
 
 @media (max-width: 47.9375rem) {
-  .menu {
+  .menu[data-sheet] {
     position: fixed;
     top: calc(var(--header-h) + 3.25rem);
     right: var(--space-3);

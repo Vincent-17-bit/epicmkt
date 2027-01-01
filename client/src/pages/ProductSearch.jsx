@@ -264,7 +264,7 @@ export default function ProductSearch() {
             ) : (
               <span className={styles.tabOn} aria-current="page">{listing.service > 0 && !listing.product ? "Services" : "Products"}</span>
             )}
-            <Link to={`/search?q=${encodeURIComponent(search.q)}`} className={styles.tab}>Businesses</Link>
+            <Link to={search.categories[0] ? `/c/${encodeURIComponent(search.categories[0])}?q=${encodeURIComponent(search.q)}` : `/search?q=${encodeURIComponent(search.q)}`} className={styles.tab}>Businesses</Link>
           </nav>
 
           {quick.length > 0 && (

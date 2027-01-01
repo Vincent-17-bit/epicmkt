@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { faBars, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
-import CategoryMenu from "../browse/CategoryMenu.jsx";
-import RotatingHint from "../browse/RotatingHint.jsx";
+import SearchField from "../browse/SearchField.jsx";
 import { useRouteCategory } from "../../hooks/useRouteCategory.js";
 import { useOpenSearch } from "../../hooks/useOpenSearch.js";
 import { useUiStore } from "../../stores/ui.js";
@@ -45,7 +44,6 @@ export default function Header() {
   // Where focus goes back to when search closes without the menu behind it (the home page search bar, say).
   const returnTo = useRef(null);
   const opening = useRef(false);
-  const quiet = useRef(false);
   const [panels, setPanels] = useState(null);
   const pending = useRef(null);
   const inMenu = Boolean(location.state?.menu);
@@ -135,9 +133,7 @@ export default function Header() {
     } else if (wasSearch.current) {
       wasSearch.current = false;
       if (menuOpen) {
-        quiet.current = true;
         menuSearchRef.current?.focus({ preventScroll: true });
-        quiet.current = false;
       } else if (returnTo.current?.isConnected) {
         returnTo.current.focus({ preventScroll: true });
       }
@@ -161,15 +157,7 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
-            <div ref={fieldRef} className={styles.field} inert={searchOpen ? "" : undefined}>
-              <CategoryMenu value={routeCategory} onChange={pickCategory} />
-              <button type="button" className={styles.fieldText} onClick={openAlone} aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen}>
-                <RotatingHint />
-              </button>
-              <button type="button" className={styles.fieldGo} onClick={openAlone} aria-label="Search">
-                <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
-              </button>
-            </div>
+            <SearchField fieldRef={fieldRef} className={styles.field} onOpen={openAlone} category={routeCategory} onCategory={pickCategory} expanded={searchOpen} inert={searchOpen ? "" : undefined} />
             <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.extras} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
@@ -191,7 +179,7 @@ export default function Header() {
         </header>
         <div className={styles.root} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
           {panels && (
-            <panels.Menu open={menuOpen} onClose={closeMenu} panelRef={panelRef} onOpenSearch={openSearch} searchRef={menuSearchRef} quietRef={quiet} />
+            <panels.Menu open={menuOpen} onClose={closeMenu} panelRef={panelRef} onOpenSearch={openSearch} searchRef={menuSearchRef} category={routeCategory} onCategory={pickCategory} />
           )}
         </div>
       </div>

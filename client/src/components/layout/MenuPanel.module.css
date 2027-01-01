@@ -85,59 +85,6 @@
 }
 
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 38px;
-  padding: 2px 2px 2px var(--space-3);
-  border: 2px solid var(--text);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  transition: box-shadow var(--dur) ease, background-color var(--dur) ease;
-}
-
-@media (hover: hover) {
-  .search:hover {
-    background: var(--primary-tint);
-    box-shadow: var(--shadow-md);
-  }
-}
-
-.search:focus-within {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ring-gap);
-}
-
-.input {
-  flex: 1;
-  min-width: 0;
-  min-height: 32px;
-  border: 0;
-  background: transparent;
-  font-size: 0.875rem;
-}
-
-.input::placeholder {
-  color: var(--text-muted);
-}
-
-.input:focus-visible {
-  outline: none;
-  --focus-shadow: none;
-}
-
-.submit {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
-  border-color: var(--text);
-  background: var(--primary);
-}
-
 .sellerStack .seller {
   width: 100%;
   min-height: 40px;
@@ -464,7 +411,7 @@
 }
 
 @media (min-width: 48rem) {
-  .search {
+  .menuField {
     display: none;
   }
 }
