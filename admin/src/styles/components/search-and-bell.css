@@ -123,9 +123,10 @@
 
 .admin-bell__panel {
   right: 0;
-  width: 20rem;
+  width: 22rem;
   max-width: calc(100vw - 1.5rem);
   max-height: 70vh;
+  overscroll-behavior: contain;
   overflow-y: auto;
 }
 
@@ -138,8 +139,8 @@
   .admin-bell__panel {
     position: fixed;
     top: 3.25rem;
-    right: var(--space-3);
-    left: var(--space-3);
+    right: var(--space-2);
+    left: var(--space-2);
     width: auto;
     max-width: none;
     max-height: calc(100dvh - 8rem);
@@ -170,49 +171,38 @@
 
 .admin-bell__empty { padding: var(--space-4) var(--space-4); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-muted); overflow-wrap: anywhere; }
 
-.admin-bell__list { display: flex; flex-direction: column; gap: var(--space-1); list-style: none; margin: 0; padding: var(--space-1); }
-
-.admin-bell__item {
-  display: flex;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-2) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--fs-sm);
-  line-height: var(--lh-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.admin-bell__item:hover { background: var(--primary-tint); }
-
-.admin-bell__row { display: flex; align-items: flex-start; gap: var(--space-1); }
-.admin-bell__row .admin-bell__item { flex: 1 1 auto; min-width: 0; width: auto; }
-.admin-bell__section { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--fs-xs); line-height: var(--lh-xs); letter-spacing: var(--ls-xs); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; }
+.admin-bell__list { list-style: none; margin: 0; padding: var(--space-1); }
+.admin-bell__section { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3) 0; font-size: var(--fs-xs); line-height: var(--lh-xs); letter-spacing: var(--ls-xs); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; }
 .admin-bell__count { font-weight: var(--fw-regular); }
-.admin-bell__who { font-weight: var(--fw-semibold); }
-.admin-bell__preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: var(--fw-regular); color: var(--text-muted); overflow-wrap: anywhere; }
-.admin-bell__read { flex: 0 0 var(--space-10); width: var(--space-10); height: var(--space-10); margin-top: var(--space-1); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--primary-text); cursor: pointer; }
+
+.admin-bell__row { border-radius: var(--radius-md); }
+.admin-bell__row + .admin-bell__row { margin-top: 2px; }
+.admin-bell__row.is-open { background: var(--primary-tint); }
+.admin-bell__line { display: flex; align-items: center; gap: var(--space-1); }
+.admin-bell__item { display: flex; flex: 1; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; font-size: var(--fs-xs); line-height: var(--lh-xs); text-align: left; cursor: pointer; }
+.admin-bell__item:hover { background: var(--primary-tint); }
+.admin-bell__dot { flex: 0 0 0.4rem; height: 0.4rem; margin-top: 0.35rem; border-radius: var(--radius-round); background: transparent; }
+.admin-bell__row.is-unread .admin-bell__dot { background: var(--primary); }
+.admin-bell__text { display: flex; flex-direction: column; min-width: 0; }
+.admin-bell__who { overflow-wrap: anywhere; }
+.admin-bell__row.is-unread .admin-bell__who { font-weight: var(--fw-semibold); }
+.admin-bell__preview { overflow: hidden; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
+.admin-bell__time { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.admin-bell__read { flex: none; width: var(--space-10); height: var(--space-10); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--primary-text); font-size: var(--fs-xs); cursor: pointer; }
 .admin-bell__read:hover { background: var(--primary-tint); }
 .admin-bell__read:disabled { opacity: 0.45; cursor: default; }
-.admin-bell__item.is-unread { background: var(--primary-tint); font-weight: var(--fw-semibold); }
 
-.admin-bell__dot {
-  flex: 0 0 var(--space-2);
-  height: var(--space-2);
-  margin-top: var(--space-2);
-  border-radius: var(--radius-round);
-  background: transparent;
-}
-
-.admin-bell__item.is-unread .admin-bell__dot { background: var(--primary); }
-
-.admin-bell__text { display: flex; flex-direction: column; gap: var(--space-1); }
-.admin-bell__time { font-size: var(--fs-xs); line-height: var(--lh-xs); letter-spacing: var(--ls-xs); font-weight: var(--fw-regular); color: var(--text-muted); }
+.admin-bell__detail { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2) calc(var(--space-2) + 0.4rem + var(--space-2)); font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.admin-bell__body { max-height: 11rem; margin: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-bell__body::first-line { font-weight: var(--fw-semibold); }
+.admin-bell__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-bell__actions .admin-button { font-size: var(--fs-xs); }
+.admin-bell__reply { display: flex; flex-direction: column; gap: var(--space-2); }
+.admin-bell__reply textarea { width: 100%; min-height: 3.5rem; padding: var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
+/* 16px on touch screens, or iPhones zoom the page when the box is tapped. */
+@media (pointer: coarse) { .admin-bell__reply textarea { font-size: var(--fs-md); } }
+.admin-bell__error { margin: 0; color: var(--danger); }
+.admin-bell__sent { margin: 0; padding: var(--space-2) var(--space-3); color: var(--primary-text); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
 
 .admin-search__result:focus-visible,
 .admin-bell__item:focus-visible,

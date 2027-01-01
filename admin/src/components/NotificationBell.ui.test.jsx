@@ -17,7 +17,10 @@ const api = {
   listMessages: vi.fn(async () => messages.map((m) => ({ ...m }))),
   markMessagesRead: vi.fn(async ({ ids }) => { messages = messages.map((m) => (ids.includes(m.id) ? { ...m, adminReadAt: "2026-10-30T10:00:00Z" } : m)); return ids.length; }),
 };
+api.sendMessage = vi.fn(async () => ({ sent: 1 }));
 vi.mock("../api/index.js", () => ({ api, default: api }));
+let mayReply = true;
+vi.mock("../hooks/usePermissions.js", () => ({ usePermissions: () => ({ can: () => mayReply, why: () => "Your role cannot send messages." }) }));
 
 const { default: NotificationBell } = await import("./NotificationBell.jsx");
 
@@ -33,6 +36,7 @@ const openBell = async () => {
 };
 
 beforeEach(() => {
+  mayReply = true;
   messages = [msg("1", "Shop A"), msg("2", "Shop B"), msg("3", "Shop A", { sender: "admin" })];
   notes = [{ id: "n1", at: "2026-10-30T09:05:00Z", kind: "application_submitted", business_name: "Umoja", data: {}, read: false }];
   Object.values(api).forEach((f) => f.mockClear());
@@ -57,10 +61,42 @@ describe("Notification bell with messages", () => {
     expect(api.listMessages).toHaveBeenCalledWith({ unreadOnly: true, limit: 20 });
   });
 
-  it("clicking a message opens it in Messages on that business and marks it read", async () => {
+  it("pressing a message opens the whole note in the dropdown without leaving or marking it read", async () => {
+    mount();
+    const panel = await openBell();
+    const row = await within(panel).findByRole("button", { name: /^Shop B/ });
+    fireEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(within(panel).getByText(/Message 2/)).toBeInTheDocument();
+    expect(screen.getByTestId("where")).toHaveTextContent("/admin");
+    expect(api.markMessagesRead).not.toHaveBeenCalled();
+  });
+
+  it("replies from the dropdown in the same conversation and marks the message read", async () => {
     mount();
     const panel = await openBell();
     fireEvent.click(await within(panel).findByRole("button", { name: /^Shop B/ }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Reply" }));
+    fireEvent.change(within(panel).getByRole("textbox", { name: "Reply to Shop B" }), { target: { value: "  On it  " } });
+    fireEvent.click(within(panel).getByRole("button", { name: /Send/ }));
+    await waitFor(() => expect(api.sendMessage).toHaveBeenCalledWith({ parentId: "2", body: "On it" }));
+    expect(await within(panel).findByRole("status")).toHaveTextContent("Reply sent to Shop B");
+    await waitFor(() => expect(api.markMessagesRead).toHaveBeenCalledWith({ ids: ["2"] }));
+  });
+
+  it("does not offer a reply to a role that may not send messages", async () => {
+    mayReply = false;
+    mount();
+    const panel = await openBell();
+    fireEvent.click(await within(panel).findByRole("button", { name: /^Shop B/ }));
+    expect(within(panel).getByRole("button", { name: "Reply" })).toBeDisabled();
+  });
+
+  it("'Open in Messages' goes to that business and marks the message read", async () => {
+    mount();
+    const panel = await openBell();
+    fireEvent.click(await within(panel).findByRole("button", { name: /^Shop B/ }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Open in Messages" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/admin/messages?business=b-ShopB&message=2");
     await waitFor(() => expect(api.markMessagesRead).toHaveBeenCalledWith({ ids: ["2"] }));
     expect(screen.queryByRole("region", { name: "Notifications" })).not.toBeInTheDocument();

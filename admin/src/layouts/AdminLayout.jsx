@@ -105,7 +105,7 @@ export default function AdminLayout() {
       <a className="skip-link" href="#admin-content">Skip to content</a>
 
       <header className="admin-header">
-        <Link to="/admin" className="admin-brand" aria-label="EpicMKT Admin, home">
+        <Link to="/admin" className="admin-brand" aria-label="EpicMKT Admin, home" onClick={() => { if (mainRef.current) mainRef.current.scrollTop = 0; }}>
           <LogoMark size={28} />
           <span className="admin-brand__name"><strong>EpicMKT</strong> Admin</span>
         </Link>

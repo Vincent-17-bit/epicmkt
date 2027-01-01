@@ -22,5 +22,5 @@ export function bellMessages(messages, limit = 20) {
     .filter(isUnreadFromSeller)
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
     .slice(0, limit)
-    .map((m) => ({ id: m.id, businessId: m.businessId, who: m.businessName || "A business", subject: m.subject || "Message", preview: previewOf(m.body), at: m.createdAt, to: messageLink(m) }));
+    .map((m) => ({ id: m.id, businessId: m.businessId, who: m.businessName || "A business", subject: m.subject || "Message", preview: previewOf(m.body), body: String(m.body ?? "").trim(), at: m.createdAt, to: messageLink(m) }));
 }

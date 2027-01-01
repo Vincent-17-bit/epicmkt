@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCoins } from "@fortawesome/free-solid-svg-icons";
+import { faCoins, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { moneyIn } from "@epicmkt/shared";
 import Dropdown from "./Dropdown.jsx";
 import { setAdminView, useAdminView, useKesPerUsd, useRateIsLive } from "../lib/displayCurrency.js";
@@ -40,16 +41,21 @@ export default function CurrencyChip({ confirmLeave = () => true }) {
   );
 }
 
-/** Shown only while amounts are converted: says so, at what rate, and how to go back. */
+/** Shown only while amounts are converted: says so, at what rate, and how to go back. Closing it keeps the conversion. */
 export function ConvertedNote() {
   const view = useAdminView();
   const rate = useKesPerUsd();
   const live = useRateIsLive();
-  if (view === "own") return null;
+  const [closed, setClosed] = useState(false);
+  useEffect(() => setClosed(false), [view]); // choosing another currency says so again
+  if (view === "own" || closed) return null;
   return (
     <p className="admin-currency-note" role="status" data-testid="converted-note">
       Showing {view} at {rateText(rate)}{live ? "" : " (estimate)"}. Display only; payments are made in KES.{" "}
       <button type="button" onClick={() => setAdminView("own")}>Show each shop as saved</button>
+      <button type="button" className="admin-currency-note__close" onClick={() => setClosed(true)} aria-label="Close this notice" title="Close">
+        <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+      </button>
     </p>
   );
 }
