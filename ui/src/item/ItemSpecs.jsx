@@ -74,7 +74,7 @@ function SpecRows({ rows, t }) {
       {rows.length > PREVIEW_ROWS && (
         <div className={styles.moreRow}>
           <ExpandButton expanded={all} onToggle={setAll} anchor={box}>
-            {all ? t("item.showLess") : t("item.showAll")}
+            {all ? t("item.readLess") : t("item.readMore")}
           </ExpandButton>
         </div>
       )}

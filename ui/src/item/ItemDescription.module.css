@@ -26,7 +26,7 @@
 }
 
 .toggle {
-  justify-self: center;
+  justify-self: start;
 }
 
 /* Clamped: about five lines on a phone, ten from 768 px, with the last line fading out. */

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationDot, faPlaneDeparture, faTruckFast } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faLocationDot, faPlaneDeparture, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { ShopMap, MapActions } from "@epicmkt/ui";
 import { countryName, deliveryInfo, formatDistance, itemDeliveryInfo, shipSummary } from "@epicmkt/shared";
 
 import { t } from "../../i18n/index.js";
+import { isServiceItem } from "../../lib/listing.js";
 import { homeOnly } from "./shipPills.js";
 import styles from "./Delivery.module.css";
 
@@ -70,6 +71,9 @@ export default function Delivery({ ctx, flush = false }) {
   const seller = ctx?.seller;
   if (!seller) return null;
   const rows = deliveryRows({ seller, item: ctx.item, store: ctx.store === true });
+  if (seller.name && ctx.item) {
+    rows.unshift({ key: "services", ring: faCheck, label: t("delivery.services"), value: `${t(isServiceItem(ctx.item) ? "delivery.providedBy" : "delivery.fulfilledBy")} ${seller.name}` });
+  }
 
   return (
     <section className={styles.root} data-card={flush ? undefined : ""} data-flush={flush ? "" : undefined} {...(flush ? { "aria-label": t("delivery.heading") } : { "aria-labelledby": "delivery-title" })}>

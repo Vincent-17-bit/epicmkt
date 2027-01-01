@@ -198,6 +198,8 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
   const legacyVariant = variants.find((v) => v.id === activeId) ?? null;
   // Option axes (colour, size, storage...): null for an item without them, which then behaves exactly as before.
   const option = useOptionSelection(current, itemId);
+  const [hoverMedia, setHoverMedia] = useState(null);
+  useEffect(() => setHoverMedia(null), [itemId]);
   const optionPrice = option ? optionShown(option, current) : null;
   const variant = option ? optionPrice : legacyVariant;
   const seller = useLiveStatus(current?.business ?? null);
@@ -283,6 +285,8 @@ export default function ItemDetail({ business, itemId, distanceKm, onClose, onSe
     preview: Boolean(preview),
     variant,
     option,
+    hoverMedia,
+    setHoverMedia,
     activeId,
     qty,
     setQty,

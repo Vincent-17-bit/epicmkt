@@ -37,7 +37,7 @@ export const photoOf = (item, value) => {
   return itemPhotos(item).find((m) => m.id === value.mediaId)?.url ?? "";
 };
 
-function Group({ item, option, axis, withChart, system, onSystem, guide }) {
+function Group({ item, option, axis, withChart, system, onSystem, guide, onPeek }) {
   const valueLabel = valueLabelFor(item, axis, system);
   const shoe = isShoeAxis(item, axis);
   const headId = useId();
@@ -144,6 +144,8 @@ function Group({ item, option, axis, withChart, system, onSystem, guide }) {
               tabIndex={selected ? 0 : -1}
               onSelect={() => option.select(axis.key, value.id)}
               onKeyDown={onKeyDown(index)}
+              onPointerEnter={onPeek && value.mediaId ? (e) => e.pointerType === "mouse" && onPeek(value.mediaId) : undefined}
+              onPointerLeave={onPeek && value.mediaId ? () => onPeek(null) : undefined}
             />
           );
         })}
@@ -155,7 +157,7 @@ function Group({ item, option, axis, withChart, system, onSystem, guide }) {
 // The option groups of an item, one per axis in the seller's order. A dependent axis (Capacity after Style) lists only what exists
 // for the choice before it. A combination the seller does not sell can still be picked (it is dashed, not hidden); then the page
 // says so and shows no price.
-export default function OptionsPicker({ item, option }) {
+export default function OptionsPicker({ item, option, onPeek }) {
   const chartAxis = sizeAxisKey(option.axes);
   // The buyer's shoe system (remembered on this device) wins; else the item's own default; else EU.
   const [buyer, setBuyer] = useState(() => readShoeSystem());
@@ -177,7 +179,7 @@ export default function OptionsPicker({ item, option }) {
   return (
     <div className={styles.picker}>
       {option.axes.map((axis) => (
-        <Group key={axis.key} item={item} option={option} axis={axis} system={system} onSystem={onSystem} withChart={Boolean(item?.sizeChart) && axis.key === chartAxis} guide={guide} />
+        <Group key={axis.key} item={item} option={option} axis={axis} system={system} onSystem={onSystem} withChart={Boolean(item?.sizeChart) && axis.key === chartAxis} guide={guide} onPeek={onPeek} />
       ))}
       {size && (
         <p className={styles.headLine} data-testid="variant-dimensions">

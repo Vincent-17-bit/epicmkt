@@ -47,12 +47,13 @@ const fill = (text, values) => Object.entries(values).reduce((out, [k, v]) => ou
  * an "N+" tile for the rest of the photos, an "N VIDEOS" tile, and "Click to see full view", which opens a viewer with
  * VIDEOS and IMAGES tabs. On phones the photo swipes and the rail sits underneath.
  *   media: [{ id, kind: "image" | "video", url, poster?, caption?, duration?, by? }]   (or images / videos)
+ *   peek: a photo id shown only while the pointer rests on its option; the photo that was showing returns when it is null.
  *   focus: { id, n }: show that photo (a picked colour jumps to its photo); n changes on every pick.
  *   variantLabel: "Colour: Black", shown in the viewer under the item's name.
  *   zoom: hover zoom beside the photo on desktop. false turns it off; an object sets scale, width, height, lensColor, lensOpacity,
  *     borderColor, background (see HOVER_ZOOM_DEFAULTS).
  */
-export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, variantLabel = "", zoom = null, className = "", onShare = null }) {
+export default function ProductMedia({ media, images, videos, name = "", labels, focus = null, peek = null, variantLabel = "", zoom = null, className = "", onShare = null }) {
   const text = { ...PRODUCT_MEDIA_LABELS, ...labels };
   const list = useMemo(() => normalizeMedia(media ? { media } : { images, videos }), [media, images, videos]);
   const photos = useMemo(() => list.filter((m) => m.kind === "image"), [list]);
@@ -63,14 +64,31 @@ export default function ProductMedia({ media, images, videos, name = "", labels,
   const [started, setStarted] = useState(false);
   const [clipAt, setClipAt] = useState(0);
   const trackRef = useRef(null);
+  const before = useRef(null);
   const openerRef = useRef(null);
   const index = Math.min(active, Math.max(photos.length - 1, 0));
 
   useEffect(() => {
     if (!focus?.id) return;
     const at = photos.findIndex((p) => p.id === focus.id);
-    if (at >= 0) show(at);
+    if (at >= 0) {
+      before.current = null;
+      show(at);
+    }
   }, [focus?.id, focus?.n]);
+
+  useEffect(() => {
+    if (peek) {
+      const at = photos.findIndex((p) => p.id === peek);
+      if (at < 0) return;
+      if (before.current === null) before.current = index;
+      show(at);
+    } else if (before.current !== null) {
+      const back = before.current;
+      before.current = null;
+      show(back);
+    }
+  }, [peek]);
 
   const show = (n) => {
     setInline(null);

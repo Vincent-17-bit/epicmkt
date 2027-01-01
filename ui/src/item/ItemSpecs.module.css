@@ -142,7 +142,7 @@
 
 .moreRow {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   padding-top: var(--space-1);
 }
 
