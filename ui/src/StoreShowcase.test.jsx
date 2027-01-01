@@ -63,15 +63,16 @@ describe("StoreShowcase", () => {
     expect(screen.getByText("Products coming soon")).toBeInTheDocument();
   });
 
-  it("shows the sale percentage and prices, and leaves a sold-out product out", () => {
+  it("shows only picture and name, with no price or discount, and leaves a sold-out product out", () => {
     view([
       product(1, { pricing: { salePrice: 80, regularPrice: 100, savings: 20, discountPercent: 20 } }),
       product(2, { availability: "out_of_stock" }),
       product(3, { imageUrl: null }),
       product(4)
     ]);
-    expect(screen.getByText("-20%")).toBeInTheDocument();
-    expect(screen.getByText(/KES\s?80/)).toBeInTheDocument();
+    expect(screen.getByText("Product 1")).toBeInTheDocument();
+    expect(screen.queryByText("-20%")).not.toBeInTheDocument();
+    expect(screen.queryByText(/KES/)).not.toBeInTheDocument();
     expect(screen.queryByText("Sold out")).not.toBeInTheDocument();
     expect(screen.queryByText("Product 2")).not.toBeInTheDocument();
   });
