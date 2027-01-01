@@ -35,6 +35,7 @@ export default function RecentlyViewed({ excludeId = "", id = "recently-viewed",
       rows={rows}
       loading={isPending}
       icon={faClockRotateLeft}
+      edgeArrows={flat}
       className={flat ? `${styles.panel} ${styles.flat}` : styles.panel}
       action={<button type="button" className={styles.clear} onClick={clearViewed}>
           <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />

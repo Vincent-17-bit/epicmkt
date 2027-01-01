@@ -157,7 +157,9 @@ export default function Home() {
       </Deferred>
 
       <Deferred height="0">
-        <RecentlyViewed flat />
+        <Container>
+          <RecentlyViewed flat />
+        </Container>
       </Deferred>
 
       <section id="categories" className={styles.section} aria-labelledby="categories-title">

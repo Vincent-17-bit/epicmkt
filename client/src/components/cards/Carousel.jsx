@@ -1,17 +1,16 @@
 import { Children, useCallback, useEffect, useRef, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { scrollBehavior } from "../../lib/motion.js";
 import { cancelMeasure, queueMeasure, watchSize } from "@epicmkt/ui";
 import SeeMoreButton from "../browse/SeeMoreButton.jsx";
+import EdgeArrows from "./EdgeArrows.jsx";
 import styles from "./Carousel.module.css";
 
 const EDGE_SLACK = 2;
 const DRAG_THRESHOLD = 5;
 
 /**
- * The one horizontal section used on the home page: a title, a "See more" button and left and right arrows above a
- * row that scrolls by swipe, mouse drag, keyboard or the arrows. `variant` picks how many cards fit across
+ * The one horizontal section used on the home page: a title and a "See more" button above a
+ * row with edge arrows, that scrolls by swipe, mouse drag, keyboard or the arrows. `variant` picks how many cards fit across
  * ("tile" for small store tiles, "showcase" for the larger featured cards); the card width comes from that, so the
  * row looks the same on a phone, a tablet and a wide screen, with a peek of the next card to show there is more.
  */
@@ -115,38 +114,33 @@ export default function Carousel({
               {seeMoreText}
             </SeeMoreButton>
           )}
-          <div className={styles.arrows}>
-            <button type="button" className={styles.arrow} onClick={page(-1)} disabled={edge.start} aria-label={prevLabel}>
-              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
-            </button>
-            <button type="button" className={styles.arrow} onClick={page(1)} disabled={edge.end} aria-label={nextLabel}>
-              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
-            </button>
-          </div>
         </div>
       </div>
 
-      <ul
-        ref={trackRef}
-        className={`${styles.track} ${dragging ? styles.dragging : ""}`}
-        data-start={edge.start}
-        data-end={edge.end}
-        onScroll={measure}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerLeave={endDrag}
-        onPointerCancel={endDrag}
-        onClickCapture={onClickCapture}
-        aria-busy={busy}
-        aria-labelledby={titleId}
-      >
-        {Children.map(children, (child, index) => (
-          <li key={child?.key ?? index} className={styles.slide}>
-            {child}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.frame}>
+        <ul
+          ref={trackRef}
+          className={`${styles.track} ${dragging ? styles.dragging : ""}`}
+          data-start={edge.start}
+          data-end={edge.end}
+          onScroll={measure}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={onClickCapture}
+          aria-busy={busy}
+          aria-labelledby={titleId}
+        >
+          {Children.map(children, (child, index) => (
+            <li key={child?.key ?? index} className={styles.slide}>
+              {child}
+            </li>
+          ))}
+        </ul>
+        <EdgeArrows atStart={edge.start} atEnd={edge.end} onPrev={page(-1)} onNext={page(1)} prevLabel={prevLabel} nextLabel={nextLabel} />
+      </div>
     </div>
   );
 }

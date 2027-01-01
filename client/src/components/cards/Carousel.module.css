@@ -56,6 +56,11 @@
   }
 }
 
+.frame {
+  position: relative;
+  min-width: 0;
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -97,54 +102,6 @@
   gap: var(--space-3);
 }
 
-/* Previous and next sit together as one control. Phones swipe, so they appear only from tablet width. */
-.arrows {
-  display: none;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 0.85rem;
-  transition: background-color var(--dur) ease, opacity var(--dur) ease;
-}
-
-.arrow + .arrow {
-  border-left: 2px solid var(--border-strong);
-}
-
-.arrow:disabled {
-  color: var(--text-muted);
-  opacity: 0.45;
-  cursor: default;
-}
-
-.arrow:not(:disabled):active {
-  background: var(--primary);
-}
-
-.arrow:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: -3px;
-}
-
-@media (hover: hover) {
-  .arrow:not(:disabled):hover {
-    background: var(--primary-tint);
-  }
-}
-
 @media (min-width: 40rem) {
   .head {
     align-items: flex-end;
@@ -162,9 +119,6 @@
     display: block;
   }
 
-  .arrows {
-    display: flex;
-  }
 }
 
 .track {
@@ -188,27 +142,12 @@
   display: none;
 }
 
-/* On wide screens the row stops at the content edge and fades where more is hidden. */
+/* On wide screens the row stops at the content edge. */
 @media (min-width: 64rem) {
   .track {
     margin-inline: 0;
     padding-inline: 0;
     scroll-padding-inline: 0;
-  }
-
-  .track[data-end="false"] {
-    -webkit-mask-image: var(--mask-fade-lg-end);
-    mask-image: var(--mask-fade-lg-end);
-  }
-
-  .track[data-start="false"] {
-    -webkit-mask-image: var(--mask-fade-lg-start);
-    mask-image: var(--mask-fade-lg-start);
-  }
-
-  .track[data-start="false"][data-end="false"] {
-    -webkit-mask-image: var(--mask-fade-lg-both);
-    mask-image: var(--mask-fade-lg-both);
   }
 }
 
@@ -222,12 +161,6 @@
   flex: 0 0 calc((100% - var(--gaps) * var(--gap)) / var(--cols));
   min-width: 0;
   scroll-snap-align: start;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arrow {
-    transition: none;
-  }
 }
 
 /* The narrowest phones: the heading keeps a full line and the "See more" button moves under it. */

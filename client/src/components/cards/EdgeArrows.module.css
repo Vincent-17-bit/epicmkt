@@ -1,0 +1,87 @@
+/*
+ * A slim tab at each side of a row. It hangs out into the page margin as far as there is room (never past the screen), so it
+ * covers as little of the cards as possible: on a very wide screen, nothing at all.
+ */
+.arrow {
+  --tab-width: 28px;
+  --tab-height: 64px;
+  /* The space between the content edge and the screen edge. 1rem allows for a desktop scrollbar. */
+  --room: calc(var(--gutter) + max(0px, (100vw - 1rem - var(--content-width)) / 2));
+  --out: min(var(--tab-width), var(--room));
+  position: absolute;
+  top: calc(50% - var(--tab-height) / 2);
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-width);
+  height: var(--tab-height);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: opacity var(--dur) ease, visibility 0s, background-color var(--dur) ease, transform var(--dur) ease;
+}
+
+.prev {
+  left: calc(-1 * var(--out));
+  border-radius: 0 10px 10px 0;
+}
+
+.next {
+  right: calc(-1 * var(--out));
+  border-radius: 10px 0 0 10px;
+}
+
+/* Nothing to scroll to on this side: fade out, then leave the page (so it takes no taps). */
+.arrow:disabled {
+  opacity: 0;
+  visibility: hidden;
+  cursor: default;
+  transition: opacity var(--dur) ease, visibility 0s var(--dur);
+}
+
+.arrow:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  .arrow:hover:not(:disabled) {
+    background: var(--primary-tint);
+  }
+}
+
+@media (min-width: 48rem) {
+  .arrow {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 80rem) {
+  .arrow {
+    --tab-width: 32px;
+    --tab-height: 72px;
+  }
+}
+
+@media (min-width: 110rem) {
+  .arrow {
+    --tab-width: 36px;
+    --tab-height: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .arrow:disabled {
+    transition: none;
+  }
+}

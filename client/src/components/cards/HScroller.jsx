@@ -2,6 +2,7 @@ import { Children, useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { scrollBehavior } from "../../lib/motion.js";
+import EdgeArrows from "./EdgeArrows.jsx";
 import styles from "./HScroller.module.css";
 
 const DRAG_THRESHOLD = 5;
@@ -100,12 +101,18 @@ export default function HScroller({ children, leftLabel, rightLabel, busy = fals
           </li>
         ))}
       </ul>
-      <button type="button" className={`${styles.nav} ${styles.prev} ${header ? styles.navTop : alwaysNav ? styles.navAlways : ""}`} onClick={page(-1)} disabled={!edges.left} aria-label={leftLabel} tabIndex={-1}>
-        <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
-      </button>
-      <button type="button" className={`${styles.nav} ${styles.next} ${header ? styles.navTop : alwaysNav ? styles.navAlways : ""}`} onClick={page(1)} disabled={!edges.right} aria-label={rightLabel} tabIndex={-1}>
-        <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
-      </button>
+      {sideArrows ? (
+        <EdgeArrows atStart={!edges.left} atEnd={!edges.right} onPrev={page(-1)} onNext={page(1)} prevLabel={leftLabel} nextLabel={rightLabel} tabIndex={-1} />
+      ) : (
+        <>
+          <button type="button" className={`${styles.nav} ${styles.prev} ${header ? styles.navTop : alwaysNav ? styles.navAlways : ""}`} onClick={page(-1)} disabled={!edges.left} aria-label={leftLabel} tabIndex={-1}>
+            <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+          </button>
+          <button type="button" className={`${styles.nav} ${styles.next} ${header ? styles.navTop : alwaysNav ? styles.navAlways : ""}`} onClick={page(1)} disabled={!edges.right} aria-label={rightLabel} tabIndex={-1}>
+            <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>
   );
 }
