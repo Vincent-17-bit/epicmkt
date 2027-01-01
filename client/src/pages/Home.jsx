@@ -115,7 +115,7 @@ export default function Home() {
       <h1 className="sr-only">Find trusted local businesses near you</h1>
 
       <Container>
-        <TrendingTiles categories={data} />
+        <TrendingTiles />
         <FlashStrip id="home-flash-title" />
       </Container>
 

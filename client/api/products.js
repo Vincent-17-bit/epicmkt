@@ -649,6 +649,7 @@ export default async function handler(req) {
     tick(snap, now);
     const { op, filters, page, pageSize } = parsed;
     if (op === "facets") {
+      if (filters.types.length || filters.departments.length) return reply(facetsSummary(snap.products, filters), 200, FACET_CACHE);
       snap.summary ??= facetsSummary(snap.products);
       return reply(snap.summary, 200, FACET_CACHE);
     }
@@ -656,7 +657,7 @@ export default async function handler(req) {
     const epoch = clampEpoch(parsed.epoch, now);
     const variant = clampVariant(parsed.variant);
     // The unfiltered recommended feed: the hour's pool, when the database has it and it is big enough to be worth it.
-    if (filters.sort === "recommended" && countActive(filters) === 0 && snap.truncated) {
+    if (filters.sort === "recommended" && countActive(filters) === 0 && !filters.types.length && !filters.departments.length && snap.truncated) {
       try {
         const entry = await feedPool(epoch);
         if (entry.snap.products.length >= MIN_POOL) {

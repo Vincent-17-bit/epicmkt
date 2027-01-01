@@ -86,7 +86,7 @@ export async function getProductsPage(filters = EMPTY_FILTERS, { page = 1, pageS
   return { ...result, items: result.items.map(shaped) };
 }
 
-export const getProductFacets = () => viaEndpoint(canonicalQuery("facets"), async () => facetsSummary(await fullList()));
+export const getProductFacets = (scope) => viaEndpoint(canonicalQuery("facets", scope), async () => facetsSummary(await fullList(), scope));
 
 export const getProductCounts = (filters = EMPTY_FILTERS) =>
   viaEndpoint(canonicalQuery("counts", filters), async () => countsSummary(await fullList(), filters));

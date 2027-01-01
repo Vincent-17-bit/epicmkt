@@ -65,7 +65,9 @@ function useNear(ref, onNear, deps) {
   }, deps);
 }
 
-export default function HomeProducts() {
+// `scope` ({ types, departments }) narrows the whole grid to one Trending tile (pages/TileProducts.jsx): same cards, filters and
+// paging, only those products. `title` is then the page's heading.
+export default function HomeProducts({ scope = null, title = null, emptyText = null }) {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const openSearch = useOpenSearch();
@@ -86,7 +88,8 @@ export default function HomeProducts() {
   const small = useMediaQuery("(min-width: 34rem)");
   const pageSize = pageSizeFor(huge ? 8 : extraWide ? 6 : wide ? 5 : laptop ? 4 : small ? 3 : 2);
 
-  const filters = useMemo(() => parseFilters(params), [params]);
+  const filters = useMemo(() => ({ ...parseFilters(params), ...scope }), [params, scope]);
+  const scopeKey = scope ? `${scope.types.join(",")}|${scope.departments.join(",")}` : "";
   const serialized = writeFilters(new URLSearchParams(), filters).toString();
   // The visit's rotation hour and variant: the recommended order is frozen for this visit, however long the visitor pages through it.
   const [visit] = useState(() => feedVisit());
@@ -96,13 +99,13 @@ export default function HomeProducts() {
   const start = pageOfParam(params.get("ppage"));
 
   // The pages on screen: from `start` (the page the visitor jumped to, 1 by default) to `end`. A new list starts over.
-  const listKey = `${serialized}|${start}|${pageSize}`;
+  const listKey = `${scopeKey}|${serialized}|${start}|${pageSize}`;
   const [shown, setShown] = useState({ key: listKey, end: start });
   const end = shown.key === listKey ? shown.end : start;
   const setEnd = (next) => setShown({ key: listKey, end: next });
 
   const pageQuery = (n) => ({
-    queryKey: ["products-page", serialized, hour, variant, pageSize, n],
+    queryKey: ["products-page", scopeKey, serialized, hour, variant, pageSize, n],
     queryFn: () => items.getPage(filters, { page: n, pageSize, ...(hour === null ? {} : { epoch: hour, variant }) }),
     staleTime: 5 * 60_000
   });
@@ -110,11 +113,11 @@ export default function HomeProducts() {
   const first = useQuery({ ...pageQuery(start), placeholderData: keepPreviousData });
   const more = useQueries({ queries: Array.from({ length: Math.max(0, end - start) }, (_, i) => pageQuery(start + 1 + i)) });
 
-  const facets = useQuery({ queryKey: ["products-facets"], queryFn: () => items.getFacets(), staleTime: 5 * 60_000 });
+  const facets = useQuery({ queryKey: ["products-facets", scopeKey], queryFn: () => items.getFacets(scope ?? undefined), staleTime: 5 * 60_000 });
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories, staleTime: 60_000 });
   // Live option counts are only needed while the filter sheet is open.
   const counts = useQuery({
-    queryKey: ["products-counts", serialized],
+    queryKey: ["products-counts", scopeKey, serialized],
     queryFn: () => items.getCounts(filters),
     enabled: open,
     placeholderData: keepPreviousData,
@@ -176,7 +179,7 @@ export default function HomeProducts() {
     next.delete("ppage");
     setParams(next, { replace: true, state: { keepScroll: true } });
   };
-  const clear = () => change({ ...EMPTY_FILTERS, sort: filters.sort });
+  const clear = () => change({ ...EMPTY_FILTERS, ...scope, sort: filters.sort });
   const goToPage = (n) => {
     const next = new URLSearchParams(params);
     if (n <= 1) next.delete("ppage");
@@ -186,20 +189,22 @@ export default function HomeProducts() {
     top.current?.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
   };
 
-  if (!isPending && !isError && catalogTotal === 0) return null;
+  const none = !isPending && !isError && catalogTotal === 0;
+  if (none && !scope) return null;
 
   const from = total ? (start - 1) * pageSize + 1 : 0;
   const to = Math.min(total, (start - 1) * pageSize + visible.length);
   const reachable = Math.min(total, pages * pageSize);
+  const Heading = scope ? "h1" : "h2";
 
   return (
     <section className={styles.section} aria-labelledby="home-products-title" ref={top}>
       <Container>
         <div className={styles.head}>
-          <h2 id="home-products-title" className={styles.heading}>
-            {t("home.products")}
-          </h2>
-          {!isPending && !isError && (
+          <Heading id="home-products-title" className={styles.heading}>
+            {title ?? t("home.products")}
+          </Heading>
+          {!isPending && !isError && !none && (
             <button type="button" className={styles.filterBtn} data-active={active > 0 || undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}>
               <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
               <span>Filters</span>
@@ -234,6 +239,11 @@ export default function HomeProducts() {
           <div className={styles.empty} role="alert">
             <p>{t("home.productsFailed")}</p>
             <Button variant="secondary" onClick={() => refetch()}>{t("home.productsRetry")}</Button>
+          </div>
+        ) : none ? (
+          <div className={styles.empty} role="status">
+            <p>{emptyText}</p>
+            <Button as={Link} to="/" variant="secondary">{t("dept.home")}</Button>
           </div>
         ) : !isPending && total === 0 ? (
           <div className={styles.empty}>

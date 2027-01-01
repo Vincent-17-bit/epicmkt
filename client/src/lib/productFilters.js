@@ -28,6 +28,9 @@ export const EMPTY_FILTERS = Object.freeze({
   towns: [],
   brands: [],
   colours: [],
+  // A fixed scope (a Trending tile): product types and departments. Not a shopper filter: not in the address, no chip, not counted.
+  types: [],
+  departments: [],
   sizes: [],
   ranges: {},
   onSale: false,
@@ -109,6 +112,14 @@ const SORTERS = {
   name: (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }) || newest(a, b)
 };
 
+// The products inside a scope; everything when there is none. A product with no type is in no scope.
+export function scopeOf(products, { types = [], departments = [] } = {}) {
+  if (!types.length && !departments.length) return products;
+  const t = new Set(types);
+  const d = new Set(departments);
+  return products.filter((p) => t.has(p.productTypeId) || d.has(p.departmentId));
+}
+
 export function applyFilters(products, filters) {
   const tokens = normalizeText(filters.q).split(" ").filter(Boolean);
   let min = filters.min === "" ? null : Number(filters.min);
@@ -119,7 +130,7 @@ export function applyFilters(products, filters) {
   const brands = new Set(filters.brands);
   const colours = filters.colours ?? [];
 
-  const kept = products.filter((p) => {
+  const kept = scopeOf(products, filters).filter((p) => {
     const store = p.business ?? {};
     if (tokens.length) {
       // The server precomputes this once per snapshot (p.hay); the browser fallback computes it per call.

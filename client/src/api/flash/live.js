@@ -673,7 +673,7 @@ const fetchPages = async (table, columns, order) => {
 export async function getAllProducts() {
   await usdReady();
   const [rows, businesses, sizeValues] = await Promise.all([
-    fetchPages("public_items", CARD_COLUMNS, [["created_at", false], ["id", true]]),
+    fetchPages("public_items", `${CARD_COLUMNS},product_type_id`, [["created_at", false], ["id", true]]),
     fetchPages("public_businesses", "id,slug,name,plan_key,verification_level,category_id,town,county,hours,exceptions,timezone", [["id", true]]),
     // Stored scale values of every item's sizes (migration 0110), for the Size filter. Missing or failing: no size facets, nothing else changes.
     supabase.rpc("public_item_size_values", { p_limit: 50000 }).then(({ data, error }) => (!error && data && typeof data === "object" && !Array.isArray(data) ? data : {})).catch(() => ({}))
@@ -698,6 +698,8 @@ export async function getAllProducts() {
       {
         ...item,
         pricing,
+        productTypeId: row.product_type_id ?? null,
+        departmentId: row.department_id ?? null,
         ...tierFromOf(lows, row.id),
         ...(Array.isArray(sizeValues[row.id]) && sizeValues[row.id].length ? { sizeValues: sizeValues[row.id] } : {}),
         flash: entry ? flashParts(entry, live.now) : null,
