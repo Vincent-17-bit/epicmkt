@@ -43,7 +43,7 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(pre
 
 /**
  * Section links that slide in while the buyer scrolls DOWN the item page and hide the moment they scroll up (C10). The current
- * section is highlighted (IntersectionObserver, no scroll maths per pixel). It sits in a zero-height sticky holder, so showing
+ * section is highlighted (read once per animation frame while scrolling). It sits in a zero-height sticky holder, so showing
  * and hiding it never moves the page, and it stays under the site header.
  *   scrollRef: a ref to the element that scrolls (the item sheet), or null for the window (the item page).
  */
@@ -53,6 +53,7 @@ export default function SectionNav({ scrollRef = null, itemId }) {
   const [active, setActive] = useState(SECTIONS[0].id);
   const last = useRef(0);
   const narrow = useNarrow();
+  const shownRef = useRef([]);
 
   // Which sections exist for this item (they mount after the data arrives).
   useEffect(() => {
@@ -65,6 +66,26 @@ export default function SectionNav({ scrollRef = null, itemId }) {
       clearTimeout(later);
     };
   }, [itemId]);
+
+  // The current tab is the last listed section whose top has passed a line a third of the way down the screen; at the very bottom, the last one.
+  const pickActive = (scrollRoot) => {
+    const list = shownRef.current;
+    if (!list.length) return;
+    const height = scrollRoot ? scrollRoot.clientHeight : window.innerHeight;
+    const top = scrollRoot ? scrollRoot.getBoundingClientRect().top : 0;
+    const line = top + height * 0.33;
+    const atEnd = scrollRoot ? scrollRoot.scrollTop + height >= scrollRoot.scrollHeight - 4 : window.scrollY + height >= document.documentElement.scrollHeight - 4;
+    let current = list[0].id;
+    for (const section of list) {
+      const node = document.getElementById(section.id);
+      if (node && node.getBoundingClientRect().top <= line) current = section.id;
+    }
+    setActive(atEnd ? list[list.length - 1].id : current);
+  };
+
+  useEffect(() => {
+    pickActive(scrollRef?.current ?? null);
+  }, [present]);
 
   // Down shows it (once past the top of the page), up hides it straight away. One read per animation frame at most.
   useEffect(() => {
@@ -98,31 +119,15 @@ export default function SectionNav({ scrollRef = null, itemId }) {
         }
         else if (delta < -4) setVisible(false);
         last.current = y;
+        pickActive(scrollRoot);
       });
     };
     target.addEventListener("scroll", onScroll, { passive: true });
     return () => target.removeEventListener("scroll", onScroll);
   }, [scrollRef]);
 
-  // The section in the middle band of the screen is the current one.
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined" || !present.length) return undefined;
-    const scrollRoot = scrollRef?.current ?? null;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActive(hit.target.id);
-      },
-      { root: scrollRoot, rootMargin: "-35% 0px -55% 0px" }
-    );
-    for (const s of present) {
-      const node = document.getElementById(s.id);
-      if (node) io.observe(node);
-    }
-    return () => io.disconnect();
-  }, [present, scrollRef]);
-
   const shown = present.filter((s) => !s.minor);
+  shownRef.current = shown;
   if (shown.length < 2) return null;
 
   const go = (event, id) => {

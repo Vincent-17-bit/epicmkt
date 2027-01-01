@@ -80,6 +80,31 @@ describe("section bar (C10)", () => {
     expect(links).toEqual(["Overview", "Delivery", "Details", "Specifications", "Similar products"]);
   });
 
+  it("marks the section whose area has been reached, in page order, and the last one at the bottom", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    render(<Page />);
+    await flush();
+    const tops = { "item-overview": 0, "item-details": 900, "item-similar": 1800 };
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () {
+      const base = tops[this.id];
+      return { top: base === undefined ? 5000 : base - window.scrollY, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+    });
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 5000 });
+    const current = () => screen.getAllByRole("link", { hidden: true }).find((a) => a.getAttribute("aria-current") === "true")?.textContent;
+    await scrollTo(400);
+    expect(current()).toBe("Overview");
+    await scrollTo(800);
+    expect(current()).toBe("Details");
+    await scrollTo(1500);
+    expect(current()).toBe("Details");
+    await scrollTo(1900);
+    expect(current()).toBe("Similar products");
+    delete document.documentElement.scrollHeight;
+    spy.mockRestore();
+    window.matchMedia = original;
+  });
+
   it("a link takes the buyer into that section and marks it current", async () => {
     render(<Page />);
     await flush();
