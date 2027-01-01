@@ -12,6 +12,7 @@ import { useOpenSearch } from "../hooks/useOpenSearch.js";
 import { Container, Button, Skeleton, StateCard } from "@epicmkt/ui";
 import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import FlashStrip from "../components/flash/FlashStrip.jsx";
+import TrendingTiles from "../components/home/TrendingTiles.jsx";
 import PageBanner from "../components/layout/PageBanner.jsx";
 import BrowseResults from "../components/browse/BrowseResults.jsx";
 import Deferred from "../components/layout/Deferred.jsx";
@@ -143,6 +144,7 @@ export default function Home() {
 
 
       <Container>
+        <TrendingTiles categories={data} />
         <FlashStrip id="home-flash-title" />
       </Container>
 
