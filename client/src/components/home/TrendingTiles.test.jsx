@@ -4,7 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { categories } from "../../data/categories.js";
-import TrendingTiles, { TILES } from "./TrendingTiles.jsx";
+import { TILES } from "../../data/trendingTiles.js";
+import TrendingTiles from "./TrendingTiles.jsx";
 
 describe("TrendingTiles", () => {
   it("always shows every tile, each opening its category", () => {
