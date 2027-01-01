@@ -8,7 +8,7 @@ import styles from "./CategoryMenu.module.css";
 
 const CLOSE_DELAY = 160;
 
-export default function CategoryMenu({ value, onChange, className = "" }) {
+export default function CategoryMenu({ value, onChange, sheet = false, className = "" }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const button = useRef(null);
@@ -82,7 +82,7 @@ export default function CategoryMenu({ value, onChange, className = "" }) {
         <FontAwesomeIcon icon={faChevronDown} className={styles.chevron} aria-hidden="true" />
       </button>
       {open && (
-        <div className={styles.menu} role="menu" aria-label="Search in a category">
+        <div className={styles.menu} data-sheet={sheet || undefined} role="menu" aria-label="Search in a category">
           <button type="button" role="menuitemradio" aria-checked={!value} className={styles.item} onClick={() => pick(null)}>
             <span className={styles.icon}>
               <FontAwesomeIcon icon={faTableCellsLarge} />

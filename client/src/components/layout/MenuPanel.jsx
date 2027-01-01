@@ -1,7 +1,7 @@
 import { Link, useMatch } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowTrendUp, faBolt, faMagnifyingGlass, faStore, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowTrendUp, faBolt, faStore, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { flash, getCategories } from "../../api/index.js";
 import { addRecent } from "../../lib/recentSearches.js";
 import TrendingList from "../home/TrendingList.jsx";
@@ -10,7 +10,8 @@ import { t } from "../../i18n/index.js";
 import { categoryIcon } from "../../lib/categoryIcons.js";
 import { routes } from "../../config/routes.js";
 import { infoLinks } from "../../config/nav.js";
-import { Container, Button, IconButton, Skeleton } from "@epicmkt/ui";
+import { Container, Button, Skeleton } from "@epicmkt/ui";
+import SearchField from "../browse/SearchField.jsx";
 import LocationButton from "../location/LocationButton.jsx";
 import CurrencyButton from "../location/CurrencyButton.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
@@ -20,7 +21,7 @@ import { MENU_ID } from "../panelIds.js";
 import styles from "./MenuPanel.module.css";
 
 
-export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searchRef, quietRef }) {
+export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searchRef, category, onCategory }) {
   const savedCount = useSavedCount();
   const saved = useSavedDrawer();
   const activeSlug = useMatch("/c/:slug")?.params.slug;
@@ -41,11 +42,6 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
 
   // What shoppers search for, every kind in one ranking: popular this week and rising now, rebuilt every hour (migration 0146).
   const { query: trending, real, alsoRising } = useTrending({ enabled: open });
-
-  const submit = (event) => {
-    event.preventDefault();
-    onOpenSearch();
-  };
 
   const hidden = open ? undefined : "";
 
@@ -69,26 +65,7 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
               <span>Saved</span>
               {savedCount > 0 && <span className={styles.savedCount}>{savedCount}</span>}
             </button>
-          <form role="search" className={styles.search} onSubmit={submit}>
-            <label htmlFor="menu-search" className="sr-only">
-              {t("menu.searchLabel")}
-            </label>
-            <input
-              id="menu-search"
-              ref={searchRef}
-              type="search"
-              readOnly
-              inputMode="none"
-              autoComplete="off"
-              placeholder={t("menu.searchPlaceholder")}
-              onFocus={() => {
-                if (!quietRef.current) onOpenSearch();
-              }}
-              onClick={onOpenSearch}
-              className={styles.input}
-            />
-            <IconButton type="submit" icon={faMagnifyingGlass} label={t("menu.searchButton")} className={styles.submit} />
-          </form>
+            <SearchField className={styles.menuField} onOpen={onOpenSearch} buttonRef={searchRef} category={category} onCategory={onCategory} />
             <div className={styles.here}>
               <LocationButton full />
               <CurrencyButton />

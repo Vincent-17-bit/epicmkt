@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { faClock, faRotateRight, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { getCategories } from "../api/index.js";
@@ -74,6 +74,10 @@ export default function Home() {
         />
         <section className={styles.section}>
           <Container>
+            <nav className={styles.switch} aria-label="Show">
+              <span className={styles.switchOn} aria-current="page">Businesses</span>
+              <Link to={`/products?cat=${encodeURIComponent(slug)}${query ? `&q=${encodeURIComponent(query)}` : ""}`} className={styles.switchTab}>Products</Link>
+            </nav>
             <FlashStrip id="category-flash-title" categoryId={slug} />
             <BrowseResults categoryId={slug} query={query} />
           </Container>

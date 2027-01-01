@@ -243,6 +243,10 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   };
   const submit = (event) => {
     event.preventDefault();
+    if (!normalizeTerm(term) && cat) {
+      onSelect(scope === "products" ? `/products?cat=${encodeURIComponent(cat)}` : `/c/${encodeURIComponent(cat)}`);
+      return;
+    }
     commit(term);
   };
   const clear = () => {
@@ -270,7 +274,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
         <Container className={styles.inner}>
           <form role="search" className={styles.bar} onSubmit={submit}>
             <div className={styles.search}>
-              <CategoryMenu value={cat} onChange={(id) => { setCat(id); inputRef.current?.focus(); }} />
+              <CategoryMenu sheet value={cat} onChange={(id) => { setCat(id); inputRef.current?.focus(); }} />
               <label htmlFor="search-input" className="sr-only">
                 {scope === "products" ? "Search products, stores and categories" : "Search stores"}
               </label>
