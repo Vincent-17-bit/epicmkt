@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { StoreShowcase, planShowcase } from "./index.js";
 import { business } from "./test/fixtures.js";
 
@@ -36,14 +36,10 @@ describe("StoreShowcase", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 
-  it("shows the contact buttons at the bottom with full names and tracks them", () => {
-    const onContact = vi.fn();
-    view(products(4), { onContact });
-    const group = screen.getByRole("group", { name: "Contact Fade Kings" });
-    expect(within(group).getAllByRole("link")).toHaveLength(3);
-    fireEvent.click(within(group).getByRole("link", { name: "WhatsApp Fade Kings" }));
-    expect(onContact).toHaveBeenCalledWith(business, "whatsapp");
-    expect(within(group).getByRole("link", { name: "Directions to Fade Kings" })).toBeInTheDocument();
+  it("has no Call, WhatsApp or Directions buttons", () => {
+    view(products(4));
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Call|WhatsApp|Directions/ })).not.toBeInTheDocument();
   });
 
   it("completes the card with a visit-store cell when there are fewer than four products", () => {

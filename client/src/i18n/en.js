@@ -162,7 +162,6 @@ export default {
   "flash.verified": "Verified",
   "flash.seeAll": "See more",
   "flash.seeAllLabel": "See more flash sales",
-  "flash.seeAllTile": "See more",
   "flash.atStore": "Flash sales at this store",
   "flash.loadFailed": "We could not load flash sales.",
   "flash.retry": "Try again",

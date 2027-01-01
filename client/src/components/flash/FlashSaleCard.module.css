@@ -6,9 +6,9 @@
   align-content: start;
   width: 100%;
   min-height: 100%;
-  border: 2px solid transparent;
+  border: 1px solid var(--border-strong);
   border-radius: 14px;
-  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--flash-gradient) border-box;
+  background: var(--surface);
   color: var(--text);
   text-decoration: none;
   transition: opacity 200ms ease, transform var(--dur) ease;
@@ -17,18 +17,6 @@
 .card[data-revealed="false"] {
   opacity: 0;
   transform: translateY(12px);
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: var(--flash-glow);
-  opacity: 0.4;
-  transition: opacity var(--dur) ease;
-  pointer-events: none;
 }
 
 .card[data-urgency="ended"] {
@@ -69,10 +57,6 @@
   inset: 0;
   background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.45));
   pointer-events: none;
-}
-
-.card .fuse {
-  border-radius: 0;
 }
 
 .band {
@@ -431,7 +415,7 @@
 @media (min-width: 64rem) {
   .card[data-size="hero"] {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
   }
 
   .card[data-size="hero"] .media {
@@ -441,7 +425,6 @@
     border-radius: var(--radius-card) 0 0 var(--radius-card);
   }
 
-  .card[data-size="hero"] .fuse,
   .card[data-size="hero"] .band,
   .card[data-size="hero"] .body,
   .card[data-size="hero"] .cta {
@@ -454,10 +437,6 @@
 }
 
 @media (hover: hover) {
-  .card:hover::before {
-    opacity: 1;
-  }
-
   .card:hover .img {
     transform: scale(var(--hover-zoom));
   }
@@ -473,7 +452,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .card::before,
   .img,
   .arrow {
     transition: none;
@@ -540,7 +518,7 @@
 
 /* Every card in the row is as tall as the tallest: the body takes the spare room and the button stays on the bottom edge. */
 .card:not([data-size="compact"]) {
-  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
 }
 
 .card:not([data-size="compact"]) .cta {

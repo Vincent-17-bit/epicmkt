@@ -1,0 +1,13 @@
+/* The home page section heading: Featured businesses, Trending and Flash sales all compose this. */
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+@media (min-width: 40rem) {
+  .sectionTitle {
+    font-size: var(--text-xl);
+  }
+}
