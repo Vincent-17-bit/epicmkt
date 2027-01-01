@@ -27,8 +27,7 @@
   outline-offset: 2px;
 }
 
-/* No tinted panel here. The section itself runs out to the screen edge (content-visibility clips anything that overflows it, so
-   the bleed has to live inside its box) and pads back in by one gutter: the title and the first card share the page gutter, and
+/* No tinted panel here. The section itself runs out to the screen edge and pads back in by one gutter: the title and the first card share the page gutter, and
    the row scrolls to the screen edge. From 64rem the section stops at the content edge. */
 .plain {
   --strip-pad: var(--gutter);
@@ -38,8 +37,6 @@
   margin-inline: calc(-1 * var(--gutter));
   padding: var(--space-2) var(--gutter);
   border-top: 1px solid var(--border);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 19rem;
 }
 
 .plainTitle {

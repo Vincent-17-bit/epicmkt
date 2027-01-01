@@ -6,6 +6,7 @@ import { Skeleton } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { scrollBehavior } from "../../lib/motion.js";
 import ProductTile from "../cards/ProductTile.jsx";
+import EdgeArrows from "../cards/EdgeArrows.jsx";
 import styles from "./RecoCarousel.module.css";
 
 /**
@@ -15,7 +16,7 @@ import styles from "./RecoCarousel.module.css";
  *
  * The row only moves when the visitor moves it: no autoplay, no reshuffling while it is on screen.
  */
-export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null, icon = null }) {
+export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null, icon = null, edgeArrows = false }) {
   const track = useRef(null);
   const [pos, setPos] = useState({ page: 1, pages: 1, start: true, end: true });
 
@@ -77,7 +78,10 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
                 </li>
               ))}
         </ul>
-        {!loading && pos.pages > 1 && (
+        {edgeArrows && !loading && (
+          <EdgeArrows atStart={pos.start} atEnd={pos.end} onPrev={move(-1)} onNext={move(1)} prevLabel={t("reco.previous").replace("{what}", title)} nextLabel={t("reco.next").replace("{what}", title)} controls={`${id}-track`} />
+        )}
+        {!edgeArrows && !loading && pos.pages > 1 && (
           <>
             <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={move(-1)} disabled={pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
               <FontAwesomeIcon icon={faChevronLeft} />

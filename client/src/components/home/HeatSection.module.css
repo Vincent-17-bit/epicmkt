@@ -3,8 +3,6 @@
   display: grid;
   --strip-pad: 2px;
   margin-block: var(--space-3);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 34rem;
 }
 
 .header {
