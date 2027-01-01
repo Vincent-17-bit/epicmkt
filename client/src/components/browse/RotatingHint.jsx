@@ -12,7 +12,6 @@ export default function RotatingHint({ className = "" }) {
   }, []);
   return (
     <span className={`${styles.hint} ${className}`} aria-hidden="true">
-      Search
       <span className={styles.slot}>
         <span key={at} className={styles.word}>
           “{HINTS[at]}”

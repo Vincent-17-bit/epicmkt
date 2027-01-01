@@ -1,7 +1,6 @@
 .hint {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.3em;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
