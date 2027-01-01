@@ -48,7 +48,7 @@ test("a failing conformance result blocks and quotes the failure; a missing resu
   assert.equal(readinessOf({ category: bakery, types, specTypes: okSpec, conformance: null }).ready, false);
   const missing = readinessOf({ category: { id: "new-one", name: "New", priced_plans: 2 }, types, specTypes: okSpec, conformance: good });
   assert.equal(missing.ready, false);
-  assert.match(missing.checks.find((c) => c.key === "conformance").detail, /not in the stored result/);
+  assert.match(missing.checks.find((c) => c.key === "conformance").detail, /have not been run for this category/);
 });
 
 test("an inactive type does not count as defined, and a type of another category is ignored", () => {
@@ -59,7 +59,7 @@ test("an inactive type does not count as defined, and a type of another category
 test("every blocker is named, and activation is refused only when switching ON something that is not ready", () => {
   const r = readinessOf({ category: { ...bakery, priced_plans: 0 }, types, specTypes: okSpec, conformance: null });
   assert.deepEqual(r.blockers.map((b) => b.key), ["plans", "conformance"]);
-  assert.equal(activationBlock(r, { turningOn: true }), "Not ready to switch on: plans priced, conformance suite.");
+  assert.equal(activationBlock(r, { turningOn: true }), "Not ready to switch on: plans priced, automatic item tests.");
   assert.equal(activationBlock(r, { turningOn: false }), null, "switching off is always allowed");
   assert.equal(activationBlock(r, { turningOn: true, already: true }), null, "a category that is already on is not blocked from saving");
   assert.equal(activationBlock(readinessOf({ category: bakery, types, specTypes: okSpec, conformance: good }), { turningOn: true }), null);
