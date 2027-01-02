@@ -32,6 +32,13 @@ export { PAGE_SIZE };
 //   * the list is shallow: FEED_MAX_PAGES pages at most. At the end the visitor is offered search, filters and categories.
 const AUTO_PAGES = 2;
 const NEAR = "900px 0px";
+// The filters people reach for most, one tap from the grid. The rest are behind the Filters button.
+const QUICK = [
+  ["onSale", "On sale"],
+  ["flash", "Flash sale"],
+  ["openNow", "Open now"],
+  ["verified", "Verified stores"]
+];
 
 const pageOfParam = (value) => {
   const n = Math.round(Number(value));
@@ -212,6 +219,16 @@ export default function HomeProducts({ scope = null, title = null, emptyText = n
             </button>
           )}
         </div>
+
+        {!isPending && !isError && !none && (
+          <div className={styles.quick} role="group" aria-label="Quick filters">
+            {QUICK.map(([key, label]) => (
+              <button key={key} type="button" className={styles.quickBtn} aria-pressed={Boolean(filters[key])} onClick={() => change({ [key]: !filters[key] })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {chips.length > 0 && (
           <ul className={styles.chips} aria-label="Active filters">

@@ -26,3 +26,41 @@ export function isBusy() {
   if ([...dialogs].some((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'))) return true;
   return [...document.querySelectorAll("video, audio")].some((media) => !media.paused && !media.muted);
 }
+
+// "Later" is a real later: the message returns after half an hour, then two hours, then every six.
+export const LATER_MS = [30 * 60 * 1000, 2 * 60 * 60 * 1000, 6 * 60 * 60 * 1000];
+const LATER_KEY = "epicmkt:update-later";
+let memory = null;
+
+export function readLater() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LATER_KEY));
+    // A record a day past its time belongs to an update long gone.
+    return saved && Date.now() - saved.until < 24 * 60 * 60 * 1000 ? saved : null;
+  } catch {
+    return memory;
+  }
+}
+
+export function putOff() {
+  const count = (readLater()?.count ?? 0) + 1;
+  memory = { count, until: Date.now() + LATER_MS[Math.min(count, LATER_MS.length) - 1] };
+  try {
+    localStorage.setItem(LATER_KEY, JSON.stringify(memory));
+  } catch {
+    /* kept for this visit only */
+  }
+  return memory;
+}
+
+export function forgetLater() {
+  memory = null;
+  try {
+    localStorage.removeItem(LATER_KEY);
+  } catch {
+    /* nothing stored */
+  }
+}
+
+/** The phone's own "data saver" setting, where the browser says. */
+export const savingData = () => navigator.connection?.saveData === true;

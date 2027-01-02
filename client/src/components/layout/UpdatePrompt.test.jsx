@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = { needRefresh: true, update: vi.fn(), setNeedRefresh: vi.fn() };
@@ -17,6 +17,7 @@ beforeEach(() => {
   state.update = vi.fn().mockResolvedValue(undefined);
   state.setNeedRefresh = vi.fn();
   reload.mockClear();
+  localStorage.clear();
   Object.defineProperty(window, "location", { configurable: true, value: { ...original, reload } });
 });
 
@@ -43,10 +44,30 @@ describe("UpdatePrompt", () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
-  it("cannot be put off: there is no Later button", () => {
+  it("Later hides it without reloading, then brings it back after a while", () => {
+    vi.useFakeTimers();
     render(<UpdatePrompt />);
-    expect(screen.queryByRole("button", { name: "Later" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    expect(screen.queryByRole("button", { name: "Update now" })).toBeNull();
+    act(() => vi.advanceTimersByTime(29 * 60 * 1000));
+    expect(screen.queryByRole("button", { name: "Update now" })).toBeNull();
+    act(() => vi.advanceTimersByTime(2 * 60 * 1000));
+    expect(screen.getByRole("button", { name: "Update now" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    act(() => vi.advanceTimersByTime(90 * 60 * 1000));
+    expect(screen.queryByRole("button", { name: "Update now" })).toBeNull();
+    act(() => vi.advanceTimersByTime(31 * 60 * 1000));
+    expect(screen.getByRole("button", { name: "Update now" })).toBeInTheDocument();
     expect(reload).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("stays put off after the app is opened again", () => {
+    const first = render(<UpdatePrompt />);
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    first.unmount();
+    const { container } = render(<UpdatePrompt />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 
