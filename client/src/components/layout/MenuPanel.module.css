@@ -300,3 +300,35 @@
     font-size: 0.8125rem;
   }
 }
+
+@media (max-width: 19.5rem) {
+  .row {
+    padding: 0 var(--space-2);
+    gap: 6px;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .rowIcon {
+    display: none;
+  }
+}
+
+@media (max-width: 15rem) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .row {
+    min-height: clamp(34px, 11vw, 44px);
+    font-size: clamp(0.6875rem, 3.4vw, 0.8125rem);
+  }
+
+  .groups .seller {
+    min-height: clamp(34px, 10.5vw, 40px);
+    font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+  }
+}

@@ -135,3 +135,9 @@
     font-size: var(--text-md);
   }
 }
+
+@media (max-width: 15rem) {
+  .brand > span > span {
+    display: none;
+  }
+}

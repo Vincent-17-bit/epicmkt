@@ -498,3 +498,42 @@
   outline: 3px solid var(--focus, var(--primary));
   outline-offset: 2px;
 }
+
+@media (max-width: 47.9375rem) {
+  .searchInput {
+    min-height: 42px;
+  }
+
+  .select {
+    min-height: 40px;
+  }
+
+  .sectionBtn {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+
+  .check {
+    min-height: 40px;
+    font-size: 0.875rem;
+  }
+
+  .count,
+  .summary,
+  .sortLabel,
+  .preset {
+    font-size: var(--text-xs, 0.75rem);
+  }
+
+  .preset {
+    min-height: 34px;
+  }
+
+  .money {
+    min-height: 40px;
+  }
+
+  .more {
+    min-height: 40px;
+  }
+}

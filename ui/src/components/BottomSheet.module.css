@@ -11,10 +11,12 @@
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
   color: var(--text);
+  overscroll-behavior: contain;
 }
 
 .sheet::backdrop {
   background: var(--scrim);
+  touch-action: none;
 }
 
 .sheet[open] {
