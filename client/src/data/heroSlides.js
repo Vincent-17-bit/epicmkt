@@ -14,7 +14,12 @@ const page = (to, icon, label) => ({ id: label, to, icon, label: `home.hero.link
 // `art` names the slide's own composition in HeroBanner.module.css; `flip` puts the art on the left.
 const camera = { ...shop("shoes")[0], id: "camera", to: "/products/image", label: "home.hero.link.photo" };
 
+// To use your own picture on a slide, add `image: "https://…"` to it (a direct picture address). The picture replaces
+// that slide's drawing and tiles, its colours spread across the slide, and the words and button stay. If the address
+// stops working, the drawing comes back.
 export const SLIDES = [
+  // `picture` is one drawing for the whole art side; `points` is a ticked list in place of the sentence.
+  { id: "tech", art: "tech", tone: "ember", to: "/shop/computers", picture: "/banner/tech.svg", points: ["one", "two", "three"], items: [] },
   { id: "nearby", art: "stage", tone: "trending", to: "/search", items: shop("phones", "furniture", "shoes") },
   // A staircase, read left to right: read the guide, check the price, apply.
   { id: "sell", art: "steps", tone: "slate", to: routes.apply, items: [page(routes.sellerGuide, faBook, "guide"), page(routes.pricing, faMoneyBillWave, "pricing"), page(routes.apply, faPenToSquare, "apply")] },
