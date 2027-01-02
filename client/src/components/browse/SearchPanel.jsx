@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -13,7 +14,8 @@ import {
   faArrowTrendUp
 } from "@fortawesome/free-solid-svg-icons";
 import { formatKes, resizeImageUrl } from "@epicmkt/shared";
-import { getCategories, items, logSearch } from "../../api/index.js";
+import { getCategories, items, logSearch, searchBusinesses } from "../../api/index.js";
+import { EMPTY_SEARCH } from "@epicmkt/shared";
 import { trendPath, useTrending } from "../../hooks/useTrending.js";
 import { addRecent, clearRecent, getRecent, normalizeTerm, removeRecent } from "../../lib/recentSearches.js";
 import { matchCategories, suggestKey } from "../../lib/suggest.js";
@@ -82,25 +84,32 @@ function Rows({ count }) {
 
 import CategoryMenu from "./CategoryMenu.jsx";
 import RotatingHint from "./RotatingHint.jsx";
-import { useRouteCategory } from "../../hooks/useRouteCategory.js";
+import { useEffectiveCategory, useSearchCategory } from "../../stores/searchCategory.js";
+import { searchCatalog } from "../../api/products/search.js";
+
+function storedScope() {
+  try {
+    return sessionStorage.getItem("epicmkt-search-scope") === "businesses" ? "businesses" : "products";
+  } catch {
+    return "products";
+  }
+}
+
+const SPECIAL = { "flash sales": "/flash", "flash sale": "/flash", "new arrivals": "/products?sort=newest", trending: "/products", rising: "/products" };
 
 export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRef, anchorRef }) {
   const [anchor, setAnchor] = useState(null);
-  const routeCategory = useRouteCategory();
-  const [cat, setCat] = useState(null);
+  const cat = useEffectiveCategory();
+  const pickCategory = useSearchCategory((s) => s.pick);
+  const onCategoryPage = useLocation().pathname.startsWith("/c/");
+  const [empty, setEmpty] = useState(false);
   const listId = useId();
   const [term, setTerm] = useState("");
   const [typed, setTyped] = useState("");
   const [picking, setPicking] = useState(false);
   const [active, setActive] = useState(-1);
   // What Enter searches: products (results with filters) or stores. Remembered for the visit.
-  const [scope, setScope] = useState(() => {
-    try {
-      return sessionStorage.getItem("epicmkt-search-scope") === "businesses" ? "businesses" : "products";
-    } catch {
-      return "products";
-    }
-  });
+  const [scope, setScope] = useState(storedScope);
   const pickScope = (next) => {
     setScope(next);
     try {
@@ -132,8 +141,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   }, [key]);
 
   useEffect(() => {
-    if (open) setCat(routeCategory);
-  }, [open, routeCategory]);
+    if (!open) return;
+    setEmpty(false);
+    if (onCategoryPage) setScope("businesses");
+    else setScope(storedScope());
+  }, [open, onCategoryPage]);
 
   useEffect(() => {
     if (open) setRecent(getRecent());
@@ -155,6 +167,21 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     // While the next answer loads, the last one stays (filtered to what is typed now), so the list never blinks.
     placeholderData: keepPreviousData
   });
+  const inCategory = open && Boolean(cat) && debounced.length >= 2;
+  const catProducts = useQuery({
+    queryKey: ["suggest-cat-products", debounced, cat],
+    queryFn: () => searchCatalog({ ...EMPTY_SEARCH, facets: {}, ranges: {}, q: debounced, categories: [cat] }),
+    enabled: inCategory && scope === "products",
+    staleTime: 60_000,
+    placeholderData: keepPreviousData
+  });
+  const catStores = useQuery({
+    queryKey: ["suggest-cat-stores", debounced, cat],
+    queryFn: () => searchBusinesses({ query: debounced, categoryId: cat, page: 1, pageSize: 8 }),
+    enabled: inCategory,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData
+  });
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories, staleTime: 60_000, enabled: open });
 
   // A word the shopper typed or picked from suggestions is a search and is counted. A tap on a
@@ -166,6 +193,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     if (!fromTrending) logSearch(clean);
     const q = encodeURIComponent(clean);
     const inCat = cat ? encodeURIComponent(cat) : null;
+    const special = SPECIAL[suggestKey(clean)];
+    if (!to && special) {
+      onSelect(special.startsWith("/products") && inCat ? `${special}${special.includes("?") ? "&" : "?"}cat=${inCat}` : special);
+      return;
+    }
     onSelect(to ?? (scope === "products" ? `/products?q=${q}${inCat ? `&cat=${inCat}` : ""}` : inCat ? `/c/${inCat}?q=${q}` : `/search?q=${q}`));
   };
 
@@ -184,10 +216,16 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     const terms = (data.terms ?? []).filter((t) => fits(t.label)).slice(0, 8);
     // The switch decides what is suggested: "Stores" lists stores only (more of them), "Products" keeps products, stores and categories.
     const storesOnly = scope === "businesses";
-    const products = storesOnly ? [] : (data.products ?? []).filter((p) => p?.id && p?.slug).slice(0, 4);
-    const stores = (data.stores ?? []).slice(0, storesOnly ? 8 : 4);
-    const cats = storesOnly ? [] : [...(data.categories ?? [])];
-    if (!storesOnly) for (const c of matchCategories(categories.data, key)) if (!cats.some((x) => x.id === c.id)) cats.push(c);
+    const products = storesOnly
+      ? []
+      : cat
+        ? (catProducts.data?.items ?? []).filter((p) => p?.id && p?.business?.slug).slice(0, 4).map((p) => ({ id: p.id, name: p.name, slug: p.business.slug, image: p.imageUrl ?? p.images?.[0]?.url ?? null, price: p.pricing?.priceMin ?? p.pricing?.salePrice ?? p.regularPrice ?? null }))
+        : (data.products ?? []).filter((p) => p?.id && p?.slug).slice(0, 4);
+    const stores = cat
+      ? (catStores.data?.items ?? []).filter((s) => s?.slug).slice(0, storesOnly ? 8 : 4).map((s) => ({ slug: s.slug, label: s.name }))
+      : (data.stores ?? []).slice(0, storesOnly ? 8 : 4);
+    const cats = storesOnly || cat ? [] : [...(data.categories ?? [])];
+    if (!storesOnly && !cat) for (const c of matchCategories(categories.data, key)) if (!cats.some((x) => x.id === c.id)) cats.push(c);
     return [
       { key: "terms", title: null, rows: terms.map((t) => ({ kind: "term", id: `t-${t.label}`, label: t.label, go: () => commit(t.label) })) },
       {
@@ -236,6 +274,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
     setTerm(value);
     setTyped(value);
     setActive(-1);
+    setEmpty(false);
   };
   const fill = (label) => {
     change(`${label} `);
@@ -243,6 +282,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
   };
   const submit = (event) => {
     event.preventDefault();
+    if (!normalizeTerm(term) && !cat) {
+      setEmpty(true);
+      inputRef.current?.focus();
+      return;
+    }
     if (!normalizeTerm(term) && cat) {
       onSelect(scope === "products" ? `/products?cat=${encodeURIComponent(cat)}` : `/c/${encodeURIComponent(cat)}`);
       return;
@@ -274,7 +318,7 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
         <Container className={styles.inner}>
           <form role="search" className={styles.bar} onSubmit={submit}>
             <div className={styles.search}>
-              <CategoryMenu sheet value={cat} onChange={(id) => { setCat(id); inputRef.current?.focus(); }} />
+              <CategoryMenu sheet value={cat} onChange={(id) => { pickCategory(id); inputRef.current?.focus(); }} />
               <label htmlFor="search-input" className="sr-only">
                 {scope === "products" ? "Search products, stores and categories" : "Search stores"}
               </label>
@@ -322,6 +366,11 @@ export default function SearchPanel({ open, onClose, onSelect, panelRef, inputRe
               onSelect("/products/image");
             }}
           />
+          {empty && (
+            <p className={styles.note} role="status">
+              Type what you are looking for, or pick a category.
+            </p>
+          )}
           <div className={styles.scope} role="radiogroup" aria-label="Search in">
             {[["products", "Products"], ["businesses", "Stores"]].map(([id, label]) => (
               <button key={id} type="button" role="radio" aria-checked={scope === id} className={styles.scopeBtn} onClick={() => pickScope(id)}>

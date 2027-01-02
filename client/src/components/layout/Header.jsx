@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { faBars, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import SearchField from "../browse/SearchField.jsx";
-import { useRouteCategory } from "../../hooks/useRouteCategory.js";
+import { useEffectiveCategory, useSearchCategory } from "../../stores/searchCategory.js";
 import { useOpenSearch } from "../../hooks/useOpenSearch.js";
 import { useUiStore } from "../../stores/ui.js";
 import { FOCUSABLE_WITH_FIELDS, useFocusTrap } from "../../hooks/useFocusTrap.js";
@@ -33,10 +33,27 @@ export default function Header() {
   const searchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
   const fieldRef = useRef(null);
-  const routeCategory = useRouteCategory();
+  const category = useEffectiveCategory();
+  const resetCategory = useSearchCategory((s) => s.reset);
+  useEffect(() => {
+    resetCategory();
+  }, [location.pathname, location.search, resetCategory]);
   const pickCategory = (id) => {
-    if (id) navigate(`/c/${id}`);
-    else if (routeCategory) navigate("/search");
+    resetCategory();
+    const { pathname, search } = location;
+    const params = new URLSearchParams(search);
+    const q = params.get("q") ?? "";
+    if (pathname === "/products") {
+      if (id) params.set("cat", id);
+      else params.delete("cat");
+      params.delete("page");
+      const next = params.toString();
+      navigate(next ? `/products?${next}` : "/products");
+      return;
+    }
+    const keep = q ? `?q=${encodeURIComponent(q)}` : "";
+    if (id) navigate(`/c/${encodeURIComponent(id)}${keep}`);
+    else if (pathname.startsWith("/c/")) navigate(`/search${keep}`);
   };
   const openAlone = useOpenSearch();
   const wasMenu = useRef(false);
@@ -157,7 +174,7 @@ export default function Header() {
             <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
-            <SearchField fieldRef={fieldRef} className={styles.field} onOpen={openAlone} category={routeCategory} onCategory={pickCategory} expanded={searchOpen} inert={searchOpen ? "" : undefined} />
+            <SearchField fieldRef={fieldRef} className={styles.field} onOpen={openAlone} category={category} onCategory={pickCategory} expanded={searchOpen} inert={searchOpen ? "" : undefined} />
             <div id="header-actions" className={styles.actionsSlot} />
             <div className={styles.tools}>
               <div className={styles.extras} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
@@ -179,7 +196,7 @@ export default function Header() {
         </header>
         <div className={styles.root} inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
           {panels && (
-            <panels.Menu open={menuOpen} onClose={closeMenu} panelRef={panelRef} onOpenSearch={openSearch} searchRef={menuSearchRef} category={routeCategory} onCategory={pickCategory} />
+            <panels.Menu open={menuOpen} onClose={closeMenu} panelRef={panelRef} onOpenSearch={openSearch} searchRef={menuSearchRef} category={category} onCategory={pickCategory} />
           )}
         </div>
       </div>

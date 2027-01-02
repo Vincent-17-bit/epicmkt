@@ -595,3 +595,10 @@
 .panel[data-anchored] .cancel {
   display: none;
 }
+
+.note {
+  margin: 0;
+  padding: 0.25rem 0.125rem 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
