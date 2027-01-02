@@ -13,6 +13,7 @@ import CurrencyButton from "../location/CurrencyButton.jsx";
 import { MENU_ID, SEARCH_ID } from "../panelIds.js";
 import HeaderSaved from "../saved/HeaderSaved.jsx";
 import { useSavedDrawer } from "../saved/useSavedDrawer.js";
+import { scrollToTop } from "../../lib/scrollToTop.js";
 import styles from "./Header.module.css";
 
 const loadPanels = () => Promise.all([import("./MenuPanel.jsx"), import("../browse/SearchPanel.jsx")]).then(([menu, search]) => ({ Menu: menu.default, Search: search.default }));
@@ -171,7 +172,7 @@ export default function Header() {
       <div ref={rootRef} className={styles.root} inert={savedOpen ? "" : undefined} aria-hidden={savedOpen ? true : undefined}>
         <header className={styles.header}>
           <Container className={styles.bar}>
-            <Link to="/" className={styles.brand} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
+            <Link to="/" className={styles.brand} onClick={location.pathname === "/" ? scrollToTop : undefined} aria-label="EpicMKT home" inert={searchOpen ? "" : undefined} aria-hidden={searchOpen ? true : undefined}>
               <Logo />
             </Link>
             <SearchField fieldRef={fieldRef} className={styles.field} onOpen={openAlone} category={category} onCategory={pickCategory} expanded={searchOpen} inert={searchOpen ? "" : undefined} />

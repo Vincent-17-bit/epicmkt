@@ -77,19 +77,18 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  /* Always there but unseen, so the border on a click moves nothing. */
+  border: 2px solid transparent;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  transition: transform var(--dur) ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.brand:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) {
-  .brand:hover {
-    transform: translateY(-2px);
-  }
+/* No hover effect: the border shows only while it is clicked, or reached with the keyboard. */
+.brand:active,
+.brand:focus-visible {
+  border-color: var(--text);
+  outline: none;
 }
 
 .extras {

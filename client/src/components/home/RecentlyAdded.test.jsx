@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe("RecentlyAdded", () => {
-  it("asks for the newest businesses and renders them as tiles with See more links", async () => {
+  it("asks for the newest businesses and renders them as tiles with one See more link", async () => {
     vi.mocked(searchBusinesses).mockResolvedValue({ items: [shop(1), shop(2), shop(3)], total: 27 });
     view();
 
@@ -58,9 +58,9 @@ describe("RecentlyAdded", () => {
     expect(searchBusinesses).toHaveBeenCalledWith({ sort: "newest", pageSize: 12 });
 
     const seeAll = screen.getAllByRole("link", { name: /See more/ });
-    expect(seeAll).toHaveLength(2);
+    expect(seeAll).toHaveLength(1);
     seeAll.forEach((link) => expect(link).toHaveAttribute("href", SEE_ALL_PATH));
-    expect(screen.getByText("27 businesses")).toBeInTheDocument();
+    expect(screen.queryByText("27 businesses")).toBeNull();
     expect(screen.queryByText("Tagline")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /^Call Shop/ })).toHaveLength(3);
   });
