@@ -179,7 +179,7 @@
 }
 
 .open .dot {
-  background: var(--status-ok-dot);
+  background: var(--link-teal, #007185);
 }
 
 .prices {

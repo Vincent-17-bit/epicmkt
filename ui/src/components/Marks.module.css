@@ -30,8 +30,9 @@
   background: currentColor;
 }
 
+/* The same colour as "Read more" on the item page. */
 .open {
-  color: var(--status-ok);
+  color: var(--link-teal, #007185);
 }
 
 .closed {
