@@ -6,16 +6,20 @@ import { useRouteError } from "react-router-dom";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 import { isHydrationError, retryWithoutShell } from "../lib/hydration.js";
 
+const RELOAD_GAP_MS = 30_000;
+
 export default function RouteError() {
   const online = useOnlineStatus();
   const error = useRouteError();
   if (error) console.error("Route error", error);
-  // After a new deploy an open tab still asks for page files that no longer exist. Reload once to get the new ones.
-  const stale = /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(String(error?.message ?? error));
+  // After a new deploy an open tab still asks for page files that no longer exist. Reload to get the new ones.
+  const stale = /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically|Unable to preload CSS|not a valid JavaScript MIME type/i.test(String(error?.message ?? error));
   if (stale && online) {
     try {
-      if (!sessionStorage.getItem("chunk-reloaded")) {
-        sessionStorage.setItem("chunk-reloaded", "1");
+      // A time, not a flag: a tab left open across several deploys recovers each time, and a server that is really broken
+      // still cannot cause a reload loop.
+      if (Date.now() - Number(sessionStorage.getItem("chunk-reloaded") ?? 0) > RELOAD_GAP_MS) {
+        sessionStorage.setItem("chunk-reloaded", String(Date.now()));
         window.location.reload();
         return null;
       }
