@@ -324,9 +324,6 @@
     -webkit-backdrop-filter: blur(2px);
   }
 
-  .drawer h2 {
-    font-size: var(--text-lg);
-  }
 }
 
 /* One-tap filters under the heading; the row scrolls sideways on a narrow screen. */
@@ -377,4 +374,13 @@
   .drawer[open] {
     animation: none;
   }
+}
+
+.drawer h2 {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+}
+
+.drawer button[data-empty],
+.drawer button:not([aria-label]) {
+  font-size: clamp(0.8125rem, 0.76rem + 0.4vw, 0.9375rem);
 }

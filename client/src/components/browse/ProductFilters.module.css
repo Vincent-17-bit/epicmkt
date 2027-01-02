@@ -499,6 +499,32 @@
   outline-offset: 2px;
 }
 
+.panel {
+  --f-head: clamp(0.9375rem, 0.86rem + 0.4vw, 1rem);
+  --f-body: clamp(0.8125rem, 0.76rem + 0.4vw, 0.9375rem);
+  --f-small: clamp(0.6875rem, 0.65rem + 0.3vw, 0.8125rem);
+}
+
+.sectionBtn {
+  font-size: var(--f-head);
+}
+
+.check,
+.more,
+.sizeHead {
+  font-size: var(--f-body);
+}
+
+.count,
+.summary,
+.sortLabel,
+.preset,
+.cur,
+.dash,
+.rangeHint {
+  font-size: var(--f-small);
+}
+
 @media (max-width: 47.9375rem) {
   .searchInput {
     min-height: 42px;
@@ -510,19 +536,10 @@
 
   .sectionBtn {
     min-height: 44px;
-    font-size: 0.9375rem;
   }
 
   .check {
     min-height: 40px;
-    font-size: 0.875rem;
-  }
-
-  .count,
-  .summary,
-  .sortLabel,
-  .preset {
-    font-size: var(--text-xs, 0.75rem);
   }
 
   .preset {
