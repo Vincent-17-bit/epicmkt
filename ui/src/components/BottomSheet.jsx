@@ -10,8 +10,10 @@ export default function BottomSheet({ open, onClose, labelledBy, closeAbove, cla
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
     document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, [open]);
 
