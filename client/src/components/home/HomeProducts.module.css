@@ -324,45 +324,8 @@
     -webkit-backdrop-filter: blur(2px);
   }
 
-  .drawer h2 {
-    font-size: var(--text-lg);
-  }
 }
 
-/* One-tap filters under the heading; the row scrolls sideways on a narrow screen. */
-.quick {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.quickBtn {
-  flex: none;
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.quickBtn[aria-pressed="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--text-inverse);
-}
-
-.quickBtn:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 0;
-}
 
 @keyframes slideIn {
   from {
@@ -377,4 +340,13 @@
   .drawer[open] {
     animation: none;
   }
+}
+
+.drawer h2 {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+}
+
+.drawer button[data-empty],
+.drawer button:not([aria-label]) {
+  font-size: clamp(0.8125rem, 0.76rem + 0.4vw, 0.9375rem);
 }
