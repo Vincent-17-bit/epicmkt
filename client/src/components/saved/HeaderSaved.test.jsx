@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { configureAxe } from "vitest-axe";
@@ -63,7 +63,7 @@ describe("HeaderSaved", () => {
   it("opens the drawer by pushing { saved: true } so Back closes it", async () => {
     mount();
     await userEvent.click(screen.getByTestId("header-saved"));
-    expect(screen.getByTestId("state")).toHaveTextContent('{"saved":true}');
+    await waitFor(() => expect(screen.getByTestId("state")).toHaveTextContent('{"saved":true}'));
     expect(screen.getByTestId("header-saved")).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(screen.getByRole("button", { name: "back" }));
     expect(screen.getByTestId("state")).toHaveTextContent("null");
@@ -72,7 +72,7 @@ describe("HeaderSaved", () => {
   it("from the menu it replaces the menu's entry, so Back does not bring the menu back; menu and saved are never both open", async () => {
     mount([{ pathname: "/" }, { pathname: "/", state: { menu: true } }]);
     await userEvent.click(screen.getByTestId("header-saved"));
-    expect(screen.getByTestId("state")).toHaveTextContent('{"saved":true}');
+    await waitFor(() => expect(screen.getByTestId("state")).toHaveTextContent('{"saved":true}'));
     expect(screen.getByTestId("state")).not.toHaveTextContent("menu");
     await userEvent.click(screen.getByRole("button", { name: "back" }));
     expect(screen.getByTestId("state")).toHaveTextContent("null");

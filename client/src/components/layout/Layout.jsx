@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { savedScroll, saveScroll } from "../../lib/resultsMemory.js";
 import { useUiStore } from "../../stores/ui.js";
@@ -14,7 +14,8 @@ import { BackToTop } from "@epicmkt/ui";
 import { scrollToTop } from "../../lib/scrollToTop.js";
 import OfflineBanner from "./OfflineBanner.jsx";
 import UpdatePrompt from "./UpdatePrompt.jsx";
-import { loadSavedDrawer } from "../saved/lazy.js";
+import { loadSavedDrawer, readySavedDrawer } from "../saved/lazy.js";
+import { endSavedOpening } from "../../stores/savedOpening.js";
 import { useSavedDrawer } from "../saved/useSavedDrawer.js";
 import { watchStoreLinks } from "../../lib/prefetchStore.js";
 import styles from "./Layout.module.css";
@@ -34,6 +35,10 @@ export default function Layout() {
   const { isOpen: savedOpen, open: openSaved } = useSavedDrawer();
   useEffect(() => onSavedOpenRequest(openSaved), [openSaved]);
   const layered = menuOpen || searchOpen || savedOpen;
+  // Chosen once per opening: swapping components while the drawer is up would draw it again.
+  const Drawer = useMemo(() => (savedOpen && readySavedDrawer()) || SavedDrawer, [savedOpen]);
+  // The history entry is written (or the shopper went elsewhere): the address now says whether the drawer is open.
+  useEffect(() => endSavedOpening(), [key]);
   const behind = layered ? { inert: "", "aria-hidden": true } : {};
 
   useRouteSeo();
@@ -49,9 +54,15 @@ export default function Layout() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const fromSaved = useRef(false);
   useEffect(() => {
+    const closedSaved = fromSaved.current && navType === "POP";
+    fromSaved.current = Boolean(state?.saved);
+    // Closing the drawer goes Back to a page that never moved.
+    if (closedSaved) return undefined;
     // Changing a filter rewrites the address in place; the page must stay where the shopper is reading.
-    if (navType !== "POP" && state?.keepScroll) return undefined;
+    // The Saved drawer opens over the page with a history entry of its own: the page under it must not move either.
+    if (navType !== "POP" && (state?.keepScroll || state?.saved)) return undefined;
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView();
       return undefined;
@@ -90,7 +101,7 @@ export default function Layout() {
       {/* While the drawer's chunk loads (first open, slow network) the screen already answers the tap: the scrim appears at once. */}
       {savedOpen && (
         <Suspense fallback={<div aria-hidden="true" data-testid="saved-loading" style={{ position: "fixed", inset: 0, zIndex: "var(--z-saved)", background: "var(--scrim)" }} />}>
-          <SavedDrawer />
+          <Drawer />
         </Suspense>
       )}
       <LocationDialog />
