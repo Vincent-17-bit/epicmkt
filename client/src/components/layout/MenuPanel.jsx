@@ -119,8 +119,8 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
                     {t("nav.becomeASeller")}
                   </Button>
                 )}
-                {group.items.map((item) => (
-                  <Link key={item.to} to={item.to} replace className={styles.row} data-flash={item.flash ? "" : undefined}>
+                {group.items.map((item, at) => (
+                  <Link key={item.to} to={item.to} replace className={styles.row} data-flash={item.flash ? "" : undefined} data-wide={group.items.length % 2 === 1 && at === group.items.length - 1 ? "" : undefined}>
                     <FontAwesomeIcon icon={item.icon} className={styles.rowIcon} aria-hidden="true" />
                     <span className={styles.rowName}>{t(item.labelKey)}</span>
                     <FontAwesomeIcon icon={faChevronRight} className={styles.rowGo} aria-hidden="true" />
