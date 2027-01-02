@@ -1,13 +1,12 @@
-import { Link, useMatch } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowTrendUp, faBolt, faStore, faRotateRight } from "@fortawesome/free-solid-svg-icons";
-import { flash, getCategories } from "../../api/index.js";
+import { faArrowTrendUp, faBolt, faStore } from "@fortawesome/free-solid-svg-icons";
+import { flash } from "../../api/index.js";
 import { addRecent } from "../../lib/recentSearches.js";
 import TrendingList from "../home/TrendingList.jsx";
 import { trendPath, useTrending } from "../../hooks/useTrending.js";
 import { t } from "../../i18n/index.js";
-import { categoryIcon } from "../../lib/categoryIcons.js";
 import { routes } from "../../config/routes.js";
 import { infoLinks } from "../../config/nav.js";
 import { Container, Button, Skeleton } from "@epicmkt/ui";
@@ -24,13 +23,6 @@ import styles from "./MenuPanel.module.css";
 export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searchRef, category, onCategory }) {
   const savedCount = useSavedCount();
   const saved = useSavedDrawer();
-  const activeSlug = useMatch("/c/:slug")?.params.slug;
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["categories"],
-    queryFn: getCategories,
-    staleTime: 60_000
-  });
-
   const { data: flashFacets } = useQuery({
     queryKey: ["flash-facets"],
     queryFn: flash.facets,
@@ -109,44 +101,6 @@ export default function MenuPanel({ open, onClose, panelRef, onOpenSearch, searc
               {flashFacets?.total > 0 && <span className={styles.flashCount}>{flashFacets.total}</span>}
             </Link>
           </div>
-
-          <section aria-labelledby="menu-categories" className={styles.areaCats}>
-            <h2 id="menu-categories" className={styles.label}>
-              {t("menu.categories")}
-            </h2>
-            {isError ? (
-              <div className={styles.error}>
-                <p>{t("menu.categoriesError")}</p>
-                <Button size="sm" variant="secondary" icon={faRotateRight} onClick={() => refetch()}>
-                  {t("menu.retry")}
-                </Button>
-              </div>
-            ) : (
-              <ul className={styles.cats}>
-                {isPending
-                  ? Array.from({ length: 6 }, (_, i) => (
-                      <li key={i} aria-hidden="true">
-                        <Skeleton height="46px" radius="var(--radius-card)" />
-                      </li>
-                    ))
-                  : data.map((category) => (
-                      <li key={category.id}>
-                        <Link
-                          to={`/c/${category.id}`}
-                          replace
-                          className={styles.cat}
-                          aria-current={activeSlug === category.id ? "page" : undefined}
-                        >
-                          <span className={styles.catIcon}>
-                            <FontAwesomeIcon icon={categoryIcon(category.icon)} />
-                          </span>
-                          <span className={styles.catName}>{category.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-              </ul>
-            )}
-          </section>
 
           <nav aria-label={t("menu.more")} className={`${styles.links} ${styles.areaLinks}`}>
             {infoLinks.map((link) => (
