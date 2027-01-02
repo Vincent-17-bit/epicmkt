@@ -1,5 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { beginSavedOpening, endSavedOpening, useSavedOpening } from "../../stores/savedOpening.js";
 
 export const SAVED_ID = "saved-drawer";
 export const SAVED_PATH = "/saved";
@@ -10,16 +11,23 @@ export function useSavedDrawer() {
   const location = useLocation();
   const navigate = useNavigate();
   const onRoute = location.pathname === SAVED_PATH;
-  const isOpen = onRoute || Boolean(location.state?.saved);
+  const opening = useSavedOpening((s) => s.opening);
+  const isOpen = onRoute || Boolean(location.state?.saved) || opening;
   const { pathname, search, hash, state } = location;
+
+  // Once the history entry says the drawer is open, it alone decides.
+  useEffect(() => {
+    if (state?.saved) endSavedOpening();
+  }, [state?.saved]);
 
   const open = useCallback(() => {
     if (isOpen) return;
     // From the menu: replace the menu's entry, so Back does not bring the menu back. Saved, menu and search are never open together.
-    navigate({ pathname, search, hash }, { state: { saved: true }, replace: Boolean(state?.menu || state?.search) });
+    beginSavedOpening(() => navigate({ pathname, search, hash }, { state: { saved: true }, replace: Boolean(state?.menu || state?.search) }));
   }, [isOpen, navigate, pathname, search, hash, state]);
 
   const close = useCallback(() => {
+    endSavedOpening();
     if (onRoute) navigate("/", { replace: true });
     else if (state?.saved) navigate(-1);
   }, [onRoute, state, navigate]);
@@ -32,6 +40,7 @@ export function useSavedDrawer() {
         close();
         return;
       }
+      endSavedOpening();
       navigate(to, { replace: true });
     },
     [pathname, search, onRoute, close, navigate]

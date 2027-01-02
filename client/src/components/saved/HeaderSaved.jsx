@@ -26,6 +26,16 @@ export default function HeaderSaved() {
     loadSavedDrawer().catch(() => {});
     if (ids.length) client.prefetchQuery(savedQueryOptions(ids, shopIds)).catch(() => {});
   };
+  // The drawer's code is fetched in a quiet moment after the page is up, so the first tap does not wait for a download.
+  useEffect(() => {
+    const load = () => loadSavedDrawer().catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(load, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => {
     if (!ids.length || typeof window === "undefined") return undefined;
     const run = () => client.prefetchQuery(savedQueryOptions(ids, shopIds)).catch(() => {});

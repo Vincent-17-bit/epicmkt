@@ -28,7 +28,3 @@
   display: flex;
   gap: var(--space-2);
 }
-
-.later {
-  border-color: var(--text-inverse);
-}
