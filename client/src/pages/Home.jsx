@@ -10,6 +10,7 @@ import { useNoindex } from "../hooks/useRouteSeo.js";
 import { Container, Button } from "@epicmkt/ui";
 import PageBreadcrumbs from "../components/layout/PageBreadcrumbs.jsx";
 import FlashStrip from "../components/flash/FlashStrip.jsx";
+import HeroBanner from "../components/home/HeroBanner.jsx";
 import TrendingTiles from "../components/home/TrendingTiles.jsx";
 import PageBanner from "../components/layout/PageBanner.jsx";
 import BrowseResults from "../components/browse/BrowseResults.jsx";
@@ -115,6 +116,7 @@ export default function Home() {
       <h1 className="sr-only">Find trusted local businesses near you</h1>
 
       <Container>
+        <HeroBanner />
         <TrendingTiles />
         <FlashStrip id="home-flash-title" />
       </Container>

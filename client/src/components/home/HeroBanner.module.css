@@ -1,0 +1,274 @@
+/* The banner measures itself, so it lays out by the room it has, not by the screen. */
+.hero {
+  container-type: inline-size;
+  position: relative;
+  margin-block: var(--space-3) var(--space-1);
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--ink);
+}
+
+/* Quiet colours. The first is the Trending tiles' own grey. Set on the banner too, so its controls match the slide. */
+[data-tone="trending"] { --paper: #ececec; --ink: #111111; --btn: #33404d; --on-btn: #ffffff; --tile: #f7f7f7; }
+[data-tone="slate"] { --paper: #45586a; --ink: #f4f6f8; --btn: #e3e9ee; --on-btn: #26333f; --tile: #536779; }
+[data-tone="sage"] { --paper: #dde4de; --ink: #243029; --btn: #4d6155; --on-btn: #ffffff; --tile: #eef2ee; }
+[data-tone="stone"] { --paper: #e6e1da; --ink: #302b26; --btn: #625950; --on-btn: #ffffff; --tile: #f3f0ec; }
+[data-tone="mauve"] { --paper: #e5dde0; --ink: #34282d; --btn: #6b5860; --on-btn: #ffffff; --tile: #f2edef; }
+[data-tone="mist"] { --paper: #dbe3e9; --ink: #1f2d37; --btn: #46606f; --on-btn: #ffffff; --tile: #edf1f4; }
+[data-tone="graphite"] { --paper: #3b4249; --ink: #f3f4f5; --btn: #d9dee3; --on-btn: #262c32; --tile: #ececec; }
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar { display: none; }
+
+/* One layout at every width: words on one side, that slide's own picture on the other. Sizes follow the banner. */
+.slide {
+  box-sizing: border-box;
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+  align-items: center;
+  gap: clamp(8px, 3cqw, 40px);
+  min-width: 0;
+  min-height: clamp(13.5rem, 31cqw, 23rem);
+  padding: clamp(12px, 3cqw, 40px) clamp(12px, 5cqw, 72px) 2.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.slide[data-flip] { grid-template-columns: minmax(0, 12fr) minmax(0, 11fr); }
+.slide[data-flip] .copy { order: 2; }
+
+.copy { display: grid; justify-items: start; }
+
+.title {
+  margin: 0;
+  font-size: clamp(1.0625rem, 3.6cqw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 36ch;
+  margin-block: clamp(4px, 1cqw, 10px) clamp(8px, 2cqw, 20px);
+  font-size: clamp(0.75rem, 1.4cqw, 1rem);
+  line-height: 1.4;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: clamp(32px, 4.4cqw, 46px);
+  padding-inline: clamp(12px, 2.2cqw, 26px);
+  border-radius: var(--radius-pill);
+  background: var(--btn);
+  color: var(--on-btn);
+  font-size: clamp(0.75rem, 1.3cqw, 0.9375rem);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The art is a 3:2 stage. Everything inside is sized in its own units, so it shrinks as one picture. */
+.items {
+  position: relative;
+  container-type: size;
+  justify-self: center;
+  width: min(100%, 34rem);
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li { position: absolute; }
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  font-size: clamp(0.5625rem, 3.6cqw, 0.9375rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+
+.art { display: grid; place-items: center; font-size: 9cqw; transition: transform var(--dur) ease; }
+.art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; mix-blend-mode: multiply; }
+
+/* 1. Stage: goods standing on round plinths, the middle one forward. */
+[data-art="stage"] li { bottom: 12cqh; width: 31%; height: 70%; }
+[data-art="stage"] li:nth-child(1) { left: 0; }
+[data-art="stage"] li:nth-child(2) { left: 34.5%; bottom: 2cqh; height: 82%; }
+[data-art="stage"] li:nth-child(3) { right: 0; }
+[data-art="stage"] .art { width: 100%; aspect-ratio: 1; padding: 10%; box-sizing: border-box; border-radius: 50% 50% 14px 14px; background: var(--tile); }
+
+/* 2. Steps: a staircase that climbs to Apply. */
+[data-art="steps"] li { bottom: 0; width: 32%; }
+[data-art="steps"] li:nth-child(1) { left: 0; height: 52%; }
+[data-art="steps"] li:nth-child(2) { left: 34%; height: 74%; }
+[data-art="steps"] li:nth-child(3) { right: 0; height: 97%; }
+[data-art="steps"] .item { border-radius: 14px 14px 0 0; background: var(--tile); }
+[data-art="steps"] li:nth-child(3) .item { background: var(--btn); color: var(--on-btn); }
+
+/* 3. Route: three stops along a dotted path. */
+[data-art="route"]::before {
+  content: "";
+  position: absolute;
+  inset: 28% 16% 34%;
+  border: 2px dashed currentColor;
+  border-width: 2px 2px 0;
+  border-radius: 50% 50% 0 0;
+  opacity: 0.4;
+  transform: skewY(-9deg);
+}
+[data-art="route"] li { width: 32%; height: 52%; }
+[data-art="route"] li:nth-child(1) { left: 0; bottom: 2%; }
+[data-art="route"] li:nth-child(2) { left: 34%; top: 0; }
+[data-art="route"] li:nth-child(3) { right: 0; bottom: 20%; }
+[data-art="route"] .art { width: 66%; aspect-ratio: 1; border-radius: 50%; background: var(--tile); box-shadow: 0 0 0 1.5cqw var(--paper); }
+
+/* 4. Doors: shopfronts under striped awnings. */
+[data-art="doors"] li { bottom: 0; width: 31%; height: 78%; }
+[data-art="doors"] li:nth-child(1) { left: 0; }
+[data-art="doors"] li:nth-child(2) { left: 34.5%; height: 98%; }
+[data-art="doors"] li:nth-child(3) { right: 0; }
+[data-art="doors"] .item { position: relative; border-radius: 10px 10px 0 0; background: var(--tile); border-bottom: 3cqw solid var(--btn); box-sizing: border-box; }
+[data-art="doors"] .item::before {
+  content: "";
+  position: absolute;
+  inset: 0 -3% auto;
+  height: 17%;
+  border-radius: 10px 10px 6cqw 6cqw;
+  background: repeating-linear-gradient(90deg, var(--btn) 0 4cqw, #cfc7bd 4cqw 8cqw);
+}
+
+/* 5. Tags: price tags on a loose fan. */
+[data-art="tags"] li { top: 12%; width: 34%; height: 78%; transform: rotate(-9deg); }
+[data-art="tags"] li:nth-child(1) { left: 1%; }
+[data-art="tags"] li:nth-child(2) { left: 33%; top: 3%; z-index: 1; transform: none; }
+[data-art="tags"] li:nth-child(3) { right: 1%; transform: rotate(9deg); }
+[data-art="tags"] .item {
+  position: relative;
+  border-radius: 12px;
+  background: var(--tile);
+  clip-path: polygon(22% 0, 78% 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+}
+[data-art="tags"] .item::before { content: ""; position: absolute; top: 6%; width: 4cqw; aspect-ratio: 1; border-radius: 50%; background: var(--paper); }
+[data-art="tags"] li:nth-child(2) .item { background: var(--btn); color: var(--on-btn); }
+[data-art="tags"] li:nth-child(2) .item::before { background: var(--paper); }
+
+/* 6. Lens: a shoe caught in a camera's viewfinder, with two shortcuts beside it. */
+[data-art="lens"] li:nth-child(1) { left: 0; top: 0; width: 66%; height: 100%; }
+[data-art="lens"] li:nth-child(2) { right: 0; top: 4%; width: 28%; height: 44%; }
+[data-art="lens"] li:nth-child(3) { right: 0; bottom: 4%; width: 28%; height: 44%; }
+[data-art="lens"] li:nth-child(1) .item {
+  --edge: var(--ink) 0 12%, transparent 12% 88%, var(--ink) 88% 100%;
+  padding: 5cqw;
+  box-sizing: border-box;
+  background:
+    linear-gradient(90deg, var(--edge)) top / 100% 3px no-repeat,
+    linear-gradient(90deg, var(--edge)) bottom / 100% 3px no-repeat,
+    linear-gradient(var(--edge)) left / 3px 100% no-repeat,
+    linear-gradient(var(--edge)) right / 3px 100% no-repeat;
+}
+[data-art="lens"] li:nth-child(1) .art { width: 100%; height: 70%; border-radius: 10px; background: var(--tile); }
+[data-art="lens"] li:not(:first-child) .item { border-radius: 14px; background: var(--tile); }
+
+/* 7. Bento: one large shelf and two small ones. */
+[data-art="bento"] li:nth-child(1) { left: 0; top: 0; width: 54%; height: 100%; }
+[data-art="bento"] li:nth-child(2) { right: 0; top: 0; width: 43%; height: 48%; }
+[data-art="bento"] li:nth-child(3) { right: 0; bottom: 0; width: 43%; height: 48%; }
+[data-art="bento"] .item { gap: 1cqw; padding: 3cqw; box-sizing: border-box; border-radius: 16px; background: var(--tile); color: #262c32; }
+[data-art="bento"] .art { flex: 1; width: 100%; min-height: 0; overflow: hidden; }
+
+.cta:focus-visible,
+.item:focus-visible,
+.control:focus-visible,
+.dot:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Dots in the middle with no backing; previous, next and pause together in the corner. */
+.dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: clamp(15px, 2.2cqw, 22px);
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dot::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
+.dot[aria-current="true"]::before { background: currentColor; }
+
+.controls {
+  position: absolute;
+  right: clamp(6px, 2cqw, 28px);
+  bottom: 8px;
+  display: flex;
+  gap: clamp(3px, 0.8cqw, 10px);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 3.6cqw, 38px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  color: #23282d;
+  font-size: clamp(0.625rem, 1.3cqw, 0.875rem);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cta:hover { filter: brightness(1.12); }
+  .item:hover .art { transform: scale(1.08); }
+  .control:hover { background: #e9ecef; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art { transition: none; }
+}
+
+/* Wide screens: keep the artwork clear of the corner controls. */
+@container (min-width: 60rem) {
+  .slide { padding-block: 1.5rem 3.5rem; }
+  .items { width: min(100%, 27rem); }
+}
+
+/* The smallest phones. */
+@container (max-width: 21rem) {
+  .title { font-size: 0.9375rem; }
+  .text { font-size: 0.6875rem; }
+  .cta { padding-inline: 10px; font-size: 0.6875rem; }
+  .dot { width: 13px; }
+  .slide { padding-inline: 10px; }
+}
