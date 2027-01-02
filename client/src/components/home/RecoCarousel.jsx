@@ -6,7 +6,6 @@ import { Skeleton } from "@epicmkt/ui";
 import { t } from "../../i18n/index.js";
 import { scrollBehavior } from "../../lib/motion.js";
 import ProductTile from "../cards/ProductTile.jsx";
-import EdgeArrows from "../cards/EdgeArrows.jsx";
 import styles from "./RecoCarousel.module.css";
 
 /**
@@ -16,7 +15,7 @@ import styles from "./RecoCarousel.module.css";
  *
  * The row only moves when the visitor moves it: no autoplay, no reshuffling while it is on screen.
  */
-export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {}, action = null, icon = null, edgeArrows = false }) {
+export default function RecoCarousel({ id, title, note = "", rows, loading = false, onOpen, className = "", dataAttr = {} }) {
   const track = useRef(null);
   const [pos, setPos] = useState({ page: 1, pages: 1, start: true, end: true });
 
@@ -50,7 +49,6 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
       <div className={styles.head}>
         <div className={styles.headText}>
           <h3 id={titleId} className={styles.title}>
-            {icon && <FontAwesomeIcon icon={icon} className={styles.titleIcon} aria-hidden="true" />}
             {title}
           </h3>
           {note && <p className={styles.note}>{note}</p>}
@@ -60,7 +58,6 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
             {t("reco.pageOf").replace("{page}", String(pos.page)).replace("{pages}", String(pos.pages))}
           </p>
         )}
-        {action}
       </div>
       <div className={styles.frame}>
         <ul id={`${id}-track`} ref={track} className={styles.track} onScroll={measure}>
@@ -78,10 +75,7 @@ export default function RecoCarousel({ id, title, note = "", rows, loading = fal
                 </li>
               ))}
         </ul>
-        {edgeArrows && !loading && (
-          <EdgeArrows atStart={pos.start} atEnd={pos.end} onPrev={move(-1)} onNext={move(1)} prevLabel={t("reco.previous").replace("{what}", title)} nextLabel={t("reco.next").replace("{what}", title)} controls={`${id}-track`} />
-        )}
-        {!edgeArrows && !loading && pos.pages > 1 && (
+        {!loading && pos.pages > 1 && (
           <>
             <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={move(-1)} disabled={pos.start} aria-label={t("reco.previous").replace("{what}", title)} aria-controls={`${id}-track`}>
               <FontAwesomeIcon icon={faChevronLeft} />
