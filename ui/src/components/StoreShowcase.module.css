@@ -1,6 +1,6 @@
 /*
  * A featured store, in the style of a department tile: a header that names the store and opens it, a small grid of
- * pictures, and the contact buttons at the foot. The card measures itself (container query units), so its type and
+ * pictures. The card measures itself (container query units), so its type and
  * spacing scale with its own width, not the screen's. The picture grid has a fixed shape, so a store with one
  * product and a store with a thousand make cards of exactly the same size.
  */
@@ -108,11 +108,11 @@
 
 /* Four slots. The grid has one fixed shape; the cells fill it whatever they hold. */
 .grid {
+  margin-block: 0 var(--pad);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin-block: 0;
   padding: 0;
   aspect-ratio: 1 / 1;
   list-style: none;
@@ -217,11 +217,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-}
-
-.actions {
-  margin-top: auto;
-  margin-bottom: var(--pad);
 }
 
 @media (hover: hover) {

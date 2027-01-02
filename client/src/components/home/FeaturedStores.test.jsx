@@ -71,7 +71,7 @@ describe("FeaturedStores", () => {
     const header = within(card).getAllByRole("link")[0];
     expect(header).toHaveAttribute("href", expect.stringMatching(/^\/b\/shop-[12]$/));
     expect(within(card).getAllByRole("link", { name: /Item/ })[0]).toHaveAttribute("href", expect.stringMatching(/^\/b\/shop-[12]\/i\/p/));
-    expect(within(card).getByRole("link", { name: /^Call Shop/ })).toBeInTheDocument();
+    expect(within(card).queryByRole("link", { name: /^Call Shop/ })).toBeNull();
   });
 
   it("links See more to the featured page", async () => {

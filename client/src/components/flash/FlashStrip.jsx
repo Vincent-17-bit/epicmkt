@@ -1,8 +1,7 @@
 import { memo, useEffect } from "react";
 import { Button } from "@epicmkt/ui";
-import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faBolt } from "@fortawesome/free-solid-svg-icons";
+import { faBolt } from "@fortawesome/free-solid-svg-icons";
 import { useFlashStrip } from "../../hooks/useFlashSales.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { hadFlashSales, rememberFlashSales } from "../../lib/flashSeen.js";
@@ -12,15 +11,6 @@ import FlashSkeleton from "./FlashSkeleton.jsx";
 import HeatSection from "../home/HeatSection.jsx";
 import HScroller from "../cards/HScroller.jsx";
 import styles from "./FlashStrip.module.css";
-
-function SeeAllTile({ to }) {
-  return (
-    <Link to={to} className={styles.tile} data-tile="" draggable="false">
-      <span>{t("flash.seeAllTile")}</span>
-      <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
-    </Link>
-  );
-}
 
 function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null, categoryId = null, heat = true, heading = null }) {
   const { entries, isPending, isError, refetch } = useFlashStrip({ businessId, businessSlug, categoryId });
@@ -54,12 +44,9 @@ function FlashStrip({ id = "flash-strip", businessId = null, businessSlug = null
     <HScroller sideArrows leftLabel={t("flash.scrollLeft")} rightLabel={t("flash.scrollRight")} busy={isPending}>
       {isPending
         ? Array.from({ length: 4 }, (_, index) => <FlashSkeleton key={index} />)
-        : [
-            ...entries.map((entry, index) => (
-              <FlashSaleCard key={entry.sale.id} entry={entry} size="standard" priority={heat && index === 0} />
-            )),
-            ...(businessId ? [] : [<SeeAllTile key="all" to={seeAll} />])
-          ]}
+        : entries.map((entry, index) => (
+            <FlashSaleCard key={entry.sale.id} entry={entry} size="standard" priority={heat && index === 0} />
+          ))}
     </HScroller>
     </div>
     </>

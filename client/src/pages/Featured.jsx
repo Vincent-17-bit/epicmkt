@@ -96,7 +96,7 @@ export default function Featured() {
             <ul className={styles.grid} aria-busy="true">
               {Array.from({ length: 4 }, (_, i) => (
                 <li key={i}>
-                  <Skeleton height="30rem" radius="var(--radius-card)" />
+                  <Skeleton height="26rem" radius="var(--radius-card)" />
                 </li>
               ))}
             </ul>

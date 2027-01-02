@@ -3,11 +3,8 @@
 }
 
 .heading {
+  composes: sectionTitle from "./sectionTitle.module.css";
   margin-bottom: var(--space-1);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
 }
 
 /* Phones and tablets: swipe, with part of the next tile showing. */

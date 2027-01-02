@@ -5,7 +5,6 @@ import { getDisplayCurrency } from "@epicmkt/shared";
 import { formatEndsAt, kes, kesText, urgencyLabel } from "../../lib/flash.js";
 import { t } from "../../i18n/index.js";
 import CountdownTiles from "./CountdownTiles.jsx";
-import FuseBar from "./FuseBar.jsx";
 import styles from "./FlashBanner.module.css";
 
 export default function FlashBanner({ flash, pricing, unit, bannerRef, ended = false }) {
@@ -35,7 +34,6 @@ export default function FlashBanner({ flash, pricing, unit, bannerRef, ended = f
         <span className="sr-only" role="status">
           {remaining}
         </span>
-        <FuseBar startsAt={sale.startsAt} endsAt={sale.endsAt} spark={false} className={styles.fuse} />
       </section>
 
       {pricing && (

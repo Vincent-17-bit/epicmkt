@@ -75,12 +75,9 @@
 
 /* On a phone a long title wraps to a second line rather than being cut off; from tablet width it stays on one line. */
 .title {
+  composes: sectionTitle from "../home/sectionTitle.module.css";
   display: -webkit-box;
   overflow: hidden;
-  font-size: var(--text-lg);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
@@ -110,7 +107,6 @@
 
   .title {
     display: block;
-    font-size: var(--text-xl);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

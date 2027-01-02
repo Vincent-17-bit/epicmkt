@@ -5,7 +5,6 @@ import { isPreview } from "../preview.js";
 import LazyImage from "./LazyImage.jsx";
 import { OpenStatus, VerifiedMark } from "./Marks.jsx";
 import Skeleton from "./Skeleton.jsx";
-import StoreActions from "./StoreActions.jsx";
 import StoreThumb from "./StoreThumb.jsx";
 import { planShowcase } from "./showcasePlan.js";
 import styles from "./StoreShowcase.module.css";
@@ -42,8 +41,7 @@ function Avatar({ business }) {
 
 /**
  * A featured store as one card: the store's name as a header that opens the store, a small grid of its products
- * (each opens its own product page), and Call, WhatsApp and Directions along the bottom. Fewer than four products
- * is handled by `planShowcase`, so a new store with nothing listed still fills the card.
+ * (each opens its own product page). Fewer than four products is handled by `planShowcase`, so a new store with nothing listed still fills the card.
  *
  * `products` are already chosen and ordered by the caller. `itemHref(item)` gives each product's page.
  */
@@ -53,7 +51,6 @@ export default function StoreShowcase({
   href,
   itemHref,
   renderLink = plainLink,
-  onContact,
   labels = DEFAULT_LABELS,
   mode = "live",
   loading = false,
@@ -134,8 +131,6 @@ export default function StoreShowcase({
             );
           })}
         </ul>
-
-        <StoreActions business={business} onContact={onContact} mode={mode} className={styles.actions} />
       </div>
     </article>
   );
