@@ -300,3 +300,24 @@
     font-size: 0.8125rem;
   }
 }
+
+@media (max-width: 19.5rem) {
+  .row {
+    padding: 0 var(--space-2);
+    gap: 6px;
+    font-size: 0.75rem;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .rowIcon {
+    display: none;
+  }
+}
+
+@media (max-width: 15rem) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
