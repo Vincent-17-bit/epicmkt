@@ -9,10 +9,18 @@ import styles from "./HeroBanner.module.css";
 
 const DELAY = 4000;
 
+const byKeyboard = (element) => {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+};
+
 // The photo, or the drawing when there is no photo or its address stops working.
 function Picture({ item }) {
   const [failed, setFailed] = useState(false);
-  const src = item.photo && !failed ? item.photo : `/trending/${item.image}`;
+  const src = item.picture ?? (item.photo && !failed ? item.photo : `/trending/${item.image}`);
   return <img src={src} alt="" width="160" height="160" decoding="async" draggable="false" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
@@ -52,11 +60,12 @@ export default function HeroBanner() {
       data-tone={SLIDES[index].tone}
       aria-roledescription="carousel"
       aria-label={t("home.hero.label")}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
+      // Only a real mouse or the keyboard holds the slides. Phones fake a hover on tap and never end it, and a finger
+      // brushing past while scrolling must not stop them; the pause button is there for that.
+      onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setHeld(false)}
+      onFocus={(event) => setHeld(byKeyboard(event.target))}
       onBlur={() => setHeld(false)}
-      onTouchStart={() => setPaused(true)}
     >
       <div
         className={styles.track}
@@ -101,11 +110,11 @@ export default function HeroBanner() {
                 <img src={photo} alt="" loading="lazy" decoding="async" draggable="false" referrerPolicy="no-referrer" onError={() => setBroken((ids) => [...ids, slide.id])} />
               </Link>
             ) : (
-            <ul className={styles.items} data-art={slide.art}>
+            <ul className={styles.items} data-art={slide.art} data-shine={slide.shine || undefined}>
               {slide.items.map((item) => (
                 <li key={item.id}>
                   <Link className={styles.item} to={item.to} draggable="false">
-                    <span className={styles.art}>{item.icon ? <FontAwesomeIcon icon={item.icon} aria-hidden="true" /> : <Picture item={item} />}</span>
+                    <span className={styles.art}>{item.icon && !item.picture ? <FontAwesomeIcon icon={item.icon} aria-hidden="true" /> : <Picture item={item} />}</span>
                     <span className={styles.name}>{t(item.label)}</span>
                   </Link>
                 </li>

@@ -122,38 +122,6 @@
 [data-art="steps"] .item { border-radius: 14px 14px 0 0; background: var(--tile); }
 [data-art="steps"] li:nth-child(3) .item { background: var(--btn); color: var(--on-btn); }
 
-/* 3. Route: three stops along a dotted path. */
-[data-art="route"]::before {
-  content: "";
-  position: absolute;
-  inset: 28% 16% 34%;
-  border: 2px dashed currentColor;
-  border-width: 2px 2px 0;
-  border-radius: 50% 50% 0 0;
-  opacity: 0.4;
-  transform: skewY(-9deg);
-}
-[data-art="route"] li { width: 32%; height: 52%; }
-[data-art="route"] li:nth-child(1) { left: 0; bottom: 2%; }
-[data-art="route"] li:nth-child(2) { left: 34%; top: 0; }
-[data-art="route"] li:nth-child(3) { right: 0; bottom: 20%; }
-[data-art="route"] .art { width: 66%; aspect-ratio: 1; border-radius: 50%; background: var(--tile); box-shadow: 0 0 0 1.5cqw var(--paper); }
-
-/* 4. Doors: shopfronts under striped awnings. */
-[data-art="doors"] li { bottom: 0; width: 31%; height: 78%; }
-[data-art="doors"] li:nth-child(1) { left: 0; }
-[data-art="doors"] li:nth-child(2) { left: 34.5%; height: 98%; }
-[data-art="doors"] li:nth-child(3) { right: 0; }
-[data-art="doors"] .item { position: relative; border-radius: 10px 10px 0 0; background: var(--tile); border-bottom: 3cqw solid var(--btn); box-sizing: border-box; }
-[data-art="doors"] .item::before {
-  content: "";
-  position: absolute;
-  inset: 0 -3% auto;
-  height: 17%;
-  border-radius: 10px 10px 6cqw 6cqw;
-  background: repeating-linear-gradient(90deg, var(--btn) 0 4cqw, #cfc7bd 4cqw 8cqw);
-}
-
 /* 5. Tags: price tags on a loose fan. */
 [data-art="tags"] li { top: 12%; width: 34%; height: 78%; transform: rotate(-9deg); }
 [data-art="tags"] li:nth-child(1) { left: 1%; }
@@ -351,8 +319,6 @@
 /* The tags already turn, so they swing using `translate` and `rotate`, which add to that. */
 .slide[data-move="in"] [data-art="stage"] li { animation-name: drop; }
 .slide[data-move="in"] [data-art="steps"] li { transform-origin: bottom; animation-name: grow; }
-.slide[data-move="in"] [data-art="route"] li { animation-name: pop; }
-.slide[data-move="in"] [data-art="doors"] li { transform-origin: bottom; animation-name: grow; }
 .slide[data-move="in"] [data-art="tags"] li { transform-origin: top; animation-name: swing; animation-duration: 1.1s; }
 .slide[data-move="in"] [data-art="lens"] li { animation-name: focus; }
 .slide[data-move="in"] [data-art="bento"] li { animation-name: pop; }
@@ -411,3 +377,40 @@
 }
 .points svg { margin-right: 0.5em; color: var(--accent); }
 .photo[data-picture] img { object-fit: contain; -webkit-mask-image: none; mask-image: none; }
+
+/* The viewfinder with extra sparkle: a light that sweeps the middle tile, stars that twinkle and a pin-sharp frame
+   that breathes. */
+[data-shine] li:nth-child(1) .art { position: relative; overflow: hidden; box-shadow: 0 2cqw 5cqw rgb(30 30 30 / 0.16); }
+[data-shine] li:nth-child(1) .art::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  translate: -160% 0;
+  rotate: 14deg;
+}
+[data-shine] li:nth-child(1)::before,
+[data-shine] li:nth-child(1)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 7cqw;
+  aspect-ratio: 1;
+  background: #d99a3d;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+[data-shine] li:nth-child(1)::before { right: 1%; top: 3%; }
+[data-shine] li:nth-child(1)::after { left: 2%; bottom: 10%; width: 5cqw; }
+[data-shine] li:not(:first-child) .item { box-shadow: 0 1.5cqw 3.5cqw rgb(30 30 30 / 0.12); }
+.slide[data-move] [data-shine] li:nth-child(1) .art::after { animation: sweep 3.2s 0.9s ease-in-out infinite; }
+.slide[data-move] [data-shine] li:nth-child(1)::before { animation: twinkle 1.8s ease-in-out infinite; }
+.slide[data-move] [data-shine] li:nth-child(1)::after { animation: twinkle 1.8s 0.9s ease-in-out infinite; }
+@keyframes sweep { 0% { translate: -160% 0; } 45%, 100% { translate: 520% 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.35; scale: 0.6; } 50% { opacity: 1; scale: 1.15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide [data-shine] li:nth-child(1)::before,
+  .slide [data-shine] li:nth-child(1)::after,
+  .slide [data-shine] li:nth-child(1) .art::after { animation: none !important; }
+}
