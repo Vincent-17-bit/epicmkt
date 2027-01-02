@@ -8,15 +8,15 @@
   color: var(--ink);
 }
 
-/* A deep colour, a glow and a bright accent for each slide. Set on the banner too, so its controls match. */
+/* Quiet colours, and a dark one for the tech slide. Set on the banner too, so its controls match the slide. */
+[data-tone="trending"] { --paper: #ececec; --ink: #111111; --btn: #33404d; --on-btn: #ffffff; --tile: #f7f7f7; }
+[data-tone="slate"] { --paper: #45586a; --ink: #f4f6f8; --btn: #e3e9ee; --on-btn: #26333f; --tile: #536779; }
+[data-tone="sage"] { --paper: #dde4de; --ink: #243029; --btn: #4d6155; --on-btn: #ffffff; --tile: #eef2ee; }
+[data-tone="stone"] { --paper: #e6e1da; --ink: #302b26; --btn: #625950; --on-btn: #ffffff; --tile: #f3f0ec; }
+[data-tone="mauve"] { --paper: #e5dde0; --ink: #34282d; --btn: #6b5860; --on-btn: #ffffff; --tile: #f2edef; }
+[data-tone="mist"] { --paper: #dbe3e9; --ink: #1f2d37; --btn: #46606f; --on-btn: #ffffff; --tile: #edf1f4; }
+[data-tone="graphite"] { --paper: #3b4249; --ink: #f3f4f5; --btn: #d9dee3; --on-btn: #262c32; --tile: #ececec; }
 [data-tone="ember"] { --paper: #0b0c16; --glow: #ff7a1a; --ink: #ffffff; --accent: #ffb04d; --btn: #ffb04d; --on-btn: #241000; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="trending"] { --paper: #06323a; --glow: #12b5a5; --ink: #ffffff; --accent: #5ff0d6; --btn: #5ff0d6; --on-btn: #04231f; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="slate"] { --paper: #171a55; --glow: #6a5cff; --ink: #ffffff; --accent: #ffd166; --btn: #ffd166; --on-btn: #2a1e00; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="sage"] { --paper: #063b2c; --glow: #22c27a; --ink: #ffffff; --accent: #b8f26b; --btn: #b8f26b; --on-btn: #15250a; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="stone"] { --paper: #3a1230; --glow: #e0623f; --ink: #ffffff; --accent: #ffc857; --btn: #ffc857; --on-btn: #321b00; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="mauve"] { --paper: #5a0716; --glow: #ff3d57; --ink: #ffffff; --accent: #ffe066; --btn: #ffe066; --on-btn: #3a2500; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="mist"] { --paper: #062a52; --glow: #1e90ff; --ink: #ffffff; --accent: #7fe3ff; --btn: #7fe3ff; --on-btn: #04263a; --tile: rgb(255 255 255 / 0.13); }
-[data-tone="graphite"] { --paper: #25123f; --glow: #b455e8; --ink: #ffffff; --accent: #ff9ecb; --btn: #ff9ecb; --on-btn: #3a0a22; --tile: rgb(255 255 255 / 0.13); }
 
 .track {
   display: grid;
@@ -326,7 +326,8 @@
 
 /* Moving between slides, then each picture arriving in its own way. */
 .slide[data-move="still"],
-.slide[data-move="in"] { visibility: visible; }
+.slide[data-move="in"],
+.slide[data-move="out"] { visibility: visible; }
 
 .slide[data-move="in"] { animation: arrive 0.8s cubic-bezier(0.65, 0, 0.25, 1) both; }
 .slide[data-move="out"] { animation: leave 0.8s cubic-bezier(0.65, 0, 0.25, 1) both; }
@@ -337,8 +338,8 @@
 }
 
 @keyframes leave {
-  from { visibility: visible; transform: none; }
-  to { visibility: hidden; transform: translateX(calc(var(--dir) * -100%)); }
+  from { transform: none; }
+  to { transform: translateX(calc(var(--dir) * -100%)); }
 }
 
 .slide[data-move="in"] .copy { animation: rise 0.7s 0.35s ease both; }
@@ -366,15 +367,15 @@
   70% { rotate: -4deg; }
   100% { rotate: 0deg; }
 }
-@keyframes focus { from { opacity: 0; scale: 1.25; filter: blur(6px); } }
+@keyframes focus { from { opacity: 0; scale: 1.25; } }
 
 @media (prefers-reduced-motion: reduce) {
   .slide, .slide *, .dot::before { animation: none !important; transition: none !important; }
   .slide[data-move="out"] { visibility: hidden; }
 }
 
-/* Stage lighting: a glow behind the art, a softer one behind the words, and a floor grid fading into the dark. */
-.slide {
+/* Stage lighting for the tech slide: glows behind it and a floor grid fading into the dark. */
+.slide[data-tone="ember"] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -383,13 +384,7 @@
     radial-gradient(ellipse 45% 60% at 0% 0%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
     var(--paper);
 }
-.slide[data-flip] {
-  background:
-    radial-gradient(ellipse 55% 75% at 24% 55%, color-mix(in srgb, var(--glow) 65%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 60% at 100% 0%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
-    var(--paper);
-}
-.slide::before {
+.slide[data-tone="ember"]::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -402,15 +397,7 @@
   mask-image: linear-gradient(transparent, #000);
   opacity: 0.6;
 }
-.cta { box-shadow: 0 6px 20px color-mix(in srgb, var(--btn) 45%, transparent); }
-.art:has(img) { background: #ffffff; }
-[data-art="bento"] .item { background: #f6f6f6; }
-[data-art="bento"] .art { background: none; }
-
-/* 4, polished: lamp-lit shopfronts with bright awnings. */
-[data-art="doors"] .item { background: linear-gradient(#fff6e3, #ffd591); color: #3a1230; border-bottom-color: #8c2f39; box-shadow: 0 0 6cqw rgb(255 190 90 / 0.45); }
-[data-art="doors"] .item::before { background: repeating-linear-gradient(90deg, #e0623f 0 4cqw, #fff3df 4cqw 8cqw); box-shadow: 0 1cqw 2cqw rgb(58 18 48 / 0.35); }
-[data-art="doors"] li:nth-child(2) .item::before { background: repeating-linear-gradient(90deg, #12958a 0 4cqw, #fff3df 4cqw 8cqw); }
+.slide[data-tone="ember"] .cta { box-shadow: 0 6px 20px color-mix(in srgb, var(--btn) 45%, transparent); }
 
 /* The tech slide: ticked points and one drawing of devices on a lit platform. */
 .points {
@@ -424,7 +411,3 @@
 }
 .points svg { margin-right: 0.5em; color: var(--accent); }
 .photo[data-picture] img { object-fit: contain; -webkit-mask-image: none; mask-image: none; }
-
-/* Product pictures always sit on white, so real photos stay true on the dark colours. */
-.items[data-art] .art:has(img) { background: #ffffff; }
-.items[data-art="bento"] .art:has(img) { background: none; }

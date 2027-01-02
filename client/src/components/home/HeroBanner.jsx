@@ -7,7 +7,7 @@ import { useMediaQuery } from "@epicmkt/ui";
 import { SLIDES } from "../../data/heroSlides.js";
 import styles from "./HeroBanner.module.css";
 
-const DELAY = 6000;
+const DELAY = 4000;
 
 // The photo, or the drawing when there is no photo or its address stops working.
 function Picture({ item }) {
