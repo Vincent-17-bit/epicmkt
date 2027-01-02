@@ -54,3 +54,11 @@
     max-width: 22rem;
   }
 }
+
+@media (max-width: 47.9375rem) {
+  .option {
+    min-height: clamp(30px, 9.5vw, 38px);
+    font-size: clamp(0.6875rem, 3.2vw, 0.875rem);
+    gap: 4px;
+  }
+}
