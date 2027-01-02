@@ -296,15 +296,26 @@
 
 @media (max-width: 47.9375rem) {
   .drawer {
-    max-height: 76dvh;
-    border-color: var(--border-strong);
+    inset: 0 0 0 auto;
+    width: calc(100% - clamp(44px, 14vw, 72px));
+    max-width: 26rem;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-left: 2px solid var(--text);
+    border-radius: 0;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
 
+  .drawer[open] {
+    animation: slideIn var(--dur) ease-out;
+  }
+
   .drawer > div {
-    max-height: 76dvh;
+    max-height: none;
+    height: 100%;
   }
 
   .drawer::backdrop {
@@ -351,4 +362,19 @@
 .quickBtn:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 0;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
 }
