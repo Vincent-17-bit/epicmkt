@@ -343,7 +343,7 @@ export default {
   "home.seeMoreRecentText": "See more",
   "home.retry": "Try again",
   "featured.title": "Featured businesses",
-  "featured.subtitle": "Every featured store on EpicMKT. Open a store from its name, a product from its picture, or contact it straight from the card.",
+  "featured.subtitle": "Every featured store on EpicMKT. Open a store from its name, or a product from its picture.",
   "featured.count": "{count} featured businesses",
   "featured.countOne": "1 featured business",
   "featured.more": "Show more businesses",
